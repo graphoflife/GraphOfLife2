@@ -248,7 +248,8 @@ fn link_bits(a: &[f64], b: &[f64]) -> f64 {
     let cov: f64 = a.iter().zip(b).map(|(x, y)| (x - mean) * (y - mean)).sum::<f64>() / n;
     let r = (cov / var).clamp(-0.9999, 0.9999);
     // Unlinked pairs give r a mean of about -1/2n and a variance of about 1/n.
-    let r2 = ((r * r - 1.0 / n) / (1.0 - 1.0 / n)).max(0.0);
+    // Left as it falls, below zero too: cut off at zero, chance alone would add up.
+    let r2 = (r * r - 1.0 / n) / (1.0 - 1.0 / n);
     -0.5 * (1.0 - r2).log2()
 }
 
@@ -397,6 +398,9 @@ pub fn read(net: &Net, seed: u64) -> Reading {
         put(&format!("shared_{name}"), *b);
         put(&format!("inner_{name}"), *inner);
     }
+    // Added up over all sizes of region: it levels off when order fades with
+    // distance, and goes on growing when there is order at every scale.
+    put("shared", bits.iter().map(|b| b.1).sum());
     out
 }
 

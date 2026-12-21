@@ -973,9 +973,9 @@ mod tests {
         Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % 5) as u8, mu: 3, tokens: 600, seed: i }.canonical()
     }
 
-    #[test]
-    fn every_law_keeps_its_tokens_and_stays_in_one_piece() {
-        for (i, law) in some_laws(3000).into_iter().enumerate() {
+    /// Four parts, so that four cores can share them.
+    fn keeps_whole(part: usize) {
+        for (i, law) in some_laws(3000).into_iter().enumerate().skip(part).step_by(4) {
             let s = spec(law, i as u64);
             let mut w = World::new(s);
             for _ in 0..40 {
@@ -984,6 +984,15 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn every_law_keeps_its_tokens_and_stays_whole_1() { keeps_whole(0) }
+    #[test]
+    fn every_law_keeps_its_tokens_and_stays_whole_2() { keeps_whole(1) }
+    #[test]
+    fn every_law_keeps_its_tokens_and_stays_whole_3() { keeps_whole(2) }
+    #[test]
+    fn every_law_keeps_its_tokens_and_stays_whole_4() { keeps_whole(3) }
 
     #[test]
     fn the_same_address_is_the_same_world() {
