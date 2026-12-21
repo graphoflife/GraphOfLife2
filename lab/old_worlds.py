@@ -45,7 +45,7 @@ def rows():
 
 def table():
     done = rows()
-    for name in ("shared", "agents", "links_per_agent", "clustering", "dimension", "distance", "top_hub", "kinds_2", "levels"):
+    for name in ("order", "clump_links", "around", "clump_links_4", "clump_links_16", "clump_links_64", "clump_triangles", "clump_core", "shared", "agents", "links_per_agent", "clustering", "dimension", "distance", "top_hub", "kinds_2", "levels"):
         print(f"\n{name}: world, then its random twin (median of the worlds at each iteration)")
         for t in SIZES:
             cells = []

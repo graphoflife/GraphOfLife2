@@ -109,9 +109,10 @@ fn main() {
                 Some("random") => known::random(1 << (2 * depth), 2 << (2 * depth), seed),
                 Some("holes") => known::holes(depth, false, seed),
                 Some("regions") => known::holes(depth, true, seed),
+                Some("hubs") => known::hubs(1 << (2 * depth), seed),
                 Some("nested") => known::nested(depth),
                 Some("twice") => known::twice(&known::holes(depth, false, seed)),
-                _ => fail("grid, random, holes, regions, nested or twice".into()),
+                _ => fail("grid, random, hubs, holes, regions, nested or twice".into()),
             };
             say(json(&structure::read(&net, seed)));
         }

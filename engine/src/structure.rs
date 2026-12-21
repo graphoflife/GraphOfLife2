@@ -323,6 +323,83 @@ pub fn features(net: &Net) -> Vec<Vec<f64>> {
     ]
 }
 
+/// Clumping: how far beyond chance alike agents stand together.
+///
+/// Every agent averages a value over its surroundings, which grow step by step
+/// (a random walk that waits half the time). The spread of these averages is
+/// divided by the spread that the same values give when they are dealt out
+/// again at random. 1 is chance. If likeness ends at some distance, the number
+/// levels off as the surroundings grow; if there is order at every scale, it
+/// grows as a power of their size, without limit.
+///
+/// Triangles and place in the core are dealt out among agents with as many
+/// links, so that they say nothing that the links have said already.
+///
+/// Returns (steps, agents in the surroundings, clumping of each value).
+pub fn clumping(net: &Net, features: &[Vec<f64>], seed: u64) -> Vec<(u32, f64, Vec<f64>)> {
+    const DEALS: usize = 4;
+    const STEPS: u32 = 512;
+    let n = net.len();
+    let width = features.len() * (1 + DEALS);
+    let weight: Vec<f64> = (0..n as u32).map(|i| net.degree(i) as f64).collect();
+    let total: f64 = weight.iter().sum();
+    let mut now = vec![0f32; n * width];
+    for (f, feature) in features.iter().enumerate() {
+        for deal in 0..=DEALS {
+            let column = f * (1 + DEALS) + deal;
+            let mut from: Vec<u32> = (0..n as u32).collect();
+            if deal > 0 {
+                // Ordered by links (or not), and by chance within that: the two orders pair agents up.
+                let links = |i: u32| if f == 0 { 0 } else { net.degree(i) };
+                let mut to = from.clone();
+                to.sort_unstable_by_key(|&i| (links(i), mix2(seed ^ 1, i as u64)));
+                from.sort_unstable_by_key(|&i| (links(i), mix2(seed ^ (2 + column as u64), i as u64)));
+                let mut deck = vec![0; n];
+                for (a, b) in to.iter().zip(&from) { deck[*a as usize] = *b; }
+                from = deck;
+            }
+            for i in 0..n { now[i * width + column] = feature[from[i] as usize] as f32; }
+        }
+    }
+    let spread = |now: &[f32]| -> Vec<f64> {
+        let mut mean = vec![0f64; width];
+        for i in 0..n { for c in 0..width { mean[c] += weight[i] * now[i * width + c] as f64; } }
+        for m in &mut mean { *m /= total; }
+        let mut var = vec![0f64; width];
+        for i in 0..n { for c in 0..width { var[c] += weight[i] * (now[i * width + c] as f64 - mean[c]).powi(2); } }
+        var.iter().map(|v| v / total).collect()
+    };
+    let dealt = |v: &[f64], f: usize| v[f * (1 + DEALS) + 1..(f + 1) * (1 + DEALS)].iter().sum::<f64>() / DEALS as f64;
+    let first = spread(&now);
+    let mut next = now.clone();
+    let mut out = vec![];
+    let mut look = 1;
+    for step in 1..=STEPS {
+        for i in 0..n {
+            let row = &mut next[i * width..(i + 1) * width];
+            row.fill(0.0);
+            for &j in net.of(i as u32) {
+                for (x, y) in row.iter_mut().zip(&now[j as usize * width..(j as usize + 1) * width]) { *x += y; }
+            }
+            let share = 0.5 / (weight[i] as f32).max(1.0);
+            for (x, y) in row.iter_mut().zip(&now[i * width..(i + 1) * width]) { *x = *x * share + 0.5 * y; }
+        }
+        std::mem::swap(&mut now, &mut next);
+        if step != look { continue; }
+        look *= 2;
+        let v = spread(&now);
+        let size = dealt(&first, 0) / dealt(&v, 0).max(1e-30);
+        // With fewer than some thirty surroundings side by side, spread is luck.
+        if !size.is_finite() || size > n as f64 / 32.0 { break; }
+        let clumps = (0..features.len()).map(|f| {
+            let by_chance = dealt(&v, f);
+            if by_chance > 1e-12 { v[f * (1 + DEALS)] / by_chance } else { 1.0 }
+        }).collect();
+        out.push((step, size, clumps));
+    }
+    out
+}
+
 /// All readings of one network.
 pub fn read(net: &Net, seed: u64) -> Reading {
     let n = net.len();
@@ -392,7 +469,23 @@ pub fn read(net: &Net, seed: u64) -> Reading {
     }
     put("levels", k as f64 + 1.0);
 
-    let bits = shared(net, &features(net), mix2(seed, 200));
+    let values = features(net);
+    let clumps = clumping(net, &values, mix2(seed, 300));
+    for (step, size, c) in &clumps {
+        put(&format!("around_{step}"), *size);
+        for (name, v) in ["links", "triangles", "core"].iter().zip(c) { put(&format!("clump_{name}_{step}"), *v); }
+    }
+    // The power with which clumping of links grows (or falls) as the
+    // surroundings grow, over the larger half of the scales. 0 is order that
+    // ends somewhere.
+    let points: Vec<(f64, f64)> = clumps.iter().map(|(_, size, c)| (size.ln(), c[0].max(1e-6).ln())).collect();
+    if points.len() >= 4 { put("order", slope(&points[points.len() / 2 - 1..])); }
+    if let Some((_, size, c)) = clumps.last() {
+        put("around", *size);
+        for (name, v) in ["links", "triangles", "core"].iter().zip(c) { put(&format!("clump_{name}"), *v); }
+    }
+
+    let bits = shared(net, &values, mix2(seed, 200));
     for (size, b, inner) in &bits {
         let name = size.log2().round() as u32;
         put(&format!("shared_{name}"), *b);
@@ -416,12 +509,13 @@ pub fn slope(points: &[(f64, f64)]) -> f64 {
 pub mod known {
     use super::*;
 
+    /// Closed into a ring both ways: a border would be order across the whole world.
     pub fn grid(side: u32) -> Net {
         let mut e = vec![];
         for y in 0..side { for x in 0..side {
             let i = y * side + x;
-            if x + 1 < side { e.push((i, i + 1)); }
-            if y + 1 < side { e.push((i, i + side)); }
+            e.push((i, y * side + (x + 1) % side));
+            e.push((i, (y + 1) % side * side + x));
         } }
         Net::from_edges((side * side) as usize, &e)
     }
@@ -442,6 +536,22 @@ pub mod known {
         Net::from_edges(n as usize, &e)
     }
 
+    /// Newcomers choose agents by how many links they have: hubs, and
+    /// otherwise chance once the twin is taken.
+    pub fn hubs(n: u32, seed: u64) -> Net {
+        let mut ends = vec![0u32, 1, 1, 2, 2, 0];
+        let mut e = vec![(0, 1), (1, 2), (2, 0)];
+        for i in 3..n {
+            let a = ends[below(mix2(seed, i as u64), ends.len() as u32) as usize];
+            let b = ends[below(mix2(seed ^ 5, i as u64), ends.len() as u32) as usize];
+            for j in if a == b { vec![a] } else { vec![a, b] } {
+                e.push((j, i));
+                ends.extend([i, j]);
+            }
+        }
+        Net::from_edges(n as usize, &e).twin(seed)
+    }
+
     /// A grid with some links missing. Whether they are missing is chance at
     /// each place (`nested` false), or is settled by regions within regions,
     /// so that places far apart are alike (`nested` true).
@@ -459,12 +569,11 @@ pub mod known {
         };
         for y in 0..side { for x in 0..side {
             let i = y * side + x;
-            if x + 1 < side { e.push((i, i + 1)); }
-            if y + 1 < side { e.push((i, i + side)); }
-            if x + 1 < side && y + 1 < side {
-                let u = (mix2(seed ^ 9, i as u64) >> 11) as f64 / (1u64 << 53) as f64;
-                if u < dense(x, y) { e.push((i, i + side + 1)); }
-            }
+            let (right, down) = ((x + 1) % side, (y + 1) % side * side);
+            e.push((i, y * side + right));
+            e.push((i, down + x));
+            let u = (mix2(seed ^ 9, i as u64) >> 11) as f64 / (1u64 << 53) as f64;
+            if u < dense(x, y) { e.push((i, down + right)); }
         } }
         Net::from_edges((side * side) as usize, &e)
     }
@@ -511,8 +620,25 @@ mod tests {
     #[test]
     fn grids_are_flat_and_chance_is_not_structure() {
         let grid = read(&known::grid(100), 1);
-        assert!((at(&grid, "dimension") - 1.8).abs() < 0.3, "{}", at(&grid, "dimension"));
+        assert!((at(&grid, "dimension") - 1.9).abs() < 0.3, "{}", at(&grid, "dimension"));
         assert_eq!(at(&grid, "clustering"), 0.0);
+    }
+
+    /// The heart of the project: order at every scale must be told from
+    /// likeness that ends somewhere, and from chance with or without hubs.
+    #[test]
+    fn order_at_every_scale_is_told_from_chance() {
+        for seed in 1..4 {
+            let order = |net: Net| at(&read(&net, seed), "order");
+            for (name, net) in [("random", known::random(16384, 32768, seed)), ("hubs", known::hubs(16384, seed)),
+                                ("holes", known::holes(7, false, seed))] {
+                let o = order(net);
+                assert!(o.abs() < 0.3, "{name} {o}");
+            }
+            let o = order(known::holes(7, true, seed));
+            assert!(o > 0.4, "regions {o}");
+        }
+        assert!(at(&read(&known::nested(7), 1), "order") < -0.4);
     }
 
     #[test]
