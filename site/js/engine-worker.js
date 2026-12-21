@@ -1,0 +1,62 @@
+// Runs the engine off the page. One worker holds one world.
+let gol, memory;
+const ready = WebAssembly.instantiateStreaming(fetch(new URL('../gol2.wasm', import.meta.url)), {})
+  .catch(async () => WebAssembly.instantiate(await (await fetch(new URL('../gol2.wasm', import.meta.url))).arrayBuffer(), {}))
+  .then(w => { gol = w.instance.exports; memory = gol.memory; });
+
+const words = n => new TextDecoder().decode(new Uint8Array(memory.buffer, gol.text_at(), n));
+let open = false, playing = false, speed = 8, owed = 0, last = 0, timer = null, calm = 0;
+
+function draw() {
+  const n = gol.draw(), m = gol.links_count();
+  const spots = new Float32Array(memory.buffer, gol.spots_at(), n * 9).slice();
+  const links = new Uint32Array(memory.buffer, gol.links_at(), m * 2).slice();
+  postMessage({ draw: { n, step: gol.now(), still: gol.still(), spots, links } }, [spots.buffer, links.buffer]);
+}
+
+function lives() { postMessage({ lives: JSON.parse(words(gol.read_lives())), step: gol.now() }); }
+
+function loop() {
+  const now = performance.now();
+  if (playing) {
+    owed = Math.min(owed + (now - last) / 1000 * speed, speed / 4 + 1);
+    const n = Math.floor(owed), until = now + 60;
+    let done = 0;
+    while (done < n && performance.now() < until) { gol.step(1); done++; if (gol.now() % 8 === 0) lives(); }
+    owed = done < n ? 0 : owed - n;
+    if (done) calm = 0;
+  }
+  last = now;
+  // The picture settles for a while after the last step, then rests.
+  if (calm < 500) { gol.relax(1); draw(); calm++; }
+  timer = setTimeout(loop, Math.max(4, 33 - (performance.now() - now)));
+}
+
+onmessage = async ({ data }) => {
+  await ready;
+  if ('open' in data) {
+    clearTimeout(timer);
+    const given = new TextEncoder().encode(data.open).slice(0, 256);
+    new Uint8Array(memory.buffer, gol.inbox(), 256).set(given);
+    const n = gol.open(given.length, !!data.flat);
+    open = n > 0;
+    if (!open) { postMessage({ wrong: words(-n) }); return; }
+    postMessage({ opened: words(n) });
+    gol.relax(data.settle ?? 60);
+    lives();
+    calm = 0; owed = 0; last = performance.now();
+    loop();
+  }
+  if (!open) return;
+  if ('speed' in data) speed = data.speed;
+  if ('playing' in data) { playing = data.playing; last = performance.now(); calm = 0; }
+  if ('step' in data) { for (let k = 0; k < data.step; k++) { gol.step(1); if (gol.now() % 8 === 0) lives(); } calm = 0; draw(); }
+  if ('jump' in data) { while (gol.now() < data.jump && gol.still() < 64) gol.step(Math.min(16, data.jump - gol.now())); lives(); gol.relax(80); calm = 0; draw(); postMessage({ jumped: gol.now() }); }
+  if ('read' in data) postMessage({ readings: JSON.parse(words(gol.read_all())), step: gol.now() });
+  if ('state' in data) postMessage({ state: words(gol.fingerprint()), step: gol.now() });
+  if ('level' in data) {
+    const n = gol.level(data.level, !!data.twin), m = gol.links_count();
+    const links = new Uint32Array(memory.buffer, gol.links_at(), m * 2).slice();
+    postMessage({ level: data.level, twin: !!data.twin, n, links }, [links.buffer]);
+  }
+};

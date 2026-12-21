@@ -1,0 +1,172 @@
+//! Where to draw each agent: linked agents pull on each other, all agents push
+//! each other apart. Far crowds push as one (an octree), so a frame costs
+//! about n log n. In two dimensions the third coordinate is held at zero.
+//!
+//! This is only a picture. Nothing in a world depends on it.
+
+use crate::rng::mix2;
+use crate::world::World;
+
+#[derive(Default)]
+pub struct Layout {
+    pub at: Vec<[f32; 3]>,
+    speed: Vec<[f32; 3]>,
+    id: Vec<u64>,
+    cells: Vec<Cell>,
+    pub flat: bool,
+    pub heat: f32,
+}
+
+#[derive(Clone, Copy)]
+struct Cell {
+    centre: [f32; 3],
+    mass: f32,
+    /// First of eight cells below, or 0.
+    below: u32,
+}
+
+const EMPTY: Cell = Cell { centre: [0.0; 3], mass: 0.0, below: 0 };
+
+fn scatter(h: u64, by: f32) -> [f32; 3] {
+    let part = |k: u32| ((h >> k & 0xFFFF) as f32 / 65535.0 - 0.5) * by;
+    [part(0), part(16), part(32)]
+}
+
+impl Layout {
+    pub fn new(flat: bool) -> Layout { Layout { flat, ..Layout::default() } }
+
+    /// Newcomers start beside a neighbour that already has its place.
+    pub fn follow(&mut self, w: &World) {
+        let n = w.id.len();
+        self.at.resize(n, [0.0; 3]);
+        self.speed.resize(n, [0.0; 3]);
+        self.id.resize(n, 0);
+        let first = self.heat == 0.0;
+        if first {
+            // The founders' ring, drawn as one.
+            let m = w.live.len() as f32;
+            let r = m * 0.16 + 1.0;
+            for (k, &i) in w.live.iter().enumerate() {
+                let a = k as f32 / m * std::f32::consts::TAU;
+                let s = scatter(w.id[i as usize], 1.0);
+                self.at[i as usize] = [r * a.cos() + s[0], r * a.sin() + s[1], if self.flat { 0.0 } else { s[2] }];
+                self.id[i as usize] = w.id[i as usize];
+            }
+            self.heat = 1.0;
+            return;
+        }
+        for &i in &w.live {
+            let u = i as usize;
+            if self.id[u] == w.id[u] { continue; }
+            let near = w.links[u].iter().map(|l| l.to as usize).find(|&j| self.id[j] == w.id[j]);
+            let s = scatter(mix2(w.id[u], 3), 1.5);
+            let p = near.map_or([0.0; 3], |j| self.at[j]);
+            self.at[u] = [p[0] + s[0], p[1] + s[1], if self.flat { 0.0 } else { p[2] + s[2] }];
+            self.speed[u] = [0.0; 3];
+            self.id[u] = w.id[u];
+        }
+        self.heat = self.heat.max(0.35);
+    }
+
+    pub fn relax(&mut self, w: &World) {
+        if w.live.is_empty() { return; }
+        let (mut low, mut high) = ([f32::MAX; 3], [f32::MIN; 3]);
+        for &i in &w.live {
+            for k in 0..3 {
+                low[k] = low[k].min(self.at[i as usize][k]);
+                high[k] = high[k].max(self.at[i as usize][k]);
+            }
+        }
+        let width = (0..3).map(|k| high[k] - low[k]).fold(1e-3, f32::max) * 1.001;
+        self.cells.clear();
+        self.cells.push(EMPTY);
+        for &i in &w.live { self.put(self.at[i as usize], low, width); }
+        for c in &mut self.cells { if c.mass > 0.0 { for k in 0..3 { c.centre[k] /= c.mass; } } }
+        let mut stack: Vec<(u32, f32)> = vec![];
+        for &i in &w.live {
+            let u = i as usize;
+            let p = self.at[u];
+            let mut f = [0f32; 3];
+            stack.push((0, width));
+            while let Some((c, size)) = stack.pop() {
+                let cell = self.cells[c as usize];
+                if cell.mass == 0.0 { continue; }
+                let d = [p[0] - cell.centre[0], p[1] - cell.centre[1], p[2] - cell.centre[2]];
+                let r2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+                if cell.below == 0 || size * size < 0.8 * r2 {
+                    let push = cell.mass / (r2 + 0.3);
+                    for k in 0..3 { f[k] += d[k] * push; }
+                } else {
+                    for k in 0..8 { stack.push((cell.below + k, size * 0.5)); }
+                }
+            }
+            for l in &w.links[u] {
+                let q = self.at[l.to as usize];
+                // Hubs are pulled by many, so each of their links pulls them less.
+                let pull = 1.0 / (w.links[u].len().min(w.links[l.to as usize].len()) as f32).max(1.0).sqrt();
+                for k in 0..3 { f[k] -= (p[k] - q[k]) * pull; }
+            }
+            let v = &mut self.speed[u];
+            for k in 0..3 { v[k] = (v[k] + f[k] * 0.09 * self.heat) * 0.72; }
+            let fast = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
+            if fast > 6.0 { for x in v.iter_mut() { *x *= 6.0 / fast; } }
+        }
+        for &i in &w.live {
+            let u = i as usize;
+            for k in 0..if self.flat { 2 } else { 3 } { self.at[u][k] += self.speed[u][k]; }
+            if self.flat { self.at[u][2] = 0.0; }
+        }
+        self.heat = (self.heat * 0.992).max(0.03);
+    }
+
+    fn put(&mut self, p: [f32; 3], mut low: [f32; 3], mut size: f32) {
+        let mut c = 0usize;
+        for _ in 0..18 {
+            let cell = &mut self.cells[c];
+            let was = *cell;
+            for k in 0..3 { cell.centre[k] += p[k]; }
+            cell.mass += 1.0;
+            if was.mass == 0.0 { return; }
+            size *= 0.5;
+            let which = |q: [f32; 3]| (0..3).fold(0, |o, k| o | ((q[k] >= low[k] + size) as usize) << k);
+            if was.below == 0 {
+                let below = self.cells.len() as u32;
+                self.cells[c].below = below;
+                self.cells.extend([EMPTY; 8]);
+                // Whoever was alone here moves down a floor.
+                let q = [was.centre[0] / was.mass, was.centre[1] / was.mass, was.centre[2] / was.mass];
+                self.cells[below as usize + which(q)] = Cell { centre: was.centre, mass: was.mass, below: 0 };
+            }
+            let o = which(p);
+            for k in 0..3 { if o >> k & 1 == 1 { low[k] += size; } }
+            c = self.cells[c].below as usize + o;
+        }
+        for k in 0..3 { self.cells[c].centre[k] += p[k]; }
+        self.cells[c].mass += 1.0;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::law::Spec;
+
+    #[test]
+    fn a_picture_stays_finite_and_brings_links_together() {
+        let mut w = World::new(Spec::parse("321213222-g0-m3-u4-t4096-s1").unwrap());
+        let mut l = Layout::default();
+        l.follow(&w);
+        for _ in 0..60 { w.step(); l.follow(&w); l.relax(&w); }
+        for _ in 0..200 { l.relax(&w); }
+        let far = |a: u32, b: u32| (0..3).map(|k| (l.at[a as usize][k] - l.at[b as usize][k]).powi(2)).sum::<f32>().sqrt();
+        let mut linked = (0.0, 0.0);
+        let mut any = (0.0, 0.0);
+        for (k, &i) in w.live.iter().enumerate() {
+            for x in &w.links[i as usize] { linked.0 += far(i, x.to); linked.1 += 1.0; }
+            any.0 += far(i, w.live[(k * 7 + 3) % w.live.len()]);
+            any.1 += 1.0;
+        }
+        let (linked, any) = (linked.0 / linked.1, any.0 / any.1);
+        assert!(linked.is_finite() && linked * 1.5 < any, "{linked} {any}");
+    }
+}

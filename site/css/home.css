@@ -1,0 +1,389 @@
+/* The front page, as the first Graph of Life had it. */
+#view-home { padding: 0; }
+
+/* The title in the space above a foot that holds the numbers: a grid rather
+   than everything placed over everything, so on a short screen the title can
+   never land on them. The pictures, the wall, the veil and the tube lie under
+   all of it. */
+.home-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  /* At least what is left under the top bar: its height is measured
+     (app.js), and the small viewport height keeps a phone's sliding address
+     bar from cutting the bottom off. Taller only when its words need it. */
+  min-height: calc(100vh - var(--topbar-h, 47px));
+  min-height: max(460px, calc(100svh - var(--topbar-h, 47px)));
+  overflow: hidden;
+  background: var(--stage);
+  isolation: isolate;
+}
+
+/* Not interactive, and they say so: no pointer events at all, so a click or
+   a drag falls through to the page rather than half-working. Only one of the
+   two backdrops is ever shown. */
+#homeCanvas,
+.home-eyes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.home-eyes { display: none; }
+.home-stage.backdrop-eyes .home-eyes { display: block; }
+.home-stage.backdrop-eyes #homeCanvas,
+.home-stage.backdrop-eyes .home-readout { display: none; }
+
+/* Darkened towards the middle, where the words are, and at the foot and the
+   corners, where the numbers are: words on a bright cluster of
+   agents are otherwise unreadable. Mixed in the stage's own colour, so an
+   empty patch of canvas stays exactly the stage colour no matter how heavily
+   the veil sits on it. Over the eyes only the foot is darkened: the great
+   eye is meant to be seen. */
+.home-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(64% 56% at 50% 47%, rgba(var(--stage-rgb), 0.66) 0%, rgba(var(--stage-rgb), 0.3) 48%, rgba(var(--stage-rgb), 0) 76%),
+    radial-gradient(140% 120% at 50% 45%, rgba(var(--stage-rgb), 0) 52%, rgba(var(--stage-rgb), 0.7) 100%),
+    linear-gradient(to top, rgba(var(--stage-rgb), 0.72) 0%, rgba(var(--stage-rgb), 0) 30%);
+}
+/* Over the eyes nothing is laid over the picture: the screen's own pixels
+   are at its edge, standing still, so no darkening at the foot and no digits. */
+.home-stage.backdrop-eyes .home-veil,
+.home-stage.backdrop-eyes .home-glyphs { display: none; }
+
+/* The wall of digits, over the backdrop and under the words. */
+.home-glyphs {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* The tube both backdrops are seen through (tube.js), never in the way of a
+   click. Once it works it shows the backdrop itself, whose own canvas is then
+   kept out of sight, and it lies under the veil, the wall of digits and the
+   words, which are not seen through the glass. */
+.home-tube {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.home-stage.tube-on .home-tube { z-index: 0; }
+.home-stage.tube-on #homeCanvas,
+.home-stage.tube-on .home-eyes { visibility: hidden; }
+
+/* The front page's own switches, in the top bar beside the swatches and only
+   while the page shows (home.js): which backdrop, and the backdrop alone, full
+   screen. Small, as the swatches are. */
+.home-controls { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; margin-left: 16px; }
+.home-controls[hidden] { display: none; }
+.home-backdrop .seg-btn { min-height: 0; padding: 3px 10px; font-size: 11.5px; background: transparent; }
+.home-backdrop .seg-btn.active { background: var(--accent-dim); color: var(--on-accent); }
+.home-full {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--muted);
+  cursor: pointer;
+}
+.home-full:hover:not(:disabled) { color: var(--text-strong); border-color: var(--accent); background: var(--panel-3); }
+.home-full svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The backdrop alone, full screen (home.js): not a word on it — the title,
+   the numbers, the veil kept for the words and the wall of digits all step
+   aside. Where the browser has no full screen of its own, the stage fills the
+   window, over the top bar, instead. Any click or tap, or Esc, leaves. */
+.home-stage.is-full .home-hero,
+.home-stage.is-full .home-readout,
+.home-stage.is-full .home-veil,
+.home-stage.is-full .home-glyphs { display: none; }
+.home-stage.is-filling {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  min-height: 0;
+  height: 100%;
+}
+/* The page keeps a gutter for its scroll bar. The front page never scrolls,
+   and there the gutter would be a strip down the right beside the tube, so it
+   is let go; full screen, the page cannot scroll at all. */
+html:has(#view-home.active) { scrollbar-gutter: auto; }
+html:has(.home-stage.is-full) { overflow: hidden; }
+
+.home-hero {
+  position: relative;
+  z-index: 3;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+  padding: 28px 24px 8px;
+}
+
+/* ---- the mark ---- */
+
+/* Its box is also where the great eye stands when the eyes are shown
+   (eyes.js reads it), so it keeps its size when the mark gives way. */
+.home-seal {
+  position: relative;
+  width: clamp(104px, 17vmin, 176px);
+  aspect-ratio: 1;
+  margin-bottom: clamp(14px, 3vh, 30px);
+}
+.home-seal::before {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--accent-rgb), 0.16), rgba(var(--accent-rgb), 0));
+}
+/* The six agents, lit faintly from behind. */
+.home-mark {
+  position: absolute;
+  inset: 20%;
+  width: 60%;
+  height: 60%;
+  color: var(--ivory);
+  filter: drop-shadow(0 0 16px rgba(var(--accent-rgb), 0.3));
+  transition: opacity 0.6s ease;
+}
+.home-stage.backdrop-eyes .home-mark,
+.home-stage.backdrop-eyes .home-seal::before { opacity: 0; }
+
+/* ---- the title ---- */
+
+/* The site's titling face, in its own capitals and small capitals, spaced as
+   an inscription is. The trailing margin takes back the space the tracking
+   leaves after the last letter, so the word centres on its letters. */
+.home-title {
+  margin: 0 -0.08em 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 7.6vw, 108px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+  color: var(--ivory);
+  text-shadow: 0 0 36px rgba(var(--accent-rgb), 0.22), 0 2px 30px rgba(var(--halo-rgb), 0.85);
+}
+.home-word { display: inline-block; white-space: nowrap; }
+
+/* A letter in disguise keeps its own width — it is there, only unseen — so a
+   decoding title is its final size from the first frame and nothing shifts as
+   it resolves. The cover over it shows the digit it is pretending to be. The
+   Explanation's step titles decode the same way. */
+.glyph { position: relative; display: inline-block; }
+.glyph.is-hidden { color: transparent; text-shadow: none; }
+.glyph-cover {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font);
+  font-size: 0.62em;
+  font-style: normal;
+  font-weight: 300;
+  letter-spacing: 0;
+  color: var(--accent);
+  text-shadow: 0 0 14px rgba(var(--accent-rgb), 0.75);
+  pointer-events: none;
+}
+.glyph.is-hidden > .glyph-cover { display: flex; }
+
+/* ---- the subtitle, typed ---- */
+
+.home-subtitle {
+  margin: clamp(14px, 2.4vh, 24px) -0.3em 0 0;
+  font-family: var(--font);
+  font-size: clamp(11px, 1.3vw, 15px);
+  font-weight: 400;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--accent);
+  text-shadow: 0 0 18px rgba(var(--accent-rgb), 0.45), 0 2px 18px rgba(var(--halo-rgb), 0.9);
+}
+/* What is still to come is already there, unseen, so the line is its full
+   width from the start and stays centred as it types. */
+.home-untyped { color: transparent; text-shadow: none; }
+/* A block cursor of no width of its own, for the same reason. */
+.home-caret { position: relative; display: inline-block; width: 0; height: 1em; vertical-align: -0.12em; }
+.home-caret::after {
+  content: '';
+  position: absolute;
+  left: -0.2em;
+  top: 0;
+  width: 0.62em;
+  height: 1.12em;
+  background: currentColor;
+  box-shadow: 0 0 12px var(--glow);
+}
+.home-caret.is-done::after { opacity: 0; }
+
+/* ---- over the eyes ---- */
+
+/* Over the eyes the great eye and the title stand lower, a little below the
+   middle, so the web has room to grow above them as well as round them. The
+   great eye is drawn where the mark's box is (eyes.js), so it moves with it. */
+.home-stage.backdrop-eyes .home-hero {
+  justify-content: flex-end;
+  padding-bottom: 18vh;
+}
+
+/* Over the eyes the web runs on through the words instead of parting round
+   them, so the words carry their own shade: soft shadows in the halo ink,
+   stacked from tight to wide, each letter in a pool of dark (of white, on
+   Paper) that the threads and eyes pass under. Shadows of the letters rather
+   than a blurred box, which would be redone with the canvas beneath it. */
+.home-stage.backdrop-eyes .home-title {
+  text-shadow:
+    0 0 2px rgba(var(--halo-rgb), 0.9),
+    0 0 6px rgba(var(--halo-rgb), 0.85),
+    0 0 14px rgba(var(--halo-rgb), 0.8),
+    0 0 30px rgba(var(--halo-rgb), 0.7),
+    0 0 60px rgba(var(--halo-rgb), 0.55);
+}
+/* The subtitle's letters are too small for their own shadows to hide an eye
+   behind them, so the line also lies on a soft oval of the same ink. */
+.home-stage.backdrop-eyes .home-subtitle {
+  position: relative;
+  text-shadow:
+    0 0 2px rgba(var(--halo-rgb), 0.95),
+    0 0 5px rgba(var(--halo-rgb), 0.9),
+    0 0 12px rgba(var(--halo-rgb), 0.85),
+    0 0 26px rgba(var(--halo-rgb), 0.7);
+}
+.home-stage.backdrop-eyes .home-subtitle::before {
+  content: '';
+  position: absolute;
+  inset: -120% -10%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(var(--halo-rgb), 0.78), rgba(var(--halo-rgb), 0.5) 55%,
+                              rgba(var(--halo-rgb), 0));
+  pointer-events: none;
+}
+
+/* ---- the numbers ---- */
+
+/* The world's numbers, as the machine reports them. */
+.home-readout {
+  position: relative;
+  z-index: 3;
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+  margin: 16px 24px 24px 0;
+  pointer-events: none;
+  font-size: 11px;
+  color: var(--muted);
+}
+.home-readout-head {
+  margin: 0 0 6px;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-align: right;
+}
+.home-readout dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 16px;
+  margin: 0;
+}
+.home-readout dt { letter-spacing: 0.06em; }
+.home-readout dd {
+  margin: 0;
+  min-width: 6ch;
+  text-align: right;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.35);
+}
+
+/* ---- the arrival ---- */
+
+/* Until the page has started (home.js adds .play), the screen is off. The
+   words and the numbers are written whole in the markup, so they would
+   otherwise stand there, undecoded, for as long as the scripts take to
+   arrive, and then jump to their places for the backdrop this browser chose.
+   Only where scripts run: without them nothing would ever start. */
+@media (scripting: enabled) {
+  .home-stage:not(.play) .home-hero,
+  .home-stage:not(.play) .home-readout { visibility: hidden; }
+}
+
+/* Restarted by re-adding the class whenever the tab is opened, so it plays
+   every time rather than only on the first load. The tube comes on as the
+   eyes do (eyes.js fades them in over 1.8 s), and the words come up out of the
+   dark with them, so nothing is suddenly there. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-stage.play .home-tube { animation: home-appear 1800ms ease-out both; }
+  .home-stage.play .home-hero { animation: home-appear 700ms ease-out both; }
+  .home-stage.play .home-glyphs { animation: home-appear 2200ms ease-out both; }
+  .home-stage.play #homeCanvas { animation: home-world 3400ms cubic-bezier(0.2, 0.7, 0.2, 1) 500ms both; }
+  .home-stage.play .home-mark { animation: home-mark-in 1700ms cubic-bezier(0.16, 0.84, 0.24, 1) 600ms both; }
+  .home-stage.play .home-readout { animation: home-appear 1200ms ease-out 2900ms both; }
+  .home-caret.is-done::after { opacity: 1; animation: home-blink 0.9s step-end 3 forwards; }
+  .home-readout dd.is-new { animation: home-tick 800ms ease-out; }
+  /* A letter landing: a flash of phosphor that cools into the letter. */
+  .glyph.is-landed { animation: glyph-land 700ms ease-out; }
+}
+/* Nothing typed, nothing blinking: the words are simply there. */
+@media (prefers-reduced-motion: reduce) {
+  .home-caret { display: none; }
+}
+
+@keyframes home-appear { from { opacity: 0; } }
+@keyframes home-world { from { opacity: 0; transform: scale(1.05); } }
+@keyframes home-mark-in { from { opacity: 0; transform: scale(0.6) rotate(-30deg); } }
+@keyframes home-blink { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes home-tick { from { color: var(--text-strong); text-shadow: 0 0 14px var(--accent); } }
+@keyframes glyph-land { from { color: var(--accent); text-shadow: 0 0 20px rgba(var(--accent-rgb), 0.9); } }
+
+/* A phone: one column — the mark and the title. The numbers step aside. */
+@media (max-width: 640px) {
+  .home-stage { grid-template-columns: minmax(0, 1fr); }
+  .home-hero { padding: 56px 16px 24px; }
+  .home-seal { width: 104px; }
+  /* Over the eyes the mark's box is the great eye's: there it keeps the share
+     of the screen it has on a laptop, not the mark's smallest size. */
+  .home-stage.backdrop-eyes .home-seal { width: clamp(56px, 17vmin, 104px); }
+  .home-title { font-size: clamp(30px, 10vw, 44px); }
+  .home-subtitle { letter-spacing: 0.22em; margin-right: -0.22em; }
+  .home-readout { display: none; }
+}
+
+
+/* ---- the menu ---- */
+.home-menu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: clamp(16px, 3.4vh, 34px); width: min(780px, 92vw); pointer-events: auto; }
+.home-menu a { display: grid; gap: 2px; padding: 10px 14px; border: 1px solid rgba(var(--border-rgb), .9); border-radius: 6px; background: rgba(var(--stage-rgb), .72); color: var(--muted); text-decoration: none; text-align: left; font-size: 11.5px; }
+.home-menu b { color: var(--accent); font-weight: 500; font-size: 13.5px; letter-spacing: .04em; }
+.home-menu a:hover, .home-menu a:focus-visible { border-color: var(--accent); background: rgba(var(--panel-rgb), .92); color: var(--text); }
+.home-stage.backdrop-eyes .home-hero { padding-bottom: 6vh; }
+.home-title { font-size: clamp(30px, 6.8vw, 92px); }
+@media (max-width: 640px) { .home-menu { grid-template-columns: 1fr 1fr; } .home-menu span { display: none; } .home-menu a { text-align: center; } }

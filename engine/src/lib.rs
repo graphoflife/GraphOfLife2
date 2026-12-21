@@ -5,3 +5,6 @@ pub mod rng;
 pub mod world;
 pub mod structure;
 pub mod measure;
+pub mod layout;
+#[cfg(target_arch = "wasm32")]
+pub mod web;

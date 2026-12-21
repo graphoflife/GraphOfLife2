@@ -1,4 +1,4 @@
-engine/target/
+engine/target*/
 atlas/*.db*
 atlas/runs/
 __pycache__/

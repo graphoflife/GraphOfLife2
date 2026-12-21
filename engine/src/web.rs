@@ -1,0 +1,141 @@
+//! What the browser calls. The page writes an address into `inbox`, and reads
+//! numbers out of `outbox` and drawings out of the arrays below.
+
+use crate::{law::{self, Spec}, layout::Layout, measure::{self, Tally}, mind, structure, world::World};
+use std::ptr::addr_of_mut;
+
+struct Page {
+    world: World,
+    layout: Layout,
+    tally: Tally,
+    net: structure::Net,
+}
+
+static mut PAGE: Option<Page> = None;
+static mut INBOX: [u8; 256] = [0; 256];
+static mut TEXT: String = String::new();
+static mut SPOTS: Vec<f32> = Vec::new();
+static mut LINKS: Vec<u32> = Vec::new();
+
+fn page() -> &'static mut Page { unsafe { (*addr_of_mut!(PAGE)).as_mut().expect("no world is open") } }
+fn text() -> &'static mut String { unsafe { &mut *addr_of_mut!(TEXT) } }
+fn spots() -> &'static mut Vec<f32> { unsafe { &mut *addr_of_mut!(SPOTS) } }
+fn links() -> &'static mut Vec<u32> { unsafe { &mut *addr_of_mut!(LINKS) } }
+
+#[no_mangle]
+pub extern "C" fn inbox() -> *mut u8 { addr_of_mut!(INBOX) as *mut u8 }
+#[no_mangle]
+pub extern "C" fn text_at() -> *const u8 { text().as_ptr() }
+
+/// Opens the world whose address stands in the inbox. Writes the address in
+/// its plain form, or what is wrong with it, and returns the text's length;
+/// below zero for a mistake.
+#[no_mangle]
+pub extern "C" fn open(length: usize, flat: bool) -> i32 {
+    let given = unsafe { &(&*addr_of_mut!(INBOX))[..length.min(256)] };
+    match Spec::parse(std::str::from_utf8(given).unwrap_or("")) {
+        Ok(spec) => {
+            let world = World::new(spec);
+            let mut layout = Layout::new(flat);
+            layout.follow(&world);
+            unsafe { PAGE = Some(Page { world, layout, tally: Tally::default(), net: Default::default() }) };
+            *text() = spec.text();
+            text().len() as i32
+        }
+        Err(why) => {
+            *text() = why;
+            -(text().len() as i32)
+        }
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn step(times: u32) -> u32 {
+    let p = page();
+    for _ in 0..times {
+        if p.world.agents() < 2 { break; }
+        let e = p.world.step();
+        p.tally.add(&e, p.world.agents());
+        p.layout.follow(&p.world);
+    }
+    p.world.agents() as u32
+}
+
+#[no_mangle]
+pub extern "C" fn relax(times: u32) { let p = page(); for _ in 0..times { p.layout.relax(&p.world); } }
+#[no_mangle]
+pub extern "C" fn now() -> u32 { page().world.step as u32 }
+#[no_mangle]
+pub extern "C" fn still() -> u32 { page().tally.still as u32 }
+
+/// Fills the drawing: for every agent x, y, z, tokens, age, age of its mind,
+/// links, a name for its mind (0 to 1) and the slot it lives in; and for every
+/// link its two ends, numbered in the same order.
+#[no_mangle]
+pub extern "C" fn draw() -> u32 {
+    let p = page();
+    let w = &p.world;
+    let (s, l) = (spots(), links());
+    s.clear();
+    l.clear();
+    let mut name = vec![0u32; w.id.len()];
+    for (k, &i) in w.live.iter().enumerate() { name[i as usize] = k as u32; }
+    for &i in &w.live {
+        let u = i as usize;
+        let mind = (0..mind::ENTRIES).filter(|&k| w.usage.read[k]).fold(7, |h, k| crate::rng::mix2(h, w.minds[u].table[k] as u64));
+        s.extend_from_slice(&p.layout.at[u]);
+        s.extend([w.tokens[u] as f32, (w.step as u32 - w.born[u]) as f32, (w.step as u32 - w.since[u]) as f32,
+                  w.links[u].len() as f32, (mind >> 40) as f32 / (1u64 << 24) as f32, i as f32]);
+        for x in &w.links[u] { if i < x.to { l.extend([name[u], name[x.to as usize]]); } }
+    }
+    w.live.len() as u32
+}
+#[no_mangle]
+pub extern "C" fn spots_at() -> *const f32 { spots().as_ptr() }
+#[no_mangle]
+pub extern "C" fn links_at() -> *const u32 { links().as_ptr() }
+#[no_mangle]
+pub extern "C" fn links_count() -> u32 { links().len() as u32 / 2 }
+
+fn put(r: &structure::Reading) -> u32 {
+    *text() = format!("{{{}}}", r.iter().map(|(k, v)| format!("\"{k}\":{v}")).collect::<Vec<_>>().join(","));
+    text().len() as u32
+}
+
+/// Lives, wealth and minds since the last call, as JSON.
+#[no_mangle]
+pub extern "C" fn read_lives() -> u32 {
+    let p = page();
+    let mut r = measure::lives(&p.world, &p.tally);
+    r.push(("agents".into(), p.world.agents() as f64));
+    r.push(("links".into(), p.world.link_count as f64));
+    p.tally.restart();
+    put(&r)
+}
+
+/// Every reading of the network and of its random twin, as JSON.
+#[no_mangle]
+pub extern "C" fn read_all() -> u32 { let p = page(); put(&measure::all(&p.world, &p.tally, true)) }
+
+/// The state in one number, as sixteen hexadecimal digits.
+#[no_mangle]
+pub extern "C" fn fingerprint() -> u32 { *text() = format!("{:016x}", page().world.fingerprint()); 16 }
+
+/// For zooming out: holds the network (or its twin), then merges neighbours
+/// again and again. Returns how many agents are left; the links are in `links_at`.
+#[no_mangle]
+pub extern "C" fn level(k: u32, twin: bool) -> u32 {
+    let p = page();
+    let mut net = p.world.net();
+    if twin { net = net.twin(p.world.spec.seed); }
+    for i in 0..k { net = net.coarse(crate::rng::mix2(p.world.spec.seed, 100 + i as u64)); }
+    let l = links();
+    l.clear();
+    for (a, b) in net.edges() { l.extend([a, b]); }
+    p.net = net;
+    p.net.len() as u32
+}
+
+/// How many laws there are, and the text of one of them.
+#[no_mangle]
+pub extern "C" fn law_count() -> u32 { law::all_laws().len() as u32 }

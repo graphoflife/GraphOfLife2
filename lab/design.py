@@ -1,9 +1,10 @@
 """Chooses which worlds to play, and says why.
 
     python3.12 lab/design.py screen 400     branch A: laws spread evenly over all digits, two sizes each
+    python3.12 lab/design.py again          branch A: the laws that passed the screen, new seeds and the next size
 """
 import itertools, random, subprocess, sys
-import atlas
+import atlas, growth
 
 
 def laws():
@@ -34,8 +35,19 @@ def screen(db, n):
                       "first screen: does clumping grow with the world?", k + (0.5 if tokens > 4096 else 0))
 
 
+def again(db):
+    laws = [law for law, r in growth.by_law(db, "A").items() if (16384, 1) in r and growth.passes(r[4096, 1], r[16384, 1])]
+    for law in laws:
+        for seed in (2, 3, 4):
+            for tokens in (4096, 16384, 65536):
+                atlas.ask(db, f"{law}-g{8 if law[0] == '1' else 0}-m3-u4-t{tokens}-s{seed}", 1024, "A",
+                          "second look: does growth hold with new seeds and at the next size?", 1000 + tokens / 1000 + seed / 10)
+
+
 if __name__ == "__main__":
     db = atlas.connect()
     if sys.argv[1] == "screen":
         screen(db, int(sys.argv[2]))
+    if sys.argv[1] == "again":
+        again(db)
     print(db.execute("select count(*) from runs where state='waiting'").fetchone()[0], "worlds waiting")

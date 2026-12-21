@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" data-theme="phosphor">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph of Life 2</title>
+<meta name="description" content="Simple laws on a network of agents: which ones build ever more complex structure?">
+<script>try { const t = localStorage.getItem('gol.theme'); if (t === 'obsidian') delete document.documentElement.dataset.theme; else if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gol-mark" viewBox="0 0 32 32">
+    <g stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" opacity="0.5">
+      <path d="M16.00 16.00L22.05 24.33 M22.05 24.33L9.95 24.33 M9.95 24.33L6.20 12.82 M6.20 12.82L16.00 5.70 M16.00 5.70L25.80 12.82"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="16.00" cy="16.00" r="5.20"/>
+      <circle cx="16.00" cy="5.70" r="3.40"/>
+      <circle cx="25.80" cy="12.82" r="3.40"/>
+      <circle cx="22.05" cy="24.33" r="3.40"/>
+      <circle cx="9.95" cy="24.33" r="3.40"/>
+      <circle cx="6.20" cy="12.82" r="3.40"/>
+    </g>
+    <circle cx="16.00" cy="16.00" r="3.12" fill="#5ab6ef"/>
+    <path d="M17.77 16.36L18.87 16.58 M17.12 17.41L17.83 18.29 M15.95 17.80L15.93 18.93 M14.80 17.35L14.06 18.20 M14.21 16.27L13.10 16.44 M14.46 15.06L13.50 14.47 M15.43 14.29L15.07 13.22 M16.66 14.32L17.07 13.27 M17.59 15.14L18.58 14.60" stroke="#05070a" stroke-width="0.39" opacity="0.30" fill="none"/>
+    <circle cx="16.00" cy="16.00" r="1.61" fill="#05070a"/>
+    <circle cx="16.00" cy="6.21" r="2.04" fill="#5ab6ef"/>
+    <path d="M17.16 6.44L17.88 6.59 M16.74 7.13L17.19 7.71 M15.97 7.39L15.95 8.13 M15.22 7.09L14.73 7.65 M14.83 6.39L14.10 6.49 M14.99 5.59L14.36 5.21 M15.62 5.09L15.39 4.39 M16.43 5.11L16.70 4.43 M17.04 5.65L17.68 5.29" stroke="#05070a" stroke-width="0.26" opacity="0.30" fill="none"/>
+    <circle cx="16.00" cy="6.21" r="1.05" fill="#05070a"/>
+    <circle cx="25.29" cy="12.90" r="2.04" fill="#5ab6ef"/>
+    <path d="M26.45 13.14L27.17 13.28 M26.03 13.82L26.48 14.40 M25.26 14.08L25.24 14.82 M24.51 13.79L24.02 14.34 M24.12 13.08L23.39 13.19 M24.28 12.29L23.65 11.90 M24.91 11.78L24.68 11.08 M25.72 11.80L25.99 11.12 M26.33 12.34L26.97 11.99" stroke="#05070a" stroke-width="0.26" opacity="0.30" fill="none"/>
+    <circle cx="25.29" cy="12.90" r="1.05" fill="#05070a"/>
+    <circle cx="21.68" cy="23.98" r="2.04" fill="#5ab6ef"/>
+    <path d="M22.84 24.21L23.56 24.36 M22.42 24.90L22.88 25.48 M21.65 25.16L21.63 25.90 M20.90 24.86L20.41 25.42 M20.52 24.15L19.79 24.26 M20.68 23.36L20.05 22.98 M21.31 22.86L21.07 22.16 M22.11 22.88L22.38 22.19 M22.72 23.41L23.37 23.06" stroke="#05070a" stroke-width="0.26" opacity="0.30" fill="none"/>
+    <circle cx="21.68" cy="23.98" r="1.05" fill="#05070a"/>
+    <circle cx="10.32" cy="23.98" r="2.04" fill="#5ab6ef"/>
+    <path d="M11.47 24.21L12.20 24.36 M11.05 24.90L11.51 25.48 M10.29 25.16L10.27 25.90 M9.54 24.86L9.05 25.42 M9.15 24.15L8.42 24.26 M9.31 23.36L8.68 22.98 M9.94 22.86L9.71 22.16 M10.75 22.88L11.02 22.19 M11.35 23.41L12.00 23.06" stroke="#05070a" stroke-width="0.26" opacity="0.30" fill="none"/>
+    <circle cx="10.32" cy="23.98" r="1.05" fill="#05070a"/>
+    <circle cx="6.71" cy="12.80" r="2.04" fill="#5ab6ef"/>
+    <path d="M7.87 13.03L8.59 13.18 M7.45 13.72L7.90 14.30 M6.68 13.98L6.66 14.72 M5.93 13.68L5.44 14.24 M5.54 12.97L4.81 13.08 M5.70 12.18L5.07 11.80 M6.33 11.68L6.10 10.98 M7.14 11.70L7.41 11.01 M7.75 12.24L8.39 11.88" stroke="#05070a" stroke-width="0.26" opacity="0.30" fill="none"/>
+    <circle cx="6.71" cy="12.80" r="1.05" fill="#05070a"/>
+  </symbol></svg>
+<header class="bar" id="bar">
+  <a class="brand" href="#/"><svg aria-hidden="true"><use href="#gol-mark"/></svg><span>Graph of Life 2</span></a>
+  <button type="button" class="menu-button" id="menuButton" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav"><a href="#/world" data-page="world">World</a><a href="#/structure" data-page="structure">Structure</a><a href="#/atlas" data-page="atlas">Atlas</a><a href="#/tree" data-page="tree">Tree</a><a href="#/notebook" data-page="notebook">Notebook</a><a href="#/lab" data-page="lab">Lab</a></nav>
+  <div class="home-controls" id="homeControls" hidden>
+    <div class="seg home-backdrop" id="homeBackdrop" role="group" aria-label="Backdrop">
+      <button type="button" data-backdrop="world">World</button><button type="button" data-backdrop="eyes">Eyes</button>
+    </div>
+    <button type="button" class="home-full" id="homeFull" title="Full screen, without the words" aria-label="Show the backdrop full screen, without the words"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4"/></svg></button>
+  </div>
+  <div class="themes" id="themeSwitch" role="group" aria-label="Colour theme">
+    <button type="button" data-theme="obsidian" title="Obsidian" aria-label="Obsidian theme"></button><button type="button" data-theme="phosphor" title="Phosphor" aria-label="Phosphor theme"></button><button type="button" data-theme="midnight" title="Midnight" aria-label="Midnight theme"></button><button type="button" data-theme="paper" title="Paper" aria-label="Paper theme"></button>
+  </div>
+  <span class="byline"><span>By Stefan Beeler,</span> <a href="mailto:beelerst@pm.me">beelerst@pm.me</a></span>
+</header>
+
+<main id="view-home" class="view" hidden>
+  <div class="home-stage backdrop-eyes">
+    <canvas id="homeCanvas"></canvas>
+    <canvas id="homeEyes" class="home-eyes" aria-hidden="true"></canvas>
+    <canvas id="homeGlyphs" class="home-glyphs" aria-hidden="true"></canvas>
+    <div class="home-veil"></div>
+    <canvas id="homeTube" class="home-tube" aria-hidden="true"></canvas>
+    <div class="home-hero">
+      <div class="home-seal" id="homeSeal" aria-hidden="true"><svg class="home-mark"><use href="#gol-mark"/></svg></div>
+      <h1 class="home-title" id="homeTitle">Graph of Life 2</h1>
+      <p class="home-subtitle" id="homeSubtitle">Simple laws, growing structure</p>
+      <nav class="home-menu" aria-label="Pages"><a href="#/world"><b>World</b><span>Type a number, watch it live</span></a><a href="#/structure"><b>Structure</b><span>Zoom out, level by level</span></a><a href="#/atlas"><b>Atlas</b><span>Every world played so far</span></a><a href="#/tree"><b>Tree</b><span>What is asked, and what came out</span></a><a href="#/notebook"><b>Notebook</b><span>Findings in simple English</span></a><a href="#/lab"><b>Lab</b><span>What the laptop plays now</span></a></nav>
+    </div>
+    <div class="home-readout" id="homeReadout"><p class="home-readout-head">A living world</p>
+      <dl><dt>Agents</dt><dd data-count="agents">&mdash;</dd><dt>Links</dt><dd data-count="links">&mdash;</dd><dt>Tokens</dt><dd data-count="tokens">&mdash;</dd></dl></div>
+  </div>
+</main>
+<main id="page" class="view" hidden></main>
+<noscript><p class="note">This site runs its worlds in your browser, so it needs JavaScript.</p></noscript>
+
+<script src="js/eyes/ink.js"></script>
+<script src="js/eyes/glyphwall.js"></script>
+<script src="js/eyes/entrance.js"></script>
+<script src="js/eyes/tube.js"></script>
+<script src="js/eyes/eyes.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
