@@ -1,0 +1,1024 @@
+//! A world: agents with tokens and minds, joined by links, under one law.
+//!
+//! One step is: look, contest, pay, pass on, breed, move links, cut links,
+//! bury the dead, make room, and (under one option) drop all but the largest
+//! piece. Each part visits every agent and link a constant number of times.
+//!
+//! Every change to the network is made in the order of a hash of who is
+//! concerned, never in the order of memory. So what happens in one place does
+//! not depend on what happens far away, and `tests/` checks that.
+
+use crate::games::{self, Game};
+use crate::law::{self, Law, Spec};
+use crate::mind::{self, Mind, Use};
+use crate::rng::{below, mix, mix2, race};
+
+pub const NONE: u32 = u32::MAX;
+
+#[derive(Clone, Copy, Debug)]
+pub struct Link {
+    pub to: u32,
+    /// Where the same link stands in the other agent's list.
+    pub rev: u32,
+    /// Tokens put on this link's far end (or on the link) in this step.
+    pub stake: u32,
+    /// What I did to this neighbour last.
+    pub did: u8,
+    next: u8,
+    /// Whether tokens passed from my side in this step.
+    used: bool,
+    idle: bool,
+}
+
+/// What happened in one step.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Events {
+    pub births: u32,
+    pub deaths: u32,
+    pub conquests: u32,
+    /// Tokens that changed place.
+    pub moved: u32,
+    pub made: u32,
+    pub cut: u32,
+    /// Tokens of agents that were dropped with a smaller piece.
+    pub culled: u32,
+}
+
+impl Events {
+    pub fn any(&self) -> bool {
+        self.births | self.deaths | self.conquests | self.moved | self.made | self.cut != 0
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Best {
+    amount: u32,
+    who: u32,
+    tie: u64,
+}
+
+const NOBODY: Best = Best { amount: 0, who: NONE, tie: 0 };
+
+impl Best {
+    #[inline(always)]
+    fn offer(&mut self, amount: u32, who: u32, tie: u64) {
+        if amount > self.amount || (amount == self.amount && amount > 0 && tie > self.tie) {
+            *self = Best { amount, who, tie };
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Stake {
+    from: u32,
+    on: u32,
+    amount: u32,
+}
+
+/// Room kept between steps, so that a step allocates nothing.
+#[derive(Clone, Default)]
+struct Scratch {
+    gain: Vec<u32>,
+    start: Vec<u32>,
+    top: Vec<Best>,
+    lead: Vec<Best>,
+    joined: Vec<u32>,
+    ticket: Vec<f64>,
+    worst: Vec<Best>,
+    conquered: Vec<bool>,
+    stamp: Vec<u32>,
+    place: Vec<u32>,
+    stakes: Vec<Stake>,
+    ones: Vec<(u32, u32, u64)>,
+    count: Vec<u32>,
+    targets: Vec<(u64, u32)>,
+    order: Vec<(u64, u32)>,
+    pairs: Vec<(u64, u32, u32)>,
+}
+
+#[derive(Clone)]
+pub struct World {
+    pub spec: Spec,
+    pub law: Law,
+    pub usage: Use,
+    game: Game,
+    pub step: u64,
+    pub id: Vec<u64>,
+    pub tokens: Vec<u32>,
+    pub ground: Vec<u32>,
+    pub minds: Vec<Mind>,
+    pub signal: Vec<u8>,
+    /// The step at which this place got its agent, and its mind.
+    pub born: Vec<u32>,
+    pub since: Vec<u32>,
+    pub parent: Vec<u64>,
+    pub links: Vec<Vec<Link>>,
+    pub live: Vec<u32>,
+    free: Vec<u32>,
+    pub link_count: u32,
+    pub events: Events,
+    luck: u64,
+    s: Scratch,
+}
+
+/// How many tokens an agent has for its places: too few for one on each,
+/// enough for one, enough for two.
+#[inline(always)]
+fn means(tokens: u32, degree: usize) -> usize {
+    let places = degree as u32 + 1;
+    (tokens >= places) as usize + (tokens >= 2 * places) as usize
+}
+
+#[inline(always)]
+fn compare(mine: u32, theirs: u32) -> usize {
+    (theirs >= mine) as usize + (theirs > mine) as usize
+}
+
+impl World {
+    /// Founders stand on a ring with four tokens each and minds drawn at
+    /// random: one token for each place around them, and one to spare.
+    pub fn new(spec: Spec) -> World {
+        Self::on_ring(spec, (spec.tokens / 4).max(3))
+    }
+
+    pub fn on_ring(spec: Spec, founders: u32) -> World {
+        let game = games::all()[spec.game as usize];
+        let usage = mind::usage(&spec.law, spec.mind, game.moves);
+        let mut w = World {
+            spec, law: spec.law, usage, game, step: 0,
+            id: vec![], tokens: vec![], ground: vec![], minds: vec![], signal: vec![], born: vec![],
+            since: vec![], parent: vec![], links: vec![], live: vec![], free: vec![], link_count: 0,
+            events: Events::default(), luck: mix(spec.seed), s: Scratch::default(),
+        };
+        for i in 0..founders {
+            let id = mix2(spec.seed, i as u64);
+            let share = spec.tokens / founders + (i < spec.tokens % founders) as u32;
+            let mind = Mind::founder(spec.mind, mix2(id, 1), &w.usage);
+            w.settle(id, share, mind, 0);
+        }
+        for i in 0..founders {
+            w.join(i, (i + 1) % founders);
+        }
+        w.events = Events::default();
+        w
+    }
+
+    pub fn agents(&self) -> usize { self.live.len() }
+
+    #[inline(always)]
+    pub fn degree(&self, i: u32) -> usize { self.links[i as usize].len() }
+
+    fn settle(&mut self, id: u64, tokens: u32, mind: Mind, parent: u64) -> u32 {
+        let step = self.step as u32;
+        let slot = match self.free.pop() {
+            Some(s) => {
+                let i = s as usize;
+                self.id[i] = id;
+                self.tokens[i] = tokens;
+                self.ground[i] = 0;
+                self.minds[i] = mind;
+                self.signal[i] = 0;
+                self.born[i] = step;
+                self.since[i] = step;
+                self.parent[i] = parent;
+                s
+            }
+            None => {
+                self.id.push(id);
+                self.tokens.push(tokens);
+                self.ground.push(0);
+                self.minds.push(mind);
+                self.signal.push(0);
+                self.born.push(step);
+                self.since.push(step);
+                self.parent.push(parent);
+                self.links.push(Vec::new());
+                (self.id.len() - 1) as u32
+            }
+        };
+        self.live.push(slot);
+        slot
+    }
+
+    fn find(&self, a: u32, b: u32) -> Option<usize> {
+        let (la, lb) = (&self.links[a as usize], &self.links[b as usize]);
+        if la.len() <= lb.len() {
+            la.iter().position(|l| l.to == b)
+        } else {
+            lb.iter().find(|l| l.to == a).map(|l| l.rev as usize)
+        }
+    }
+
+    fn join(&mut self, a: u32, b: u32) {
+        let (ra, rb) = (self.links[a as usize].len() as u32, self.links[b as usize].len() as u32);
+        let new = Link { to: b, rev: rb, stake: 0, did: 0, next: 0, used: true, idle: false };
+        self.links[a as usize].push(new);
+        self.links[b as usize].push(Link { to: a, rev: ra, ..new });
+        self.link_count += 1;
+        self.events.made += 1;
+    }
+
+    fn drop_end(&mut self, a: u32, k: usize) {
+        self.links[a as usize].swap_remove(k);
+        if let Some(moved) = self.links[a as usize].get(k).copied() {
+            self.links[moved.to as usize][moved.rev as usize].rev = k as u32;
+        }
+    }
+
+    fn part(&mut self, a: u32, k: usize) {
+        let l = self.links[a as usize][k];
+        self.drop_end(a, k);
+        self.drop_end(l.to, l.rev as usize);
+        self.link_count -= 1;
+        self.events.cut += 1;
+    }
+
+    /// Whether an agent can hold one more link.
+    #[inline(always)]
+    fn room(&self, i: u32) -> bool {
+        self.law.cost == law::FREE || self.degree(i) < self.tokens[i as usize] as usize
+    }
+
+    pub fn step(&mut self) -> Events {
+        self.step += 1;
+        self.luck = mix2(self.spec.seed, self.step);
+        self.events = Events::default();
+        let slots = self.id.len();
+        let mut s = std::mem::take(&mut self.s);
+        s.gain.clear();
+        s.gain.resize(slots, 0);
+        s.worst.clear();
+        s.worst.resize(slots, NOBODY);
+        s.conquered.clear();
+        s.conquered.resize(slots, false);
+        s.start.clone_from(&self.tokens);
+
+        self.look();
+        match self.law.contest {
+            law::NOTHING => {}
+            law::LINK_MOVES => self.play_moves(&mut s),
+            law::LINK_STAKES => {
+                self.place_stakes(&mut s);
+                self.settle_links(&mut s);
+            }
+            _ => {
+                self.place_stakes(&mut s);
+                self.settle_places(&mut s);
+            }
+        }
+        for &i in &self.live {
+            let i = i as usize;
+            self.tokens[i] += s.gain[i];
+            if self.ground[i] > 0 {
+                self.ground[i] -= 1;
+                self.tokens[i] += 1;
+            }
+        }
+        if self.law.gives() { self.pass_on(&mut s); }
+        self.breed(&mut s);
+        if self.law.steps() { self.step_on(&mut s); }
+        if self.law.cuts() { self.cut_unused(&mut s); }
+        self.bury(&mut s);
+        if self.law.cost != law::FREE { self.make_room(&mut s); }
+        if self.law.death == law::LARGEST_PIECE { self.keep_largest(&mut s); }
+        self.s = s;
+        self.events
+    }
+
+    /// Everyone sees its neighbours as they were, and settles what to do to each.
+    fn look(&mut self) {
+        let listens = self.law.signals();
+        if listens {
+            for &i in &self.live {
+                let i = i as usize;
+                self.signal[i] = self.minds[i].table[mind::SIGNAL + means(self.tokens[i], self.links[i].len())];
+            }
+        }
+        let kind = self.spec.mind;
+        let contest = self.law.contest != law::NOTHING;
+        for &i in &self.live {
+            let i = i as usize;
+            let mine = self.tokens[i];
+            for k in 0..self.links[i].len() {
+                let l = self.links[i][k];
+                let j = l.to as usize;
+                let next = if contest {
+                    let did = if kind >= mind::REMEMBER { self.links[j][l.rev as usize].did as usize } else { 0 };
+                    let signal = if listens { self.signal[j] as usize } else { 0 };
+                    self.minds[i].table[mind::towards(kind, compare(mine, self.tokens[j]), did, signal)]
+                } else { 0 };
+                let l = &mut self.links[i][k];
+                l.next = next;
+                l.used = false;
+                l.stake = 0;
+            }
+        }
+        for &i in &self.live {
+            for l in &mut self.links[i as usize] { l.did = l.next; }
+        }
+    }
+
+    /// Each link is a round of the game; the loser owes one token.
+    fn play_moves(&mut self, s: &mut Scratch) {
+        s.ones.clear();
+        for &i in &self.live {
+            for k in 0..self.links[i as usize].len() {
+                let l = self.links[i as usize][k];
+                if self.id[i as usize] > self.id[l.to as usize] { continue; }
+                let theirs = self.links[l.to as usize][l.rev as usize].did;
+                match self.game.beats[l.did as usize][theirs as usize] {
+                    0 => {}
+                    v => {
+                        let (winner, loser) = if v > 0 { (i, l.to) } else { (l.to, i) };
+                        self.links[i as usize][k].used = true;
+                        s.ones.push((loser, winner, 0));
+                    }
+                }
+            }
+        }
+        self.pay_ones(s, self.law.lost);
+    }
+
+    /// Pays one token for each loss. Who owes more than it has pays what it
+    /// has, to the creditors that chance picks.
+    fn pay_ones(&mut self, s: &mut Scratch, to: u8) {
+        s.count.clear();
+        s.count.resize(self.id.len(), 0);
+        for &(loser, _, _) in &s.ones { s.count[loser as usize] += 1; }
+        let short = |w: &World, s: &Scratch, i: u32| s.count[i as usize] > w.tokens[i as usize];
+        let mut late: Vec<(u32, u64, u32)> = vec![];
+        let ones = std::mem::take(&mut s.ones);
+        for &(loser, winner, _) in &ones {
+            let tie = mix2(self.luck ^ self.id[loser as usize], self.id[winner as usize]);
+            s.worst[loser as usize].offer(1, winner, tie);
+            if short(self, s, loser) { late.push((loser, tie, winner)); }
+        }
+        for &(loser, winner, _) in &ones {
+            if !short(self, s, loser) { self.pay(s, loser, winner, 1, to); }
+        }
+        late.sort_unstable();
+        let mut last = (NONE, 0);
+        for (loser, _, winner) in late {
+            if last.0 != loser { last = (loser, self.tokens[loser as usize]); }
+            if last.1 > 0 {
+                last.1 -= 1;
+                self.pay(s, loser, winner, 1, to);
+            }
+        }
+        s.ones = ones;
+    }
+
+    fn pay(&mut self, s: &mut Scratch, loser: u32, winner: u32, amount: u32, to: u8) {
+        if amount == 0 { return; }
+        self.tokens[loser as usize] -= amount;
+        self.events.moved += amount;
+        match to {
+            law::GROUND => self.ground[loser as usize] += amount,
+            law::AROUND => self.spread(s, loser, amount),
+            _ => s.gain[winner as usize] += amount,
+        }
+    }
+
+    /// Hands tokens out evenly to the neighbours of a place.
+    fn spread(&mut self, s: &mut Scratch, place: u32, amount: u32) {
+        let links = &self.links[place as usize];
+        let n = links.len() as u32;
+        if n == 0 {
+            s.gain[place as usize] += amount;
+            return;
+        }
+        let each = amount / n;
+        if each > 0 {
+            for l in links { s.gain[l.to as usize] += each; }
+        }
+        let first = below(mix2(self.luck ^ 0x51, self.id[place as usize] ^ amount as u64), n);
+        for k in 0..amount % n {
+            s.gain[links[((first + k) % n) as usize].to as usize] += 1;
+        }
+    }
+
+    /// Everyone puts down all its free tokens at once: evenly on what it
+    /// marked 2, else on what it marked 1, else on its own place.
+    fn place_stakes(&mut self, s: &mut Scratch) {
+        s.stakes.clear();
+        for a in 0..self.live.len() {
+            let i = self.live[a];
+            let u = i as usize;
+            let degree = self.links[u].len();
+            let budget = match self.law.cost {
+                law::LOCKED => self.tokens[u].saturating_sub(degree as u32),
+                _ => self.tokens[u],
+            };
+            if budget == 0 { continue; }
+            let home = self.minds[u].table[mind::HOME + means(self.tokens[u], degree)];
+            let (mut twos, mut ones) = (0, 0);
+            for l in &self.links[u] {
+                twos += (l.did == 2) as u32;
+                ones += (l.did == 1) as u32;
+            }
+            let mark = if twos > 0 || home == 2 { 2 } else { 1 };
+            let at_home = home == mark || (mark == 1 && ones == 0);
+            let targets = if mark == 2 { twos } else { ones } + at_home as u32;
+            let each = budget / targets;
+            let mut spare = budget % targets;
+            // Spare tokens go to targets in the order of chance.
+            let mut bar = u64::MAX;
+            if spare > 0 {
+                let own = self.luck ^ self.id[u];
+                s.targets.clear();
+                if at_home { s.targets.push((mix2(own, 3), NONE)); }
+                for l in &self.links[u] {
+                    if l.did == mark { s.targets.push((mix2(own, self.id[l.to as usize]), l.to)); }
+                }
+                bar = s.targets.select_nth_unstable(spare as usize - 1).1 .0;
+                spare = 1;
+            }
+            let own = self.luck ^ self.id[u];
+            if at_home {
+                let amount = each + (spare > 0 && mix2(own, 3) <= bar) as u32;
+                if amount > 0 { s.stakes.push(Stake { from: i, on: i, amount }); }
+            }
+            for k in 0..degree {
+                let l = self.links[u][k];
+                if l.did != mark { continue; }
+                let amount = each + (spare > 0 && mix2(own, self.id[l.to as usize]) <= bar) as u32;
+                if amount > 0 {
+                    s.stakes.push(Stake { from: i, on: l.to, amount });
+                    self.links[u][k].stake = amount;
+                    self.links[u][k].used = true;
+                }
+            }
+            self.tokens[u] -= budget;
+        }
+    }
+
+    /// Stakes meet on links.
+    fn settle_links(&mut self, s: &mut Scratch) {
+        for k in &s.stakes { s.gain[k.from as usize] += k.amount; }
+        for &i in &self.live { self.tokens[i as usize] += std::mem::take(&mut s.gain[i as usize]); }
+        s.ones.clear();
+        for a in 0..self.live.len() {
+            let i = self.live[a];
+            for k in 0..self.links[i as usize].len() {
+                let l = self.links[i as usize][k];
+                if self.id[i as usize] > self.id[l.to as usize] { continue; }
+                let theirs = self.links[l.to as usize][l.rev as usize].stake;
+                if l.stake == theirs && (theirs == 0 || self.law.decide != law::LOTTERY) { continue; }
+                let mine_wins = if self.law.decide == law::LOTTERY && l.stake > 0 && theirs > 0 {
+                    let h = mix2(self.luck ^ self.id[i as usize], self.id[l.to as usize]);
+                    race(mix(h), l.stake) < race(mix(h ^ 1), theirs)
+                } else {
+                    l.stake > theirs
+                };
+                let (winner, loser, lost) = if mine_wins { (i, l.to, theirs) } else { (l.to, i, l.stake) };
+                if self.law.lost == law::BACK {
+                    s.ones.push((loser, winner, 0));
+                } else if lost > 0 {
+                    let tie = mix2(self.luck ^ self.id[loser as usize], self.id[winner as usize]);
+                    s.worst[loser as usize].offer(lost, winner, tie);
+                    self.pay(s, loser, winner, lost, self.law.lost);
+                }
+            }
+        }
+        if self.law.lost == law::BACK { self.pay_ones(s, law::WINNER); }
+    }
+
+    /// Stakes meet on places. The winner's mind moves in.
+    fn settle_places(&mut self, s: &mut Scratch) {
+        let slots = self.id.len();
+        s.top.clear();
+        s.top.resize(slots, NOBODY);
+        let lottery = self.law.decide == law::LOTTERY;
+        let coalition = self.law.decide == law::COALITION;
+        if lottery {
+            s.ticket.clear();
+            s.ticket.resize(slots, f64::INFINITY);
+        }
+        if coalition {
+            s.lead.clear();
+            s.lead.resize(slots, NOBODY);
+            s.joined.clear();
+            s.joined.resize(slots, 0);
+        }
+        for k in &s.stakes {
+            let on = k.on as usize;
+            let tie = mix2(self.luck ^ self.id[on], self.id[k.from as usize]);
+            if lottery {
+                let ticket = race(tie, k.amount);
+                if ticket < s.ticket[on] {
+                    s.ticket[on] = ticket;
+                    s.top[on] = Best { amount: k.amount, who: k.from, tie };
+                }
+            } else {
+                s.top[on].offer(k.amount, k.from, tie);
+                if coalition && k.on != k.from {
+                    let c = compare(s.start[k.from as usize], s.start[on]);
+                    if self.minds[k.from as usize].table[mind::JOIN + c] == 1 {
+                        s.joined[on] += k.amount;
+                        s.lead[on].offer(k.amount, k.from, tie);
+                    }
+                }
+            }
+        }
+        if coalition {
+            for &i in &self.live {
+                let i = i as usize;
+                if s.joined[i] > s.top[i].amount { s.top[i] = s.lead[i]; }
+            }
+        }
+        let stakes = std::mem::take(&mut s.stakes);
+        for k in &stakes {
+            let on = k.on as usize;
+            let winner = s.top[on].who;
+            if winner == k.from || self.law.lost == law::WINNER {
+                s.gain[on] += k.amount;
+                if k.on != k.from { self.events.moved += k.amount; }
+            } else {
+                match self.law.lost {
+                    law::BACK => s.gain[k.from as usize] += k.amount,
+                    law::GROUND => {
+                        self.ground[on] += k.amount;
+                        self.events.moved += k.amount;
+                    }
+                    _ => {
+                        self.spread(s, k.on, k.amount);
+                        self.events.moved += k.amount;
+                    }
+                }
+            }
+            if winner != k.from && k.on != k.from {
+                let tie = mix2(self.luck ^ self.id[k.from as usize], self.id[on]);
+                s.worst[k.from as usize].offer(k.amount, k.on, tie);
+            }
+        }
+        s.stakes = stakes;
+        let mut moving: Vec<(u32, Mind)> = vec![];
+        for &j in &self.live {
+            let w = s.top[j as usize].who;
+            if w != NONE && w != j {
+                let luck = mix2(self.luck ^ 0xC0, self.id[j as usize]);
+                moving.push((j, self.minds[w as usize].copy(self.spec.mu, luck, &self.usage)));
+            }
+        }
+        for (j, mind) in moving {
+            self.minds[j as usize] = mind;
+            self.since[j as usize] = self.step as u32;
+            s.conquered[j as usize] = true;
+            self.events.conquests += 1;
+        }
+    }
+
+    /// Everyone passes one token to its poorest neighbour, if that makes the two more equal.
+    fn pass_on(&mut self, s: &mut Scratch) {
+        for &i in &self.live { s.gain[i as usize] = 0; }
+        s.count.clear();
+        s.count.resize(self.id.len(), 0);
+        for a in 0..self.live.len() {
+            let i = self.live[a] as usize;
+            let mine = self.tokens[i];
+            if mine < 2 { continue; }
+            let mut best = (mine - 1, 0u64, NONE);
+            for (k, l) in self.links[i].iter().enumerate() {
+                let theirs = self.tokens[l.to as usize];
+                if theirs > best.0 || theirs + 2 > mine { continue; }
+                let tie = mix2(self.luck ^ self.id[i], self.id[l.to as usize] ^ 0x9);
+                if theirs < best.0 || tie > best.1 { best = (theirs, tie, k as u32); }
+            }
+            if best.2 != NONE {
+                let l = &mut self.links[i][best.2 as usize];
+                l.used = true;
+                s.gain[l.to as usize] += 1;
+                s.count[i] = 1;
+                self.events.moved += 1;
+            }
+        }
+        for &i in &self.live {
+            let i = i as usize;
+            self.tokens[i] = self.tokens[i] + s.gain[i] - s.count[i];
+        }
+    }
+
+    fn breed(&mut self, s: &mut Scratch) {
+        s.order.clear();
+        for &i in &self.live {
+            let u = i as usize;
+            let t = self.tokens[u];
+            if t < 2 { continue; }
+            let degree = self.links[u].len();
+            let given = match self.law.birth {
+                0 if means(t, degree) == 2 => t / 2,
+                1 => match self.minds[u].table[mind::BREED + means(t, degree)] {
+                    0 => 0,
+                    1 => 1,
+                    _ => t / 2,
+                },
+                2 if t > s.start[u] => (t - s.start[u]).div_ceil(2).min(t - 1),
+                _ => 0,
+            };
+            // The parent must have room for its child as well.
+            if given == 0 || (self.law.cost != law::FREE && degree as u32 + 1 > t - given) { continue; }
+            s.count.resize(self.id.len().max(s.count.len()), 0);
+            s.count[u] = given;
+            s.order.push((mix2(self.luck ^ 0xB1, self.id[u]), i));
+        }
+        s.order.sort_unstable();
+        for at in 0..s.order.len() {
+            let i = s.order[at].1;
+            let u = i as usize;
+            let given = s.count[u];
+            let id = mix2(self.id[u], self.luck ^ 0xB2);
+            let mind = self.minds[u].copy(self.spec.mu, mix2(id, 7), &self.usage);
+            self.tokens[u] -= given;
+            let before = self.links[u].len();
+            let child = self.settle(id, given, mind, self.id[u]);
+            self.join(i, child);
+            self.events.births += 1;
+            let spare = (given as usize - 1).min(before);
+            if spare == 0 || self.law.child == 0 { continue; }
+            match self.law.child {
+                1 => {
+                    // Each other link is handed over or not, each as likely.
+                    let mut k = 0;
+                    let mut handed = 0;
+                    let mut tries = before;
+                    while tries > 0 && handed < spare {
+                        tries -= 1;
+                        let l = self.links[u][k];
+                        if l.to != child && mix2(id, self.id[l.to as usize]) & 1 == 1 {
+                            self.part(i, k);
+                            self.join(child, l.to);
+                            self.events.cut -= 1;
+                            self.events.made -= 1;
+                            handed += 1;
+                        } else {
+                            k += 1;
+                        }
+                    }
+                }
+                n => {
+                    let wanted = if n == 2 { 1 } else { spare };
+                    let first = below(mix(id), before as u32) as usize;
+                    let mut got = 0;
+                    for k in 0..before {
+                        if got == wanted { break; }
+                        let x = self.links[u][(first + k) % before].to;
+                        if self.room(x) {
+                            self.join(child, x);
+                            got += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// A loser lets go of the neighbour it lost most to, and takes one of that
+    /// neighbour's neighbours instead. With nothing to lose, everyone moves one
+    /// link a step.
+    fn step_on(&mut self, s: &mut Scratch) {
+        s.pairs.clear();
+        for &i in &self.live {
+            let u = i as usize;
+            if u >= s.worst.len() { continue; }
+            let key = mix2(self.luck ^ 0x57, self.id[u]);
+            if self.law.contest == law::NOTHING {
+                let d = self.links[u].len() as u32;
+                if d > 0 { s.pairs.push((key, i, self.links[u][below(mix(key), d) as usize].to)); }
+            } else if s.worst[u].who != NONE && !s.conquered[u] {
+                s.pairs.push((key, i, s.worst[u].who));
+            }
+        }
+        s.pairs.sort_unstable();
+        for at in 0..s.pairs.len() {
+            let (key, i, j) = s.pairs[at];
+            let Some(k) = self.find(i, j) else { continue };
+            let there = &self.links[j as usize];
+            let x = there[below(mix(key ^ 1), there.len() as u32) as usize].to;
+            if x == i || !self.room(x) || self.find(i, x).is_some() { continue; }
+            self.part(i, k);
+            self.join(i, x);
+        }
+    }
+
+    fn cut_unused(&mut self, s: &mut Scratch) {
+        s.pairs.clear();
+        for a in 0..self.live.len() {
+            let i = self.live[a] as usize;
+            for k in 0..self.links[i].len() {
+                let l = self.links[i][k];
+                self.links[i][k].idle = !l.used && !self.links[l.to as usize][l.rev as usize].used;
+            }
+        }
+        let key = |w: &World, a: u32, b: u32| mix2(w.luck ^ 0xCC, w.id[a as usize].wrapping_add(w.id[b as usize]));
+        if self.law.death == law::LARGEST_PIECE {
+            for &i in &self.live {
+                for l in &self.links[i as usize] {
+                    if l.idle && self.id[i as usize] < self.id[l.to as usize] {
+                        s.pairs.push((key(self, i, l.to), i, l.to));
+                    }
+                }
+            }
+        } else {
+            // A link may go only if its ends stay joined through a common
+            // neighbour. Of a triangle that is idle all round only the side
+            // with the highest key goes, so the network never falls apart.
+            s.stamp.clear();
+            s.stamp.resize(self.id.len(), NONE);
+            s.place.resize(self.id.len(), 0);
+            for &i in &self.live {
+                let mine = &self.links[i as usize];
+                let owns = |l: &Link| {
+                    let d = self.links[l.to as usize].len();
+                    l.idle && (mine.len(), self.id[i as usize]) > (d, self.id[l.to as usize])
+                };
+                if !mine.iter().any(owns) { continue; }
+                for (k, l) in mine.iter().enumerate() {
+                    s.stamp[l.to as usize] = i;
+                    s.place[l.to as usize] = k as u32;
+                }
+                for l in mine.iter().filter(|l| owns(l)) {
+                    let own = key(self, i, l.to);
+                    let safe = self.links[l.to as usize].iter().any(|c| {
+                        s.stamp[c.to as usize] == i
+                            && (!c.idle || key(self, l.to, c.to) < own)
+                            && (!mine[s.place[c.to as usize] as usize].idle || key(self, i, c.to) < own)
+                    });
+                    if safe { s.pairs.push((own, i, l.to)); }
+                }
+            }
+        }
+        s.pairs.sort_unstable();
+        for at in 0..s.pairs.len() {
+            let (_, i, j) = s.pairs[at];
+            if let Some(k) = self.find(i, j) { self.part(i, k); }
+        }
+    }
+
+    fn remove(&mut self, i: u32) {
+        while let Some(k) = self.links[i as usize].len().checked_sub(1) { self.part(i, k); }
+        self.free.push(i);
+        self.events.deaths += 1;
+    }
+
+    fn bury(&mut self, s: &mut Scratch) {
+        s.order.clear();
+        for &i in &self.live {
+            if self.tokens[i as usize] == 0 && self.ground[i as usize] == 0 {
+                s.order.push((mix2(self.luck ^ 0xDE, self.id[i as usize]), i));
+            }
+        }
+        if s.order.is_empty() { return; }
+        s.order.sort_unstable();
+        s.conquered.clear();
+        s.conquered.resize(self.id.len(), false);
+        for at in 0..s.order.len() {
+            let i = s.order[at].1;
+            s.conquered[i as usize] = true;
+            let around: Vec<u32> = self.links[i as usize].iter().map(|l| l.to).collect();
+            self.remove(i);
+            match self.law.death {
+                law::JOIN_HANDS => {
+                    for pair in around.windows(2) {
+                        if self.find(pair[0], pair[1]).is_none() { self.join(pair[0], pair[1]); }
+                    }
+                }
+                law::ONE_HEIR => {
+                    let heir = around.iter().copied().max_by_key(|&x| {
+                        (self.tokens[x as usize], mix2(self.luck ^ self.id[i as usize], self.id[x as usize]))
+                    });
+                    for &x in &around {
+                        let h = heir.unwrap();
+                        if x != h && self.find(x, h).is_none() { self.join(h, x); }
+                    }
+                }
+                _ => {}
+            }
+        }
+        let gone = &s.conquered;
+        self.live.retain(|&i| !gone[i as usize]);
+    }
+
+    /// Who has more links than tokens lets go of the extra ones, or hands them
+    /// to a neighbour with room.
+    fn make_room(&mut self, s: &mut Scratch) {
+        s.order.clear();
+        for &i in &self.live {
+            if self.links[i as usize].len() as u32 > self.tokens[i as usize] {
+                s.order.push((mix2(self.luck ^ 0x40, self.id[i as usize]), i));
+            }
+        }
+        if s.order.is_empty() { return; }
+        s.order.sort_unstable();
+        s.stamp.clear();
+        s.stamp.resize(self.id.len(), NONE);
+        for at in 0..s.order.len() {
+            let (key, i) = s.order[at];
+            let u = i as usize;
+            let mut extra = (self.links[u].len() as u32).saturating_sub(self.tokens[u]);
+            if self.law.death == law::LARGEST_PIECE {
+                while extra > 0 {
+                    extra -= 1;
+                    let d = self.links[u].len() as u32;
+                    self.part(i, below(mix2(key, extra as u64), d) as usize);
+                }
+                continue;
+            }
+            if extra == 0 { continue; }
+            for l in &self.links[u] { s.stamp[l.to as usize] = i; }
+            let mut k = below(key, self.links[u].len() as u32) as usize;
+            let mut tries = self.links[u].len();
+            while extra > 0 && tries > 0 {
+                tries -= 1;
+                k %= self.links[u].len();
+                let x = self.links[u][k].to;
+                if self.links[x as usize].iter().any(|c| s.stamp[c.to as usize] == i) {
+                    s.stamp[x as usize] = NONE;
+                    self.part(i, k);
+                    extra -= 1;
+                } else {
+                    k += 1;
+                }
+            }
+            if extra == 0 { continue; }
+            // No link left that may go. The neighbour with the most room takes some.
+            let Some(y) = self.links[u].iter().map(|l| l.to).max_by_key(|&y| {
+                (self.tokens[y as usize] as i64 - self.links[y as usize].len() as i64, self.id[y as usize])
+            }) else { continue };
+            let mut k = 0;
+            while extra > 0 && k < self.links[u].len() && self.room(y) {
+                let x = self.links[u][k].to;
+                if x == y {
+                    k += 1;
+                    continue;
+                }
+                self.part(i, k);
+                if self.find(x, y).is_none() { self.join(y, x); }
+                extra -= 1;
+            }
+        }
+    }
+
+    /// The original rule, and the one that is not local: only the largest
+    /// piece lives on. The tokens of the others fall to survivors at random.
+    fn keep_largest(&mut self, s: &mut Scratch) {
+        if self.events.cut == 0 && self.events.deaths == 0 || self.live.is_empty() { return; }
+        let slots = self.id.len();
+        s.place.clear();
+        s.place.resize(slots, NONE);
+        let mut best = (0usize, 0u64, NONE);
+        let mut stack: Vec<u32> = vec![];
+        for &root in &self.live {
+            if s.place[root as usize] != NONE { continue; }
+            let (mut size, mut least) = (0usize, u64::MAX);
+            s.place[root as usize] = root;
+            stack.push(root);
+            while let Some(i) = stack.pop() {
+                size += 1;
+                least = least.min(self.id[i as usize]);
+                for l in &self.links[i as usize] {
+                    if s.place[l.to as usize] == NONE {
+                        s.place[l.to as usize] = root;
+                        stack.push(l.to);
+                    }
+                }
+            }
+            if size > best.0 || (size == best.0 && least < best.1) { best = (size, least, root); }
+        }
+        if best.0 == self.live.len() { return; }
+        let mut pool = 0;
+        let live = std::mem::take(&mut self.live);
+        for &i in &live {
+            if s.place[i as usize] == best.2 { continue; }
+            pool += self.tokens[i as usize] + self.ground[i as usize];
+            self.tokens[i as usize] = 0;
+            self.ground[i as usize] = 0;
+            self.remove(i);
+        }
+        self.live = live;
+        self.live.retain(|&i| s.place[i as usize] == best.2);
+        self.events.culled += pool;
+        let n = self.live.len() as u32;
+        for k in 0..pool {
+            let i = self.live[below(mix2(self.luck ^ 0xC1, k as u64), n) as usize];
+            self.tokens[i as usize] += 1;
+        }
+    }
+
+    /// One number for the whole state, whatever the order in memory.
+    pub fn fingerprint(&self) -> u64 {
+        let mut sum = mix(self.step);
+        for &i in &self.live {
+            let u = i as usize;
+            let mut h = mix2(self.id[u], (self.tokens[u] as u64) << 32 | self.ground[u] as u64);
+            for c in self.minds[u].table.chunks(8) {
+                h = mix2(h, u64::from_le_bytes(c.try_into().unwrap()));
+            }
+            sum = sum.wrapping_add(h);
+            for l in &self.links[u] {
+                sum = sum.wrapping_add(mix2(mix(self.id[u]), self.id[l.to as usize] ^ l.did as u64));
+            }
+        }
+        sum
+    }
+
+    /// Checks everything that must always hold; says what does not.
+    pub fn check(&self) -> Result<(), String> {
+        let total: u64 = self.live.iter().map(|&i| self.tokens[i as usize] as u64 + self.ground[i as usize] as u64).sum();
+        if total != self.spec.tokens as u64 { return Err(format!("{total} tokens, not {}", self.spec.tokens)); }
+        let mut ends = 0;
+        for &i in &self.live {
+            if self.tokens[i as usize] + self.ground[i as usize] == 0 { return Err(format!("{i} has nothing and lives")); }
+            let mut seen = std::collections::HashSet::new();
+            for (k, l) in self.links[i as usize].iter().enumerate() {
+                ends += 1;
+                let back = self.links[l.to as usize].get(l.rev as usize).ok_or("a link with one end")?;
+                if back.to != i || back.rev as usize != k { return Err("a link whose ends disagree".into()); }
+                if l.to == i || !seen.insert(l.to) { return Err("a loop or a double link".into()); }
+            }
+        }
+        if ends != 2 * self.link_count { return Err(format!("{ends} ends of {} links", self.link_count)); }
+        if self.pieces() != 1 { return Err(format!("{} pieces", self.pieces())); }
+        Ok(())
+    }
+
+    pub fn pieces(&self) -> usize {
+        let mut seen = vec![false; self.id.len()];
+        let mut pieces = 0;
+        for &root in &self.live {
+            if std::mem::replace(&mut seen[root as usize], true) { continue; }
+            pieces += 1;
+            let mut stack = vec![root];
+            while let Some(i) = stack.pop() {
+                for l in &self.links[i as usize] {
+                    if !std::mem::replace(&mut seen[l.to as usize], true) { stack.push(l.to); }
+                }
+            }
+        }
+        pieces
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::law::all_laws;
+
+    /// A spread of laws, the same ones every time.
+    fn some_laws(n: usize) -> Vec<Law> {
+        let all = all_laws();
+        (0..n).map(|i| all[below(mix(i as u64), all.len() as u32) as usize]).collect()
+    }
+
+    fn spec(law: Law, i: u64) -> Spec {
+        Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % 5) as u8, mu: 3, tokens: 600, seed: i }.canonical()
+    }
+
+    #[test]
+    fn every_law_keeps_its_tokens_and_stays_in_one_piece() {
+        for (i, law) in some_laws(3000).into_iter().enumerate() {
+            let s = spec(law, i as u64);
+            let mut w = World::new(s);
+            for _ in 0..40 {
+                w.step();
+                if let Err(e) = w.check() { panic!("{} at step {}: {e}", s.text(), w.step); }
+            }
+        }
+    }
+
+    #[test]
+    fn the_same_address_is_the_same_world() {
+        for (i, law) in some_laws(100).into_iter().enumerate() {
+            let s = spec(law, i as u64);
+            let run = || { let mut w = World::new(s); for _ in 0..60 { w.step(); } w.fingerprint() };
+            assert_eq!(run(), run());
+        }
+    }
+
+    /// Two worlds that differ in one token far away stay the same here until
+    /// news could have come, whatever the law (but the one that is not local).
+    #[test]
+    fn news_travels_only_along_links() {
+        let mut tried = 0;
+        for (i, law) in some_laws(900).into_iter().enumerate() {
+            if law.death == law::LARGEST_PIECE { continue; }
+            let s = Spec { tokens: 8000, ..spec(law, i as u64) };
+            let (mut a, mut b) = (World::new(s), World::new(s));
+            b.tokens[0] += 1;
+            b.tokens[1] -= 1;
+            let far = a.id[1000];
+            let state = |w: &World| {
+                let i = w.live.iter().copied().find(|&i| w.id[i as usize] == far)?;
+                let mut around: Vec<u64> = w.links[i as usize].iter().map(|l| w.id[l.to as usize]).collect();
+                around.sort_unstable();
+                Some((w.tokens[i as usize], w.minds[i as usize].table, around))
+            };
+            for step in 0..12 {
+                a.step();
+                b.step();
+                assert_eq!(state(&a), state(&b), "{} at step {step}", s.text());
+            }
+            tried += 1;
+        }
+        assert!(tried > 400);
+    }
+}

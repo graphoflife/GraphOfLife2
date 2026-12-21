@@ -1,0 +1,121 @@
+//! Readings of a world: its network (see `structure`), and the lives, wealth
+//! and minds in it.
+
+use crate::mind::ENTRIES;
+use crate::rng::mix2;
+use crate::structure::{self, kinds_and_bits, Net, Reading};
+use crate::world::{Events, World};
+
+impl World {
+    /// The network alone, with agents numbered in the order they stand in `live`.
+    pub fn net(&self) -> Net {
+        let mut name = vec![0u32; self.id.len()];
+        for (k, &i) in self.live.iter().enumerate() { name[i as usize] = k as u32; }
+        let mut net = Net { at: vec![0], to: Vec::with_capacity(2 * self.link_count as usize) };
+        for &i in &self.live {
+            net.to.extend(self.links[i as usize].iter().map(|l| name[l.to as usize]));
+            net.at.push(net.to.len() as u32);
+        }
+        net
+    }
+}
+
+/// What happened since the last look, added up.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Tally {
+    pub steps: u64,
+    pub agent_steps: u64,
+    pub births: u64,
+    pub deaths: u64,
+    pub conquests: u64,
+    pub moved: u64,
+    pub made: u64,
+    pub cut: u64,
+    pub culled: u64,
+    /// Steps in a row in which nothing happened at all.
+    pub still: u64,
+}
+
+impl Tally {
+    pub fn add(&mut self, e: &Events, agents: usize) {
+        self.steps += 1;
+        self.agent_steps += agents as u64;
+        self.births += e.births as u64;
+        self.deaths += e.deaths as u64;
+        self.conquests += e.conquests as u64;
+        self.moved += e.moved as u64;
+        self.made += e.made as u64;
+        self.cut += e.cut as u64;
+        self.culled += e.culled as u64;
+        self.still = if e.any() { 0 } else { self.still + 1 };
+    }
+
+    pub fn restart(&mut self) { *self = Tally { still: self.still, ..Tally::default() }; }
+}
+
+fn gini(sorted: &[u32]) -> f64 {
+    let n = sorted.len() as f64;
+    let total: f64 = sorted.iter().map(|&x| x as f64).sum();
+    let ranked: f64 = sorted.iter().enumerate().map(|(i, &x)| (i as f64 + 1.0) * x as f64).sum();
+    (2.0 * ranked / (n * total) - (n + 1.0) / n).max(0.0)
+}
+
+pub fn lives(w: &World, tally: &Tally) -> Reading {
+    let mut out: Reading = vec![];
+    let mut put = |name: &str, v: f64| out.push((name.to_string(), if v.is_finite() { v } else { 0.0 }));
+    let n = w.agents() as f64;
+    let total = w.spec.tokens as f64;
+    put("agents_per_token", n / total);
+    let each = tally.agent_steps.max(1) as f64;
+    put("births", tally.births as f64 / each);
+    put("deaths", tally.deaths as f64 / each);
+    put("conquests", tally.conquests as f64 / each);
+    put("links_made", tally.made as f64 / each);
+    put("links_cut", tally.cut as f64 / each);
+    put("moved", tally.moved as f64 / (total * tally.steps.max(1) as f64));
+    put("culled", tally.culled as f64 / (total * tally.steps.max(1) as f64));
+    let mut wealth: Vec<u32> = w.live.iter().map(|&i| w.tokens[i as usize]).collect();
+    wealth.sort_unstable();
+    put("gini", gini(&wealth));
+    put("richest", *wealth.last().unwrap_or(&0) as f64 / total);
+    put("on_ground", w.live.iter().map(|&i| w.ground[i as usize] as f64).sum::<f64>() / total);
+    let mut age: Vec<u64> = w.live.iter().map(|&i| w.step - w.born[i as usize] as u64).collect();
+    age.sort_unstable();
+    put("median_age", age.get(age.len() / 2).copied().unwrap_or(0) as f64);
+    let mut held: Vec<u64> = w.live.iter().map(|&i| w.step - w.since[i as usize] as u64).collect();
+    held.sort_unstable();
+    put("median_mind_age", held.get(held.len() / 2).copied().unwrap_or(0) as f64);
+
+    // Strategies: only the entries that are read count.
+    let read = &w.usage.read;
+    let names: Vec<u64> = w.live.iter().map(|&i| {
+        let t = &w.minds[i as usize].table;
+        (0..ENTRIES).filter(|&k| read[k]).fold(1, |h, k| mix2(h, t[k] as u64))
+    }).collect();
+    let (kinds, bits) = kinds_and_bits(&names);
+    put("strategies", kinds as f64);
+    put("strategy_bits", bits);
+    // Changes kept per entry that is read, over changes kept per entry that is
+    // not. Below 1: selection throws changes out. Above 1: it takes them up.
+    let reads = read.iter().filter(|&&r| r).count() as f64;
+    let (mut a, mut b) = (0.0, 0.0);
+    for &i in &w.live {
+        a += w.minds[i as usize].changed_read as f64;
+        b += w.minds[i as usize].changed_unread as f64;
+    }
+    if reads > 0.0 && b > 0.0 { put("kept_changes", (a / reads) / (b / (ENTRIES as f64 - reads))); }
+    put("changes", (a + b) / n);
+    out
+}
+
+/// Everything at once; with `twin`, the same network readings of its random twin.
+pub fn all(w: &World, tally: &Tally, twin: bool) -> Reading {
+    let net = w.net();
+    let luck = mix2(w.spec.seed, 0x5EE);
+    let mut out = structure::read(&net, luck);
+    out.extend(lives(w, tally));
+    if twin && net.len() >= 8 {
+        out.extend(structure::read(&net.twin(luck), luck).into_iter().map(|(k, v)| (format!("twin.{k}"), v)));
+    }
+    out
+}

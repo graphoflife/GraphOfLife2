@@ -1,0 +1,191 @@
+//! The number of a world: nine digits for its law, then the game, the mind,
+//! the mutation rate, the tokens and the seed.
+//!
+//! Some digits mean nothing beside others (who wins, when nothing is
+//! contested). `canonical` sets those to one fixed value, so two addresses of
+//! the same world are never played twice.
+
+use crate::games;
+
+pub const DIGITS: usize = 9;
+pub const OPTIONS: [u8; DIGITS] = [4, 3, 4, 4, 3, 4, 3, 4, 3];
+pub const LETTERS: [char; DIGITS] = ['C', 'D', 'F', 'P', 'B', 'H', 'X', 'L', 'K'];
+
+/// What is contested.
+pub const NOTHING: u8 = 0;
+pub const LINK_MOVES: u8 = 1;
+pub const LINK_STAKES: u8 = 2;
+pub const PLACE_STAKES: u8 = 3;
+/// Who wins.
+pub const LARGER: u8 = 0;
+pub const LOTTERY: u8 = 1;
+pub const COALITION: u8 = 2;
+/// Where what was lost goes.
+pub const BACK: u8 = 0;
+pub const WINNER: u8 = 1;
+pub const GROUND: u8 = 2;
+pub const AROUND: u8 = 3;
+/// What happens around an agent that dies.
+pub const JOIN_HANDS: u8 = 0;
+pub const ONE_HEIR: u8 = 1;
+pub const LARGEST_PIECE: u8 = 2;
+/// What a link costs.
+pub const ROOM: u8 = 0;
+pub const LOCKED: u8 = 1;
+pub const FREE: u8 = 2;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Law {
+    pub contest: u8,
+    pub decide: u8,
+    pub lost: u8,
+    pub pass: u8,
+    pub birth: u8,
+    pub child: u8,
+    pub death: u8,
+    pub links: u8,
+    pub cost: u8,
+}
+
+impl Law {
+    pub fn from_digits(d: [u8; DIGITS]) -> Option<Law> {
+        if d.iter().zip(OPTIONS).any(|(&v, n)| v >= n) {
+            return None;
+        }
+        Some(Law { contest: d[0], decide: d[1], lost: d[2], pass: d[3], birth: d[4],
+                   child: d[5], death: d[6], links: d[7], cost: d[8] })
+    }
+
+    pub fn digits(&self) -> [u8; DIGITS] {
+        [self.contest, self.decide, self.lost, self.pass, self.birth, self.child,
+         self.death, self.links, self.cost]
+    }
+
+    pub fn canonical(&self) -> Law {
+        let mut l = *self;
+        match l.contest {
+            NOTHING => {
+                l.decide = 0;
+                l.lost = 0;
+            }
+            LINK_MOVES => {
+                l.decide = 0;
+                if l.lost == BACK {
+                    l.lost = WINNER;
+                }
+            }
+            LINK_STAKES if l.decide == COALITION => l.decide = LARGER,
+            _ => {}
+        }
+        // Nobody can win where nothing is contested, so "after a win" never comes.
+        if l.contest == NOTHING && l.birth == 2 {
+            l.birth = 0;
+        }
+        // A link that costs nothing is allowed only where unused links are cut:
+        // then a token has to pass it to keep it, which bounds their number.
+        if l.cost == FREE && !l.cuts() {
+            l.cost = ROOM;
+        }
+        l
+    }
+
+    pub fn is_canonical(&self) -> bool {
+        self.canonical() == *self
+    }
+
+    pub fn signals(&self) -> bool { self.pass & 2 != 0 }
+    pub fn gives(&self) -> bool { self.pass & 1 != 0 }
+    pub fn steps(&self) -> bool { self.links & 1 != 0 }
+    pub fn cuts(&self) -> bool { self.links & 2 != 0 }
+    pub fn stakes(&self) -> bool { self.contest >= LINK_STAKES }
+
+    pub fn text(&self) -> String {
+        self.digits().iter().map(|d| (b'0' + d) as char).collect()
+    }
+}
+
+/// Every different law, in order.
+pub fn all_laws() -> Vec<Law> {
+    let total: u32 = OPTIONS.iter().map(|&n| n as u32).product();
+    (0..total).filter_map(|mut v| {
+        let mut d = [0u8; DIGITS];
+        for i in (0..DIGITS).rev() {
+            d[i] = (v % OPTIONS[i] as u32) as u8;
+            v /= OPTIONS[i] as u32;
+        }
+        Law::from_digits(d).filter(Law::is_canonical)
+    }).collect()
+}
+
+/// A whole world: what is needed to play it again, exactly.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Spec {
+    pub law: Law,
+    pub game: u16,
+    pub mind: u8,
+    /// A copy changes with a chance of 1 in 2^mu; 63 means never.
+    pub mu: u8,
+    pub tokens: u32,
+    pub seed: u64,
+}
+
+impl Spec {
+    /// `333331223-g5-m2-u4-t4096-s7`; every part after the law may be left out.
+    pub fn parse(text: &str) -> Result<Spec, String> {
+        let mut parts = text.trim().split('-');
+        let digits: Vec<u8> = parts.next().unwrap_or("").bytes().map(|b| b.wrapping_sub(b'0')).collect();
+        let digits: [u8; DIGITS] = digits.try_into().map_err(|_| format!("a law has {DIGITS} digits"))?;
+        let law = Law::from_digits(digits).ok_or("a digit of the law is too large")?;
+        let mut spec = Spec { law, game: games::ROCK_PAPER_SCISSORS, mind: 2, mu: 4, tokens: 4096, seed: 1 };
+        for part in parts {
+            let (key, value) = part.split_at(part.chars().next().map_or(0, char::len_utf8));
+            let number: u64 = value.parse().map_err(|_| format!("not a number: {part}"))?;
+            match key {
+                "g" => spec.game = number as u16,
+                "m" => spec.mind = number as u8,
+                "u" => spec.mu = number as u8,
+                "t" => spec.tokens = number as u32,
+                "s" => spec.seed = number,
+                _ => return Err(format!("unknown part: {part}")),
+            }
+        }
+        if spec.game as usize >= games::COUNT { return Err("no such game".into()); }
+        if spec.mind > crate::mind::LAST { return Err("no such mind".into()); }
+        if spec.mu > 63 { return Err("the rate is 1 in 2^u, u up to 63".into()); }
+        if !(16..=1 << 24).contains(&spec.tokens) { return Err("16 to 16,777,216 tokens".into()); }
+        Ok(spec.canonical())
+    }
+
+    pub fn canonical(mut self) -> Spec {
+        self.law = self.law.canonical();
+        if self.law.contest != LINK_MOVES { self.game = 0; }
+        if self.mind == 3 && !self.law.signals() { self.mind = 2; }
+        self
+    }
+
+    pub fn text(&self) -> String {
+        format!("{}-g{}-m{}-u{}-t{}-s{}", self.law.text(), self.game, self.mind, self.mu, self.tokens, self.seed)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_address_reads_back() {
+        let s = Spec::parse("323313232-g0-m2-u4-t1024-s9").unwrap();
+        assert_eq!(Spec::parse(&s.text()).unwrap(), s);
+        assert!(Spec::parse("9").is_err());
+        assert!(Spec::parse("423313232").is_err());
+    }
+
+    #[test]
+    fn canonical_is_settled() {
+        let laws = all_laws();
+        println!("{} different laws", laws.len());
+        for l in &laws { assert_eq!(l.canonical(), *l); }
+        let mut set = std::collections::HashSet::new();
+        assert!(laws.iter().all(|l| set.insert(*l)));
+    }
+}

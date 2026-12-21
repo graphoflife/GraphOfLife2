@@ -1,0 +1,56 @@
+# Graph of Life 2
+
+Read `CHARTER.md` first: it holds the goal and what counts as a finding. `KNOWN.md` says what earlier projects found.
+
+## Where things are
+
+- `engine/` (Rust, no dependencies): `law.rs` numbers the laws, `games.rs` the games, `mind.rs` the minds, `world.rs` plays a step, `structure.rs` measures any network, `measure.rs` reads a world. The program `gol2` prints JSON lines.
+- `lab/` (Python 3.12, numpy): chooses, plays and judges runs. `atlas/` holds its database, which is not committed.
+- `tree/`: one file per research branch. `notebook/`: findings. `site/`: the website. `known/`: earlier experiments, one row each.
+
+## Commands
+
+- Cargo is at `~/.cargo/bin/cargo` and not on the PATH. Test: `cd engine && ~/.cargo/bin/cargo test --release`.
+- Python is `/usr/bin/python3.12`. `python3` is another version, without numpy.
+- One world: `engine/target/release/gol2 run 321213222-g0-m3-u4-t4096-s1 1024`.
+
+## An address
+
+`LAW-gG-mM-uU-tT-sS`, for example `321213222-g8-m2-u4-t4096-s1`. The law has nine digits, C D F P B H X L K:
+
+| | question | options |
+|---|---|---|
+| C | what is contested | 0 nothing, 1 links by moves, 2 links by stakes, 3 places by stakes |
+| D | who wins | 0 larger stake, 1 lottery, 2 larger unless a coalition outbids it |
+| F | where the lost tokens go | 0 back, 1 winner, 2 ground, 3 neighbours |
+| P | what else passes | 0 nothing, 1 tokens, 2 signals, 3 both |
+| B | when a child is born | 0 enough for two, 1 by choice, 2 after a win |
+| H | the child's links | 0 parent, 1 half the parent's handed over, 2 one of the parent's neighbours too, 3 as many as it has room for |
+| X | when an agent dies | 0 neighbours join hands, 1 one heir takes its links, 2 links vanish and only the largest piece survives |
+| L | how links move | 0 never, 1 the loser steps on, 2 unused ones are cut, 3 both |
+| K | what a link costs | 0 room, 1 a token locked at each end, 2 nothing |
+
+`g` is the game (used when C is 1), `m` the mind (0 one fixed move, 1 compares wealth, 2 remembers, 3 listens, 4 a small neural net), `u` the changes: one in 2^u copies (63: never), `t` the tokens, `s` the seed. Digits without a meaning beside the others are set to 0.
+
+## How research is done
+
+1. Look in `KNOWN.md` and in the atlas first. Reading is cheaper than running.
+2. Every experiment names the closest earlier one and says what is different.
+3. Write the prediction, then run, then look after each run whether another one is needed.
+4. A result is *shown*, *too small to matter*, or *not shown within the budget*.
+5. The author picks branches on the tree. Until then, follow the recommendation. Picked branches get four fifths of the CPU time.
+6. After each branch result, report it in a few sentences with at most three suggestions.
+
+## Limits
+
+Four workers at the lowest priority, 6 GB of memory, 10 GB of disk, no question over one day. Every run is visible on the Lab page.
+
+## Never touch
+
+- The folders `GraphOfLife`, `OEE-Sandbox` and `GraphOfLife-OEE` next to this one are archives: read only.
+- Ports 8000 to 8012 belong to other programs. This project uses 8020.
+- Never publish personal details other than the byline on the site.
+
+## Writing
+
+Simple English and short sentences. No unexplained terms. Numbers on pages come from committed scripts. Check the automatic tests after every push.

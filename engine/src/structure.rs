@@ -1,0 +1,529 @@
+//! Measures of a network as one whole. They take a plain network, so they read
+//! a world, its random twin, a test network or an old recorded world alike.
+
+use crate::rng::{below, mix, mix2};
+use std::collections::HashMap;
+
+/// A plain network: the neighbours of `i` are `to[at[i]..at[i + 1]]`.
+#[derive(Clone, Debug, Default)]
+pub struct Net {
+    pub at: Vec<u32>,
+    pub to: Vec<u32>,
+}
+
+pub type Reading = Vec<(String, f64)>;
+
+impl Net {
+    pub fn from_edges(n: usize, edges: &[(u32, u32)]) -> Net {
+        let mut at = vec![0u32; n + 1];
+        for &(a, b) in edges {
+            at[a as usize + 1] += 1;
+            at[b as usize + 1] += 1;
+        }
+        for i in 0..n { at[i + 1] += at[i]; }
+        let mut next = at.clone();
+        let mut to = vec![0; edges.len() * 2];
+        for &(a, b) in edges {
+            to[next[a as usize] as usize] = b;
+            next[a as usize] += 1;
+            to[next[b as usize] as usize] = a;
+            next[b as usize] += 1;
+        }
+        Net { at, to }
+    }
+
+    #[inline(always)]
+    pub fn len(&self) -> usize { self.at.len() - 1 }
+    pub fn is_empty(&self) -> bool { self.len() == 0 }
+    pub fn links(&self) -> usize { self.to.len() / 2 }
+    #[inline(always)]
+    pub fn of(&self, i: u32) -> &[u32] { &self.to[self.at[i as usize] as usize..self.at[i as usize + 1] as usize] }
+    #[inline(always)]
+    pub fn degree(&self, i: u32) -> usize { (self.at[i as usize + 1] - self.at[i as usize]) as usize }
+
+    pub fn edges(&self) -> Vec<(u32, u32)> {
+        (0..self.len() as u32).flat_map(|i| self.of(i).iter().filter(move |&&j| i < j).map(move |&j| (i, j))).collect()
+    }
+
+    /// The random twin: as many links for every agent, and otherwise chance.
+    pub fn twin(&self, seed: u64) -> Net {
+        let mut edges = self.edges();
+        let m = edges.len();
+        if m < 2 { return self.clone(); }
+        let key = |a: u32, b: u32| (a.min(b) as u64) << 32 | a.max(b) as u64;
+        let mut have: std::collections::HashSet<u64> = edges.iter().map(|&(a, b)| key(a, b)).collect();
+        for k in 0..10 * m as u64 {
+            let h = mix2(seed, k);
+            let (x, y) = (below(h, m as u32) as usize, below(mix(h), m as u32) as usize);
+            let ((a, b), (mut c, mut d)) = (edges[x], edges[y]);
+            if h & 1 == 1 { std::mem::swap(&mut c, &mut d); }
+            if x == y || a == c || b == d || a == d || b == c { continue; }
+            if have.contains(&key(a, d)) || have.contains(&key(c, b)) { continue; }
+            have.remove(&key(a, b));
+            have.remove(&key(c, d));
+            have.insert(key(a, d));
+            have.insert(key(c, b));
+            edges[x] = (a, d);
+            edges[y] = (c, b);
+        }
+        Net::from_edges(self.len(), &edges)
+    }
+
+    /// Triangles at every agent. Each is found once, from its two lesser corners.
+    pub fn triangles(&self) -> Vec<u32> {
+        let n = self.len();
+        let rank = |i: u32| (self.degree(i), i);
+        let mut out = vec![0u32; n];
+        let mut stamp = vec![u32::MAX; n];
+        for i in 0..n as u32 {
+            for &j in self.of(i) { if rank(j) > rank(i) { stamp[j as usize] = i; } }
+            for &j in self.of(i) {
+                if rank(j) <= rank(i) { continue; }
+                for &k in self.of(j) {
+                    if rank(k) > rank(j) && stamp[k as usize] == i {
+                        out[i as usize] += 1;
+                        out[j as usize] += 1;
+                        out[k as usize] += 1;
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// Who is left when hanging branches are plucked off, again and again.
+    pub fn core(&self) -> Vec<bool> {
+        let mut left: Vec<u32> = (0..self.len() as u32).map(|i| self.degree(i) as u32).collect();
+        let mut on = vec![true; self.len()];
+        let mut stack: Vec<u32> = (0..self.len() as u32).filter(|&i| left[i as usize] < 2).collect();
+        while let Some(i) = stack.pop() {
+            if !std::mem::replace(&mut on[i as usize], false) { continue; }
+            for &j in self.of(i) {
+                left[j as usize] = left[j as usize].saturating_sub(1);
+                if on[j as usize] && left[j as usize] == 1 { stack.push(j); }
+            }
+        }
+        on
+    }
+
+    /// How many agents stand at each distance from `root`.
+    fn shells(&self, root: u32, far: &mut [u32], queue: &mut Vec<u32>) -> Vec<u32> {
+        far.fill(u32::MAX);
+        queue.clear();
+        queue.push(root);
+        far[root as usize] = 0;
+        let mut shells = vec![1u32];
+        let mut head = 0;
+        while head < queue.len() {
+            let i = queue[head];
+            head += 1;
+            let d = far[i as usize] + 1;
+            for &j in self.of(i) {
+                if far[j as usize] == u32::MAX {
+                    far[j as usize] = d;
+                    if shells.len() <= d as usize { shells.push(0); }
+                    shells[d as usize] += 1;
+                    queue.push(j);
+                }
+            }
+        }
+        shells
+    }
+
+    /// The kinds of neighbourhood within `reach` steps: agents get the same
+    /// name if everything around them looks the same (up to what counting
+    /// neighbours' names can tell apart).
+    pub fn kinds(&self, reach: usize) -> Vec<Vec<u64>> {
+        let mut names: Vec<u64> = vec![1; self.len()];
+        (0..reach).map(|_| {
+            names = (0..self.len() as u32).map(|i| {
+                let sum = self.of(i).iter().fold(0u64, |s, &j| s.wrapping_add(mix(names[j as usize])));
+                mix2(names[i as usize], sum)
+            }).collect();
+            names.clone()
+        }).collect()
+    }
+
+    /// Merges every agent with its neighbours: agents are asked in the order of
+    /// chance, and each that is still free takes in its free neighbours.
+    pub fn coarse(&self, seed: u64) -> Net {
+        let n = self.len();
+        let mut order: Vec<u32> = (0..n as u32).collect();
+        order.sort_unstable_by_key(|&i| mix2(seed, i as u64));
+        let mut block = vec![u32::MAX; n];
+        let mut blocks = 0;
+        for &i in &order {
+            if block[i as usize] != u32::MAX { continue; }
+            block[i as usize] = blocks;
+            for &j in self.of(i) { if block[j as usize] == u32::MAX { block[j as usize] = blocks; } }
+            blocks += 1;
+        }
+        let mut edges: Vec<(u32, u32)> = self.edges().iter()
+            .map(|&(a, b)| (block[a as usize], block[b as usize]))
+            .filter(|(a, b)| a != b).map(|(a, b)| (a.min(b), a.max(b))).collect();
+        edges.sort_unstable();
+        edges.dedup();
+        Net::from_edges(blocks as usize, &edges)
+    }
+
+    /// Closed corners among all corners.
+    pub fn clustering(&self) -> f64 {
+        let closed: f64 = self.triangles().iter().map(|&t| t as f64).sum();
+        let corners: f64 = (0..self.len() as u32).map(|i| { let d = self.degree(i) as f64; d * (d - 1.0) / 2.0 }).sum();
+        if corners > 0.0 { closed / corners } else { 0.0 }
+    }
+}
+
+/// Bits in the answer to "which kind?", and how many kinds there are.
+pub fn kinds_and_bits(names: &[u64]) -> (usize, f64) {
+    let mut count: HashMap<u64, u32> = HashMap::new();
+    for &n in names { *count.entry(n).or_default() += 1; }
+    let total = names.len() as f64;
+    let mut all: Vec<u32> = count.values().copied().collect();
+    all.sort_unstable();
+    (all.len(), all.iter().map(|&c| { let p = c as f64 / total; -p * p.log2() }).sum())
+}
+
+/// Shared structure: what one region tells about the region beside it.
+///
+/// The network is cut into two halves that touch as little as a simple growth
+/// from two far ends allows, each half again, and so on. For all pairs of
+/// halves of one size the summaries of the two are compared: links, triangles
+/// and place in the core of the agents that do not touch the other half. The
+/// answer is in bits a pair, for every size of region. Regions that know
+/// nothing of each other give 0; order that reaches across the world does not
+/// fade as regions grow.
+///
+/// Returns (agents in a region, bits, share of agents away from the border).
+pub fn shared(net: &Net, features: &[Vec<f64>], seed: u64) -> Vec<(f64, f64, f64)> {
+    let n = net.len();
+    let mut region = vec![0u32; n];
+    let mut regions: Vec<Vec<u32>> = vec![(0..n as u32).collect()];
+    let mut next_name = 1u32;
+    let mut out = vec![];
+    let mut mark = vec![u32::MAX; n];
+    while regions.first().is_some_and(|r| r.len() >= 16) {
+        let mut halves = Vec::with_capacity(regions.len() * 2);
+        let mut left: Vec<Vec<f64>> = vec![vec![]; features.len()];
+        let mut right = left.clone();
+        let (mut inner, mut size) = (0usize, 0usize);
+        for part in &regions {
+            let name = region[part[0] as usize];
+            let (a, b) = halve(net, part, &region, name, &mut mark, mix2(seed, name as u64));
+            for &i in &b { region[i as usize] = next_name; }
+            next_name += 1;
+            let other = [region[b[0] as usize], region[a[0] as usize]];
+            for (half, (side, far)) in [&a, &b].into_iter().zip([&mut left, &mut right].into_iter().zip(other)) {
+                let quiet: Vec<u32> = half.iter().copied()
+                    .filter(|&i| net.of(i).iter().all(|&j| region[j as usize] != far)).collect();
+                inner += quiet.len();
+                size += half.len();
+                let who = if quiet.is_empty() { half } else { &quiet };
+                for (f, feature) in features.iter().enumerate() {
+                    side[f].push(who.iter().map(|&i| feature[i as usize]).sum::<f64>() / who.len() as f64);
+                }
+            }
+            halves.push(a);
+            halves.push(b);
+        }
+        // With fewer than eight pairs a correlation says nothing.
+        if left[0].len() >= 8 {
+            let bits = (0..features.len()).map(|f| link_bits(&left[f], &right[f])).sum();
+            out.push((halves[0].len() as f64, bits, inner as f64 / size as f64));
+        }
+        regions = halves;
+    }
+    out.reverse();
+    out
+}
+
+/// Bits that one of two linked numbers tells about the other, less what as
+/// many unlinked pairs would seem to tell by chance.
+fn link_bits(a: &[f64], b: &[f64]) -> f64 {
+    let n = a.len() as f64;
+    // Which half comes first is chance, so both orders count.
+    let mean = (a.iter().sum::<f64>() + b.iter().sum::<f64>()) / (2.0 * n);
+    let var: f64 = a.iter().chain(b).map(|x| (x - mean).powi(2)).sum::<f64>() / (2.0 * n);
+    if var < 1e-18 { return 0.0; }
+    let cov: f64 = a.iter().zip(b).map(|(x, y)| (x - mean) * (y - mean)).sum::<f64>() / n;
+    let r = (cov / var).clamp(-0.9999, 0.9999);
+    // Unlinked pairs give r a mean of about -1/2n and a variance of about 1/n.
+    let r2 = ((r * r - 1.0 / n) / (1.0 - 1.0 / n)).max(0.0);
+    -0.5 * (1.0 - r2).log2()
+}
+
+/// Two halves of a region, grown towards each other from two far ends.
+fn halve(net: &Net, part: &[u32], region: &[u32], name: u32, mark: &mut [u32], luck: u64) -> (Vec<u32>, Vec<u32>) {
+    let start = part[below(luck, part.len() as u32) as usize];
+    let farthest = |from: u32, mark: &mut [u32]| {
+        let mut queue = vec![from];
+        mark[from as usize] = 9;
+        let mut head = 0;
+        while head < queue.len() {
+            for &j in net.of(queue[head]) {
+                if region[j as usize] == name && mark[j as usize] != 9 {
+                    mark[j as usize] = 9;
+                    queue.push(j);
+                }
+            }
+            head += 1;
+        }
+        for &i in &queue { mark[i as usize] = u32::MAX; }
+        *queue.last().unwrap()
+    };
+    let one = farthest(start, mark);
+    let mut two = farthest(one, mark);
+    if two == one { two = *part.iter().find(|&&i| i != one).unwrap(); }
+    let half = [part.len().div_ceil(2), part.len() / 2];
+    let mut sides = [vec![one], vec![two]];
+    mark[one as usize] = 0;
+    mark[two as usize] = 1;
+    let mut head = [(0usize, 0usize); 2];
+    let mut rest = 0;
+    while sides[0].len() + sides[1].len() < part.len() {
+        let s = if sides[0].len() * half[1] <= sides[1].len() * half[0] && sides[0].len() < half[0] { 0 }
+                else if sides[1].len() < half[1] { 1 } else { 0 };
+        let mut found = None;
+        while head[s].0 < sides[s].len() {
+            let around = net.of(sides[s][head[s].0]);
+            if head[s].1 >= around.len() {
+                head[s] = (head[s].0 + 1, 0);
+                continue;
+            }
+            let j = around[head[s].1];
+            head[s].1 += 1;
+            if region[j as usize] == name && mark[j as usize] == u32::MAX {
+                found = Some(j);
+                break;
+            }
+        }
+        // A side that is walled in goes on from any agent that is still free.
+        let j = found.unwrap_or_else(|| {
+            while mark[part[rest] as usize] != u32::MAX { rest += 1; }
+            part[rest]
+        });
+        mark[j as usize] = s as u32;
+        sides[s].push(j);
+    }
+    for &i in part { mark[i as usize] = u32::MAX; }
+    let [a, b] = sides;
+    (a, b)
+}
+
+/// The summaries that `shared` compares.
+pub fn features(net: &Net) -> Vec<Vec<f64>> {
+    let triangles = net.triangles();
+    let core = net.core();
+    let n = net.len() as u32;
+    vec![
+        (0..n).map(|i| (net.degree(i) as f64 + 1.0).log2()).collect(),
+        (0..n as usize).map(|i| (triangles[i] as f64 + 1.0).log2()).collect(),
+        core.iter().map(|&c| c as u8 as f64).collect(),
+    ]
+}
+
+/// All readings of one network.
+pub fn read(net: &Net, seed: u64) -> Reading {
+    let n = net.len();
+    let nf = n as f64;
+    let mut out: Reading = vec![];
+    let mut put = |name: &str, v: f64| out.push((name.to_string(), if v.is_finite() { v } else { 0.0 }));
+    put("agents", nf);
+    put("links", net.links() as f64);
+    if n < 8 { return out; }
+    put("links_per_agent", net.links() as f64 / nf);
+    put("loops_per_agent", (net.links() as f64 - nf + 1.0) / nf);
+    let mut degrees: Vec<f64> = (0..n as u32).map(|i| net.degree(i) as f64).collect();
+    degrees.sort_unstable_by(f64::total_cmp);
+    let mean = degrees.iter().sum::<f64>() / nf;
+    put("top_hub", degrees[n - 1] / nf);
+    put("degree_spread", degrees.iter().map(|d| (d - mean).powi(2)).sum::<f64>() / nf / mean.max(1e-9));
+    // Hill's reading of the tail over the tenth with most links.
+    let tail = &degrees[n - (n / 10).max(4)..];
+    let base = tail[0].max(1.0) - 0.5;
+    put("degree_tail", 1.0 + tail.len() as f64 / tail.iter().map(|d| (d / base).ln()).sum::<f64>().max(1e-9));
+    put("clustering", net.clustering());
+    put("in_core", net.core().iter().filter(|&&c| c).count() as f64 / nf);
+
+    // Distances and room, from a sample of agents.
+    let (mut far, mut queue) = (vec![0u32; n], vec![]);
+    let roots = 24.min(n);
+    let mut room: Vec<f64> = vec![];
+    let (mut dist, mut pairs, mut width) = (0.0, 0.0, 0usize);
+    for k in 0..roots {
+        let shells = net.shells(below(mix2(seed, k as u64), n as u32), &mut far, &mut queue);
+        width = width.max(shells.len() - 1);
+        if room.len() < shells.len() { room.resize(shells.len(), 0.0); }
+        for (d, &c) in shells.iter().enumerate() {
+            dist += d as f64 * c as f64;
+            pairs += c as f64;
+            room[d] += c as f64 / roots as f64;
+        }
+    }
+    let distance = dist / (pairs - roots as f64).max(1.0);
+    put("distance", distance);
+    put("width", width as f64);
+    // The dimension: how the room grows with the radius, up to the typical distance.
+    let mut ball = vec![];
+    let mut sum = 0.0;
+    for r in &room { sum += r; ball.push(sum); }
+    let reach = (distance.round() as usize).clamp(2, ball.len().max(3) - 1);
+    let points: Vec<(f64, f64)> = (1..=reach.min(ball.len() - 1)).map(|r| ((r as f64).ln(), ball[r].ln())).collect();
+    put("dimension", slope(&points));
+
+    for (r, names) in net.kinds(3).iter().enumerate() {
+        let (kinds, bits) = kinds_and_bits(names);
+        put(&format!("kinds_{}", r + 1), kinds as f64);
+        put(&format!("kind_bits_{}", r + 1), bits);
+    }
+
+    // Level by level: merge neighbours, look again.
+    let mut level = net.clone();
+    let mut k = 0;
+    while k < 12 && level.len() >= 32 {
+        put(&format!("level_{k}_agents"), level.len() as f64);
+        put(&format!("level_{k}_clustering"), level.clustering());
+        put(&format!("level_{k}_links"), level.links() as f64 / level.len() as f64);
+        let next = level.coarse(mix2(seed, 100 + k as u64));
+        if next.len() * 10 > level.len() * 9 { break; }
+        level = next;
+        k += 1;
+    }
+    put("levels", k as f64 + 1.0);
+
+    let bits = shared(net, &features(net), mix2(seed, 200));
+    for (size, b, inner) in &bits {
+        let name = size.log2().round() as u32;
+        put(&format!("shared_{name}"), *b);
+        put(&format!("inner_{name}"), *inner);
+    }
+    out
+}
+
+pub fn slope(points: &[(f64, f64)]) -> f64 {
+    let n = points.len() as f64;
+    if n < 2.0 { return 0.0; }
+    let (mx, my) = (points.iter().map(|p| p.0).sum::<f64>() / n, points.iter().map(|p| p.1).sum::<f64>() / n);
+    let var: f64 = points.iter().map(|p| (p.0 - mx).powi(2)).sum();
+    points.iter().map(|p| (p.0 - mx) * (p.1 - my)).sum::<f64>() / var.max(1e-12)
+}
+
+/// Networks whose answers are known, to check the measures on.
+pub mod known {
+    use super::*;
+
+    pub fn grid(side: u32) -> Net {
+        let mut e = vec![];
+        for y in 0..side { for x in 0..side {
+            let i = y * side + x;
+            if x + 1 < side { e.push((i, i + 1)); }
+            if y + 1 < side { e.push((i, i + side)); }
+        } }
+        Net::from_edges((side * side) as usize, &e)
+    }
+
+    pub fn random(n: u32, links: usize, seed: u64) -> Net {
+        let mut have = std::collections::HashSet::new();
+        let mut e = vec![];
+        // A chain first, so that it hangs together.
+        for i in 1..n { have.insert((i - 1, i)); e.push((i - 1, i)); }
+        let mut k = 0u64;
+        while e.len() < links {
+            let h = mix2(seed, k);
+            k += 1;
+            let (a, b) = (below(h, n), below(mix(h), n));
+            let l = (a.min(b), a.max(b));
+            if a != b && have.insert(l) { e.push(l); }
+        }
+        Net::from_edges(n as usize, &e)
+    }
+
+    /// A grid with some links missing. Whether they are missing is chance at
+    /// each place (`nested` false), or is settled by regions within regions,
+    /// so that places far apart are alike (`nested` true).
+    pub fn holes(depth: u32, nested: bool, seed: u64) -> Net {
+        let side = 1u32 << depth;
+        let mut e = vec![];
+        let dense = |x: u32, y: u32| {
+            if !nested { return 0.5; }
+            let mut lean = 0.0;
+            for level in 0..depth {
+                let s = depth - level;
+                lean += if mix2(seed, (level as u64) << 48 | ((x >> s) as u64) << 24 | (y >> s) as u64) & 1 == 1 { 1.0 } else { -1.0 };
+            }
+            0.5 + 0.5 * lean / (depth as f64).sqrt() / 2.0
+        };
+        for y in 0..side { for x in 0..side {
+            let i = y * side + x;
+            if x + 1 < side { e.push((i, i + 1)); }
+            if y + 1 < side { e.push((i, i + side)); }
+            if x + 1 < side && y + 1 < side {
+                let u = (mix2(seed ^ 9, i as u64) >> 11) as f64 / (1u64 << 53) as f64;
+                if u < dense(x, y) { e.push((i, i + side + 1)); }
+            }
+        } }
+        Net::from_edges((side * side) as usize, &e)
+    }
+
+    /// Four copies of a network joined at a corner, again and again.
+    pub fn nested(depth: u32) -> Net {
+        let mut n = 4u32;
+        let mut e = vec![(0, 1), (1, 2), (2, 3), (3, 0), (0, 2)];
+        for _ in 1..depth {
+            let one = e.clone();
+            for k in 1..4 { e.extend(one.iter().map(|&(a, b)| (a + k * n, b + k * n))); }
+            for k in 1..4 { e.push((0, k * n)); }
+            e.push((n, 2 * n));
+            n *= 4;
+        }
+        Net::from_edges(n as usize, &e)
+    }
+
+    pub fn twice(net: &Net) -> Net {
+        let n = net.len() as u32;
+        let mut e = net.edges();
+        let one = e.clone();
+        e.extend(one.iter().map(|&(a, b)| (a + n, b + n)));
+        Net::from_edges(2 * n as usize, &e)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn at(r: &Reading, name: &str) -> f64 { r.iter().find(|x| x.0 == name).map(|x| x.1).unwrap_or(f64::NAN) }
+
+    #[test]
+    fn show_known_networks() {
+        for (name, net) in [("grid", known::grid(128)), ("random", known::random(16384, 32768, 1)),
+                            ("holes by chance", known::holes(7, false, 1)), ("holes in regions", known::holes(7, true, 1)),
+                            ("nested", known::nested(7))] {
+            let r = read(&net, 1);
+            println!("{name}: {}", r.iter().map(|(k, v)| format!("{k}={v:.3}")).collect::<Vec<_>>().join(" "));
+        }
+    }
+
+    #[test]
+    fn grids_are_flat_and_chance_is_not_structure() {
+        let grid = read(&known::grid(100), 1);
+        assert!((at(&grid, "dimension") - 1.8).abs() < 0.3, "{}", at(&grid, "dimension"));
+        assert_eq!(at(&grid, "clustering"), 0.0);
+    }
+
+    #[test]
+    fn a_twin_keeps_every_degree() {
+        let net = known::nested(5);
+        let twin = net.twin(3);
+        for i in 0..net.len() as u32 { assert_eq!(net.degree(i), twin.degree(i)); }
+        assert!(twin.clustering() < net.clustering() / 2.0);
+    }
+
+    #[test]
+    fn triangles_and_core_by_hand() {
+        let net = Net::from_edges(5, &[(0, 1), (1, 2), (2, 0), (2, 3), (3, 4)]);
+        assert_eq!(net.triangles(), vec![1, 1, 1, 0, 0]);
+        assert_eq!(net.core(), vec![true, true, true, false, false]);
+        assert_eq!(net.clustering(), 3.0 / 6.0);
+    }
+}

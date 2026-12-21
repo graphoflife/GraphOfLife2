@@ -1,0 +1,133 @@
+//! The lab's side of the engine. Every command prints plain JSON lines.
+
+use gol2::{law::{self, Spec}, measure::{self, Tally}, mind, structure::{self, known, Net, Reading}, world::World};
+use std::io::{BufRead, Write};
+use std::time::Instant;
+
+fn json(r: &Reading) -> String {
+    let fields: Vec<String> = r.iter().map(|(k, v)| format!("\"{k}\":{}", (v * 1e6).round() / 1e6)).collect();
+    format!("{{{}}}", fields.join(","))
+}
+
+fn say(line: String) {
+    let mut out = std::io::stdout().lock();
+    if writeln!(out, "{line}").and_then(|_| out.flush()).is_err() { std::process::exit(0); }
+}
+
+fn fail(why: String) -> ! {
+    eprintln!("{why}");
+    std::process::exit(2)
+}
+
+fn number(args: &[String], at: usize, or: u64) -> u64 {
+    args.get(at).map_or(or, |v| v.parse().unwrap_or_else(|_| fail(format!("not a number: {v}"))))
+}
+
+/// Plays a world and reads it at every doubling of its age, until it is dead,
+/// still, or as old as asked.
+fn run(spec: Spec, steps: u64) {
+    let start = Instant::now();
+    let mut w = World::new(spec);
+    let mut tally = Tally::default();
+    let mut look = 1;
+    let end = loop {
+        let e = w.step();
+        tally.add(&e, w.agents());
+        let end = if w.agents() < 8 { Some("dead") }
+            else if w.link_count > 2 * spec.tokens { Some("too many links") }
+            else if tally.still >= 64 { Some("still") }
+            else if w.step >= steps { Some("asked") }
+            else { None };
+        if w.step == look || end.is_some() {
+            let r = measure::all(&w, &tally, end.is_some());
+            say(format!("{{\"step\":{},\"readings\":{}}}", w.step, json(&r)));
+            tally.restart();
+            look *= 2;
+        }
+        if let Some(why) = end { break why; }
+    };
+    say(format!("{{\"end\":\"{end}\",\"step\":{},\"seconds\":{:.3},\"state\":\"{:016x}\",\"address\":\"{}\"}}",
+                w.step, start.elapsed().as_secs_f64(), w.fingerprint(), spec.text()));
+}
+
+/// Reads a network from standard input: one link a line, as two whole numbers.
+fn from_input() -> Net {
+    let mut name = std::collections::HashMap::new();
+    let mut links = vec![];
+    for line in std::io::stdin().lock().lines().map_while(Result::ok) {
+        let mut ends = line.split_whitespace().map(|x| x.parse::<u64>());
+        if let (Some(Ok(a)), Some(Ok(b))) = (ends.next(), ends.next()) {
+            let mut slot = |x| { let n = name.len() as u32; *name.entry(x).or_insert(n) };
+            links.push((slot(a), slot(b)));
+        }
+    }
+    Net::from_edges(name.len(), &links)
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let spec = |at: usize| Spec::parse(args.get(at).map_or("", |s| s)).unwrap_or_else(|e| fail(e));
+    match args.first().map(String::as_str) {
+        Some("laws") => law::all_laws().iter().for_each(|l| say(l.text())),
+        Some("run") => run(spec(1), number(&args, 2, 4096)),
+        Some("name") => say(spec(1).text()),
+        Some("state") => {
+            let mut w = World::new(spec(1));
+            for _ in 0..number(&args, 2, 100) { w.step(); }
+            say(format!("{:016x}", w.fingerprint()));
+        }
+        Some("links") => {
+            let mut w = World::new(spec(1));
+            for _ in 0..number(&args, 2, 4096) { w.step(); }
+            for (a, b) in w.net().edges() { say(format!("{a} {b}")); }
+        }
+        // The commonest tables: how many agents, then the entries that are read.
+        Some("minds") => {
+            let mut w = World::new(spec(1));
+            for _ in 0..number(&args, 2, 4096) { w.step(); }
+            let mut count = std::collections::BTreeMap::new();
+            for &i in &w.live {
+                let t = &w.minds[i as usize].table;
+                let text: String = (0..mind::ENTRIES).map(|k| if w.usage.read[k] { (b'0' + t[k]) as char } else { '.' }).collect();
+                *count.entry(text).or_insert(0u32) += 1;
+            }
+            let mut all: Vec<_> = count.into_iter().collect();
+            all.sort_by_key(|x| std::cmp::Reverse(x.1));
+            for (t, c) in all.iter().take(12) { say(format!("{c:>7}  {t}")); }
+        }
+        Some("read") => {
+            let net = from_input();
+            let mut r = structure::read(&net, 1);
+            r.extend(structure::read(&net.twin(1), 1).into_iter().map(|(k, v)| (format!("twin.{k}"), v)));
+            say(json(&r));
+        }
+        Some("known") => {
+            let depth = number(&args, 2, 6) as u32;
+            let seed = number(&args, 3, 1);
+            let net = match args.get(1).map(String::as_str) {
+                Some("grid") => known::grid(1 << depth),
+                Some("random") => known::random(1 << (2 * depth), 2 << (2 * depth), seed),
+                Some("holes") => known::holes(depth, false, seed),
+                Some("regions") => known::holes(depth, true, seed),
+                Some("nested") => known::nested(depth),
+                Some("twice") => known::twice(&known::holes(depth, false, seed)),
+                _ => fail("grid, random, holes, regions, nested or twice".into()),
+            };
+            say(json(&structure::read(&net, seed)));
+        }
+        Some("speed") => {
+            let steps = number(&args, 2, 100);
+            for power in 10..=18 {
+                let mut w = World::new(Spec { tokens: 1 << power, ..spec(1) });
+                for _ in 0..steps { w.step(); }
+                let start = Instant::now();
+                let mut work = 0u64;
+                for _ in 0..steps { w.step(); work += w.agents() as u64; }
+                let t = start.elapsed().as_secs_f64() * 1e6;
+                say(format!("{{\"tokens\":{},\"agents\":{},\"links\":{},\"us_per_agent_step\":{:.4},\"us_per_token_step\":{:.4}}}",
+                            1u32 << power, w.agents(), w.link_count, t / work.max(1) as f64, t / steps as f64 / (1u64 << power) as f64));
+            }
+        }
+        _ => fail("gol2 laws | run | name | state | links | minds | read | known | speed".into()),
+    }
+}
