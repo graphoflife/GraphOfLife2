@@ -48,3 +48,8 @@ Law 321213222 and every law that differs from it in one digit, at 4,096, 16,384 
 **Known before:** in a first try at 1,024 to 8,192 tokens (steps 1,024), 4 of 8 worlds of the original died. With 1,024 tokens it holds 0.14 agents per token, as the old project's worlds did.
 
 **Prediction, written on 21 December 2026 before these runs:** the original itself does not keep growing here, because more than a third of its nine worlds die, which the old project's larger brains avoided. The one change that helps most is B 0: a child as soon as there is enough for two, instead of by choice. It makes the law 321203222, close to the three laws with loops that grow.
+
+**Result, 21 December 2026: half right.** The original does keep growing by the rule used here (at 16,384 and 65,536 tokens 2.2 and 5.4), and none of its nine worlds died, against the prediction. Its 0 at 4,096 tokens means that too few agents were left to read, so the growth rests on one step up in size. B 0 helps most, as foreseen: 1.9, 3.3, 7.0.
+
+- **Needed for growth:** the winner takes the tokens (F), signals (P), a child linked to many (H), and links that cost nothing (K).
+- **Not needed:** the choice of the largest piece. With one heir taking the links instead (X 1) it still grows (1.0, 1.5, 3.7), though as a near-tree.

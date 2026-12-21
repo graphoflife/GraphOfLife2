@@ -2,6 +2,8 @@
 
     python3.12 lab/growth.py screen      the first screen of branch A, by the rule written in tree/A-growing.md
     python3.12 lab/growth.py again       the second look, by its own rule
+    python3.12 lab/growth.py digits      the three laws with loops, each of B, H and X changed alone
+    python3.12 lab/growth.py original    the original's law, each digit changed alone
 """
 import collections, statistics, sys
 import atlas
@@ -62,5 +64,25 @@ def again(db, sizes=(4096, 16384, 65536), seeds=(2, 3, 4)):
         print(line)
 
 
+def table(db, branch, bases, places, sizes=(4096, 16384, 65536), seeds=(2, 3, 4)):
+    """Median clumping over the twin, by law; a world that died counts as 0."""
+    from design import changed
+    runs = by_law(db, branch)
+    for base in bases:
+        print("\nlaw         4,096 16,384 65,536         links/agent  died")
+        for law in changed(base, places):
+            r = [[runs[law].get((t, s)) for s in seeds] for t in sizes]
+            if not all(x for row in r for x in row):
+                print(f"{law}  not finished")
+                continue
+            dead = sum(x["ending"] == "dead" for row in r for x in row)
+            a, b, c = (statistics.median(0 if x["ending"] == "dead" else ratio(x["readings"]) or 0 for x in row) for row in r)
+            links = statistics.median(x["readings"].get("links_per_agent", 0) for x in r[-1])
+            what = "as it is" if law == base else ", ".join(f"{LETTERS[k]} {base[k]} to {law[k]}" for k in range(9) if law[k] != base[k])
+            print(f"{law}  {a:6.2f} {b:6.2f} {c:6.2f}  {'grows' if c >= 2 and a < b < c else '     '}  {links:6.2f}      {dead}/9   {what}")
+
+
 if __name__ == "__main__":
-    {"screen": screen, "again": again}[sys.argv[1]](atlas.connect())
+    {"screen": screen, "again": again,
+     "digits": lambda db: table(db, "A", ("101103201", "212303200", "321303221"), (4, 5, 6)),
+     "original": lambda db: table(db, "B", ("321213222",), range(9))}[sys.argv[1]](atlas.connect())

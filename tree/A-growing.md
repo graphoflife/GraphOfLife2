@@ -48,3 +48,13 @@ The other seven are nearly trees and reach 2.1 to 13.6. In 212303200 the last st
 Each of the three laws with loops is played with B, H or X changed alone, at 4,096, 16,384 and 65,536 tokens with seeds 2, 3 and 4.
 
 **Prediction, written on 21 December 2026 before these runs:** growth needs loops, so H matters most. With H 0 or 1 (a child linked to its parent only, or to links handed over) none of the three laws keeps growing. With X changed at least two of three still do, because the largest piece is lost only at the edges. With B changed at least two of three stop.
+
+**Result, 21 December 2026: all three digits are needed.** Of the 21 changed laws one keeps growing (321323221, a child after a win, weakly: 1.2, 1.5, 2.9).
+
+- **H, as foreseen:** with fewer links for a child, clumping at 65,536 tokens falls from 15 to 26 down to 0.01 to 1.1.
+- **B, as foreseen:** at least one of the two changes stops every law, and both stop two of them.
+- **X, against the prediction:** without "only the largest piece lives on", none of the three grows. They become near-trees and reach 0.1 to 1.5.
+
+**What it means:** X 2 is the one rule here that is not local. So far, clear growth with loops needs it. That is a problem for the goal, and the next question: is there a local rule that does the same?
+
+**Beware:** under X 2 a dead agent's links simply vanish, and links are cut without care for the whole. This test cannot tell whether the choice of the largest piece matters or only the free cutting.
