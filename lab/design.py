@@ -4,6 +4,7 @@
     python3.12 lab/design.py again          branch A: the laws that passed the screen, new seeds and the next size
     python3.12 lab/design.py digits         branch A: the three laws with loops, B, H and X changed one at a time
     python3.12 lab/design.py original       branch B: the original's law, each digit changed alone
+    python3.12 lab/design.py rates          branch A: the three laws with loops at two other mutation rates
 """
 import itertools, random, subprocess, sys
 import atlas, growth
@@ -71,4 +72,10 @@ if __name__ == "__main__":
         one_at_a_time(db, ("101103201", "212303200", "321303221"), (4, 5, 6), "A", "which of the three shared digits makes it grow?", 2000)
     if sys.argv[1] == "original":
         one_at_a_time(db, ("321213222",), range(9), "B", "which rule of the original makes it grow?", 2000.05)
+    if sys.argv[1] == "rates":
+        for tokens in (4096, 16384, 65536):
+            for law in ("101103201-g8", "212303200-g0", "321303221-g0"):
+                for u in (2, 6):
+                    for seed in (2, 3, 4):
+                        atlas.ask(db, f"{law}-m3-u{u}-t{tokens}-s{seed}", 1024, "A", "does growth depend on the mutation rate?", 3000 + tokens / 1000)
     print(db.execute("select count(*) from runs where state='waiting'").fetchone()[0], "worlds waiting")
