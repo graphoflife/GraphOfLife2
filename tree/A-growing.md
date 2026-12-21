@@ -58,3 +58,8 @@ Each of the three laws with loops is played with B, H or X changed alone, at 4,0
 **What it means:** X 2 is the one rule here that is not local. So far, clear growth with loops needs it. That is a problem for the goal, and the next question: is there a local rule that does the same?
 
 **Beware:** under X 2 a dead agent's links simply vanish, and links are cut without care for the whole. This test cannot tell whether the choice of the largest piece matters or only the free cutting.
+
+## A4. Does it depend on the mutation rate?
+The three laws with loops at a change in one copy of 4 and of 64 (so far one in 16), at the same three sizes and seeds 2, 3 and 4.
+
+**Prediction, written on 21 December 2026 before these runs:** the network's shape hardly depends on the rate. Each of the three laws keeps growing at both rates, by the rule of A2, with at most one exception among the six.
