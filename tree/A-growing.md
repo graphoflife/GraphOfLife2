@@ -32,6 +32,16 @@ The 20 laws are played again with seeds 2, 3 and 4 at 4,096, 16,384 and 65,536 t
 
 **Prediction, written on 21 December 2026 before these runs:** fewer than half of the 20 laws keep growing, since they were picked for one lucky-looking seed. Two or three of the three laws with loops do.
 
+**Result, 21 December 2026:** 10 of the 20 laws keep growing, exactly half, so "fewer than half" failed by one law. All three laws with loops do, as foreseen. Clumping, world over twin, median of three seeds:
+
+| law | 4,096 | 16,384 | 65,536 | links per agent |
+|---|---|---|---|---|
+| 101103201 | 3.4 | 9.8 | 26.0 | 3.3 |
+| 212303200 | 5.2 | 21.0 | 24.3 | 2.3 |
+| 321303221 | 2.1 | 7.8 | 15.4 | 3.1 |
+
+The other seven are nearly trees and reach 2.1 to 13.6. In 212303200 the last step is small, so it may be levelling off.
+
 **Read alongside, not foreseen:** clumping can also grow because one dense core rules the whole world, which is not order at every scale. A count of separate centres tells the two apart. In 212303200 the centres multiply with the world (seen through 64 steps: 16 and 5, then 19 and 15, then 106 and 133, for two seeds at 4,096, 16,384 and 65,536 tokens), and its largest hub holds 0.1% of the agents. So its growth is not one core. For 321303221 the count is too noisy to say.
 
 ## A3. Which digit makes it grow?
