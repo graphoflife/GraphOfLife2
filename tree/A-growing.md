@@ -63,3 +63,17 @@ Each of the three laws with loops is played with B, H or X changed alone, at 4,0
 The three laws with loops at a change in one copy of 4 and of 64 (so far one in 16), at the same three sizes and seeds 2, 3 and 4.
 
 **Prediction, written on 21 December 2026 before these runs:** the network's shape hardly depends on the rate. Each of the three laws keeps growing at both rates, by the rule of A2, with at most one exception among the six.
+
+**Result, 21 December 2026: held.** Five of the six keep growing. The exception is 321303221 at one change in 64 copies.
+
+| law | rate | 4,096 | 16,384 | 65,536 |
+|---|---|---|---|---|
+| 101103201 | 1 in 4 | 2.6 | 12.5 | 19.4 |
+| 101103201 | 1 in 64 | 6.1 | 7.1 | 22.6 |
+| 212303200 | 1 in 4 | 4.9 | 12.7 | 19.3 |
+| 212303200 | 1 in 64 | 5.5 | 9.9 | 22.8 |
+| 321303221 | 1 in 4 | 3.0 | 5.0 | 7.9 |
+| 321303221 | 1 in 64 | 1.7 | 8.9 | 4.4 |
+
+## Next
+Find a local rule that does what "only the largest piece lives on" does.
