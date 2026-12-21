@@ -1,15 +1,40 @@
-name: Check
+name: Check and publish
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  engine:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install stable --profile minimal && rustup default stable
-      - run: cargo test --release
+      - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown && rustup default stable
+      - name: The engine keeps its rules
+        run: cargo test --release && cargo build --release
         working-directory: engine
+      - name: The browser plays the same worlds
+        run: ./build.sh && node tests/same.mjs
+      - name: The site is whole
+        run: node tests/site.mjs
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
+        with:
+          path: site
+  publish:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.out.outputs.page_url }}
+    steps:
+      - id: out
+        uses: actions/deploy-pages@v5

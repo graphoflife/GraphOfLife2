@@ -1,14 +1,13 @@
 //! What the browser calls. The page writes an address into `inbox`, and reads
 //! numbers out of `outbox` and drawings out of the arrays below.
 
-use crate::{law::{self, Spec}, layout::Layout, measure::{self, Tally}, mind, structure, world::World};
+use crate::{law::Spec, layout::Layout, measure::{self, Tally}, mind, structure, world::World};
 use std::ptr::addr_of_mut;
 
 struct Page {
     world: World,
     layout: Layout,
     tally: Tally,
-    net: structure::Net,
 }
 
 static mut PAGE: Option<Page> = None;
@@ -38,7 +37,7 @@ pub extern "C" fn open(length: usize, flat: bool) -> i32 {
             let world = World::new(spec);
             let mut layout = Layout::new(flat);
             layout.follow(&world);
-            unsafe { PAGE = Some(Page { world, layout, tally: Tally::default(), net: Default::default() }) };
+            unsafe { PAGE = Some(Page { world, layout, tally: Tally::default() }) };
             *text() = spec.text();
             text().len() as i32
         }
@@ -122,7 +121,8 @@ pub extern "C" fn read_all() -> u32 { let p = page(); put(&measure::all(&p.world
 pub extern "C" fn fingerprint() -> u32 { *text() = format!("{:016x}", page().world.fingerprint()); 16 }
 
 /// For zooming out: holds the network (or its twin), then merges neighbours
-/// again and again. Returns how many agents are left; the links are in `links_at`.
+/// again and again, and lays out what is left. Returns how many agents that is;
+/// three numbers for each stand in `spots_at`, the links in `links_at`.
 #[no_mangle]
 pub extern "C" fn level(k: u32, twin: bool) -> u32 {
     let p = page();
@@ -132,10 +132,8 @@ pub extern "C" fn level(k: u32, twin: bool) -> u32 {
     let l = links();
     l.clear();
     for (a, b) in net.edges() { l.extend([a, b]); }
-    p.net = net;
-    p.net.len() as u32
+    let places = Layout::still(&net, if net.len() > 4000 { 120 } else { 260 });
+    spots().clear();
+    spots().extend(places.at.iter().flatten());
+    net.len() as u32
 }
-
-/// How many laws there are, and the text of one of them.
-#[no_mangle]
-pub extern "C" fn law_count() -> u32 { law::all_laws().len() as u32 }

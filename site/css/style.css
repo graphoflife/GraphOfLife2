@@ -119,4 +119,9 @@ th { color: var(--muted); font-weight: 500; white-space: nowrap; }
   .page-world .stage { height: 60vh; }
   #page { padding: 18px 14px 50px; }
 }
-@media (max-width: 520px) { .home-controls .home-backdrop { display: none; } }
+@media (max-width: 520px) {
+  .home-controls { display: none; }
+  .bar { padding: 7px 10px; }
+  .brand { font-size: 14px; letter-spacing: .06em; }
+  .themes { gap: 5px; }
+}

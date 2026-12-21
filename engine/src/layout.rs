@@ -5,7 +5,27 @@
 //! This is only a picture. Nothing in a world depends on it.
 
 use crate::rng::mix2;
+use crate::structure::Net;
 use crate::world::World;
+
+/// What a layout must know of a network.
+pub trait Near {
+    fn everyone(&self) -> Vec<u32>;
+    fn degree(&self, i: u32) -> usize;
+    fn each(&self, i: u32, f: impl FnMut(u32));
+}
+
+impl Near for World {
+    fn everyone(&self) -> Vec<u32> { self.live.clone() }
+    fn degree(&self, i: u32) -> usize { World::degree(self, i) }
+    fn each(&self, i: u32, mut f: impl FnMut(u32)) { for l in &self.links[i as usize] { f(l.to); } }
+}
+
+impl Near for Net {
+    fn everyone(&self) -> Vec<u32> { (0..self.len() as u32).collect() }
+    fn degree(&self, i: u32) -> usize { Net::degree(self, i) }
+    fn each(&self, i: u32, mut f: impl FnMut(u32)) { for &j in self.of(i) { f(j); } }
+}
 
 #[derive(Default)]
 pub struct Layout {
@@ -68,10 +88,23 @@ impl Layout {
         self.heat = self.heat.max(0.35);
     }
 
-    pub fn relax(&mut self, w: &World) {
-        if w.live.is_empty() { return; }
+    /// A still network, laid out from a flat disc in one go.
+    pub fn still(net: &Net, rounds: u32) -> Layout {
+        let n = net.len();
+        let at = (0..n).map(|i| {
+            let (a, r) = (i as f32 * 2.399_963, (i as f32 + 0.5).sqrt() * 1.5);
+            [r * a.cos(), r * a.sin(), 0.0]
+        }).collect();
+        let mut l = Layout { at, speed: vec![[0.0; 3]; n], flat: true, heat: 1.0, ..Layout::default() };
+        for _ in 0..rounds { l.relax(net); }
+        l
+    }
+
+    pub fn relax(&mut self, w: &impl Near) {
+        let live = w.everyone();
+        if live.is_empty() { return; }
         let (mut low, mut high) = ([f32::MAX; 3], [f32::MIN; 3]);
-        for &i in &w.live {
+        for &i in &live {
             for k in 0..3 {
                 low[k] = low[k].min(self.at[i as usize][k]);
                 high[k] = high[k].max(self.at[i as usize][k]);
@@ -80,10 +113,10 @@ impl Layout {
         let width = (0..3).map(|k| high[k] - low[k]).fold(1e-3, f32::max) * 1.001;
         self.cells.clear();
         self.cells.push(EMPTY);
-        for &i in &w.live { self.put(self.at[i as usize], low, width); }
+        for &i in &live { self.put(self.at[i as usize], low, width); }
         for c in &mut self.cells { if c.mass > 0.0 { for k in 0..3 { c.centre[k] /= c.mass; } } }
         let mut stack: Vec<(u32, f32)> = vec![];
-        for &i in &w.live {
+        for &i in &live {
             let u = i as usize;
             let p = self.at[u];
             let mut f = [0f32; 3];
@@ -100,18 +133,19 @@ impl Layout {
                     for k in 0..8 { stack.push((cell.below + k, size * 0.5)); }
                 }
             }
-            for l in &w.links[u] {
-                let q = self.at[l.to as usize];
+            let at = &self.at;
+            w.each(i, |j| {
+                let q = at[j as usize];
                 // Hubs are pulled by many, so each of their links pulls them less.
-                let pull = 1.0 / (w.links[u].len().min(w.links[l.to as usize].len()) as f32).max(1.0).sqrt();
+                let pull = 1.0 / (w.degree(i).min(w.degree(j)) as f32).max(1.0).sqrt();
                 for k in 0..3 { f[k] -= (p[k] - q[k]) * pull; }
-            }
+            });
             let v = &mut self.speed[u];
             for k in 0..3 { v[k] = (v[k] + f[k] * 0.09 * self.heat) * 0.72; }
             let fast = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
             if fast > 6.0 { for x in v.iter_mut() { *x *= 6.0 / fast; } }
         }
-        for &i in &w.live {
+        for &i in &live {
             let u = i as usize;
             for k in 0..if self.flat { 2 } else { 3 } { self.at[u][k] += self.speed[u][k]; }
             if self.flat { self.at[u][2] = 0.0; }

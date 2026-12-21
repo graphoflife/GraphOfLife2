@@ -6,7 +6,7 @@ export async function show(page) {
   const said = el('p', { class: 'note', role: 'status' });
   page.append(el('h1', {}, 'Research tree'),
     el('p', { class: 'lead' }, 'Each branch is one question. Predictions are written before the worlds are played. Branches that are followed get four fifths of the computer’s time, the rest explores.'),
-    mine ? null : el('p', { class: 'note' }, 'Choices are made on the author’s own computer. Here the tree can only be read.'), said,
+    el('p', { class: 'note', hidden: mine }, 'Choices are made on the author’s own computer. Here the tree can only be read.'), said,
     el('div', { class: 'branches' }, branches.map(b => {
       const box = el('details', { class: 'panel branch' }, el('summary', {}, `${b.id}  ${b.title}`),
         el('p', { class: 'meta' }, `${b.status}, ${b.played} worlds played${b.minutes ? ` in ${b.minutes} minutes of processor time` : ''}. Recommended: ${b.recommendation}. Closest earlier work: ${b.closest}.`));

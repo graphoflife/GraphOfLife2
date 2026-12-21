@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 _site/
 .claude/
+site/gol2.wasm

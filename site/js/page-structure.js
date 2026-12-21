@@ -3,32 +3,6 @@ import { Graph, rgb } from './graph.js';
 import { BASELINE } from './law.js';
 import { el, number } from './dom.js';
 
-/** A small layout for a still network: links pull, near agents push apart (a grid finds them). */
-function settle(n, links, rounds = 220) {
-  const at = new Float32Array(n * 3), v = new Float32Array(n * 3), degree = new Float32Array(n);
-  for (const a of links) degree[a]++;
-  const wide = Math.sqrt(n) * 1.4;
-  for (let i = 0; i < n; i++) { const a = i * 2.399963, r = wide * Math.sqrt((i + 0.5) / n); at[3 * i] = r * Math.cos(a); at[3 * i + 1] = r * Math.sin(a); }
-  for (let round = 0; round < rounds; round++) {
-    const heat = 1 - round / rounds, f = new Float32Array(n * 3), cell = 4, grid = new Map();
-    for (let i = 0; i < n; i++) { const k = Math.floor(at[3 * i] / cell) * 100003 + Math.floor(at[3 * i + 1] / cell); (grid.get(k) || grid.set(k, []).get(k)).push(i); }
-    for (let i = 0; i < n; i++) {
-      const cx = Math.floor(at[3 * i] / cell), cy = Math.floor(at[3 * i + 1] / cell);
-      for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) for (const j of grid.get((cx + dx) * 100003 + cy + dy) || []) {
-        if (i === j) continue;
-        const x = at[3 * i] - at[3 * j], y = at[3 * i + 1] - at[3 * j + 1], p = 1.6 / (x * x + y * y + 0.2);
-        f[3 * i] += x * p; f[3 * i + 1] += y * p;
-      }
-    }
-    for (let k = 0; k < links.length; k += 2) {
-      const a = links[k], b = links[k + 1], w = 0.5 / Math.sqrt(Math.min(degree[a], degree[b]));
-      for (let c = 0; c < 2; c++) { const d = (at[3 * a + c] - at[3 * b + c]) * w; f[3 * a + c] -= d; f[3 * b + c] += d; }
-    }
-    for (let i = 0; i < 3 * n; i++) { v[i] = (v[i] + f[i] * 0.16) * 0.7; v[i] = Math.max(-3, Math.min(3, v[i])); at[i] += v[i] * (0.15 + heat); }
-  }
-  return at;
-}
-
 export function show(page, [given]) {
   const address = given || BASELINE;
   let level = 0, frame = 0, wanted = '';
@@ -67,19 +41,17 @@ export function show(page, [given]) {
   worker.postMessage({ open: address, settle: 0 });
   worker.postMessage({ jump: 512 });
 
-  function paint(side, { n, links }) {
-    const few = n <= 6000;
-    side.count.replaceChildren(el('b', {}, number(n)), ' agents   ', el('b', {}, number(links.length / 2)), ' links', few ? '' : '   (too many to lay out here: merge first)');
-    if (!few) { side.graph.count = 0; return; }
-    const at = settle(n, links, n > 2500 ? 120 : 220), degree = new Float32Array(n);
+  function paint(side, { n, links, spots }) {
+    side.count.replaceChildren(el('b', {}, number(n)), ' agents   ', el('b', {}, number(links.length / 2)), ' links');
+    const degree = new Float32Array(n);
     for (const a of links) degree[a]++;
     const top = Math.max(...degree, 1), a = rgb('--accent'), b = rgb('--gold'), l = rgb('--muted');
-    const sizes = degree.map(d => 0.7 + 0.35 * Math.sqrt(d)), inks = new Float32Array(n * 4), tints = new Float32Array(links.length * 2);
+    const sizes = degree.map(d => 1.6 + 0.9 * Math.sqrt(d)), inks = new Float32Array(n * 4), tints = new Float32Array(links.length * 2);
     for (let i = 0; i < n; i++) { const t = Math.log1p(degree[i]) / Math.log1p(top); inks.set([0, 1, 2].map(c => a[c] + (b[c] - a[c]) * t).concat(1), i * 4); }
     for (let k = 0; k < links.length / 2; k++) tints.set([...l, 0.4], k * 4);
     side.graph.stage = rgb('--stage');
     side.graph.fitted = false;
-    side.graph.set(at, sizes, inks, links, tints);
+    side.graph.set(spots, sizes, inks, links, tints);
   }
 
   function chart(r) {

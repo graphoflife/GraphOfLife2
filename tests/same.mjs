@@ -1,0 +1,21 @@
+// The browser and the laptop must play the same world, to the last token.
+import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+const root = new URL('..', import.meta.url).pathname;
+const gol2 = process.env.GOL2 || `${root}engine/target/release/gol2`;
+const { instance } = await WebAssembly.instantiate(readFileSync(`${root}site/gol2.wasm`), {});
+const gol = instance.exports, words = n => Buffer.from(gol.memory.buffer, gol.text_at(), n).toString();
+const laws = execFileSync(gol2, ['laws'], { maxBuffer: 1e8 }).toString().trim().split('\n');
+let same = 0;
+for (let k = 0; k < 60; k++) {
+  const address = `${laws[(k * 7919 + 13) % laws.length]}-g${k % 51}-m${k % 5}-u3-t${[600, 2000, 5000][k % 3]}-s${k}`;
+  const given = Buffer.from(address);
+  new Uint8Array(gol.memory.buffer, gol.inbox(), 256).set(given);
+  if (gol.open(given.length, false) < 0) throw new Error(`${address} does not open`);
+  // The page stops at two agents or fewer steps; a plain step count is compared here.
+  gol.step(100);
+  const here = words(gol.fingerprint()), there = execFileSync(gol2, ['state', address, String(gol.now())]).toString().trim();
+  if (here !== there) throw new Error(`${address} differs: ${here} in the browser, ${there} on the laptop`);
+  same++;
+}
+console.log(`${same} worlds are the same in the browser and on the laptop`);

@@ -57,6 +57,7 @@ onmessage = async ({ data }) => {
   if ('level' in data) {
     const n = gol.level(data.level, !!data.twin), m = gol.links_count();
     const links = new Uint32Array(memory.buffer, gol.links_at(), m * 2).slice();
-    postMessage({ level: data.level, twin: !!data.twin, n, links }, [links.buffer]);
+    const spots = new Float32Array(memory.buffer, gol.spots_at(), n * 3).slice();
+    postMessage({ level: data.level, twin: !!data.twin, n, links, spots }, [links.buffer, spots.buffer]);
   }
 };
