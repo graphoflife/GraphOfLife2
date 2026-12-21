@@ -1,0 +1,51 @@
+"""The database of every run: address, seed and readings. Worlds are replayed, not stored."""
+import json, os, sqlite3, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GOL2 = f"{ROOT}/engine/target/release/gol2"
+PATH = f"{ROOT}/atlas/atlas.db"
+
+SCHEMA = """
+create table if not exists runs(
+  id integer primary key, address text not null, law text not null, tokens integer not null, seed integer not null,
+  steps integer not null, branch text not null, why text not null, rank real not null default 0,
+  state text not null default 'waiting', added real, started real, ended real,
+  seconds real, step integer, ending text, fingerprint text, readings text,
+  unique(address, steps));
+create index if not exists by_state on runs(state, rank);
+create index if not exists by_branch on runs(branch, law);
+create table if not exists looks(run integer, step integer, readings text, primary key(run, step));
+create table if not exists switches(name text primary key, value text);
+"""
+
+
+def connect():
+    os.makedirs(os.path.dirname(PATH), exist_ok=True)
+    db = sqlite3.connect(PATH, timeout=30, isolation_level=None)
+    db.row_factory = sqlite3.Row
+    db.execute("pragma journal_mode=wal")
+    db.executescript(SCHEMA)
+    return db
+
+
+def ask(db, address, steps, branch, why, rank=0.0):
+    """Puts a run in the queue, once. Lower ranks go first."""
+    law = address.split("-")[0]
+    parts = {p[0]: p[1:] for p in address.split("-")[1:]}
+    db.execute("insert or ignore into runs(address,law,tokens,seed,steps,branch,why,rank,added) values(?,?,?,?,?,?,?,?,?)",
+               (address, law, int(parts["t"]), int(parts["s"]), steps, branch, why, rank, time.time()))
+
+
+def switch(db, name, default=""):
+    row = db.execute("select value from switches where name=?", (name,)).fetchone()
+    return row[0] if row else default
+
+
+def set_switch(db, name, value):
+    db.execute("insert into switches values(?,?) on conflict(name) do update set value=excluded.value", (name, str(value)))
+
+
+def finished(db, branch):
+    """The finished runs of a branch, readings read in."""
+    for row in db.execute("select * from runs where branch=? and state='done'", (branch,)):
+        yield {**dict(row), "readings": json.loads(row["readings"])}

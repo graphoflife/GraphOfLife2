@@ -23,3 +23,21 @@ It is the world everything started from, and it was recorded from 800 to 409,600
 **Clumping** averages a value over growing surroundings and compares its spread with the same values dealt out at random. Its power of growth, `order`, is about 0 for random networks with and without hubs, above 0.4 for regions within regions, and below -0.4 for a perfectly nested network.
 
 **Prediction, written before reading:** likeness ends somewhere in the original's worlds. In the three worlds of 409,600 tokens at iteration 599, the median `order` lies between -0.3 and 0.3, and clumping within surroundings of the same size does not rise with the size of the world by more than half from 25,600 to 409,600 tokens.
+
+**Result, 21 December 2026: refuted.** At 409,600 tokens and iteration 599 the three worlds have `order` 0.60, 0.51 and 0.83 (median 0.60, foreseen at most 0.3). Within surroundings of the same number of steps (16), clumping rose from 7.3 at 25,600 tokens to 15.3, more than the foreseen half.
+
+**Read afterwards, not foreseen:** `order` alone is not safe here, since the random twins reach 0.47: these worlds have larger hubs than the test networks. But the twins' clumping stays near 10 from 102,400 to 409,600 tokens, while the worlds' goes on. The ratio of world to twin (median of three) is:
+
+| tokens | iteration 149 | 299 | 599 |
+|---|---|---|---|
+| 12,800 | 1.0 | 1.5 | 2.3 |
+| 25,600 | 2.1 | 2.0 | 3.8 |
+| 51,200 | 1.8 | 2.2 | 3.7 |
+| 102,400 | 2.2 | 4.2 | 6.4 |
+| 204,800 | 5.4 | 6.2 | 5.7 |
+| 409,600 | 7.5 | 6.8 | 8.9 |
+
+It grows about as the 0.55, 0.47 and 0.35 power of the tokens. Single worlds differ widely (1.4 to 22), and three worlds a size cannot tell a power from a logarithm. Surroundings are also larger in larger worlds, so part of this is that one sees further, not that nearby places are more alike.
+
+## Next
+Which rule makes it? The new engine plays the same rules with tiny minds (law 321213222), where each rule can be taken away by changing one digit.
