@@ -1,7 +1,7 @@
 // The front page: the eyes, or a world that is alive right now, behind the title.
 import { LiveWorld } from './world.js';
 
-const WORLD = '311002011-g0-m3-u4-t4096-s1', KEY = 'gol.home.backdrop';
+const WORLD = '212303200-g0-m3-u4-t4096-s2', KEY = 'gol.home.backdrop';
 let stage, canvas, world, active = false, full = false, backdrop = 'eyes', last = 0, loop = 0;
 
 export function init() {
@@ -38,10 +38,11 @@ function choose(next) {
 
 function live() {
   try {
-    world ||= new LiveWorld(canvas, { keep: true, dpr: 1, linkStrength: 0.8, on: {
+    world ||= new LiveWorld(canvas, { keep: true, dpr: 1, linkStrength: 2.2, size: 1.8, on: {
       draw: d => Entrance.report({ ids: { length: d.n }, edges: { length: d.links.length / 2 }, tokens: [4096] }) } });
   } catch (error) { console.warn(error.message); return; }
   world.open(WORLD);
+  world.tell({ jump: 256 });
   world.tell({ speed: 3, playing: !Entrance.calm });
 }
 
