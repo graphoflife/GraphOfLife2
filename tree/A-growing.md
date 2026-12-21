@@ -31,3 +31,10 @@ The 20 laws are played again with seeds 2, 3 and 4 at 4,096, 16,384 and 65,536 t
 **A law keeps growing** if the median over the three seeds of clumping, world over twin, is at least 2 at 65,536 tokens, and rises at both steps up in size.
 
 **Prediction, written on 21 December 2026 before these runs:** fewer than half of the 20 laws keep growing, since they were picked for one lucky-looking seed. Two or three of the three laws with loops do.
+
+**Read alongside, not foreseen:** clumping can also grow because one dense core rules the whole world, which is not order at every scale. A count of separate centres tells the two apart. In 212303200 the centres multiply with the world (seen through 64 steps: 16 and 5, then 19 and 15, then 106 and 133, for two seeds at 4,096, 16,384 and 65,536 tokens), and its largest hub holds 0.1% of the agents. So its growth is not one core. For 321303221 the count is too noisy to say.
+
+## A3. Which digit makes it grow?
+Each of the three laws with loops is played with B, H or X changed alone, at 4,096, 16,384 and 65,536 tokens with seeds 2, 3 and 4.
+
+**Prediction, written on 21 December 2026 before these runs:** growth needs loops, so H matters most. With H 0 or 1 (a child linked to its parent only, or to links handed over) none of the three laws keeps growing. With X changed at least two of three still do, because the largest piece is lost only at the edges. With B changed at least two of three stop.

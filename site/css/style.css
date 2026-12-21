@@ -14,7 +14,8 @@ button:hover:not(:disabled), select:hover { border-color: var(--accent); color: 
 button:disabled { opacity: .5; cursor: default; }
 button[aria-pressed="true"], button.main { background: var(--accent-dim); border-color: var(--accent-dim); color: var(--on-accent); }
 input[type="range"] { padding: 0; min-height: 24px; accent-color: var(--accent); }
-.seg { display: inline-flex; }
+.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; }
+.controls > .row, .desk > * { min-width: 0; }
 .seg button { border-radius: 0; margin-left: -1px; }
 .seg button:first-child { border-radius: 5px 0 0 5px; margin-left: 0; }
 .seg button:last-child { border-radius: 0 5px 5px 0; }
@@ -120,7 +121,7 @@ th { color: var(--muted); font-weight: 500; white-space: nowrap; }
   #page { padding: 18px 14px 50px; }
 }
 @media (max-width: 520px) {
-  .home-controls { display: none; }
+  .bar .home-controls { display: none; }
   .bar { padding: 7px 10px; }
   .brand { font-size: 14px; letter-spacing: .06em; }
   .themes { gap: 5px; }

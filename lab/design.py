@@ -2,6 +2,8 @@
 
     python3.12 lab/design.py screen 400     branch A: laws spread evenly over all digits, two sizes each
     python3.12 lab/design.py again          branch A: the laws that passed the screen, new seeds and the next size
+    python3.12 lab/design.py digits         branch A: the three laws with loops, B, H and X changed one at a time
+    python3.12 lab/design.py original       branch B: the original's law, each digit changed alone
 """
 import itertools, random, subprocess, sys
 import atlas, growth
@@ -44,10 +46,29 @@ def again(db):
                           "second look: does growth hold with new seeds and at the next size?", 1000 + tokens / 1000 + seed / 10)
 
 
+def changed(law, places):
+    """The law, and every meaningful law that differs from it in one of these digits."""
+    known, options = set(laws()), (4, 3, 4, 4, 3, 4, 3, 4, 3)
+    other = (law[:k] + str(v) + law[k + 1:] for k in places for v in range(options[k]) if str(v) != law[k])
+    return [law] + [x for x in other if x in known]
+
+
+def one_at_a_time(db, bases, places, branch, why, rank):
+    for tokens in (4096, 16384, 65536):
+        for seed in (2, 3, 4):
+            for base in bases:
+                for law in changed(base, places):
+                    atlas.ask(db, f"{law}-g{8 if law[0] == '1' else 0}-m3-u4-t{tokens}-s{seed}", 1024, branch, why, rank + tokens / 1000 + seed / 10)
+
+
 if __name__ == "__main__":
     db = atlas.connect()
     if sys.argv[1] == "screen":
         screen(db, int(sys.argv[2]))
     if sys.argv[1] == "again":
         again(db)
+    if sys.argv[1] == "digits":
+        one_at_a_time(db, ("101103201", "212303200", "321303221"), (4, 5, 6), "A", "which of the three shared digits makes it grow?", 2000)
+    if sys.argv[1] == "original":
+        one_at_a_time(db, ("321213222",), range(9), "B", "which rule of the original makes it grow?", 2000.05)
     print(db.execute("select count(*) from runs where state='waiting'").fetchone()[0], "worlds waiting")

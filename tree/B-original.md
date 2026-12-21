@@ -41,3 +41,10 @@ It grows about as the 0.55, 0.47 and 0.35 power of the tokens. Single worlds dif
 
 ## Next
 Which rule makes it? The new engine plays the same rules with tiny minds (law 321213222), where each rule can be taken away by changing one digit.
+
+## B3. The original with tiny minds, each digit changed alone
+Law 321213222 and every law that differs from it in one digit, at 4,096, 16,384 and 65,536 tokens with seeds 2, 3 and 4. A world that died counts as 0.
+
+**Known before:** in a first try at 1,024 to 8,192 tokens (steps 1,024), 4 of 8 worlds of the original died. With 1,024 tokens it holds 0.14 agents per token, as the old project's worlds did.
+
+**Prediction, written on 21 December 2026 before these runs:** the original itself does not keep growing here, because more than a third of its nine worlds die, which the old project's larger brains avoided. The one change that helps most is B 0: a child as soon as there is enough for two, instead of by choice. It makes the law 321203222, close to the three laws with loops that grow.

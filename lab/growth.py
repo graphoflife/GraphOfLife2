@@ -1,8 +1,9 @@
 """Judges growth: does a law's clumping, over that of its random twin, rise with the size of the world?
 
     python3.12 lab/growth.py screen      the first screen of branch A, by the rule written in tree/A-growing.md
+    python3.12 lab/growth.py again       the second look, by its own rule
 """
-import collections, sys
+import collections, statistics, sys
 import atlas
 from export import ratio
 
@@ -42,5 +43,24 @@ def screen(db):
         print(f"{law}  {a['agents']:>5.0f} {b['agents']:>6.0f}  {b['links_per_agent']:>6.2f}     {ratio(a):>6.2f} {ratio(b):>7.2f}      {b.get('order', float('nan')):>5.2f}  {b['clustering']:>6.3f}   {b['dimension']:>6.2f}   {b['top_hub']:.3f}  {laws[law][1]['ending']}")
 
 
+def again(db, sizes=(4096, 16384, 65536), seeds=(2, 3, 4)):
+    """Keeps growing: the median over the seeds rises at both steps up in size, and is at least 2 at the end."""
+    grew = 0
+    rows = []
+    for law, r in by_law(db, "A").items():
+        if not all((t, s) in r for t in sizes for s in seeds):
+            continue
+        # A world that died has no structure left: it counts as 0.
+        cells = [[ratio(r[t, s]["readings"]) or 0 if r[t, s]["ending"] != "dead" else 0 for s in seeds] for t in sizes]
+        a, b, c = (statistics.median(x) for x in cells)
+        keeps = c >= 2 and a < b < c
+        grew += keeps
+        links = statistics.median(r[sizes[-1], s]["readings"].get("links_per_agent", 0) for s in seeds)
+        rows.append((c, f"{law}  {a:6.2f} {b:6.2f} {c:6.2f}  {'grows' if keeps else '     '}  links {links:.2f}   " + "  ".join("/".join(f"{v:.1f}" for v in x) for x in cells)))
+    print(f"{len(rows)} laws with all nine worlds, {grew} keep growing\n\nlaw         4,096 16,384 65,536")
+    for _, line in sorted(rows, reverse=True):
+        print(line)
+
+
 if __name__ == "__main__":
-    screen(atlas.connect())
+    {"screen": screen, "again": again}[sys.argv[1]](atlas.connect())

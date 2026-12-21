@@ -400,6 +400,29 @@ pub fn clumping(net: &Net, features: &[Vec<f64>], seed: u64) -> Vec<(u32, f64, V
     out
 }
 
+/// Centres: agents whose surroundings are richer in links than those of every
+/// neighbour. Looked at through larger and larger surroundings, one great core
+/// soon has a single centre, while regions within regions keep many.
+///
+/// Returns (steps, centres), for steps 4, 8, 16 ... 256.
+pub fn centres(net: &Net) -> Vec<(u32, usize)> {
+    let n = net.len();
+    let mut now: Vec<f64> = (0..n as u32).map(|i| (net.degree(i) as f64 + 1.0).log2()).collect();
+    let mut out = vec![];
+    let mut look = 4;
+    for step in 1..=256u32 {
+        now = (0..n as u32).map(|i| {
+            let around: f64 = net.of(i).iter().map(|&j| now[j as usize]).sum();
+            0.5 * now[i as usize] + 0.5 * around / net.degree(i).max(1) as f64
+        }).collect();
+        if step != look { continue; }
+        look *= 2;
+        let count = (0..n as u32).filter(|&i| net.degree(i) > 0 && net.of(i).iter().all(|&j| now[j as usize] < now[i as usize] - 1e-12)).count();
+        out.push((step, count));
+    }
+    out
+}
+
 /// All readings of one network.
 pub fn read(net: &Net, seed: u64) -> Reading {
     let n = net.len();
@@ -484,6 +507,8 @@ pub fn read(net: &Net, seed: u64) -> Reading {
         put("around", *size);
         for (name, v) in ["links", "triangles", "core"].iter().zip(c) { put(&format!("clump_{name}"), *v); }
     }
+
+    for (step, count) in centres(net) { put(&format!("centres_{step}"), count as f64); }
 
     let bits = shared(net, &values, mix2(seed, 200));
     for (size, b, inner) in &bits {
@@ -639,6 +664,17 @@ mod tests {
             assert!(o > 0.4, "regions {o}");
         }
         assert!(at(&read(&known::nested(7), 1), "order") < -0.4);
+    }
+
+    #[test]
+    fn one_core_has_one_centre_and_regions_have_many() {
+        // A dense core with long arms.
+        let mut e: Vec<(u32, u32)> = (0..60).flat_map(|a| (a + 1..60).map(move |b| (a, b))).collect();
+        for arm in 0..60 { for k in 0..30 { e.push((if k == 0 { arm } else { 60 + arm * 30 + k - 1 }, 60 + arm * 30 + k)); } }
+        let core = centres(&Net::from_edges(60 + 1800, &e));
+        assert!(core[4].1 <= 1, "{core:?}");
+        let (small, large) = (centres(&known::holes(6, true, 1)), centres(&known::holes(8, true, 1)));
+        assert!(small[4].1 > 3 && large[4].1 > 6 * small[4].1, "{small:?} {large:?}");
     }
 
     #[test]
