@@ -296,6 +296,8 @@ X 2 also does a fourth thing, which A5 missed. In the first steps it breaks the 
 
 **Closest earlier experiments:** A3, A5 and A9, all from the large ring.
 
+**First try void:** the lab calls a world with fewer than 8 agents dead, so all 81 worlds were stopped at step 1. They say nothing and were removed. The test is repeated with 32 founders (`-f32`), about as many as X 2 can leave. The predictions stay as they were.
+
 **Prediction, written on 22 December 2026 before these runs:**
 
 1. X 2 keeps growing in at least two of the three laws. It makes its own small beginning, so the start changes little.
