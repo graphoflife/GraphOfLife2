@@ -12,6 +12,7 @@
     python3.12 lab/design.py small          branch A: X 1, 2 and 3 from 32 founders
     python3.12 lab/design.py ten            branch A: the ten laws of A2 from 32 founders
     python3.12 lab/design.py longer         branch A: seven of them for 4,096 steps, and new seeds for 210321100
+    python3.12 lab/design.py lasts          branch A: 321303221 for 4,096 steps with six new seeds
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
@@ -120,6 +121,8 @@ if __name__ == "__main__":
         why = "does the growth last when the worlds are played longer?"
         ask_laws(db, ["210321100-f32"], (4096, 16384, 65536), why, 11000, range(5, 11))
         ask_laws(db, [law + start for law in growth.LOOPS + growth.UNSETTLED for start in ("", "-f32")], (4096, 16384, 65536), why, 11000, steps=4096)
+    if sys.argv[1] == "lasts":
+        ask_laws(db, ["321303221", "321303221-f32"], (4096, 16384, 65536), "does the growth of 321303221 last?", 12000, range(5, 11), steps=4096)
     if sys.argv[1] == "trials":
         for trial in ("-d1", "-d2"):
             ask_laws(db, [law + trial for law in LOOPS], [t for t in (4096, 16384, 65536) if t <= int(sys.argv[2])], "why does the largest piece matter?", 4000)

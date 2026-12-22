@@ -377,13 +377,13 @@ A12 left a rule behind: growth counts only if it holds from both starts. Of the 
 
 1. **Held.** One of the seven keeps growing, 210321100.
 2. **Held, in all seven.**
-3. **Refuted.** Only 103310110, 323220120 and 101022131 have about as many agents as from the ring. So for these three it is shown that their growth came from the start. For the other four the test says little yet.
+3. **Refuted.** Only 103310110, 323220120 and 101022131 have about as many agents as from the ring. So these three do not hold: with as many agents, the growth is gone or no longer steady. For the other four the test says little yet.
 4. **Refuted in the good direction.** 212303200 keeps growing too, and most clearly of all. The levelling off in A2 and A12 was the chance of three seeds.
 
 **Read alongside:** from the ring, five of the seven hold exactly one loop at all three sizes. It is the ring they started from.
 
 ## A14. Does it last?
-Four near-trees had not settled after 1,024 steps. The author's assistant then looked at them with seed 2 at 16,384 tokens for 4,096 steps, **before writing this**: from the ring, 210321020 and 210321100 shrink from more than 8,000 agents to 16 or fewer, and the other two come closer to their number from the small start. If these had not settled, the three laws with loops may not have either.
+Four near-trees had not settled after 1,024 steps. A first look at them, with seed 2 at 16,384 tokens for 4,096 steps, came **before this was written**: from the ring, 210321020 and 210321100 shrink from more than 8,000 agents to 16 or fewer, and the other two come closer to their number from the small start. If these had not settled, the three laws with loops may not have either.
 
 **The test:** the four near-trees and the three laws with loops for 4,096 steps, from the ring and from 32 founders, at 4,096, 16,384 and 65,536 tokens with seeds 2, 3 and 4. And 210321100 from 32 founders with the six new seeds 5 to 10 for 1,024 steps, as promised in A13.
 
@@ -395,6 +395,13 @@ Four near-trees had not settled after 1,024 steps. The author's assistant then l
 2. 210321100 does not keep growing with six new seeds.
 3. For 312220130 and 322202132 the numbers of agents from the two starts are within a fifth of each other at 65,536 tokens.
 4. All three laws with loops keep growing from both starts, and have as many agents after 4,096 steps as after 1,024, to within a fifth.
+
+## A15. Does 321303221 last?
+In A14 this law gave 1.9, 6.1 and 5.4 from the ring after 4,096 steps, median of three seeds, and 3.9, 4.5 and 8.3 from the small start. By the rule it no longer keeps growing from the ring. But three seeds were too few twice before (A13, point 4).
+
+**The test:** the law with six new seeds, 5 to 10, from both starts, for 4,096 steps at the three sizes. Only the new seeds decide. **Closest earlier experiment:** A14.
+
+**Prediction, written on 22 December 2026 before these runs:** it keeps growing from both starts, and the median at 65,536 tokens is lower than the 14 to 16 it had after 1,024 steps.
 
 ## Next
 Look for a local rule by which a whole branch can tell that it hangs by a thread, for example with a number that neighbours pass on.
