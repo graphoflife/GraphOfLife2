@@ -111,7 +111,7 @@ Each is played at 4,096 and 16,384 tokens with seeds 2, 3 and 4, beside the law 
 
 1. **Sewn back: held but for one law.** All three become near-trees, as foreseen. By the letter of the rule 101103201 goes on (1.8, then 2.9), and then stops at 3.0, where the law as it is reaches 26.
 2. **Tokens fall in place: held.** Two of three go on at 16,384 tokens. But at 65,536 all three worlds of 321303221 died. It drops 11 to 17% of all tokens in every step, and needs them spread again over the world. The other two do well without that.
-3. **Single agents: refuted.** They are 10 to 45% of the dropped pieces and hold at most 3% of the dropped tokens. Half or more of the tokens are in pieces of more than 100 agents (`lab/pieces.py`).
+3. **Single agents: refuted.** They are 10 to 45% of the dropped pieces and hold at most 3% of the dropped tokens. About half of the tokens or more are in pieces of more than 100 agents (`lab/pieces.py`).
 
 **What it means:** the rule works because whatever hangs on by a thread is lost, and what is joined by loops stays. Any rule that only keeps the network whole will fail.
 
