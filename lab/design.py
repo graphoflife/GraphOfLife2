@@ -28,6 +28,7 @@
     python3.12 lab/design.py flow-local     branch I: the flow world with local rules, in two stages
     python3.12 lab/design.py flow-apart     branch I: pieces that break off live on
     python3.12 lab/design.py critical       branch K: the zoom without an end, and the pieces that break off
+    python3.12 lab/design.py flow-followed  branch I: the laws of the flow world that agents can follow, in two more stages
     python3.12 lab/design.py flow-busy      branch I: all laws of the flow world, in three stages
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
@@ -208,6 +209,9 @@ if __name__ == "__main__":
     if sys.argv[1] == "critical":
         for tokens, address, steps in critical.wanted():
             atlas.ask(db, address, steps, "K", "do worlds have a scale of their own?", 26000 + tokens / 1000)
+    if sys.argv[1] == "flow-followed":
+        for tokens, address, steps in busy.wanted(db, "local"):
+            atlas.ask(db, address, steps, "I", "which laws of the flow world grow with rules that agents can follow?", 26000 + tokens / 1000)
     if sys.argv[1] == "flow-busy":
         for tokens, address, steps in busy.wanted(db):
             atlas.ask(db, address, steps, "I", "which laws of the flow world are busy and grow as well?", 26000 + tokens / 1000)

@@ -1,11 +1,13 @@
-"""Branch I, experiment I6: which laws of the flow world are busy and grow as well?
+"""Branch I, experiments I6 and I8: which laws of the flow world are busy and grow as well? And which grow with local rules only?
 
-    python3.12 lab/design.py flow-busy   asks for what is still needed; call it again after each stage
-    python3.12 lab/busy.py               all three stages
+    python3.12 lab/design.py flow-busy   I6: asks for what is still needed; call it again after each stage
+    python3.12 lab/busy.py               I6: all three stages
+    python3.12 lab/design.py flow-followed   I8: the same for laws that agents can follow
+    python3.12 lab/busy.py local             I8
 
 Busy: agents are replaced all the time. All 2,048 laws are played once, the good ones again, the best with new seeds until they are finished.
 """
-import statistics
+import statistics, sys
 from collections import Counter
 import atlas, flow, forecast
 
@@ -47,10 +49,14 @@ def rises(both):
     return all(forecast.rises([clump(size) for size in start]) and clump(start[-1]) >= 2 for start in both)
 
 
-def good(seen, all_laws, seeds):
-    """Busy laws that rise. None: not all played yet."""
+# I6 asks for busy laws. I8 asks for laws in which nobody has to know the largest piece.
+ASKED = {"busy": lambda law, both: busy(both, STEPS), "local": lambda law, both: law[6] != "2"}
+
+
+def good(seen, all_laws, seeds, asked="busy"):
+    """Laws as asked for that rise. None: not all played yet."""
     out = {law: rows(seen, law, SMALL, seeds, STEPS) for law in all_laws}
-    return None if None in out.values() else [law for law, both in out.items() if busy(both, STEPS) and rises(both)]
+    return None if None in out.values() else [law for law, both in out.items() if ASKED[asked](law, both) and rises(both)]
 
 
 def best(seen, second):
@@ -59,10 +65,10 @@ def best(seen, second):
     return sorted(second, key=lambda law: (-lower(law), law))[:BEST]
 
 
-def wanted(db):
+def wanted(db, asked="busy"):
     seen = cells(db)
-    first = good(seen, laws(), (1,))
-    second = None if first is None else good(seen, first, (1, 2, 3))
+    first = good(seen, laws(), (1,), asked)
+    second = None if first is None else good(seen, first, (1, 2, 3), asked)
     if second is not None:
         plan = best(seen, second), forecast.SIZES, NEW, LONG
     else:
@@ -74,7 +80,7 @@ def wanted(db):
                     yield tokens, forecast.address(law, tokens, seed, start), plan[3]
 
 
-def read(db):
+def read(db, asked="busy"):
     seen, every = cells(db), laws()
     done = {law: both for law in every if (both := rows(seen, law, SMALL, (1,), STEPS))}
     lively = [law for law, both in done.items() if busy(both, STEPS)]
@@ -86,14 +92,16 @@ def read(db):
             if n < len(done):
                 share = lambda test: sum(map(test, of)) / n
                 print(f"  {name} {option}: {share(lambda l: l in lively):5.0%} {share(lambda l: rises(done[l])):5.0%} {share(lambda l: l in lively and rises(done[l])):6.1%}")
-    first = good(seen, every, (1,))
-    second = None if first is None else good(seen, first, (1, 2, 3))
+    first = good(seen, every, (1,), asked)
+    second = None if first is None else good(seen, first, (1, 2, 3), asked)
     if second is None:
         return
     top = best(seen, second)
     print(f"\nstill good with three seeds: {len(second)} of {len(first)}: {' '.join(second)}\n\nthe best {len(top)}, new seeds, {LONG} steps")
     print("law         from the ring              from 32 founders           links/agent   largest hub   births   age   agents at half time")
-    won = []
+    won, long = [], []
+    far = lambda worlds: middle(worlds, "distance")
+    ruler = lambda worlds: statistics.median((r.get("clump_far") or 0) / (r.get("twin.clump_far") or 1e9) for _, r in worlds)
     for law in top:
         both = rows(seen, law, forecast.SIZES, NEW, LONG)
         if both is None:
@@ -105,11 +113,15 @@ def read(db):
         stays = busy(both, LONG)
         if grows and stays:
             won.append(law)
+        new = [[ruler(size) for size in start] for start in both]
+        if all(forecast.rises(m) for m in new) and hub < HUB:
+            long.append(law)
         rich = min(clump(start[-1]) for start in both) >= RICH
         print(f"{law}  " + "  ".join(f"{' '.join(f'{clump(size):7.1f}' for size in start):<25}" for start in both) + f"  {middle(last, 'links_per_agent'):10.2f}   {hub:11.3f}   {middle(last, 'births'):6.4f}  {middle(last, 'median_age'):5,.0f}"
               + ("   GROWS" if grows else "") + ("   busy" if stays else "") + ("   rich" if rich else ""))
-    print(f"\nbusy and growing: {len(won)}: {' '.join(won)}")
+        print("  with the long ruler  " + "  ".join(f"{' '.join(f'{m:7.1f}' for m in start):<25}" for start in new) + f"  food on the ground {middle(last, 'on_ground'):.2f}   distance {' '.join(f'{far(start[k]):.0f}' for start in both for k in range(3))}" + ("   GROWS" if law in long else ""))
+    print(f"\nbusy and growing: {len(won)}: {' '.join(won)}\ngrow with the long ruler, busy or not: {len(long)}: {' '.join(long)}")
 
 
 if __name__ == "__main__":
-    read(atlas.connect())
+    read(atlas.connect(), "local" if "local" in sys.argv else "busy")

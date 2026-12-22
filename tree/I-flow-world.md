@@ -340,3 +340,25 @@ Queued with `lab/design.py flow-apart`. Read with `lab/apart.py`.
 3. **Wrong.** More than half of all agents are alone in only 1 of 7 laws, not in 4.
 
 **What this means:** falling apart goes one way. Pieces break again and again, and nothing joins them. A stranger for those who are all alone is too little: two agents that found each other are not alone any more, and their pair never meets another. So a local rule needs something that brings pieces together as fast as they break. Between the two there must be a point where one large piece just forms. That is a critical point (tree K).
+
+## I8. Laws that agents can follow, out of all
+In I5 the laws that grow got a local rule in place of X 2, and nothing else was changed. None grew. But other laws may suit a local rule better. The first stage of I6 plays all 2,048 laws, and 1,536 of them have X 0, 1 or 3, which only look at neighbours. So the laws need not be built, only read.
+
+**Closest earlier experiment:** I5. There six local rules met seven laws. Here every local law of the flow world is asked.
+
+**Seen before the prediction:** 1,997 of the 2,048 laws with one seed. Of the local ones 89 rise from both starts, 51 of them with X 3. Many of the best are close relatives: 403112360, 403114360, 403113360, 403114340 and 403111340. They have X 3, F 3 and B 1. In them children are born all the time, and only 5 to 9 of 100 tokens lie on the ground. So they do not starve beside their food as the worlds of I5 did. Their clumping is 5 to 9 at 16,384 tokens, where the best laws with X 2 reach 25.
+
+**Played,** in the same stages as I6:
+1. Done by I6: all laws with seed 1.
+2. All local laws that rise from both starts again with seeds 2 and 3. They must rise by the middle of three seeds, and reach at least 2.
+3. The 12 best by the clumping from their worse start, with new seeds 7 to 12, up to 65,536 tokens, 16,384 steps. Only these worlds count.
+
+**A law grows** if, from both starts, the median clumping over the twin rises with both steps of the size and is at least 2 at 65,536 tokens, with a largest hub below a tenth. Here the new ruler of tree K counts. **A local rule does the job,** as in I5, if at least 2 laws grow.
+
+**Prediction, written on 22 December 2026 before these runs:**
+1. At least 2 of the 12 laws grow. So a local rule does the job after all.
+2. All laws that grow have X 3 and F 3.
+3. In all of them at least 1 child is born for every 100 agents in a step.
+4. None reaches a clumping of 20 from both starts at 65,536 tokens. Local rules give less structure than X 2.
+
+Queued with `lab/design.py flow-followed`. Read with `lab/busy.py local`.
