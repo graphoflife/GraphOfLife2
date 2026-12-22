@@ -1,8 +1,10 @@
 """Branch C: does the network differ when minds choose who is linked?
 
     python3.12 lab/choice.py           C1: every kind side by side, what differs, and whom minds say yes to
+    python3.12 lab/choice.py again     C2: bought links with new seeds, and the original law with minds that never change
 """
 import statistics
+import sys
 import atlas
 from export import ratio
 
@@ -22,16 +24,41 @@ def address(law, kind, tokens, seed):
 
 
 def differ(a, b):
-    """Medians a fifth apart, and at most 27 of the 144 pairs the other way (ties are half)."""
+    """Medians a fifth apart, and at most 27 of 144 pairs the other way (ties are half)."""
     x, y = statistics.median(a), statistics.median(b)
     if max(x, y) < 1.2 * min(x, y) or x == y:
         return False
     low, high = (a, b) if x < y else (b, a)
-    return sum((p > q) + (p == q) / 2 for p in low for q in high) <= 27
+    return sum((p > q) + (p == q) / 2 for p in low for q in high) * 144 <= 27 * len(a) * len(b)
+
+
+def played(db):
+    return {r["address"]: r["readings"] for branch in "ABCF" for r in atlas.finished(db, branch) if r["steps"] == 4096}
+
+
+AGAIN = [address(law, kind, 16384, seed) for law in ("101103201", "212303200") for seed in range(31, 55) for kind in ("buy", "buy-d8")]
+STILL = [address("321213222", "old-u63", tokens, seed) for tokens in SIZES for seed in SEEDS]
+
+
+def again(db):
+    runs = played(db)
+    print(sum(a in runs for a in AGAIN + STILL), "of", len(AGAIN + STILL), "played")
+    for law in ("101103201", "212303200"):
+        chosen, chance = ([runs[a] for a in AGAIN if a.startswith(law[:7]) and a.endswith("-d8") == twin and a in runs] for twin in (False, True))
+        print(f"\n{law}, 16,384 tokens, bought links      chosen   by chance   pairs with more by choice")
+        for name, f in READINGS.items():
+            a, b = list(map(f, chosen)), list(map(f, chance))
+            print(f"  {name:<32}{statistics.median(a):>11,.3f}{statistics.median(b):>12,.3f}{sum((p > q) + (p == q) / 2 for p in a for q in b):>9} of {len(a) * len(b)}" + ("   differs" if differ(a, b) else ""))
+        for name, row in (("chosen", chosen), ("by chance", chance)):
+            more, less = (sum(s * r["buy_would_richer"] > s * r["buy_would_poorer"] for r in row) for s in (1, -1))
+            print(f"  yes more often to the richer, {name}: {more} of {len(row)}, less often {less}")
+    for tokens in SIZES:
+        row = [runs[a] for a in STILL if f"-t{tokens}-" in a and a in runs]
+        print(f"\n321213222 with minds that never change, {tokens:,} tokens: {sum(r['agents'] < 8 for r in row)} of {len(row)} died")
 
 
 def main(db):
-    runs = {r["address"]: r["readings"] for branch in "ABCF" for r in atlas.finished(db, branch) if r["steps"] == 4096}
+    runs = played(db)
     rows, found = {}, {}
     for law in LAWS:
         for tokens in SIZES:
@@ -62,4 +89,4 @@ def main(db):
 
 
 if __name__ == "__main__":
-    main(atlas.connect())
+    (again if sys.argv[1:] == ["again"] else main)(atlas.connect())

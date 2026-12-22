@@ -38,3 +38,28 @@ The plan above wanted to compare the number of loops at the same number of links
 4. Buying dies down: in both growing laws the median world says yes to fewer than half of the strangers it could meet.
 
 **It is worth going on** at 65,536 tokens if point 1 or 3 is wrong, or if a new rule clumps more than the old law by the rule above.
+
+### Result of C1
+Read with `lab/choice.py`, all 504 worlds after 4,096 steps.
+
+1. **Not shown that it matters who is chosen**, as predicted. No difference between choice and its `-d8` twin counts, for a child or for buying. One came close: in 212303200 with 16,384 tokens, chosen buying clumps less than bought links by chance (1.8 against 8.6). The other growing law leans the same way (4.0 against 9.4), but too many pairs fall the other way.
+2. **Not shown:** buying makes no more links per agent by the rule above. The medians go from 2.2 to 2.5, 2.5 to 2.5, 2.1 to 2.4 and 2.4 to 2.2.
+3. **Not shown that minds aim**, as predicted, but again it was close. With 16,384 tokens 10 and 11 of 12 worlds with chosen buying say yes more often to the richer, their twins 7 and 7. With 4,096 tokens it is 9 and 5. For a child there is no sign of it.
+4. **Half wrong:** the median world says yes to 0.52, 0.35, 0.38 and 0.32 of the kinds of strangers. One of the four is above a half.
+
+What does count: a child that gets only the links its parent says yes to has fewer of them. In both growing laws links per agent fall from more than 2 to about 1.3, there are more agents, and with 16,384 tokens clumping falls from 16.2 to 1.9 and from 15.1 to 1.1. The twins by chance do the same. So here it is the number of links that does it, and nothing shows that it matters with whom.
+
+Neither new rule clumps more than the old law, so there is no run at 65,536 tokens.
+
+## C2. Two loose ends of C1
+Both were noticed in the results of C1, so they need new worlds.
+
+- **Does chosen buying clump less than bought links by chance?** 101103241 and 212303240 and their `-d8` twins, 16,384 tokens, 4,096 steps, 24 new seeds (31 to 54), 96 worlds. **Closest earlier experiment:** C1. New are the seeds, and twice as many of them.
+- **Do the new rules keep the original law alive?** In C1, with minds that never change, only 2 of 48 worlds of the original law with a new rule died, against 15 of 24 of the old law with changing minds. But C1 did not play the old law with minds that never change. Now it is: 321213222, mind 4, u 63, seeds 11 to 22, 4,096 and 16,384 tokens, 24 worlds. **Closest earlier experiment:** F3, 1,024 steps only.
+
+The rule for a difference is the one of C1, with the same share of pairs: at most 108 of 576. It counts if it holds in both laws. **Minds aim** if at least 20 of 24 worlds in both laws say yes more often to the richer and the twins do not.
+
+**Prediction, written on 22 December 2026 after C1 and before these runs.**
+1. Chosen buying clumps less than its twin by the rule in 212303240. In 101103241 the median is lower too, but the rule is not met. So it does not count.
+2. Minds aim at the richer when buying, in both laws.
+3. The old law with minds that never change loses at most 3 of 12 worlds at each size. So it is the still minds that keep these worlds alive, not the new rules.

@@ -17,6 +17,7 @@
     python3.12 lab/design.py rivals         branch F: two kinds of mind in one world
     python3.12 lab/design.py pace           branch F: does the original die of large minds or of fast ones?
     python3.12 lab/design.py choice         branch C: links chosen by minds, by chance, and by minds that never change
+    python3.12 lab/design.py choice-again   branch C: bought links with new seeds, and the original law with minds that never change
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
@@ -148,6 +149,9 @@ if __name__ == "__main__":
                 for kind in choice.KINDS:
                     for seed in choice.SEEDS:
                         atlas.ask(db, choice.address(law, kind, tokens, seed), 4096, "C", "does it matter who a mind chooses?", 15000 + tokens / 1000)
+    if sys.argv[1] == "choice-again":
+        for address in choice.AGAIN + choice.STILL:
+            atlas.ask(db, address, 4096, "C", "do bought links differ by who is chosen, and do still minds live longer?", 15000)
     if sys.argv[1] == "trials":
         for trial in ("-d1", "-d2"):
             ask_laws(db, [law + trial for law in LOOPS], [t for t in (4096, 16384, 65536) if t <= int(sys.argv[2])], "why does the largest piece matter?", 4000)
