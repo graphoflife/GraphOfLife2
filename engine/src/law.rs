@@ -42,7 +42,10 @@ pub const TWO_LINKS: u8 = 4;
 pub const TRIANGLE: u8 = 5;
 /// The same agent dies, its neighbours join hands and share its tokens.
 pub const TRIANGLE_SHARED: u8 = 6;
-pub const TRIALS: u8 = 6;
+/// Who hangs on a single link is taken in. Who only passes between two that are
+/// strangers, and is poorer than both, goes too: the two are linked and share its tokens.
+pub const NO_PASSAGE: u8 = 7;
+pub const TRIALS: u8 = 7;
 /// What a link costs.
 pub const ROOM: u8 = 0;
 pub const LOCKED: u8 = 1;

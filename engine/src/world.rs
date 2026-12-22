@@ -295,6 +295,10 @@ impl World {
         match self.law.death {
             law::LARGEST_PIECE => self.keep_largest(&mut s),
             law::TWO_LINKS => self.take_in(&mut s),
+            law::NO_PASSAGE => {
+                self.close_passages(&mut s);
+                self.take_in(&mut s);
+            }
             law::TRIANGLE | law::TRIANGLE_SHARED => self.hold_by_triangles(&mut s),
             _ => {}
         }
@@ -717,6 +721,33 @@ impl World {
         }
     }
 
+    /// An agent with two links, to two that are not linked, only passes between
+    /// them. If it is poorer than both it goes, and they are linked instead: no
+    /// agent has more links than before. Its tokens are halved between them.
+    fn close_passages(&mut self, s: &mut Scratch) {
+        s.pairs.clear();
+        for &i in &self.live {
+            let [a, b] = self.links[i as usize][..] else { continue };
+            let rank = |i: u32| (self.tokens[i as usize], mix2(self.luck ^ 0x71, self.id[i as usize]));
+            if rank(i) < rank(a.to) && rank(i) < rank(b.to) { s.pairs.push((mix2(self.luck ^ 0x72, self.id[i as usize]), i, a.to)); }
+        }
+        s.pairs.sort_unstable();
+        for at in 0..s.pairs.len() {
+            let (key, i, a) = s.pairs[at];
+            let b = self.links[i as usize].iter().map(|l| l.to).find(|&x| x != a).unwrap();
+            if self.find(a, b).is_some() { continue; }
+            let all = std::mem::take(&mut self.tokens[i as usize]) + std::mem::take(&mut self.ground[i as usize]);
+            let (more, less) = if (mix(key) & 1 == 1) == (self.id[a as usize] < self.id[b as usize]) { (a, b) } else { (b, a) };
+            self.tokens[more as usize] += all.div_ceil(2);
+            self.tokens[less as usize] += all / 2;
+            self.events.moved += all;
+            self.remove(i);
+            self.merged.push(i);
+            self.join(a, b);
+        }
+        self.forget_merged();
+    }
+
     /// Whoever stands in no triangle and is poorer than all its neighbours goes.
     /// No two neighbours are the poorest at once, so this is one step of news.
     fn hold_by_triangles(&mut self, s: &mut Scratch) {
@@ -889,7 +920,7 @@ impl World {
                         if self.find(pair[0], pair[1]).is_none() { self.join(pair[0], pair[1]); }
                     }
                 }
-                law::ONE_HEIR | law::MERGE | law::TWO_LINKS | law::TRIANGLE => {
+                law::ONE_HEIR | law::MERGE | law::TWO_LINKS | law::TRIANGLE | law::NO_PASSAGE => {
                     let heir = around.iter().copied().max_by_key(|&x| {
                         (self.tokens[x as usize], mix2(self.luck ^ self.id[i as usize], self.id[x as usize]))
                     });
@@ -1224,7 +1255,7 @@ mod tests {
         for (i, law) in some_laws(900).into_iter().enumerate() {
             if law.death == law::LARGEST_PIECE { continue; }
             // Each local trial is asked as well, where its digit stands.
-            let trial = [0, law::MERGE, law::TWO_LINKS, law::TRIANGLE, law::TRIANGLE_SHARED][i % 5];
+            let trial = [0, law::MERGE, law::TWO_LINKS, law::TRIANGLE, law::TRIANGLE_SHARED, law::NO_PASSAGE][i % 6];
             let s = Spec { tokens: 8000, trial, ..spec(law, i as u64) }.canonical();
             let (mut a, mut b) = (World::new(s), World::new(s));
             b.tokens[0] += 1;

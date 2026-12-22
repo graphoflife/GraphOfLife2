@@ -168,5 +168,36 @@ Played as in A6: 4,096 and 16,384 tokens, seeds 2, 3 and 4, the same two conditi
 2. d5 goes on in fewer laws than d6, or in as many, and its largest hub is larger in at least two laws.
 3. One link does not hold (d4) in 101103201: at 65,536 tokens its clumping is above 6.5, so it goes on growing.
 
+**Result, 22 December 2026: one local rule keeps growing in one law, and it is the simplest.**
+
+| law | rule | 4,096 | 16,384 | 65,536 | links per agent | largest hub |
+|---|---|---|---|---|---|---|
+| 101103201 | d4, one link does not hold | 3.7 | 6.5 | 13.1 | 1.4 | 0.7% |
+| | d5, taken in | 2.8 | 2.9 | | 2.2 | 8% |
+| | d6, shared out | 2.2 | 1.1 | | 1.8 | 4% |
+| 212303200 | d5, taken in | 1.0 | 0.8 | | 1.6 | 11% |
+| | d6, shared out | 0.9 | 0.8 | | 1.7 | 17% |
+| 321303221 | d5, taken in | 2.0 | 3.6 | | 3.5 | 8% |
+| | d6, shared out | 2.4 | 4.1 | | 2.7 | 1.8% |
+
+1. **d6: refuted.** It goes on in one law, not in two. The other half held: loops are back in all three laws, at least 1.7 links per agent.
+2. **d5 against d6: refuted.** d5 goes on in two laws, more than d6. Its hub is larger in two of three laws, as foreseen.
+3. **d4 at the next size: held.** 13.1 is well above 6.5. This is the first local rule here that keeps growing with loops, by the rule of A2.
+
+**What it means:** loops alone are not enough. Where a rule hands links on, hubs grow. d4 hands on nothing: nobody has more links after it than before.
+
+## A8. No passages
+- `d7`: one link does not hold, as in d4. And who has just two links, to two that are not linked to each other, and is poorer than both, goes as well. The two are linked instead and halve its tokens. So tips and chains both vanish, and nobody ever gains a link. The rest is as under X 1.
+
+**Closest earlier experiment:** A7.
+
+Played as before at 4,096 and 16,384 tokens, seeds 2, 3 and 4. Beside it the next size, 65,536, for the three cases of A7 that went on: d5 in 101103201 and in 321303221, d6 in 321303221.
+
+**Prediction, written on 22 December 2026 before these runs:**
+
+1. d7 goes on in at least two of the three laws, and its largest hub stays below a tenth in all three.
+2. In 101103201 it clumps more than d4 at 16,384 tokens (above 6.5).
+3. Of the three cases at the next size, at least two are above their value at 16,384 tokens.
+
 ## Next
 Find a local rule that does what "only the largest piece lives on" does.

@@ -113,6 +113,6 @@ def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4)):
 if __name__ == "__main__":
     {"screen": screen, "again": again,
      "digits": lambda db: table(db, "A", LOOPS, (4, 5, 6)),
-     "local": lambda db: beside(db, [[law] + [put(law, d) + f"-d{d}" for d in "3456"] for law in LOOPS]),
+     "local": lambda db: beside(db, [[law] + [put(law, d) + f"-d{d}" for d in "34567"] for law in LOOPS]),
      "trials": lambda db: beside(db, [[law, law + "-d1", law + "-d2"] for law in LOOPS]),
      "original": lambda db: table(db, "B", ("321213222",), range(9))}[sys.argv[1]](atlas.connect())

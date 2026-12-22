@@ -31,7 +31,7 @@ Read `CHARTER.md` first: it holds the goal and what counts as a finding. `KNOWN.
 | L | how links move | 0 never, 1 the loser steps on, 2 unused ones are cut, 3 both |
 | K | what a link costs | 0 room, 1 a token locked at each end, 2 nothing |
 
-`g` is the game (used when C is 1), `m` the mind (0 one fixed move, 1 compares wealth, 2 remembers, 3 listens, 4 a small neural net), `u` the changes: one in 2^u copies (63: never), `t` the tokens, `s` the seed. Digits without a meaning beside the others are set to 0. `-d1` to `-d6` behind an address are trials of other rules in the place of X (tree A5 to A7, `law.rs`); they are no laws.
+`g` is the game (used when C is 1), `m` the mind (0 one fixed move, 1 compares wealth, 2 remembers, 3 listens, 4 a small neural net), `u` the changes: one in 2^u copies (63: never), `t` the tokens, `s` the seed. Digits without a meaning beside the others are set to 0. `-d1` to `-d7` behind an address are trials of other rules in the place of X (tree A5 to A8, `law.rs`); they are no laws.
 
 ## How research is done
 
