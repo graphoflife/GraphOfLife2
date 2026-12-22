@@ -18,7 +18,7 @@
     python3.12 lab/design.py pace           branch F: does the original die of large minds or of fast ones?
     python3.12 lab/design.py choice         branch C: links chosen by minds, by chance, and by minds that never change
     python3.12 lab/design.py choice-again   branch C: bought links with new seeds, and the original law with minds that never change
-    python3.12 lab/design.py forecast       branch E: forty laws nobody has played, at two sizes; again: the next size for those that rise; and again: three more seeds for those that grow
+    python3.12 lab/design.py forecast       branch E: twice forty laws nobody has played, at two sizes; again: the next size for those that rise; and again: three more seeds for those that grow
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
@@ -70,7 +70,7 @@ def forecasts(db):
             for seed in seeds:
                 for start in forecast.STARTS:
                     atlas.ask(db, forecast.address(law, tokens, seed, start), 4096, "E", why, 20000 + tokens / 1000)
-    for law in forecast.WINNER + forecast.ELSE + forecast.MISSES:
+    for law in forecast.WINNER + forecast.ELSE + forecast.MISSES + forecast.STAY + forecast.MOVE:
         both = [forecast.medians(seen, law, start, (1, 2, 3)) for start in forecast.STARTS]
         if any(len(m) < 2 for m in both):
             ask(law, (4096, 16384), (1, 2, 3))

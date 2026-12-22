@@ -4,6 +4,8 @@
     python3.12 lab/forecast.py test      E1: the same forecast on the other half
     python3.12 lab/forecast.py draw      E2: draws laws nobody has played, 20 that should grow and 20 that should not
     python3.12 lab/forecast.py grow      E2: did they?
+    python3.12 lab/forecast.py draw-stay E3: the three rules, 20 laws whose links stay where they are and 20 whose links move or are cut
+    python3.12 lab/forecast.py stay      E3: which of them grow?
 """
 import math, statistics, sys, zlib
 import numpy as np
@@ -119,11 +121,15 @@ def misses_one(law):
     return law[5] in "23" and (law[4] == "0") + (law[5] == "3") + (law[6] == "2") == 2
 
 
-def draw(db):
+FIRST = (("WINNER", lambda l: named(l) and l[2] == "1", 10, 2), ("ELSE", lambda l: named(l) and l[2] != "1", 10, 3), ("MISSES", misses_one, 20, 4))
+SECOND = (("STAY", lambda l: named(l) and l[3] != "0" and l[7] == "0", 20, 5), ("MOVE", lambda l: named(l) and l[3] != "0" and l[7] in "123", 20, 6))
+
+
+def draw(db, groups):
     from design import laws, spread
     played = {row[0][:9] for row in db.execute("select distinct law from runs")}
     pool = [law for law in laws() if law[0] != "0" and law[7] < "4" and law not in played]
-    for name, group, n, luck in (("WINNER", lambda l: named(l) and l[2] == "1", 10, 2), ("ELSE", lambda l: named(l) and l[2] != "1", 10, 3), ("MISSES", misses_one, 20, 4)):
+    for name, group, n, luck in groups:
         some = [law for law in pool if group(law)]
         print(f"# {len(some)} laws to draw from\n{name} = {tuple(sorted(spread(some, n, luck)))}")
 
@@ -133,6 +139,11 @@ WINNER = ("101003210", "101203201", "101303200", "211003200", "211103222", "2113
 ELSE = ("102103210", "103003232", "103203211", "212003221", "212303222", "213203200", "303303201", "310303211", "320103220", "320203232")
 MISSES = ("101003332", "102202222", "102203110", "103313221", "200103101", "200302222", "203023210", "211013201", "211223220", "212303032",
     "213102231", "300002210", "311103322", "313203001", "313303310", "320003122", "320323200", "321302211", "322113232", "322123230")
+# Drawn on the same day, after E2 was read and before any of these was played.
+STAY = ("101103200", "101203200", "102103200", "102203201", "103303201", "203203201", "210203200", "211103201", "212203200", "212303201",
+    "213103201", "213303200", "300303200", "311303201", "320103201", "320203200", "320303201", "321303201", "322103200", "323203200")
+MOVE = ("101103210", "101303231", "102103220", "102203221", "103203232", "103303220", "200103231", "200203230", "203203222", "211103211",
+    "211203210", "212303232", "310303220", "311103222", "313103231", "320303211", "321203232", "322103210", "322303222", "323303211")
 
 SIZES, STARTS = (4096, 16384, 65536), ("", "-f32")
 
@@ -172,10 +183,11 @@ def by_luck(a, n, b, m):
     return sum(math.comb(n, k) * math.comb(m, a + b - k) for k in range(a, min(n, a + b) + 1)) / math.comb(n + m, a + b)
 
 
-def grow(db):
+def grow(db, groups, ahead):
+    """The first `ahead` groups are the ones named to grow."""
     seen, won = cells(db), {}
-    for title, group in (("named, tokens to the winner", WINNER), ("named, tokens elsewhere", ELSE), ("one digit missing", MISSES)):
-        print(f"\n{title}\nlaw         from the ring              from 32 founders           links/agent   agents")
+    for title, group in groups:
+        print(f"\n{title}\nlaw         from the ring              from 32 founders           links/agent   agents   largest hub")
         for law in group:
             seeds = range(1, 7) if all((law, start, t, s) in seen for start in STARTS for t in SIZES for s in range(4, 7)) else range(1, 4)
             both = [medians(seen, law, start, seeds) for start in STARTS]
@@ -183,12 +195,14 @@ def grow(db):
             grows = all(len(m) == 3 and rises(m) for m in both)
             won[law] = grows
             mid = lambda key: statistics.median(r.get(key, 0) for r in last) if last else 0
-            print(f"{law}  " + "  ".join(f"{' '.join(f'{v:7.1f}' for v in m):<25}" for m in both) + f"  {mid('links_per_agent'):6.2f}  {mid('agents'):9,.0f}   " + ("grows" if grows else "not finished" if any(len(m) < 2 for m in both) else "") + ("  (six seeds)" if len(seeds) == 6 else ""))
-    count = lambda group: sum(won[law] for law in group)
-    a, b = count(WINNER + ELSE), count(MISSES)
-    print(f"\ngrow from both starts: {a} of {len(WINNER + ELSE)} named, {b} of {len(MISSES)} with one digit missing. By luck alone: {by_luck(a, 20, b, 20):.4f}")
-    print(f"of the named: {count(WINNER)} of 10 with tokens to the winner, {count(ELSE)} of 10 others")
+            print(f"{law}  " + "  ".join(f"{' '.join(f'{v:7.1f}' for v in m):<25}" for m in both) + f"  {mid('links_per_agent'):6.2f}  {mid('agents'):9,.0f}   {mid('top_hub'):8.3f}   " + ("grows" if grows else "not finished" if any(len(m) < 2 for m in both) else "") + ("  (six seeds)" if len(seeds) == 6 else ""))
+    count = [sum(won[law] for law in group) for _, group in groups]
+    print("\ngrow from both starts: " + ", ".join(f"{n} of {len(group)} {title}" for n, (title, group) in zip(count, groups)))
+    print(f"so many named laws or more by luck alone: {by_luck(sum(count[:ahead]), 20, sum(count[ahead:]), 20):.4f}")
 
 
 if __name__ == "__main__":
-    {"draw": draw, "grow": grow, "learn": lambda db: loops(db, False), "test": lambda db: loops(db, True)}[sys.argv[1]](atlas.connect())
+    {"draw": lambda db: draw(db, FIRST), "draw-stay": lambda db: draw(db, SECOND),
+     "grow": lambda db: grow(db, (("named, tokens to the winner", WINNER), ("named, tokens elsewhere", ELSE), ("one digit missing", MISSES)), 2),
+     "stay": lambda db: grow(db, (("named, links stay", STAY), ("links move or are cut", MOVE)), 1),
+     "learn": lambda db: loops(db, False), "test": lambda db: loops(db, True)}[sys.argv[1]](atlas.connect())

@@ -65,3 +65,34 @@ Each is played for 4,096 steps from the ring and from 32 founders. **A law grows
 1. At least 5 of the 20 named laws grow, and at most 1 of the 20 others.
 2. More of the 10 with F 1 grow than of the 10 with another F.
 3. Not even half of the named laws grow. So the three rules are needed more than they are enough.
+
+**Result, 22 December 2026: the forecast does not work.** Read with `lab/forecast.py grow`, 624 worlds. 2 of the 20 named laws grow, and 1 of the 20 others. Luck alone gives that half the time.
+
+1. **Wrong.** 2 of 20 named laws grow, not 5. The others stay at 1, as foreseen.
+2. **Wrong.** 1 of 10 with F 1 and 1 of 10 without.
+3. Held, but it says little now.
+
+| law | start | 4,096 | 16,384 | 65,536 | links per agent | largest hub |
+|---|---|---|---|---|---|---|
+| 213203200 (named) | ring | 2.1 | 5.7 | 11.0 | 5.1 | 7% |
+| | small | 1.5 | 7.4 | 11.3 | 4.8 | 6% |
+| 321203211 (named) | ring | 0.3 | 0.9 | 2.1 | 5.6 | 1% |
+| | small | 1.5 | 3.4 | 4.9 | 27.1 | 11% |
+| 101003332 (X 3) | ring | 1.0 | 2.3 | 4.0 | 12.6 | 83% |
+| | small | 1.2 | 1.9 | 3.9 | 4.7 | 82% |
+
+Medians of six seeds after 4,096 steps. In 101003332 one agent is linked to four fifths of the world. That is a star, not order at many scales. **213203200 is the clear find:** it is the third law that keeps growing from both starts after 4,096 steps.
+
+**Why the forecast looked better than it was:** it was read off worlds with one start, one seed and 1,024 steps. By the harder rule used here only two of those nine laws had held.
+
+## E3. Do links have to stay where they are?
+**Read afterwards in E2:** the three laws that last, 101103201, 212303200 and 213203200, share two more digits. Links never move and are never cut for being idle (L 0), and something passes between neighbours beside the contest (P 1 to 3). Of the 14 laws of E2 with the three rules and L 1 to 3 one grew. That was seen after the run, so it needs new laws.
+
+**The test:** the same as in E2, with forty new laws. All have H 3, B 0, X 2 and P 1 to 3. In 20 links stay (L 0). In 20 they move, or idle ones are cut (L 1 to 3). Starts, sizes, steps, seeds and the rule for growing are those of E2. **Closest earlier experiment:** E2.
+
+**The forecast works** by the same measure: more laws with L 0 grow than luck gives in 1 of 20 cases.
+
+**Prediction, written on 22 December 2026 after E2 and before these runs:**
+1. At least 5 of the 20 laws whose links stay grow, and at most 1 of the 20 others.
+2. In every law with L 0 that grows, the largest hub has fewer than a tenth of all agents at 65,536 tokens (median over both starts).
+3. Fewer than half of the laws with L 0 grow.
