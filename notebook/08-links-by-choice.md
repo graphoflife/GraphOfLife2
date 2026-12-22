@@ -23,7 +23,7 @@ Under one law, yes. In 22 of 24 worlds of 101103241 minds say yes more often to 
 
 ## Still minds live longer
 
-Under the original law most worlds of this size die. If copies of minds never have a mistake, only 2 of 24 died, and with the new rules 2 of 48. With mistakes it was 15 of 24. So a world of the original law dies of change in its minds, not of missing links.
+Under the original law, played with small nets, 15 of 24 worlds died. If copies of minds never have a mistake, only 2 of 24 died, and with the new rules 2 of 48. So change in the minds is what kills most of these worlds. Whether that is also so for lists of answers has not been tried over 4,096 steps.
 
 ## What we foresaw and what we did not
 
