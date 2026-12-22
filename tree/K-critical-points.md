@@ -68,3 +68,27 @@ At the critical point the pieces grow with the grid. Beside it they do not. The 
 5. So at most 2 of the 14 laws have no scale in both ways.
 
 Queued with `lab/design.py critical`. Read with `lab/critical.py`.
+
+## K2. Pieces meet again
+**Picked by the author.** In I7 pieces that broke off lived on by themselves, and every world crumbled, because nothing joined the pieces again. Here they meet. Links break as before and nobody is dropped (`-d9`). Besides, in each step every agent meets one other out of all with a fixed chance. If both have room for one more link, the two are linked. Neither knows whether the other belongs to the same piece. The chance stands at the end of the address: `-j16384` is 16,384 in 65,536, so 25 of 100.
+
+**This is a knob, and we turn it on purpose.** No rate is chosen because it looks good. The question is whether there is a special rate. Below it all pieces stay small. Above it one piece takes in most agents. Exactly there pieces of every size should lie side by side. That is the critical point of networks.
+
+**Is the rule local?** Nobody needs to know the whole network. But the other one can be anywhere, as if the pieces drifted about and touched. So news can jump between pieces, and also within one.
+
+**Played:** the seven laws of I5 and I7 at seven rates, from 25 to 100 of 100. 4,096 and 16,384 tokens, both starts, seeds 1 to 3, 4,096 steps: 588 worlds.
+
+- **A law holds** at a rate if in every one of the 12 worlds the largest piece has at least half of all agents, as in I7.
+- **A critical rate shows** if the other pieces, all but the largest, are largest at a rate inside the range, and there at least 1.3 times larger in the larger world, but not so at both ends of the range. “How large” is the size of the piece in which one of their agents is on average, the middle of six worlds.
+- **Structure rises** at a rate if the law holds there, and the clumping of the largest piece over its twin goes up from both starts and is at least 2 at 16,384 tokens, with a largest hub below a tenth.
+
+**Closest earlier experiments:** I7, the same laws without meetings, or with one for lone agents only. And the torn grid of K1, a critical point we know.
+
+**Seen before the prediction:** the seven laws with seed 99, 4,096 tokens, 1,024 steps, from the ring, at rates of 0, 0.1, 0.8, 6, 25 and 100 of 100. Up to 25 no largest piece had more than 4 of 100 agents. At 100 it had 66 in 403103240 and 403103200, 45, 44 and 36 in 402303240, 402104240 and 402103200, and 1 or less in 402314240 and 402103220.
+
+**Prediction, written on 22 December 2026 before these runs:**
+1. At least 2 of the 7 laws hold at some rate. 402103220 and 402314240 do not hold at any.
+2. A critical rate shows in at least 3 of the 7 laws.
+3. Structure rises in no law at any rate. To hold together, nearly everybody must meet somebody in every step. Links dealt out by chance so often leave no regions.
+
+Queued with `lab/design.py meet`. Read with `lab/meet.py`.

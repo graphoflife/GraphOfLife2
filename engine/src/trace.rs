@@ -70,7 +70,7 @@ mod tests {
         let all = all_laws();
         for i in 0..800u64 {
             let law = all[below(mix(i ^ 0x7ACE), all.len() as u32) as usize];
-            let s = Spec { law, game: (i % 51) as u16, mind: (i % 7) as u8, mu: 3, tokens: 96, seed: i, trial: 0, founders: 12, rival: None, wear: crate::law::WEAR }.canonical();
+            let s = Spec { law, game: (i % 51) as u16, mind: (i % 7) as u8, mu: 3, tokens: 96, seed: i, trial: 0, founders: 12, rival: None, wear: crate::law::WEAR, meet: 0 }.canonical();
             let (mut a, mut b) = (World::new(s), World::new(s));
             for _ in 0..12 {
                 a.step();

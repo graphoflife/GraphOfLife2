@@ -328,7 +328,7 @@ impl World {
         self.show("bury");
         if self.law.cost != law::FREE { self.make_room(&mut s); self.show("room"); }
         match self.law.death {
-            law::LARGEST_PIECE if self.spec.trial == law::PIECES => {}
+            law::LARGEST_PIECE if self.spec.trial == law::PIECES => self.meet(),
             law::LARGEST_PIECE if self.spec.trial == law::STRANGERS => self.meet_strangers(),
             law::LARGEST_PIECE => self.keep_largest(&mut s),
             law::TWO_LINKS => self.take_in(&mut s),
@@ -1293,6 +1293,22 @@ impl World {
         }
     }
 
+    /// Pieces drift about and touch. Now and then an agent meets one other out
+    /// of all, by chance. If both have room, the two are linked. Neither knows
+    /// whether the other belongs to the same piece (tree K2).
+    fn meet(&mut self) {
+        let n = self.live.len() as u32;
+        if n < 2 || self.spec.meet == 0 { return; }
+        for a in 0..n {
+            let i = self.live[a as usize];
+            let id = self.id[i as usize];
+            if below(mix2(self.luck ^ 0x58, id), 1 << 16) >= self.spec.meet || !self.room(i) { continue; }
+            let other = below(mix2(self.luck ^ 0x59, id), n - 1);
+            let j = self.live[(other + (other >= a) as u32) as usize];
+            if self.room(j) && self.find(i, j).is_none() { self.join(i, j); }
+        }
+    }
+
     /// The original rule, and the one that is not local: only the largest
     /// piece lives on. The tokens of the others fall to survivors at random.
     fn keep_largest(&mut self, s: &mut Scratch) {
@@ -1488,7 +1504,7 @@ mod tests {
     }
 
     fn spec(law: Law, i: u64) -> Spec {
-        Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % (mind::LAST as u64 + 1)) as u8, mu: 3, tokens: 600, seed: i, trial: 0, founders: if i % 4 == 3 { 3 } else { 0 }, rival: if i % 6 == 5 { Some((i / 6 % 7) as u8) } else { None }, wear: 4 + (i % 3) as u8 }.canonical()
+        Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % (mind::LAST as u64 + 1)) as u8, mu: 3, tokens: 600, seed: i, trial: 0, founders: if i % 4 == 3 { 3 } else { 0 }, rival: if i % 6 == 5 { Some((i / 6 % 7) as u8) } else { None }, wear: 4 + (i % 3) as u8, meet: 0 }.canonical()
     }
 
     /// The laws in which food runs downhill are few beside all others, so they are tested on their own too.
@@ -1683,6 +1699,57 @@ mod tests {
                 w.check().unwrap();
                 assert!(most > 1, "{law} never fell apart");
             }
+        }
+    }
+
+    /// By hand: three that hold food enough for one more link meet, whoever has
+    /// no room for one does not, and nobody meets where the chance is 0.
+    #[test]
+    fn pieces_meet() {
+        let apart = |tokens: [u32; 5], meet: u32| {
+            let mut w = five("403103200", [4; 5], [0; 5]);
+            for (a, b) in [(0, 1), (2, 3), (3, 4)] {
+                let k = w.find(a, b).unwrap();
+                w.part(a, k);
+            }
+            w.tokens = tokens.to_vec();
+            w.spec.trial = law::PIECES;
+            w.spec.meet = meet;
+            w.meet();
+            w.link_count
+        };
+        assert_eq!(apart([4; 5], 0), 2);
+        assert!(apart([4; 5], 1 << 16) > 2);
+        // As many tokens as links: 3 has none, the others have one.
+        assert_eq!(apart([1, 1, 1, 0, 1], 1 << 16), 2);
+        // Over many steps the chance is what the address says: 1 in 16.
+        let mut w = World::new(Spec::parse("402103200-m2-t4096-s3-d9-j4096").unwrap());
+        let mut met = 0;
+        for step in 0..200 {
+            w.luck = mix2(3, step);
+            for i in 0..w.links.len() { while !w.links[i].is_empty() { w.part(i as u32, 0); } }
+            w.meet();
+            met += w.link_count;
+            w.check().unwrap();
+        }
+        let share = met as f64 / 200.0 / w.agents() as f64;
+        assert!((0.058..0.066).contains(&share), "{share}");
+    }
+
+    /// In a real world: nobody is dropped, and if all meet in every step, one large piece holds.
+    #[test]
+    fn worlds_whose_pieces_meet() {
+        for law in ["403103200", "403103240"] {
+            let largest = |meet: u32| {
+                let mut w = World::new(Spec::parse(&format!("{law}-m2-t4096-s5-d9-j{meet}")).unwrap());
+                for _ in 0..400 { w.step(); assert!(w.dropped.is_empty()); }
+                w.check().unwrap();
+                let (piece, sizes) = w.net().largest();
+                assert_eq!(sizes.iter().sum::<usize>(), w.agents());
+                piece.len() as f64 / w.agents() as f64
+            };
+            let (never, often) = (largest(0), largest(1 << 16));
+            assert!(never < 0.1 && often > 0.4, "{law}: {never} and {often}");
         }
     }
 

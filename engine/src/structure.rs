@@ -46,13 +46,13 @@ impl Net {
     }
 
     /// The largest piece alone, and how many pieces there are. Of two as large, the one found first.
-    pub fn largest(&self) -> (Net, usize) {
+    pub fn largest(&self) -> (Net, Vec<usize>) {
         let mut of = vec![u32::MAX; self.len()];
-        let (mut pieces, mut best, mut most) = (0, 0, 0);
+        let (mut sizes, mut best, mut most) = (vec![], 0, 0);
         let mut stack = vec![];
         for root in 0..self.len() as u32 {
             if of[root as usize] != u32::MAX { continue; }
-            let mut size = 0;
+            let (mut size, pieces) = (0, sizes.len() as u32);
             of[root as usize] = pieces;
             stack.push(root);
             while let Some(i) = stack.pop() {
@@ -62,13 +62,13 @@ impl Net {
                 }
             }
             if size > most { (best, most) = (pieces, size); }
-            pieces += 1;
+            sizes.push(size);
         }
         let mut name = vec![0; self.len()];
         let mut n = 0;
         for i in 0..self.len() { if of[i] == best && most > 0 { name[i] = n; n += 1; } }
         let edges: Vec<_> = self.edges().into_iter().filter(|&(a, _)| of[a as usize] == best).map(|(a, b)| (name[a as usize], name[b as usize])).collect();
-        (Net::from_edges(n as usize, &edges), pieces as usize)
+        (Net::from_edges(n as usize, &edges), sizes)
     }
 
     /// The random twin: as many links for every agent, and otherwise chance.
@@ -697,10 +697,10 @@ mod tests {
 
     #[test]
     fn the_largest_piece() {
-        let (piece, pieces) = Net::from_edges(7, &[(0, 1), (2, 5), (5, 6), (6, 2)]).largest();
-        assert_eq!((piece.len(), piece.links(), pieces), (3, 3, 4));
+        let (piece, sizes) = Net::from_edges(7, &[(0, 1), (2, 5), (5, 6), (6, 2)]).largest();
+        assert_eq!((piece.len(), piece.links(), sizes), (3, 3, vec![2, 3, 1, 1]));
         let whole = known::grid(8);
-        assert_eq!((whole.largest().0.edges(), whole.largest().1), (whole.edges(), 1));
+        assert_eq!((whole.largest().0.edges(), whole.largest().1), (whole.edges(), vec![64]));
     }
 
     fn at(r: &Reading, name: &str) -> f64 { r.iter().find(|x| x.0 == name).map(|x| x.1).unwrap_or(f64::NAN) }

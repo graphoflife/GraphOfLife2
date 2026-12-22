@@ -161,8 +161,13 @@ pub fn all(w: &World, tally: &Tally, twin: bool) -> Reading {
     if w.spec.apart() {
         let all = net.len().max(1) as f64;
         let alone = w.live.iter().filter(|&&i| w.degree(i) == 0).count() as f64;
-        let (piece, pieces) = net.largest();
-        out.extend([("pieces".into(), pieces as f64), ("largest_piece".into(), piece.len() as f64 / all), ("alone".into(), alone / all), ("all_agents".into(), all)]);
+        let (piece, mut sizes) = net.largest();
+        out.extend([("pieces".into(), sizes.len() as f64), ("largest_piece".into(), piece.len() as f64 / all), ("alone".into(), alone / all), ("all_agents".into(), all)]);
+        // The others: how many agents the largest of them has, and in how large a piece one of their agents is on average.
+        sizes.sort_unstable();
+        sizes.pop();
+        let square = sizes.iter().map(|&s| (s * s) as f64).sum::<f64>();
+        out.extend([("others_most".into(), sizes.last().map_or(0.0, |&s| s as f64)), ("others_typical".into(), square / sizes.iter().sum::<usize>().max(1) as f64)]);
         net = piece;
     }
     out.extend(structure::read(&net, luck));

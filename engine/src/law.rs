@@ -190,6 +190,9 @@ pub struct Spec {
     /// Where food runs downhill, a token wears off and an unused link withers
     /// with a chance of 1 in 2^wear. At `WEAR` the address does not name it.
     pub wear: u8,
+    /// Where pieces live on, every agent meets a stranger with a chance of so
+    /// many in 65,536 in a step. At 0 the address does not name it (tree K2).
+    pub meet: u32,
 }
 
 /// 1 in 32, close to the 0.03 of the older world this comes from (tree I).
@@ -202,7 +205,7 @@ impl Spec {
         let digits: Vec<u8> = parts.next().unwrap_or("").bytes().map(|b| b.wrapping_sub(b'0')).collect();
         let digits: [u8; DIGITS] = digits.try_into().map_err(|_| format!("a law has {DIGITS} digits"))?;
         let law = Law::from_digits(digits).ok_or("a digit of the law is too large")?;
-        let mut spec = Spec { law, game: games::ROCK_PAPER_SCISSORS, mind: 2, mu: 4, tokens: 4096, seed: 1, trial: 0, founders: 0, rival: None, wear: WEAR };
+        let mut spec = Spec { law, game: games::ROCK_PAPER_SCISSORS, mind: 2, mu: 4, tokens: 4096, seed: 1, trial: 0, founders: 0, rival: None, wear: WEAR, meet: 0 };
         for part in parts {
             let (key, value) = part.split_at(part.chars().next().map_or(0, char::len_utf8));
             let number: u64 = value.parse().map_err(|_| format!("not a number: {part}"))?;
@@ -215,6 +218,7 @@ impl Spec {
                 "d" => spec.trial = number as u8,
                 "f" => spec.founders = number as u32,
                 "w" => spec.wear = number.min(255) as u8,
+                "j" => spec.meet = number.min(u32::MAX as u64) as u32,
                 "r" => spec.rival = Some(number.min(255) as u8),
                 _ => return Err(format!("unknown part: {part}")),
             }
@@ -223,6 +227,7 @@ impl Spec {
         if spec.mind.max(spec.rival.unwrap_or(0)) > crate::mind::LAST { return Err("no such mind".into()); }
         if spec.mu > 63 { return Err("the rate is 1 in 2^u, u up to 63".into()); }
         if !(1..=16).contains(&spec.wear) { return Err("tokens wear off with 1 in 2^w, w from 1 to 16".into()); }
+        if spec.meet > 1 << 16 { return Err("agents meet with a chance of j in 65,536".into()); }
         if spec.founders != 0 && !(3..=spec.tokens / 4).contains(&spec.founders) { return Err("3 founders, or up to a quarter of the tokens".into()); }
         if spec.trial > TRIALS { return Err("no such trial".into()); }
         if !(16..=1 << 24).contains(&spec.tokens) { return Err("16 to 16,777,216 tokens".into()); }
@@ -245,6 +250,7 @@ impl Spec {
         if self.law.death != meant_for && !(self.trial == BLIND && self.law.chooses()) { self.trial = 0; }
         if self.founders == (self.tokens / 4).max(3) { self.founders = 0; }
         if !self.law.flows() { self.wear = WEAR; }
+        if self.trial != PIECES { self.meet = 0; }
         self
     }
 
@@ -253,7 +259,8 @@ impl Spec {
         let rival = self.rival.map_or(String::new(), |r| format!("-r{r}"));
         let start = if self.founders > 0 { format!("-f{}", self.founders) } else { String::new() };
         let wear = if self.wear != WEAR { format!("-w{}", self.wear) } else { String::new() };
-        format!("{}-g{}-m{}-u{}-t{}-s{}{trial}{start}{rival}{wear}", self.law.text(), self.game, self.mind, self.mu, self.tokens, self.seed)
+        let meet = if self.meet > 0 { format!("-j{}", self.meet) } else { String::new() };
+        format!("{}-g{}-m{}-u{}-t{}-s{}{trial}{start}{rival}{wear}{meet}", self.law.text(), self.game, self.mind, self.mu, self.tokens, self.seed)
     }
 }
 
@@ -292,6 +299,11 @@ mod tests {
             assert_eq!(Spec::parse(from).unwrap().text(), to);
         }
         assert!(Spec::parse("402103220-w0").is_err());
+        // How often agents meet is only named where pieces live on.
+        for (from, to) in [("402103220-d9-f32-w4-j64", "402103220-g0-m2-u4-t4096-s1-d9-f32-w4-j64"), ("402103220-d9-j0", "402103220-g0-m2-u4-t4096-s1-d9"), ("402103220-j64", "402103220-g0-m2-u4-t4096-s1"), ("402103220-d10-j64", "402103220-g0-m2-u4-t4096-s1-d10")] {
+            assert_eq!(Spec::parse(from).unwrap().text(), to);
+        }
+        assert!(Spec::parse("402103220-d9-j65537").is_err());
         assert_eq!(Spec::parse("421323121-g8-m2").unwrap().law.text(), "402103120");
         assert_eq!(Spec::parse("403304100").unwrap().law.text(), "403304100");
         assert_eq!(Spec::parse("423310102").unwrap().law.text(), "403110100");
