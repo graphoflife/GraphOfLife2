@@ -22,7 +22,7 @@ Read `CHARTER.md` first: it holds the goal and what counts as a finding. `KNOWN.
 
 | | question | options |
 |---|---|---|
-| C | what is contested | 0 nothing, 1 links by moves, 2 links by stakes, 3 places by stakes |
+| C | what is contested | 0 nothing, 1 links by moves, 2 links by stakes, 3 places by stakes, 4 nothing: food runs downhill (tree I) |
 | D | who wins | 0 larger stake, 1 lottery, 2 larger unless a coalition outbids it |
 | F | where the lost tokens go | 0 back, 1 winner, 2 ground, 3 neighbours |
 | P | what else passes | 0 nothing, 1 tokens, 2 signals, 3 both |

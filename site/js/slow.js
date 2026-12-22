@@ -1,7 +1,7 @@
 // Draws one part of a step in slow motion. It is given what the engine recorded:
 // the agents and links after each part, and every token that moved.
 
-const PAID = 0, STAKED = 1, TO_GROUND = 2, MIND = 3, BIRTH = 4, RAIN = 5, TAKEN_IN = 6;
+const PAID = 0, STAKED = 1, TO_GROUND = 2, MIND = 3, BIRTH = 4, RAIN = 5, TAKEN_IN = 6, FOOD = 7;
 const ease = t => t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2;
 const part = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 const pair = (a, b) => a < b ? `${a} ${b}` : `${b} ${a}`;
@@ -134,7 +134,7 @@ export class Slow {
     for (const [key, l] of fresh) if (!old.has(key)) { const k = ease(part(t, 0.25, 0.8)); if (k > 0) line(l[0], l[1], c.good, 2.2, t === 1 ? 0.95 : k, [], k); }
 
     // What everybody means to do to each neighbour, written at its end of the link.
-    const marks = kind.contest && (now.part === 'look' || now.part === 'stake' || (now.part === 'settle' && kind.contest === 1)) ? now.links : [];
+    const marks = kind.fights && (now.part === 'look' || now.part === 'stake' || (now.part === 'settle' && kind.contest === 1)) ? now.links : [];
     const shown = now.part === 'look' ? ease(part(t, kind.signals ? 0.4 : 0.1, 0.9)) : 1 - (now.part === 'stake' ? 0.4 : 0.2) * t;
     for (const l of marks) for (const [a, b, did] of [[l[0], l[1], l[2]], [l[1], l[0], l[3]]]) {
       const p = place(a), q = place(b), d = Math.hypot(q.x - p.x, q.y - p.y) || 1, k = Math.min(0.46, (radius.get(a) + 11) / d);
@@ -205,7 +205,7 @@ export class Slow {
         const hue = before.get(m[0]) || after.get(m[0]);
         ink.strokeStyle = `hsl(${hue[5] % 360} 62% 66%)`; ink.lineWidth = 4;
         ink.beginPath(); ink.arc(from.x + (to.x - from.x) * s, from.y + (to.y - from.y) * s, 8, 0, 7); ink.stroke();
-      } else if ([PAID, BIRTH, TAKEN_IN].includes(m[3])) { const u = m[3] === TAKEN_IN ? spot(m[0]) : from; dot(u.x + (to.x - u.x) * s, u.y + (to.y - u.y) * s, m[2]); }
+      } else if ([PAID, BIRTH, TAKEN_IN, FOOD].includes(m[3])) { const u = m[3] === TAKEN_IN ? spot(m[0]) : from; dot(u.x + (to.x - u.x) * s, u.y + (to.y - u.y) * s, m[2]); }
     }
   }
 }
@@ -218,13 +218,17 @@ export function happened(was, now, r) {
   const cut = [...a].filter(k => !b.has(k)).length, made = [...b].filter(k => !a.has(k)).length;
   const here = new Set(now.agents.map(x => x[0])), gone = was.agents.filter(x => !here.has(x[0])).length;
   switch (now.part) {
-    case 'look': return r.contest ? `${many(now.links.length * 2, 'choice')} made by ${many(now.agents.length, 'agent')}.` : null;
+    case 'look': return r.fights ? `${many(now.links.length * 2, 'choice')} made by ${many(now.agents.length, 'agent')}.` : null;
     case 'stake': return `${many(sum(STAKED), 'token')} put down, ${now.moves.filter(m => m[0] === m[1]).reduce((s, m) => s + m[2], 0)} of them at home.`;
     case 'settle': {
       const paid = sum(PAID), ground = sum(TO_GROUND), taken = count(MIND);
       return [r.contest === 3 && (taken ? `${many(taken, 'place')} taken over.` : 'Everybody kept its place.'), paid ? `${many(paid, 'token')} went to somebody else.` : null, ground ? `${many(ground, 'token')} fell to the ground.` : null].filter(Boolean).join(' ') || null;
     }
-    case 'gather': { const n = was.agents.reduce((s, x) => s + x[2], 0) - now.agents.reduce((s, x) => s + x[2], 0); return n ? `${many(n, 'token')} picked up.` : null; }
+    case 'gather': { const n = was.agents.reduce((s, x) => s + x[2], 0) - now.agents.reduce((s, x) => s + x[2], 0); const dams = r.flows ? was.agents.filter(x => x[4] === 2).length : 0;
+      return [n ? `${many(n, 'token')} ${r.flows ? 'eaten' : 'picked up'}.` : null, dams ? `${many(dams, 'agent')} dammed ${dams === 1 ? 'its' : 'their'} place.` : null].filter(Boolean).join(' ') || null;
+    }
+    case 'flow': return sum(FOOD) ? `${many(sum(FOOD), 'token')} of food ran downhill.` : null;
+    case 'wear': { const n = sum(FOOD) + sum(TO_GROUND); return n ? `${many(n, 'token')} wore off.` : null; }
     case 'pass': return count(PAID) ? `${many(count(PAID), 'token')} passed on.` : null;
     case 'breed': return count(BIRTH) ? `${many(count(BIRTH), 'child', 'children')} born, ${many(made, 'new link')}.` : null;
     case 'step': return made ? `${many(made, 'link')} moved.` : null;

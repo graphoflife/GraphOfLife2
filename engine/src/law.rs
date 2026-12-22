@@ -8,7 +8,7 @@
 use crate::games;
 
 pub const DIGITS: usize = 9;
-pub const OPTIONS: [u8; DIGITS] = [4, 3, 4, 4, 3, 5, 4, 8, 3];
+pub const OPTIONS: [u8; DIGITS] = [5, 3, 4, 4, 3, 5, 4, 8, 3];
 pub const LETTERS: [char; DIGITS] = ['C', 'D', 'F', 'P', 'B', 'H', 'X', 'L', 'K'];
 
 /// What is contested.
@@ -16,6 +16,8 @@ pub const NOTHING: u8 = 0;
 pub const LINK_MOVES: u8 = 1;
 pub const LINK_STAKES: u8 = 2;
 pub const PLACE_STAKES: u8 = 3;
+/// Nobody fights. Tokens wear off, fall to the ground as food, and run downhill (tree I).
+pub const FLOW: u8 = 4;
 /// Who wins.
 pub const LARGER: u8 = 0;
 pub const LOTTERY: u8 = 1;
@@ -101,10 +103,21 @@ impl Law {
                 }
             }
             LINK_STAKES if l.decide == COALITION => l.decide = LARGER,
+            FLOW => {
+                l.decide = 0;
+                // What wears off always falls to the ground: at its own place, or at a neighbour's.
+                if l.lost != AROUND { l.lost = GROUND; }
+                // Nothing is staked, so nothing can be locked. And unused links go
+                // slowly here, so links that cost nothing would have no bound.
+                l.cost = ROOM;
+                // Minds decide nothing about neighbours but links, so without
+                // such a choice nobody listens to a signal.
+                if !l.chooses() { l.pass &= 1; }
+            }
             _ => {}
         }
         // Nobody can win where nothing is contested, so "after a win" never comes.
-        if l.contest == NOTHING && l.birth == 2 {
+        if !l.fights() && l.birth == 2 {
             l.birth = 0;
         }
         // A link that costs nothing is allowed only where unused links are cut:
@@ -127,7 +140,10 @@ impl Law {
     pub fn buys(&self) -> bool { self.links & 4 != 0 }
     /// Whether minds answer yes or no to links.
     pub fn chooses(&self) -> bool { self.child == CHOSEN || self.buys() }
-    pub fn stakes(&self) -> bool { self.contest >= LINK_STAKES }
+    pub fn stakes(&self) -> bool { matches!(self.contest, LINK_STAKES | PLACE_STAKES) }
+    pub fn flows(&self) -> bool { self.contest == FLOW }
+    /// Whether anybody does anything to a neighbour.
+    pub fn fights(&self) -> bool { self.contest == LINK_MOVES || self.stakes() }
 
     pub fn text(&self) -> String {
         self.digits().iter().map(|d| (b'0' + d) as char).collect()
@@ -247,7 +263,11 @@ mod tests {
         assert_eq!(Spec::parse("101104201-g8-m2-u4-t4096-s2-d8").unwrap().trial, BLIND);
         assert_eq!(Spec::parse("101103241-g8-m2-u4-t4096-s2-d8").unwrap().trial, BLIND);
         assert!(Spec::parse("9").is_err());
-        assert!(Spec::parse("423313232").is_err());
+        assert!(Spec::parse("523313232").is_err());
+        // Without fights it means nothing who wins, and nothing is staked.
+        assert_eq!(Spec::parse("421323121-g8-m2").unwrap().law.text(), "402103120");
+        assert_eq!(Spec::parse("403304100").unwrap().law.text(), "403304100");
+        assert_eq!(Spec::parse("423310102").unwrap().law.text(), "403110100");
     }
 
     #[test]

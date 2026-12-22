@@ -128,7 +128,7 @@ SECOND = (("STAY", lambda l: named(l) and l[3] != "0" and l[7] == "0", 20, 5), (
 def draw(db, groups):
     from design import laws, spread
     played = {row[0][:9] for row in db.execute("select distinct law from runs")}
-    pool = [law for law in laws() if law[0] != "0" and law[7] < "4" and law not in played]
+    pool = [law for law in laws() if law[0] in "123" and law[7] < "4" and law not in played]
     for name, group, n, luck in groups:
         some = [law for law in pool if group(law)]
         print(f"# {len(some)} laws to draw from\n{name} = {tuple(sorted(spread(some, n, luck)))}")
@@ -153,11 +153,11 @@ def address(law, tokens, seed, start):
     return f"{law}-g{8 if law[0] == '1' else 0}-m{3 if law[3] in '23' else 2}-u4-t{tokens}-s{seed}{start}"
 
 
-def cells(db):
+def cells(db, branch="E"):
     """Clumping over the twin by law, start, tokens and seed, after 4,096 steps. A world that died counts as 0."""
     from export import ratio
     out = {}
-    for r in atlas.finished(db, "E"):
+    for r in atlas.finished(db, branch):
         start = "-f32" if "-f32" in r["address"] else ""
         out[r["law"][:9], start, r["tokens"], r["seed"]] = (0 if r["ending"] == "dead" else ratio(r["readings"]) or 0, r["readings"])
     return out

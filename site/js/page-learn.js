@@ -6,7 +6,7 @@ import { parts, program, rules } from './explain.js';
 import { Slow, happened } from './slow.js';
 
 const SMALL = { t: 96, f: 12, d: 0 }, STEPS = 24;
-const PICKS = [[BASELINE, 'The original Graph of Life'], ['101103201-g8-m2-u4-t4096-s2', 'Rock, paper, scissors on links'], ['212303300-g0-m3-u4-t4096-s2', 'Blotto on links, a lottery'], ['321303221-g0-m3-u4-t4096-s2', 'Blotto on places'], ['301303101-g0-m1-u4-t4096-s1', 'The simplest minds'], ['000303010-g0-m2-u4-t4096-s1', 'No contest at all']];
+const PICKS = [[BASELINE, 'The original Graph of Life'], ['101103201-g8-m2-u4-t4096-s2', 'Rock, paper, scissors on links'], ['212303300-g0-m3-u4-t4096-s2', 'Blotto on links, a lottery'], ['321303221-g0-m3-u4-t4096-s2', 'Blotto on places'], ['301303101-g0-m1-u4-t4096-s1', 'The simplest minds'], ['000303010-g0-m2-u4-t4096-s1', 'No contest at all'], ['403103220-g0-m2-u4-t4096-s1', 'Food that runs downhill']];
 const IDEA = [
   ['A network', 'Every point is an agent. It knows only the agents it is linked to.'],
   ['Tokens', 'Agents hold tokens. Tokens are food, money and power in one, and their number never changes.'],
@@ -89,8 +89,8 @@ export function show(page, [given]) {
 
   function about(a) {
     const r = rules(a.law), kinds = r.contest === 1 ? slow.beats.length : 3;
-    const seen = !r.contest ? 0 : [1, 3, 3 * kinds, 3 * kinds * (r.signals ? 3 : 1)][Math.min(a.m, 3)];
-    const more = [r.stakes && 'how to treat its own place', r.birth === 1 && 'whether to have a child', r.signals && a.m >= 3 && 'which signal to show', r.contest === 3 && r.decide === 2 && 'whether to join others against a place', r.child === 4 && 'which neighbours to link its child with', r.buys && 'whether to buy a link'].filter(Boolean);
+    const seen = !r.fights ? 0 : [1, 3, 3 * kinds, 3 * kinds * (r.signals ? 3 : 1)][Math.min(a.m, 3)];
+    const more = [r.stakes && 'how to treat its own place', r.flows && 'whether to dam its place', r.birth === 1 && 'whether to have a child', r.signals && a.m >= 3 && 'which signal to show', r.contest === 3 && r.decide === 2 && 'whether to join others against a place', r.child === 4 && 'which neighbours to link its child with', r.buys && 'whether to buy a link'].filter(Boolean);
     const join = l => l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l.at(-1)}` : l[0];
     mind.textContent = `Kind: ${MINDS[a.m]}. ${seen && a.m === 6 ? 'It can tell thousands of situations with a neighbour, by the holdings and links of both.' : seen ? `It can tell ${seen === 1 ? 'only one situation' : `${seen} situations`} with a neighbour, and has one answer for each.` : 'There is nothing to decide about a neighbour here.'}${more.length ? ` It also decides ${join(more)}.` : ''} ${a.u >= 63 ? 'Copies are always exact, so nothing new ever comes in.' : `One copy in ${(2 ** a.u).toLocaleString('en-US')} has a mistake.`}`;
   }

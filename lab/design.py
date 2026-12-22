@@ -22,10 +22,11 @@
     python3.12 lab/design.py games          branch D: all 51 games in one law; again: the best and worst three with new seeds and larger
     python3.12 lab/design.py forecast       branch E: twice forty laws nobody has played, at two sizes; again: the next size for those that rise; and again: three more seeds for those that grow
     python3.12 lab/design.py amount         branch E: eighty laws nobody has played, for a forecast of how much they clump
+    python3.12 lab/design.py flow           branch I: forty laws in which food runs downhill, in the same three stages as forecast
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
-import amount, atlas, choice, forecast, games, growth, minds
+import amount, atlas, choice, flow, forecast, games, growth, minds
 
 
 def laws():
@@ -38,7 +39,7 @@ def spread(pool, n, luck):
     seen, chosen, pool = {}, [], list(pool)
     pairs = list(itertools.combinations(range(9), 2))
     for _ in range(n):
-        best = min(rng.sample(pool, 60), key=lambda law: sum(seen.get((a, b, law[a], law[b]), 0) for a, b in pairs))
+        best = min(rng.sample(pool, min(60, len(pool))), key=lambda law: sum(seen.get((a, b, law[a], law[b]), 0) for a, b in pairs))
         for a, b in pairs:
             key = (a, b, best[a], best[b])
             seen[key] = seen.get(key, 0) + 1
@@ -49,7 +50,7 @@ def spread(pool, n, luck):
 
 def screen(db, n):
     """Drawn when X had three options. The game is rock-paper-scissors where moves are contested; minds remember and listen."""
-    for k, law in enumerate(spread([law for law in laws() if law[5] < "4" and law[6] < "3" and law[7] < "4"], n, 1)):
+    for k, law in enumerate(spread([law for law in laws() if law[0] < "4" and law[5] < "4" and law[6] < "3" and law[7] < "4"], n, 1)):
         game = 8 if law[0] == "1" else 0
         for tokens in (4096, 16384):
             atlas.ask(db, f"{law}-g{game}-m3-u4-t{tokens}-s1", 1024, "A",
@@ -65,15 +66,15 @@ def again(db):
                           "second look: does growth hold with new seeds and at the next size?", 1000 + tokens / 1000 + seed / 10)
 
 
-def forecasts(db):
+def forecasts(db, laws, branch, why, rank):
     """Each call asks for what is still needed. A law that does not rise from 4,096 to 16,384 tokens cannot pass, so it is not played larger."""
-    seen, why = forecast.cells(db), "does a law grow that was named from its digits alone?"
+    seen = forecast.cells(db, branch)
     def ask(law, sizes, seeds):
         for tokens in sizes:
             for seed in seeds:
                 for start in forecast.STARTS:
-                    atlas.ask(db, forecast.address(law, tokens, seed, start), 4096, "E", why, 20000 + tokens / 1000)
-    for law in forecast.WINNER + forecast.ELSE + forecast.MISSES + forecast.STAY + forecast.MOVE:
+                    atlas.ask(db, forecast.address(law, tokens, seed, start), 4096, branch, why, rank + tokens / 1000)
+    for law in laws:
         both = [forecast.medians(seen, law, start, (1, 2, 3)) for start in forecast.STARTS]
         if any(len(m) < 2 for m in both):
             ask(law, (4096, 16384), (1, 2, 3))
@@ -179,10 +180,12 @@ if __name__ == "__main__":
                     for start in games.STARTS if rank else ("",):
                         atlas.ask(db, games.address(game, tokens, seed, start), 4096, "D", "does the game on the links shape the network?", 20500 + tokens / 1000)
     if sys.argv[1] == "forecast":
-        forecasts(db)
+        forecasts(db, forecast.WINNER + forecast.ELSE + forecast.MISSES + forecast.STAY + forecast.MOVE, "E", "does a law grow that was named from its digits alone?", 20000)
     if sys.argv[1] == "amount":
         for tokens, address in amount.addresses():
             atlas.ask(db, address, 4096, "E", "how much does a law clump whose number was said from its digits alone?", 21000 + tokens / 1000)
+    if sys.argv[1] == "flow":
+        forecasts(db, flow.LAWS, "I", "does a world without fights grow, where food runs downhill?", 22000)
     if sys.argv[1] == "choice":
         for tokens in choice.SIZES:
             for law in choice.LAWS:

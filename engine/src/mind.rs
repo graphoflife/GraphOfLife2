@@ -15,8 +15,10 @@ use std::sync::Arc;
 
 /// Towards a neighbour: (poorer, equal, richer) x (what it last did to me) x (its signal).
 pub const TOWARDS: usize = 0;
-/// Towards my own place: by how many tokens I have for my links.
+/// Towards my own place: by how many tokens I have for my links. Where food
+/// runs downhill, `DAM` keeps the food there and nothing is eaten.
 pub const HOME: usize = 36;
+pub const DAM: u8 = 2;
 /// Whether to have a child: no, with one token, with half.
 pub const BREED: usize = 39;
 /// Which signal to show.
@@ -118,7 +120,7 @@ pub fn usage(law: &Law, kind: u8, moves: u8) -> Use {
     let mut answers = [3u8; ENTRIES];
     let deeds = if law.contest == law::LINK_MOVES { moves } else { 3 };
     answers[TOWARDS..HOME].fill(deeds);
-    if law.contest != law::NOTHING {
+    if law.fights() {
         for compare in 0..3 {
             for did in 0..deeds as usize {
                 for signal in 0..if law.signals() { 3 } else { 1 } {
@@ -128,15 +130,15 @@ pub fn usage(law: &Law, kind: u8, moves: u8) -> Use {
         }
     }
     for i in 0..3 {
-        out[HOME + i] = law.stakes();
+        out[HOME + i] = law.stakes() || law.flows();
         out[BREED + i] = law.birth == 1;
         out[SIGNAL + i] = law.signals() && kind >= LISTEN;
         out[JOIN + i] = law.contest == law::PLACE_STAKES && law.decide == law::COALITION;
     }
-    // With no contest nobody does anything to anybody, so there is nothing to remember.
+    // Without fights nobody does anything to anybody, so there is nothing to remember.
     let mut seen = 0;
     for compare in 0..3 {
-        for did in 0..if law.contest == law::NOTHING { 1 } else { deeds as usize } {
+        for did in 0..if law.fights() { deeds as usize } else { 1 } {
             for signal in 0..if law.signals() { 3 } else { 1 } { seen |= 1 << towards(kind, compare, did, signal); }
         }
     }

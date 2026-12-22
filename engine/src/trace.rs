@@ -13,6 +13,8 @@ pub const BIRTH: u8 = 4;
 /// Falls anywhere in the world: it comes from nobody who still lives.
 pub const RAIN: u8 = 5;
 pub const TAKEN_IN: u8 = 6;
+/// Food, from one place to another.
+pub const FOOD: u8 = 7;
 
 /// From, to, tokens, what.
 pub type Move = (u32, u32, u32, u8);
