@@ -76,3 +76,32 @@ The two laws nearest to the older world stayed between 0.1 and 0.2. In the corne
 **It is worth going on** if a law grows from both starts with six seeds. Then it needs other rates of wearing off, a look at its picture, and a test whether its structure is still being made or only left over from the first steps.
 
 Queued with `lab/design.py flow`, called again after each stage. Read with `lab/flow.py`.
+
+**Result, 22 December 2026.** 756 worlds, none died. **Eight of the forty laws grow.** Clumping over the twin, the middle of six seeds:
+
+| law | from the ring | from 32 founders | half of the agents are older than | births per 1,000 agents and step | drawn again |
+|---|---|---|---|---|---|
+| 402103200 | 5.5, 16.9, 35.5 | 6.1, 13.8, 50.0 | 1,966 | 0.4 | 100 |
+| 403103200 | 5.9, 17.5, 32.5 | 5.2, 15.7, 62.3 | 2,418 | 0.3 | 100 |
+| 403103240 | 4.2, 12.0, 24.6 | 4.5, 10.2, 32.1 | 432 | 1.8 | 100 |
+| 403104200 | 4.5, 21.4, 30.4 | 6.4, 21.5, 45.0 | 1,452 | 0.7 | 65 |
+| 402104240 | 6.4, 9.3, 17.8 | 3.1, 11.9, 28.8 | 1,237 | 0.9 | 95 |
+| 402303240 | 4.3, 9.5, 21.6 | 3.7, 8.2, 15.2 | 432 | 1.8 | 96 |
+| 402314240 | 7.8, 12.1, 17.5 | 6.9, 9.3, 18.7 | 192 | 7.4 | 81 |
+| **402103220** | 2.7, 3.5, 6.3 | 2.4, 3.1, 8.2 | **8** | **72.8** | 93 |
+
+The last column: the seeds were drawn again by chance from those that were played. In so many of 100 cases the law still grows.
+
+1. **Half wrong.** At least 5 of the 17 laws of the corner were to grow, and 3 do. At most 1 of the 17 others was to grow, and 1 does. So **it is not shown** that the corner is better: luck does this in 30 of 100 cases.
+2. **Right.** All 4 laws seen before grow, with new seeds.
+3. **Right.** Neither of the two laws nearest to the older world grows, and both have 1.02 links per agent. That fits what the older project found.
+4. **Right.** Where links step on, none of the 9 laws grows.
+5. **Right.** In 6 of the 8 laws that grow half of the agents are older than 300 steps.
+
+**What this means:** fights are not needed. Structure that grows with the size of the world comes just as well where nobody takes anything from anybody.
+
+**One law stands out.** In 402103220 half of the agents are younger than 8 steps, and in each step 73 of 1,000 agents have a child. In the liveliest growing law before it, 101103201, half are older than about 100 steps, and most others are nearly at rest. This one clumps less than the others, but agents never stop being replaced. It differs from 402103200 only in that unused links are cut.
+
+**No artefact of the start:** all eight grow from both starts. The distance between agents about doubles while the world gets 16 times larger. A stretched ring would grow 16 times longer. Pictures of three of them show branching networks.
+
+**Still open:** whether the structure is made again when it is lost (J2), whether it grows at two other rates of wearing off, and larger worlds. Until the rates are tried, this does not count as a finding.

@@ -27,3 +27,13 @@ A world is played for 4,096 steps. Then its links are dealt out again by chance.
 1. In all six laws that keep growing the structure is left over.
 2. In both laws with lasting births it is made again.
 3. Left alone, all eight laws keep at least 0.8 of it.
+
+## J2. The same for the flow world
+Eight laws grow where nobody fights and food runs downhill (I1). In one of them, 402103220, agents are replaced all the time.
+
+**Played:** 402103220, 402314240, 402303240, 403103240, 402104240, 403104200, 402103200 and 403103200, as in J1: 16,384 tokens, seeds 7 to 12, both starts, dealt out again and left alone, 192 worlds. The same rules decide. **Closest earlier experiment:** J1.
+
+**Prediction, written on 22 December 2026 before these runs, and before J1 was read:**
+1. In 402103220 and 402314240 the structure is made again. In 4,096 steps each agent there is replaced about 30 times or more.
+2. In 402103200, 403103200, 403104200 and 402104240 it is left over.
+3. In 402303240 and 403103240 a part comes back, more than 0.25 and less than 0.5 of it.
