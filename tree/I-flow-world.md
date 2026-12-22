@@ -275,3 +275,25 @@ With X 2 the same two laws reach 18.6 and 28.2, and 22.3 and 20.6 (I4).
 **A likely reason,** read afterwards and not tested: an agent eats one token a step and loses 1 in 32 of what it holds, so it can hardly hold more than about 32. A child is only born to a parent with twice as many tokens as it has places, one for each link and one for itself. When the dead hand on their links, the living get more links than they can ever pay a child for. So the food stays where it is. X 2 hands on nothing, and it spreads the tokens of the pieces it drops over the whole world.
 
 **Where this leaves the local rule:** all six rules keep the network in one piece at any price. None lets a piece break off and live on by itself. That would be local too, and it has not been tried here.
+
+## I6. Which laws are busy and grow as well?
+**Picked by the author.** Of the eight laws that grow only one, 402103220, is busy: its agents are replaced all the time, and half of them are younger than about ten steps. In the other seven most agents live for hundreds or thousands of steps. And 402103220 clumps least of all eight. Is there a law that is busy and has rich structure? Or does one shut out the other?
+
+**Closest earlier experiments:** I1, which drew 40 of the 2,048 laws, and I4. Here all 2,048 are played.
+
+**Busy** means: from both starts at least 1 birth for every 100 agents in a step, and half of the agents are younger than a tenth of the steps played.
+
+**Played in three stages:**
+1. All 2,048 laws, seed 1, both starts, 4,096 and 16,384 tokens, 4,096 steps. A law is good if it is busy, and its clumping rises from both starts and is at least 2 at 16,384 tokens.
+2. The good ones again with seeds 2 and 3. They must be good by the middle of three seeds.
+3. The 12 best of these, by the clumping from their worse start, with new seeds 7 to 12, up to 65,536 tokens, 16,384 steps. Only these worlds count. A law grows by the rule of I1 with a largest hub below a tenth, and it must still be busy.
+
+Whoever is best of 2,048 is partly lucky. That is why the third stage uses seeds that nobody has seen.
+
+**Prediction, written on 22 December 2026 before these runs:**
+1. Between a quarter and a half of all laws are busy. Of the 17 laws drawn evenly in I1, seven were.
+2. At least 3 laws besides 402103220 are busy and grow in the third stage.
+3. None of them reaches a clumping of 10 from both starts at 65,536 tokens. Being busy costs structure.
+4. All laws that are busy and grow have X 2.
+
+Queued with `lab/design.py flow-busy`, called again after each stage. Read with `lab/busy.py`.
