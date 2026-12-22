@@ -9,6 +9,7 @@
     python3.12 lab/growth.py x3          X 3 at two other mutation rates, and the original with X 0 to 3
     python3.12 lab/growth.py larger      X 3 up to 262,144 tokens
     python3.12 lab/growth.py small       X 1, 2 and 3 from a large ring and from 32 founders
+    python3.12 lab/growth.py ten         the ten laws of A2 from a large ring and from 32 founders
     python3.12 lab/growth.py trials      why the largest piece matters: each law with loops beside its two trials
 """
 import collections, statistics, sys
@@ -17,6 +18,8 @@ from export import ratio
 
 LETTERS = "CDFPBHXLK"
 LOOPS = ("101103201", "212303200", "321303221")
+# The other seven laws of A2 that kept growing from the large ring.
+TREES = ("103310110", "210321020", "210321100", "312220130", "323220120", "322202132", "101022131")
 
 
 def by_law(db, branch, rate="u4"):
@@ -102,7 +105,7 @@ def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4), branch="A", 
     runs = by_law(db, branch, rate)
     print(f"\nbranch {branch}, mutation rate {rate}")
     for group in groups:
-        print("\nlaw            " + "".join(f"{t:>8,}" for t in sizes) + "   seeds at the largest          links/agent  tokens/agent  hub    died   distance, by size")
+        print("\nlaw            " + "".join(f"{t:>8,}" for t in sizes) + "        seeds at the largest          links/agent  tokens/agent  hub    died   distance, by size")
         for law in group:
             r = {t: [runs[law][t, s] for s in seeds if (t, s) in runs[law]] for t in sizes}
             r = {t: x for t, x in r.items() if len(x) == len(seeds)}
@@ -111,9 +114,11 @@ def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4), branch="A", 
                 continue
             cells = {t: [0 if x["ending"] == "dead" else ratio(x["readings"]) or 0 for x in row] for t, row in r.items()}
             last = max(r)
+            m = [statistics.median(c) for c in cells.values()]
+            grows = "grows" if m[-1] >= 2 and len(m) == len(sizes) and all(a < b for a, b in zip(m, m[1:])) else ""
             mid = lambda key: statistics.median(x["readings"].get(key, 0) for x in r[last])
             print(f"{law:<14} " + "".join(f"{statistics.median(cells[t]):8.1f}" if t in cells else "       -" for t in sizes)
-                  + f"   {'/'.join(f'{v:.1f}' for v in cells[last]):<27} {mid('links_per_agent'):8.2f}  {1 / max(mid('agents_per_token'), 1e-9):10.1f}    {mid('top_hub'):.3f}  {sum(x['ending'] == 'dead' for row in r.values() for x in row)}/{sum(map(len, r.values()))}   "
+                  + f" {grows:<5}  {'/'.join(f'{v:.1f}' for v in cells[last]):<27} {mid('links_per_agent'):8.2f}  {1 / max(mid('agents_per_token'), 1e-9):10.1f}    {mid('top_hub'):.3f}  {sum(x['ending'] == 'dead' for row in r.values() for x in row)}/{sum(map(len, r.values()))}   "
                   + " ".join(f"{statistics.median(x['readings'].get('distance', 0) for x in row):.0f}" for row in r.values()))
 
 
@@ -123,12 +128,18 @@ def x3(db):
     beside(db, [["321213" + x + "22" for x in "0123"]], branch="B")
 
 
+def ten(db):
+    beside(db, [[law, law + "-f32"] for law in TREES])
+    beside(db, [[law + "-f32" for law in LOOPS]], seeds=range(5, 11))
+    beside(db, [[law + "-f32" for law in LOOPS]], seeds=range(2, 11))
+
+
 if __name__ == "__main__":
     {"screen": screen, "again": again,
      "digits": lambda db: table(db, "A", LOOPS, (4, 5, 6)),
      "local": lambda db: beside(db, [[law] + [put(law, d) for d in "34567"] for law in LOOPS]),
      "fresh": lambda db: beside(db, [[put(law, "7")] for law in LOOPS], seeds=range(5, 11)),
-     "x3": x3,
+     "x3": x3, "ten": ten,
      "larger": lambda db: beside(db, [[put(law, "7") for law in LOOPS]], (4096, 16384, 65536, 262144), (5, 6, 7)),
      "small": lambda db: beside(db, [[law[:6] + x + law[7:] + start for start in ("", "-f32") for x in "123"] for law in LOOPS]),
      "trials": lambda db: beside(db, [[law, law + "-d1", law + "-d2"] for law in LOOPS]),

@@ -332,5 +332,26 @@ X 2 also does a fourth thing, which A5 missed. In the first steps it breaks the 
 
 **For later experiments:** growth counts only if it holds from both starts. The seven near-trees of A2 were never played from a small one.
 
+## A13. The ten laws from a small start
+A12 left a rule behind: growth counts only if it holds from both starts. Of the ten laws of A2, three were played from 32 founders in A12. The seven near-trees never were.
+
+**What makes them suspect:** all seven have 1.00 to 1.02 links per agent at 65,536 tokens. A network in one piece with exactly as many links as agents has one single loop. The world starts as one large loop. And from 4,096 to 65,536 tokens, 16 times more, the typical distance grows 12 times in 103310110, 13 times in 323220120 and 10 times in 322202132.
+
+**The test, in two parts:**
+
+- The seven near-trees from 32 founders (`-f32`), at 4,096, 16,384 and 65,536 tokens with seeds 2, 3 and 4, for 1,024 steps. These are the seeds they had from the ring.
+- The three laws with loops from 32 founders with six new seeds, 5 to 10. In A12 the three seeds of 212303200 gave 8.8, 5.6 and 66.3, too far apart to decide.
+
+**Closest earlier experiments:** A2 (the same laws from the large ring) and A12 (the three laws with loops, three seeds). **A law keeps growing** by the rule of A2, with the median over its seeds.
+
+**Prediction, written on 22 December 2026 before these runs:**
+
+1. At most one of the seven near-trees keeps growing.
+2. In at least five of the seven the typical distance at 65,536 tokens is less than half of what it is from the ring.
+3. In at least six of the seven the number of agents at 65,536 tokens is within a fifth of that from the ring. If not, the world was not done growing, and the test says little about that law.
+4. 101103201 and 321303221 keep growing with six new seeds. 212303200 does not.
+
+**What comes after:** a near-tree that keeps growing gets six new seeds as well. If none does, only the laws with loops go on.
+
 ## Next
-Play the ten laws of A2 from 32 founders. Then look for a local rule by which a whole branch can tell that it hangs by a thread, for example with a number that neighbours pass on.
+Look for a local rule by which a whole branch can tell that it hangs by a thread, for example with a number that neighbours pass on.

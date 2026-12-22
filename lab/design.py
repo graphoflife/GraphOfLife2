@@ -10,6 +10,7 @@
     python3.12 lab/design.py x3             branch A: X 3 at two other mutation rates; branch B: the original with X 3
     python3.12 lab/design.py larger         branch A: X 3 at 262,144 tokens
     python3.12 lab/design.py small          branch A: X 1, 2 and 3 from 32 founders
+    python3.12 lab/design.py ten            branch A: the ten laws of A2 from 32 founders
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
@@ -110,6 +111,10 @@ if __name__ == "__main__":
         ask_laws(db, [growth.put(law, "7") for law in LOOPS], (262144,), "does growth under X 3 go on at the next size?", 8000, (5, 6, 7))
     if sys.argv[1] == "small":
         ask_laws(db, [law[:6] + x + law[7:] + "-f32" for law in LOOPS for x in "123"], (4096, 16384, 65536), "is it the rule, or the large ring at the start?", 9000)
+    if sys.argv[1] == "ten":
+        why = "do the ten laws grow from a small start as well?"
+        ask_laws(db, [law + "-f32" for law in growth.TREES], (4096, 16384, 65536), why, 10000)
+        ask_laws(db, [law + "-f32" for law in LOOPS], (4096, 16384, 65536), why, 10000, range(5, 11))
     if sys.argv[1] == "trials":
         for trial in ("-d1", "-d2"):
             ask_laws(db, [law + trial for law in LOOPS], [t for t in (4096, 16384, 65536) if t <= int(sys.argv[2])], "why does the largest piece matter?", 4000)
