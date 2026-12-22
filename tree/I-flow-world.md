@@ -270,7 +270,7 @@ With X 2 the same two laws reach 18.6 and 28.2, and 22.3 and 20.6 (I4).
 3. **Wrong.** No local rule does the job.
 4. **Wrong.** The two starts come out alike in 1 of 3 cases. The flow world does not forget its start under these rules.
 
-**What happens instead: hunger beside full plates.** Many of these worlds shrink to a tenth and fill up again much later. In `402104040-g0-m2-u4-t16384-s8-f32` there are 2,623 agents after 256 steps, 290 after 8,192, and 6,086 after 32,768. When it is emptiest, 97 of 100 tokens lie on the ground, and in between not one child is born. With X 2 the same world keeps about 2,500 agents and 3 to 7 of 100 tokens on the ground after 1,024 steps and later.
+**What happens instead: hunger beside full plates.** Many of these worlds shrink to a tenth and fill up again much later. In `402104040-g0-m2-u4-t16384-s8-f32` there are 2,623 agents after 256 steps, 290 after 8,192, and 6,086 after 32,768. When it is emptiest, 97 of 100 tokens lie on the ground, and between steps 2,048 and 8,192 not one child is born. With X 2 the same world keeps about 2,500 agents and 3 to 7 of 100 tokens on the ground after 1,024 steps and later.
 
 **A likely reason,** read afterwards and not tested: an agent eats one token a step and loses 1 in 32 of what it holds, so it can hardly hold more than about 32. A child is only born to a parent with twice as many tokens as it has places, one for each link and one for itself. When the dead hand on their links, the living get more links than they can ever pay a child for. So the food stays where it is. X 2 hands on nothing, and it spreads the tokens of the pieces it drops over the whole world.
 
