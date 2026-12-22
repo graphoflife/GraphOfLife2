@@ -254,3 +254,24 @@ In worlds with fights six such rules were tried, and none did the job (A6 to A15
 4. In the verdict both starts come out alike: in at least two thirds of the cases played, the larger of the two medians at 65,536 tokens is less than twice the smaller.
 
 Queued with `lab/design.py flow-local`, called again after the first look. Read with `lab/local.py`.
+
+**Result, 22 December 2026.** 612 worlds, none died. **No local rule does the job.** In the first look 3 of 42 cases rise. With new seeds and finished time none of the three grows. The middle of six seeds:
+
+| rule | law | from the ring | from 32 founders | largest hub | grows |
+|---|---|---|---|---|---|
+| neighbours join hands | 402104240 | 1.2, 2.1, 1.7 | 1.6, 1.8, 6.3 | 0.04 | no |
+| one heir | 402104240 | 1.1, 1.6, 1.7 | 1.0, 1.9, 4.1 | 0.05 | no |
+| no passages | 402314240 | 4.4, 4.1, 1.7 | 3.4, 3.9, 1.4 | 0.04 | no |
+
+With X 2 the same two laws reach 18.6 and 28.2, and 22.3 and 20.6 (I4).
+
+1. **Wrong.** “Neighbours join hands” and “one heir” were not to rise in any law. Each does in one, 402104240. And only 2 of 7 laws are near-trees with fewer than 1.3 links per agent under each of them, not 5.
+2. **Wrong.** “No passages” rises in 1 of 7 laws, not in 3.
+3. **Wrong.** No local rule does the job.
+4. **Wrong.** The two starts come out alike in 1 of 3 cases. The flow world does not forget its start under these rules.
+
+**What happens instead: hunger beside full plates.** Many of these worlds shrink to a tenth and fill up again much later. In `402104040-g0-m2-u4-t16384-s8-f32` there are 2,623 agents after 256 steps, 290 after 8,192, and 6,086 after 32,768. When it is emptiest, 97 of 100 tokens lie on the ground, and in between not one child is born. With X 2 the same world keeps about 2,500 agents and 3 to 7 of 100 tokens on the ground after 1,024 steps and later.
+
+**A likely reason,** read afterwards and not tested: an agent eats one token a step and loses 1 in 32 of what it holds, so it can hardly hold more than about 32. A child is only born to a parent with twice as many tokens as it has places, one for each link and one for itself. When the dead hand on their links, the living get more links than they can ever pay a child for. So the food stays where it is. X 2 hands on nothing, and it spreads the tokens of the pieces it drops over the whole world.
+
+**Where this leaves the local rule:** all six rules keep the network in one piece at any price. None lets a piece break off and live on by itself. That would be local too, and it has not been tried here.

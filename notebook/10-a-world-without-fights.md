@@ -55,5 +55,5 @@ In 402103220 half of the agents are younger than ten steps. Its structure is bac
 
 - **Up to 65,536 tokens, not beyond.** In finished worlds with 262,144 tokens only two of the eight laws go on, 402303240 and 402104240, and not firmly. The others stay near 30 times the random twin or below. So this is growth up to a size, not growth without limit.
 - Clumping goes up and down over time, so single worlds of one law differ a lot. When we draw the six worlds of a law again by chance, each of the seven laws still grows in 78 to 100 of 100 cases.
-- In all eight laws only the largest piece of the network lives on. That rule is not local: no agent could know it.
+- In all eight laws only the largest piece of the network lives on. That rule is not local: no agent could know it. We put six rules in its place that agents can follow. With none of them a law grows.
 - Four of the eight laws had been picked after a first look with another seed. The other four came out of 34 laws nobody had looked at.
