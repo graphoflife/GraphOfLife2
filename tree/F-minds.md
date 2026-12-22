@@ -40,3 +40,31 @@ The three laws at 4,096 tokens with seeds 11 to 58, so 48 votes for each pair: 0
 **Prediction, written on 22 December 2026 before these runs:** the mind that remembers beats the fixed one in at least two laws. None of the other pairs has a winner in more than one law.
 
 **Limit of this test:** the minds meet as founders drawn by chance, and it is soon over. It says which kind is better from the start, not which one learns more in the end.
+
+**Result of F1, 22 December 2026:** all three predictions held.
+1. The fixed mind gives fewer agents with more links and loops than one that remembers, in all three laws at 16,384 tokens. For example 1,328 agents with 3.3 links against 2,148 with 2.5 in 212303200.
+2. The small and the large net give no difference that counts. They differ in one law at one size, in the original law at 16,384 tokens.
+3. Seeing more gives none that counts either.
+
+**Read afterwards, not foreseen:** under the original law most worlds die out within 4,096 steps, and how many depends on the mind. Of twelve worlds each, both sizes together: remembers 11, small net 9, large net 2, large net with more mistakes 6, the net that sees more 4, the same with more mistakes 8, fixed mind 1. Sorted by how fast answers change, slow minds die less. Branch B judged the original law after 1,024 steps, when its worlds were still alive.
+
+**Result of F2, 22 December 2026:** half refuted. The mind that remembers does not beat the fixed one in any law. As foreseen, no other pair has a winner in more than one law.
+
+| wins of the second kind, of 48 | 0 and 3 | 3 and 4 | 4 and 5 | 5 and 6 | 4 and 5, no mistakes |
+|---|---|---|---|---|---|
+| 321213222 | 23 | 27 | 16 | 26 | 20 |
+| 101103201 | 21 | 23 | 25 | 24 | 21 |
+| 212303200 | 22 | 35 | 22 | 17 | 25 |
+
+One of the 15 series passes 33: the small net against the listener in 212303200. In the last two laws most worlds still held both kinds after 1,024 steps, so a win there means more than half of the agents, not all.
+
+## F3. Size, or pace?
+Worlds of the original law with the large net died less often. Either a larger net keeps a world alive, or minds that change slowly do, and the large net changes slowly because one mistake does less in it.
+
+**The test:** the original law 321213222 at 4,096 and 16,384 tokens, twelve new seeds, 7 to 18, 4,096 steps, so 24 worlds for each mind. Minds 3, 4 and 5 at three paces each: mind 3 and 4 with one mistake in 8, 16 and 32 copies, mind 5 with one in 4, 8 and 16. Counted in answers changed for each copy, mind 5 at one in 16 is as fast as mind 4 at one in 32, and so on. 216 worlds. **Closest earlier experiments:** F1, and G-E09 on the pace of change, which did not ask who dies.
+
+**A world has died out** if it has fewer than 8 agents. **Two groups of 24 differ** if at least 9 worlds lie between them.
+
+**Prediction, written on 22 December 2026 before these runs:**
+1. Pace matters: for minds 3 and 4, the fastest pace kills at least 9 more of 24 than the slowest.
+2. Size does not: at none of the three paces do minds 4 and 5 differ.
