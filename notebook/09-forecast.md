@@ -41,7 +41,6 @@ Before, only two laws had passed this test, 101103201 and 212303200. In none of 
 ## How sure is this?
 
 - **Corrected on the day it was written.** This page first counted five new laws. The fifth, 101103200, plays exactly the same worlds as the known 101103201: where agents play a game on their links, it makes no difference whether a token is locked in a link or only has to be there. One more law had been counted twice in the same way.
-
 - Each of the four has six seeds from each start. None has been played above 65,536 tokens. An earlier law levelled off one size later.
 - All worlds had minds that remember, or that also listen, and one rate of change. Other minds were not tried.
 - The four came out of 78 tries, so one of them may be luck. They need new seeds or a larger size before we build on them.
