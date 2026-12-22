@@ -5,6 +5,7 @@
     python3.12 lab/growth.py digits      the three laws with loops, each of B, H and X changed alone
     python3.12 lab/growth.py original    the original's law, each digit changed alone
     python3.12 lab/growth.py local       local rules in its place: the three laws with each local trial
+    python3.12 lab/growth.py fresh       the best local rule with six new seeds
     python3.12 lab/growth.py trials      why the largest piece matters: each law with loops beside its two trials
 """
 import collections, statistics, sys
@@ -96,7 +97,7 @@ def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4)):
     """Laws side by side: median clumping over the twin at every size played, and what the largest worlds look like."""
     runs = by_law(db, "A")
     for group in groups:
-        print("\nlaw            " + "".join(f"{t:>8,}" for t in sizes) + "   seeds at the largest     links/agent  tokens/agent  hub    died")
+        print("\nlaw            " + "".join(f"{t:>8,}" for t in sizes) + "   seeds at the largest          links/agent  tokens/agent  hub    died   centres, by size")
         for law in group:
             r = {t: [runs[law][t, s] for s in seeds if (t, s) in runs[law]] for t in sizes}
             r = {t: x for t, x in r.items() if len(x) == len(seeds)}
@@ -107,12 +108,14 @@ def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4)):
             last = max(r)
             mid = lambda key: statistics.median(x["readings"].get(key, 0) for x in r[last])
             print(f"{law:<14} " + "".join(f"{statistics.median(cells[t]):8.1f}" if t in cells else "       -" for t in sizes)
-                  + f"   {'/'.join(f'{v:.1f}' for v in cells[last]):<22} {mid('links_per_agent'):8.2f}  {1 / max(mid('agents_per_token'), 1e-9):10.1f}    {mid('top_hub'):.3f}  {sum(x['ending'] == 'dead' for row in r.values() for x in row)}/{sum(map(len, r.values()))}")
+                  + f"   {'/'.join(f'{v:.1f}' for v in cells[last]):<27} {mid('links_per_agent'):8.2f}  {1 / max(mid('agents_per_token'), 1e-9):10.1f}    {mid('top_hub'):.3f}  {sum(x['ending'] == 'dead' for row in r.values() for x in row)}/{sum(map(len, r.values()))}   "
+                  + " ".join(f"{statistics.median(x['readings'].get('centres_64', 0) for x in row):.0f}" for row in r.values()))
 
 
 if __name__ == "__main__":
     {"screen": screen, "again": again,
      "digits": lambda db: table(db, "A", LOOPS, (4, 5, 6)),
      "local": lambda db: beside(db, [[law] + [put(law, d) + f"-d{d}" for d in "34567"] for law in LOOPS]),
+     "fresh": lambda db: beside(db, [[put(law, "7") + "-d7"] for law in LOOPS], seeds=range(5, 11)),
      "trials": lambda db: beside(db, [[law, law + "-d1", law + "-d2"] for law in LOOPS]),
      "original": lambda db: table(db, "B", ("321213222",), range(9))}[sys.argv[1]](atlas.connect())

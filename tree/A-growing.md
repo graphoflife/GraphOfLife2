@@ -199,5 +199,36 @@ Played as before at 4,096 and 16,384 tokens, seeds 2, 3 and 4. Beside it the nex
 2. In 101103201 it clumps more than d4 at 16,384 tokens (above 6.5).
 3. Of the three cases at the next size, at least two are above their value at 16,384 tokens.
 
+**Result, 22 December 2026: d7 goes on in all three laws, without a hub.**
+
+| law | rule | 4,096 | 16,384 | 65,536 | links per agent | largest hub |
+|---|---|---|---|---|---|---|
+| 101103201 | d7, no passages | 2.8 | 11.4 | | 1.9 | 2.6% |
+| | d5, taken in | 2.8 | 2.9 | 1.6 | 2.1 | 5% |
+| 212303200 | d7, no passages | 2.5 | 2.9 | | 1.6 | 0.4% |
+| 321303221 | d7, no passages | 2.8 | 5.1 | | 1.7 | 0.2% |
+| | d5, taken in | 2.0 | 3.6 | 4.0 | 3.2 | 11% |
+| | d6, shared out | 2.4 | 4.1 | 1.8 | 2.4 | 1.0% |
+
+1. **d7 goes on in at least two: held,** in all three, and no hub comes near a tenth.
+2. **More than d4 in 101103201: held,** 11.4 against 6.5.
+3. **The next size for d5 and d6: refuted.** Only one of the three rises, and it has the largest hub.
+
+**Beware:** five rules were tried on the same three seeds, and the best was kept. Some of its lead may be luck.
+
+## A9. Is d7 luck?
+d7 in the three laws at 4,096, 16,384 and 65,536 tokens, all with six new seeds, 5 to 10. A law **keeps growing** by the rule of A2: the median over the seeds rises at both steps and is at least 2 at 65,536 tokens.
+
+**Closest earlier experiments:** A2 (the same laws with X 2) and A8.
+
+**Prediction, written on 22 December 2026 before these runs:**
+
+1. At least two of the three laws keep growing. If one fails, it is 212303200.
+2. The largest hub joins less than a tenth of the agents in every law at 65,536 tokens (median).
+3. It is order at many places and not one core: the number of separate centres, seen through 64 steps, is larger at 65,536 tokens than at 16,384 in at least two laws.
+4. d7 stays below what X 2 reached at 65,536 tokens (26.0, 24.3 and 15.4) in all three laws.
+
+If the first two hold, d7 gets the digit X 3.
+
 ## Next
 Find a local rule that does what "only the largest piece lives on" does.

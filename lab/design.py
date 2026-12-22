@@ -6,6 +6,7 @@
     python3.12 lab/design.py original       branch B: the original's law, each digit changed alone
     python3.12 lab/design.py rates          branch A: the three laws with loops at two other mutation rates
     python3.12 lab/design.py local 34 16384 branch A: local rules (trials 3, 4) in the three laws, up to so many tokens
+    python3.12 lab/design.py fresh          branch A: the best local rule (trial 7) with six new seeds
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
@@ -67,10 +68,10 @@ def one_at_a_time(db, bases, places, branch, why, rank):
 LOOPS = growth.LOOPS
 
 
-def ask_laws(db, laws, sizes, why, rank, trial=""):
+def ask_laws(db, laws, sizes, why, rank, trial="", seeds=(2, 3, 4)):
     for tokens in sizes:
         for law in laws:
-            for seed in (2, 3, 4):
+            for seed in seeds:
                 atlas.ask(db, f"{law}-g{8 if law[0] == '1' else 0}-m3-u4-t{tokens}-s{seed}{trial}", 1024, "A", why, rank + tokens / 1000)
 
 
@@ -94,6 +95,8 @@ if __name__ == "__main__":
         for d in sys.argv[2]:
             ask_laws(db, [growth.put(law, d) for law in LOOPS], [t for t in (4096, 16384, 65536) if t <= int(sys.argv[3])],
                      "does a local rule do what the largest piece does?", 5000, f"-d{d}")
+    if sys.argv[1] == "fresh":
+        ask_laws(db, [growth.put(law, "7") for law in LOOPS], (4096, 16384, 65536), "does the best local rule hold with new seeds?", 6000, "-d7", range(5, 11))
     if sys.argv[1] == "trials":
         for trial in ("-d1", "-d2"):
             ask_laws(db, LOOPS, [t for t in (4096, 16384, 65536) if t <= int(sys.argv[2])], "why does the largest piece matter?", 4000, trial)
