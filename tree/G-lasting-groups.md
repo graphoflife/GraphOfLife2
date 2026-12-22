@@ -3,7 +3,7 @@ id: G
 title: Groups that outlive their members
 status: open
 choice: none
-recommendation: follow
+recommendation: stop
 closest: A-17, A-18, A-23
 ---
 ## Question
@@ -145,3 +145,27 @@ This branch was to stop unless a law is found that grows and goes on replacing i
 3. In at least one of the four laws the median share is larger than in every law of G1.
 
 **Played with** `lab/groups.py play flow`, **read with** `lab/groups.py read flow`.
+
+**Result, 22 December 2026.** 96 worlds, none died. **Too small to matter here too.**
+
+| law | tokens | can be asked | groups at a look | half of the members dead after | life of a group | kept | ended | slid | outlived |
+|---|---|---|---|---|---|---|---|---|---|
+| 402103220 | 16,384 | 12 of 12 | 146 | 13 steps | 12 steps | 0.01 | 0.91 | 0.07 | 0.000 |
+| | 65,536 | 12 of 12 | 618 | 8 | 13 | 0.01 | 0.91 | 0.08 | 0.000 |
+| 402314240 | 16,384 | 12 of 12 | 73 | 303 | 55 | 0.03 | 0.97 | 0.01 | 0.000 |
+| | 65,536 | 12 of 12 | 322 | 244 | 55 | 0.04 | 0.95 | 0.01 | 0.000 |
+| 402303240 | 16,384 | 12 of 12 | 124 | 508 | 160 | 0.07 | 0.92 | 0.01 | 0.000 |
+| | 65,536 | 12 of 12 | 590 | 327 | 188 | 0.08 | 0.89 | 0.03 | 0.000 |
+| 403103240 | 16,384 | 10 of 12 | 225 | 554 | 601 | 0.24 | 0.72 | 0.03 | 0.000 |
+| | 65,536 | 12 of 12 | 889 | 666 | 712 | 0.27 | 0.69 | 0.04 | 0.000 |
+
+1. **Right.** No law has groups that outlive their members.
+2. **Right.** In 402103220 more than half of the looks, 91 of 100, are at groups that ended.
+3. **Wrong.** In no law of the flow world is the median share larger than in every law of G1. It is 0 in all four.
+
+Groups here are small, about six agents, and the links dealt out by chance have none.
+
+## Where this leaves the question
+**Eleven laws, 264 worlds, and no group that is more than its members.** This holds for groups made of triangles, followed step by step, with five agents or more. Larger regions, such as whole branches of the network, were not followed.
+
+So in the flow world the **structure as a whole** is made again and again (J2), while each single knot in it comes and goes. The recommendation is to stop this branch.
