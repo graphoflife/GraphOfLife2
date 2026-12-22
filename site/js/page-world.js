@@ -1,5 +1,5 @@
 // Type or build a number, and watch that world live.
-import { LiveWorld, COLOURS } from './world.js';
+import { LiveWorld, COLOURS, MEANS } from './world.js';
 import { DIGITS, BASELINE, parse, text } from './law.js';
 import { menus } from './rules.js';
 import { el, number } from './dom.js';
@@ -18,6 +18,8 @@ export function show(page, [given]) {
   const speed = el('input', { type: 'range', min: '0', max: String(SPEEDS.length - 1), value: '3', 'aria-label': 'Steps a second' });
   const speedText = el('span', { class: 'note' }, '8 steps a second');
   speed.addEventListener('input', () => { const s = SPEEDS[speed.value]; speedText.textContent = `${s} step${s > 1 ? 's' : ''} a second`; world.tell({ speed: s }); });
+  const means = el('p', { class: 'note' });
+  const explain = () => { means.textContent = MEANS[world.colour] + (world.rings ? ` Now ${Math.floor(world.rings.share * 100)}% of the links are in a loop. Half of these are in ${number(world.rings.half)} short ones or fewer, and one is in ${number(world.rings.top)}.` : ''); };
   const run = on => { playing = on; play.textContent = on ? 'Pause' : 'Play'; world.tell({ playing: on }); };
 
   const rules = menus(go);
@@ -39,8 +41,9 @@ export function show(page, [given]) {
             el('button', { onclick: () => world.graph.home() }, 'Fit'), el('button', { onclick: () => stage.requestFullscreen?.() }, 'Full screen'),
             el('a', { id: 'toLearn', href: '#' }, 'How it works'), el('a', { id: 'toStructure', href: '#' }, 'See its structure'))),
         el('div', { class: 'row controls' },
-          seg(Object.entries(COLOURS), 'wealth', c => { world.colour = c; world.paint(); }),
-          seg([['solid', 'Balls'], ['glow', 'Glow'], ['rings', 'Rings']], 'solid', s => { world.graph.style = s; }))),
+          seg(Object.entries(COLOURS), 'wealth', c => { world.colour = c; if (world.last) world.paint(); explain(); }),
+          seg([['solid', 'Balls'], ['glow', 'Glow'], ['rings', 'Rings']], 'solid', s => { world.graph.style = s; })),
+        means),
       el('div', { class: 'side' },
         el('div', { class: 'panel sparks' }, sparks.map(s => s.all)),
         el('div', { class: 'panel' }, el('h2', {}, 'The law'), rules.digits),
@@ -52,6 +55,7 @@ export function show(page, [given]) {
     wrong: w => { wrong.textContent = w; },
     draw: d => {
       now = d.step;
+      if (world.rings) explain();
       count.replaceChildren('step ', el('b', {}, d.step.toLocaleString('en-US')), '   agents ', el('b', {}, d.n.toLocaleString('en-US')), '   links ', el('b', {}, (d.links.length / 2).toLocaleString('en-US')));
       if (d.n < 2) told.textContent = 'The world died: one agent holds everything.';
       else if (d.still >= 64) told.textContent = 'The world stands still: nothing has happened for 64 steps.';
@@ -89,6 +93,7 @@ export function show(page, [given]) {
     world.tell({ speed: SPEEDS[speed.value], playing });
     if (address === next && location.hash.length < 9) address = next;
   }
+  explain();
   const theme = () => world.retheme();
   addEventListener('themechange', theme);
   go(address);

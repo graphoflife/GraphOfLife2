@@ -29,10 +29,10 @@ export const DIGITS = [
     'Links must cost something, or everybody would be linked to everybody.',
     ['An agent can have no more links than tokens. The tokens stay free to use.', 'The same, and one token for each link is locked and cannot be staked.', 'Links are free. This is allowed only where unused links are cut, because then every link needs a token to pass it in each step.']],
 ];
-export const MINDS = ['one fixed move', 'compares wealth', 'remembers', 'listens', 'small neural net'];
+export const MINDS = ['one fixed move', 'compares wealth', 'remembers', 'listens', 'small neural net', 'large neural net', 'large net that sees more'];
 export const MORE = {
   m: ['What a mind knows', 'A mind is a list of answers, one for each situation it can tell apart. Nobody trains it. It is copied, now and then with a mistake, and what survives, survives.',
-    ['Does the same to everybody.', 'Sees if a neighbour is poorer, as rich or richer.', 'Also knows what that neighbour did to it last time.', 'Also hears the signal that neighbour shows. Without signals in the law this is the same as remembering.', 'Knows the same as a listener, but its answers come from a small neural net with 8 hidden units. A mistake changes one weight, so several answers can change together.']],
+    ['Does the same to everybody.', 'Sees if a neighbour is poorer, as rich or richer.', 'Also knows what that neighbour did to it last time.', 'Also hears the signal that neighbour shows. Without signals in the law this is the same as remembering.', 'Knows the same as a listener, but its answers come from a small neural net with 8 hidden units. A mistake changes one weight, so several answers can change together.', 'Knows the same as the small net, but has 32 hidden units instead of 8. It can do nothing the small one could not. What differs is how one mistake changes its answers.', 'The large net again, but it also sees how many tokens and how many links both sides have, in steps of 2, 4, 8 and 16, and what it did itself last time. So it can treat a hub unlike a newcomer. For its other questions it knows no more than the others.']],
   g: ['The game on each link', 'Used only if links are contested by a small game (C is 1). There are 51 different games of who beats whom: 2 with two moves, 7 with three and 42 with four. Number 8 is rock, paper, scissors. The page Learn shows the table of the one you chose.'],
   u: ['Mistakes in copies', 'How often a copied mind differs from the one it was copied from. This is the only source of anything new, and the only rate in the whole world.'],
   t: ['Tokens', 'How many tokens there are. This number never changes. More tokens make a larger world: some two to ten for each agent.'],
@@ -42,7 +42,7 @@ export const GAMES = { 0: 'the simplest', 8: 'rock, paper, scissors' };
 export function parse(address) {
   const [law, ...rest] = address.trim().split('-');
   const p = Object.fromEntries(rest.map(x => [x[0], x.slice(1)]));
-  return { law, g: +(p.g ?? 8), m: +(p.m ?? 2), u: +(p.u ?? 4), t: +(p.t ?? 4096), s: +(p.s ?? 1), d: +(p.d ?? 0), f: +(p.f ?? 0) };
+  return { law, g: +(p.g ?? 8), m: +(p.m ?? 2), u: +(p.u ?? 4), t: +(p.t ?? 4096), s: +(p.s ?? 1), d: +(p.d ?? 0), f: +(p.f ?? 0), r: p.r };
 }
-export const text = a => `${a.law}-g${a.g}-m${a.m}-u${a.u}-t${a.t}-s${a.s}${a.d ? `-d${a.d}` : ''}${a.f ? `-f${a.f}` : ''}`;
+export const text = a => `${a.law}-g${a.g}-m${a.m}-u${a.u}-t${a.t}-s${a.s}${a.d ? `-d${a.d}` : ''}${a.f ? `-f${a.f}` : ''}${a.r ? `-r${a.r}` : ''}`;
 export const BASELINE = '321213222-g0-m3-u4-t4096-s1';

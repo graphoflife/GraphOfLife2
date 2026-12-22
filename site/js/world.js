@@ -1,8 +1,17 @@
 // A living world: the worker plays it, this draws it and says what it holds.
 import { Graph, rgb } from './graph.js';
+import { loops } from './loops.js';
 
 const mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
-export const COLOURS = { wealth: 'Wealth', age: 'Age', mind: 'Mind', links: 'Links', pieces: 'Neighbourhoods' };
+export const COLOURS = { wealth: 'Wealth', age: 'Age', mind: 'Mind', links: 'Links', loops: 'Loops', pieces: 'Neighbourhoods' };
+export const MEANS = {
+  wealth: 'Grey: few tokens. Gold: the most.',
+  age: 'Grey: just born. Gold: the oldest.',
+  mind: 'The same colour means the same answers.',
+  links: 'Grey: few links. Gold: the most.',
+  loops: 'A link’s colour says in how many loops of three or four links it is. Grey: in no loop at all, so cutting it would split the network. Gold: in more than almost all others. An agent has the average colour of its links.',
+  pieces: 'Agents with the same colour are more linked with each other than with the rest.',
+};
 
 export class LiveWorld {
   constructor(canvas, options = {}) {
@@ -52,12 +61,27 @@ export class LiveWorld {
     return name;
   }
 
+  /** For every link 0 when it is in no loop, else up to 1 by how many links are in fewer loops; for every agent the average of its links. */
+  loops(n, links) {
+    const count = loops(n, links), m = count.length, link = new Float32Array(m), agent = new Float32Array(n), ends = new Uint32Array(n);
+    const sorted = count.filter(c => c >= 0).sort(), within = sorted.length, place = new Map();
+    for (let i = 0, j; i < within; i = j) { for (j = i; j < within && sorted[j] === sorted[i];) j++; place.set(sorted[i], 0.15 + 0.85 * (i + j) / 2 / within); }
+    for (let k = 0; k < m; k++) {
+      link[k] = place.get(count[k]) || 0;
+      for (const i of [links[2 * k], links[2 * k + 1]]) { agent[i] += link[k]; ends[i]++; }
+    }
+    for (let i = 0; i < n; i++) if (ends[i]) agent[i] /= ends[i];
+    return { link, agent, half: sorted[within >> 1] || 0, top: sorted[within - 1] || 0, share: m ? within / m : 0 };
+  }
+
   paint() {
     const { n, spots, links } = this.last, { low, mid, high, link, hot } = this.inks;
     const at = new Float32Array(n * 3), sizes = new Float32Array(n), inks = new Float32Array(n * 4);
     const by = { wealth: 3, age: 4, links: 6 }[this.colour];
     let top = 1;
     if (by) for (let i = 0; i < n; i++) top = Math.max(top, spots[i * 9 + by]);
+    const scale = t => t < 0.5 ? mix(low, mid, t * 2) : mix(mid, high, t * 2 - 1);
+    const rings = this.rings = this.colour === 'loops' ? this.loops(n, links) : null;
     const names = this.colour === 'pieces' ? this.pieces(n, links) : null;
     const hue = h => { const f = k => { const x = (k + h * 12) % 12; return 0.6 - 0.32 * Math.max(-1, Math.min(x - 3, 9 - x, 1)); }; return [f(0), f(8), f(4)]; };
     let near = null;
@@ -78,7 +102,7 @@ export class LiveWorld {
       let c;
       if (names) c = hue((names[i] * 0.61803398875) % 1);
       else if (this.colour === 'mind') c = hue(spots[o + 7]);
-      else { const t = Math.log1p(spots[o + by]) / Math.log1p(top); c = t < 0.5 ? mix(low, mid, t * 2) : mix(mid, high, t * 2 - 1); }
+      else c = scale(rings ? rings.agent[i] : Math.log1p(spots[o + by]) / Math.log1p(top));
       const a = near ? (near[i] ? 1 : 0.07) : 1;
       inks.set([...(near?.[i] === 1 ? hot : c), a], i * 4);
     }
@@ -86,7 +110,7 @@ export class LiveWorld {
     const strength = Math.min(0.55, 0.9 / Math.log10(m + 10)) * this.linkStrength;
     for (let k = 0; k < m; k++) {
       const lit = near && near[links[2 * k]] && near[links[2 * k + 1]];
-      tints.set([...link, near ? (lit ? 0.7 : 0.03) : strength], k * 4);
+      tints.set([...(rings ? scale(rings.link[k]) : link), near ? (lit ? 0.7 : 0.03) : rings ? Math.min(0.9, strength * 2) : strength], k * 4);
     }
     this.graph.set(at, sizes, inks, links, tints);
   }

@@ -153,7 +153,7 @@ impl World {
 
     pub fn on_ring(spec: Spec, founders: u32) -> World {
         let game = games::all()[spec.game as usize];
-        let usage = mind::usage(&spec.law, spec.mind, game.moves);
+        let usage = mind::usage(&spec.law, spec.mind.max(spec.rival.unwrap_or(0)), game.moves);
         // A trial of another rule for the dying stands in for that digit.
         let mut law = spec.law;
         if spec.trial > law::IN_PLACE { law.death = 10 + spec.trial; }
@@ -166,7 +166,8 @@ impl World {
         for i in 0..founders {
             let id = mix2(spec.seed, i as u64);
             let share = spec.tokens / founders + (i < spec.tokens % founders) as u32;
-            let mind = Mind::founder(spec.mind, mix2(id, 1), &w.usage);
+            let kind = if i % 2 == 1 { spec.rival.unwrap_or(spec.mind) } else { spec.mind };
+            let mind = Mind::founder(kind, mix2(id, 1), &w.usage);
             w.settle(id, share, mind, 0);
         }
         for i in 0..founders {
@@ -363,18 +364,25 @@ impl World {
                 self.signal[i] = self.minds[i].table[mind::SIGNAL + means(self.tokens[i], self.links[i].len())];
             }
         }
-        let kind = self.spec.mind;
+        let rivals = self.spec.rival.is_some();
         let contest = self.law.contest != law::NOTHING;
         for &i in &self.live {
             let i = i as usize;
             let mine = self.tokens[i];
+            let kind = if rivals { self.minds[i].kind } else { self.spec.mind };
             for k in 0..self.links[i].len() {
                 let l = self.links[i][k];
                 let j = l.to as usize;
                 let next = if contest {
                     let did = if kind >= mind::REMEMBER { self.links[j][l.rev as usize].did as usize } else { 0 };
                     let signal = if listens { self.signal[j] as usize } else { 0 };
-                    self.minds[i].table[mind::towards(kind, compare(mine, self.tokens[j]), did, signal)]
+                    if kind == mind::WIDE {
+                        let me = mind::Side { tokens: mine, links: self.links[i].len() as u32, did: l.did as usize };
+                        let other = mind::Side { tokens: self.tokens[j], links: self.links[j].len() as u32, did };
+                        self.minds[i].net.as_ref().unwrap().towards(me, other, signal, self.usage.answers[mind::TOWARDS])
+                    } else {
+                        self.minds[i].table[mind::towards(kind, compare(mine, self.tokens[j]), did, signal)]
+                    }
                 } else { 0 };
                 let l = &mut self.links[i][k];
                 l.next = next;
@@ -1217,6 +1225,8 @@ impl World {
             for c in self.minds[u].table.chunks(8) {
                 h = mix2(h, u64::from_le_bytes(c.try_into().unwrap()));
             }
+            // The table of a wide net is not the whole of it.
+            if self.minds[u].kind == mind::WIDE { h = mix2(h, self.minds[u].name); }
             sum = sum.wrapping_add(h);
             for l in &self.links[u] {
                 sum = sum.wrapping_add(mix2(mix(self.id[u]), self.id[l.to as usize] ^ l.did as u64));
@@ -1274,7 +1284,7 @@ mod tests {
     }
 
     fn spec(law: Law, i: u64) -> Spec {
-        Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % 5) as u8, mu: 3, tokens: 600, seed: i, trial: 0, founders: if i % 4 == 3 { 3 } else { 0 } }.canonical()
+        Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % (mind::LAST as u64 + 1)) as u8, mu: 3, tokens: 600, seed: i, trial: 0, founders: if i % 4 == 3 { 3 } else { 0 }, rival: if i % 6 == 5 { Some((i / 6 % 7) as u8) } else { None } }.canonical()
     }
 
     /// Four parts, so that four cores can share them.

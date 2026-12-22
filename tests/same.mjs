@@ -8,7 +8,7 @@ const gol = instance.exports, words = n => Buffer.from(gol.memory.buffer, gol.te
 const laws = execFileSync(gol2, ['laws'], { maxBuffer: 1e8 }).toString().trim().split('\n');
 let same = 0;
 for (let k = 0; k < 60; k++) {
-  const address = `${laws[(k * 7919 + 13) % laws.length]}-g${k % 51}-m${k % 5}-u3-t${[600, 2000, 5000][k % 3]}-s${k}`;
+  const address = `${laws[(k * 7919 + 13) % laws.length]}-g${k % 51}-m${k % 7}-u3-t${[600, 2000, 5000][k % 3]}-s${k}${k % 6 === 5 ? `-r${(k * 5 + 1) % 7}` : ''}`;
   const given = Buffer.from(address);
   new Uint8Array(gol.memory.buffer, gol.inbox(), 256).set(given);
   if (gol.open(given.length, false) < 0) throw new Error(`${address} does not open`);

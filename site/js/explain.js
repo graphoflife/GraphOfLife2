@@ -14,7 +14,8 @@ const WHO = ['the larger stake wins', 'a lottery decides: twice the stake, twice
 export function parts(law, mind) {
   const r = rules(law), out = [], add = (part, title, say, code) => out.push({ part, title, say, code });
   const knows = ['nothing: it always does the same', 'whether that neighbour is poorer, as rich or richer', 'whether that neighbour is poorer, as rich or richer, and what it did last time',
-    'whether that neighbour is poorer, as rich or richer, what it did last time, and the signal it shows', 'the same things as a listener, but a small neural net makes the answers'][mind];
+    'whether that neighbour is poorer, as rich or richer, what it did last time, and the signal it shows', 'the same things as a listener, but a small neural net makes the answers', 'the same things as a listener, but a large neural net makes the answers',
+    'the same things as a listener, and also how many tokens and links both of them have and what it did itself last time. A large neural net makes the answers'][mind];
 
   add('look', 'Look', [
     r.signals ? 'First everybody shows a signal, 0, 1 or 2. It costs nothing and means nothing by itself.' : '',
@@ -105,7 +106,7 @@ def drop():
   return out;
 }
 
-const mark = (r, mind) => ['"to",', '"to", richer(a, b)', '"to", richer(a, b), before.get((b, a), 0)'][Math.min(mind, 2)] + (mind >= 3 && r.signals ? ', signal[b]' : '');
+const mark = (r, mind) => ['"to",', '"to", richer(a, b)', '"to", richer(a, b), before.get((b, a), 0)'][Math.min(mind, 2)] + (mind >= 3 && r.signals ? ', signal[b]' : '') + (mind === 6 ? ',\n                before.get((a, b), 0), *(size(n) for n in (tokens[a], len(near[a]), tokens[b], len(near[b])))' : '');
 function lookCode(r, mind) {
   const shows = r.signals ? `
     signal = {a: mind[a]["show", means(a)] for a in near}` : '';
@@ -116,7 +117,13 @@ def look():
     used.clear()${r.contest ? `
     for a in near:
         for b in near[a]:
-            did[a, b] = mind[a][${mark(r, mind)}]` : ''}`;
+            did[a, b] = ${mind === 6 ? 'answer(a, ' : 'mind[a]['}${mark(r, mind)}${mind === 6 ? ')' : ']'}` : ''}${mind === 6 && r.contest ? `
+
+def size(n):                                 # 0 or 1, then 2, 4, 8, and 16 or more
+    return min(4, max(1, n).bit_length() - 1)
+
+def answer(a, *situation):                   # far too many to list: drawn when first met
+    return mind[a].setdefault(situation, random.randrange(DEEDS))` : ''}`;
 }
 const TO = {
   1: 'gain[b] += n', 2: 'ground[a] += n', 3: 'spread(a, n)',
@@ -273,7 +280,7 @@ def make_room():
 export function program(world, beats) {
   const r = rules(world.law), steps = parts(world.law, world.m), kinds = r.contest === 1 ? beats.length : 3;
   const questions = [];
-  if (r.contest) questions.push([
+  if (r.contest && world.m < 6) questions.push([
     `    ("to",): ${kinds},`,
     `    **{("to", rich): ${kinds} for rich in range(3)},`,
     `    **{("to", rich, last): ${kinds} for rich in range(3) for last in range(${kinds})},`,
@@ -298,7 +305,7 @@ TOKENS, AGENTS, STEPS = 1000, 250, 200
 MISTAKE = ${world.u >= 63 ? '0' : `1 / ${2 ** world.u}`}                       # the chance of a mistake in a copied mind
 ${r.contest === 1 ? `BEATS = ${JSON.stringify(beats)}   # 1: the row beats the column\n` : ''}
 # A mind is a list of answers, one for each situation it can be in.
-QUESTIONS = {
+${world.m === 6 && r.contest ? `DEEDS = ${kinds}\n` : ''}QUESTIONS = {
 ${questions.join('\n')}
 }
 near, tokens, ground, mind = {}, {}, {}, {}
@@ -341,7 +348,8 @@ def copy(m):
     m = dict(m)
     if m and random.random() < MISTAKE:
         q = random.choice(list(m))
-        m[q] = (m[q] + random.randrange(1, QUESTIONS[q])) % QUESTIONS[q]
+${world.m === 6 && r.contest ? `        n = QUESTIONS.get(q, DEEDS)
+        m[q] = (m[q] + random.randrange(1, n)) % n` : '        m[q] = (m[q] + random.randrange(1, QUESTIONS[q])) % QUESTIONS[q]'}
     return m
 
 def means(a):

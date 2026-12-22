@@ -1,6 +1,6 @@
 //! The lab's side of the engine. Every command prints plain JSON lines.
 
-use gol2::{law::{self, Spec}, measure::{self, Tally}, mind, structure::{self, known, Net, Reading}, world::World};
+use gol2::{law::{self, Spec}, measure::{self, Tally}, mind::{self, Mind, Side}, rng::{below, mix2}, structure::{self, known, Net, Reading}, world::World};
 use std::io::{BufRead, Write};
 use std::time::Instant;
 
@@ -95,6 +95,29 @@ fn main() {
             all.sort_by_key(|x| std::cmp::Reverse(x.1));
             for (t, c) in all.iter().take(12) { say(format!("{c:>7}  {t}")); }
         }
+        // For each kind of mind: how often one mistake changes any answer to a
+        // neighbour, and how many answers it then changes. All answers three.
+        Some("mistakes") => for kind in [mind::LISTEN, mind::NET, mind::LARGE, mind::WIDE] {
+            let usage = mind::Use { read: [true; mind::ENTRIES], answers: [3; mind::ENTRIES] };
+            let (mut heard, mut share, minds, looks) = (0u32, 0.0, 4000, 200);
+            for k in 0..minds {
+                let a = Mind::founder(kind, k, &usage);
+                let b = a.copy(0, mix2(k, 1), &usage);
+                let changed = (0..looks).filter(|&q| {
+                    let h = mix2(mix2(k, 2), q);
+                    let size = |at: u64| 1u32 << below(mix2(h, at), 6);
+                    let (me, other) = (Side { tokens: size(0), links: size(1), did: below(mix2(h, 2), 3) as usize },
+                                       Side { tokens: size(3), links: size(4), did: below(mix2(h, 5), 3) as usize });
+                    let signal = below(mix2(h, 6), 3) as usize;
+                    let entry = mind::towards(kind, (other.tokens >= me.tokens) as usize + (other.tokens > me.tokens) as usize, other.did, signal);
+                    let does = |m: &Mind| if kind == mind::WIDE { m.net.as_ref().unwrap().towards(me, other, signal, 3) } else { m.table[entry] };
+                    does(&a) != does(&b)
+                }).count();
+                heard += (changed > 0) as u32;
+                share += changed as f64 / looks as f64;
+            }
+            say(format!("{{\"mind\":{kind},\"mistakes_heard\":{:.3},\"answers_changed_when_heard\":{:.3}}}", heard as f64 / minds as f64, share / heard.max(1) as f64));
+        },
         // Every piece dropped by "only the largest piece lives on": how many of each size, and their tokens.
         Some("pieces") => {
             let mut w = World::new(spec(1));
@@ -143,6 +166,6 @@ fn main() {
                             1u32 << power, w.agents(), w.link_count, t / work.max(1) as f64, t / steps as f64 / (1u64 << power) as f64));
             }
         }
-        _ => fail("gol2 laws | run | name | state | links | minds | pieces | read | known | speed".into()),
+        _ => fail("gol2 laws | run | name | state | links | minds | mistakes | pieces | read | known | speed".into()),
     }
 }

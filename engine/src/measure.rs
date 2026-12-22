@@ -105,6 +105,12 @@ pub fn lives(w: &World, tally: &Tally) -> Reading {
     }
     if reads > 0.0 && b > 0.0 { put("kept_changes", (a / reads) / (b / (ENTRIES as f64 - reads))); }
     put("changes", (a + b) / n);
+    // How far the second kind of mind has spread, where two kinds began.
+    if let Some(rival) = w.spec.rival {
+        let theirs = || w.live.iter().filter(|&&i| w.minds[i as usize].kind == rival);
+        put("rival_agents", theirs().count() as f64 / n);
+        put("rival_tokens", theirs().map(|&i| w.tokens[i as usize] as f64).sum::<f64>() / w.live.iter().map(|&i| w.tokens[i as usize] as f64).sum::<f64>().max(1.0) + 0.0);
+    }
     out
 }
 

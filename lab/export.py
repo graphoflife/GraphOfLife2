@@ -6,7 +6,11 @@ import glob, json, os, re, time
 import atlas
 
 DATA = f"{atlas.ROOT}/site/data"
-KEEP = ("agents", "links_per_agent", "order", "clustering", "dimension", "distance", "top_hub", "gini", "births", "strategies", "kept_changes", "kinds_2")
+# What the Atlas can show. site/js/page-atlas.js says each in words; "ratio" is worked out below.
+KEEP = ("agents", "links", "agents_per_token", "links_per_agent", "top_hub", "degree_tail", "degree_spread", "loops_per_agent", "in_core", "clustering",
+        "distance", "width", "dimension", "ratio", "order", "centres_64", "levels", "kinds_2", "shared",
+        "births", "conquests", "links_made", "links_cut", "moved", "culled", "median_age", "gini", "richest",
+        "strategies", "strategy_bits", "kept_changes", "median_mind_age")
 
 
 def ratio(readings):
@@ -60,11 +64,17 @@ def worlds(db):
     out = []
     for r in db.execute("select address, tokens, ending, step, readings from runs where state='done' order by id"):
         x = json.loads(r["readings"])
-        keep = {k: float(f"{x[k]:.4g}") for k in KEEP if k in x}
-        if ratio(x):
-            keep["ratio"] = float(f"{ratio(x):.4g}")
-        out.append({"a": r["address"], "t": r["tokens"], "e": r["ending"], "n": r["step"], "r": keep})
-    return {"made": time.strftime("%-d %B %Y"), "runs": out}
+        x["ratio"] = ratio(x)
+        out.append([r["address"], r["tokens"], r["ending"], r["step"], *(shorter(x.get(k)) for k in KEEP)])
+    return {"made": time.strftime("%-d %B %Y"), "readings": KEEP, "runs": out}
+
+
+def shorter(value):
+    """Four digits are enough for a picture."""
+    if value is None:
+        return None
+    value = float(f"{value:.4g}")
+    return int(value) if value == int(value) else value
 
 
 if __name__ == "__main__":

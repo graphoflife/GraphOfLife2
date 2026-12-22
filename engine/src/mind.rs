@@ -1,7 +1,9 @@
 //! Minds. Whatever a mind is made of, what it does is one table of 48 entries,
 //! each a small number. A net acts out such a table too, so its table is worked out
 //! once, when the net is made, and minds of every kind cost the same to play
-//! and can be compared entry by entry.
+//! and can be compared entry by entry. One kind does not fit in the table: the
+//! wide net sees too much. What it does to a neighbour is worked out each time,
+//! and its table holds its answers in some usual cases, for the readings.
 //!
 //! Entries that a law or a mind never reads still mutate. They are the null
 //! inside every run: what selection does shows as the difference between the
@@ -28,20 +30,41 @@ pub const COMPARE: u8 = 1;
 pub const REMEMBER: u8 = 2;
 pub const LISTEN: u8 = 3;
 pub const NET: u8 = 4;
-pub const LAST: u8 = NET;
+/// The same as `NET`, with four times the hidden units.
+pub const LARGE: u8 = 5;
+/// The same as `LARGE`, and it sees how many tokens and links both sides have.
+pub const WIDE: u8 = 6;
+pub const LAST: u8 = WIDE;
 
 pub type Table = [u8; ENTRIES];
 
 const INPUTS: usize = 9;
-const HIDDEN: usize = 8;
 const OUTPUTS: usize = 4;
-pub const WEIGHTS: usize = INPUTS * HIDDEN + HIDDEN * OUTPUTS;
+/// What the wide net sees more: its own last deed, and four steps each of its
+/// tokens, its links, the neighbour's tokens and the neighbour's links.
+const MORE: usize = 2 + 4 * STEPS;
+const STEPS: usize = 4;
 
+/// Inputs and hidden units.
+fn shape(kind: u8) -> (usize, usize) {
+    match kind {
+        NET => (INPUTS, 8),
+        LARGE => (INPUTS, 32),
+        _ => (INPUTS + MORE, 32),
+    }
+}
+
+/// First the weights into each hidden unit in turn, then those out of it.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Net(pub [i8; WEIGHTS]);
+pub struct Net { inputs: usize, hidden: usize, weights: Vec<i8> }
+
+/// One side of a link, as the wide net sees it.
+#[derive(Clone, Copy)]
+pub struct Side { pub tokens: u32, pub links: u32, pub did: usize }
 
 #[derive(Clone, Debug)]
 pub struct Mind {
+    pub kind: u8,
     pub table: Table,
     pub net: Option<Arc<Net>>,
     /// Changes since the founder, in entries that are read and that are not.
@@ -93,49 +116,80 @@ pub fn usage(law: &Law, kind: u8, moves: u8) -> Use {
     Use { read: out, answers }
 }
 
-fn act_out(net: &Net, answers: &[u8; ENTRIES]) -> Table {
-    let mut table = [0u8; ENTRIES];
-    let w = &net.0;
-    for (entry, slot) in table.iter_mut().enumerate() {
-        // The question asked, and what is known when it is asked.
-        let mut x = [0i32; INPUTS];
-        x[0] = 1;
-        let (question, compare, did, signal) = if entry < HOME {
-            (0, entry / 12, entry / 3 % 4, entry % 3)
-        } else {
-            (1 + (entry - HOME) / 3, (entry - HOME) % 3, 0, 0)
-        };
-        x[1] = compare as i32 - 1;
-        x[2] = (did == 1) as i32;
-        x[3] = (did == 2) as i32 - (did == 3) as i32;
-        x[4] = (signal == 1) as i32;
-        x[5] = (signal == 2) as i32;
-        x[6] = (question & 1) as i32;
-        x[7] = (question >> 1 & 1) as i32;
-        x[8] = (question >> 2 & 1) as i32;
-        let mut out = [0i32; OUTPUTS];
-        for h in 0..HIDDEN {
-            let sum: i32 = (0..INPUTS).map(|i| x[i] * w[h * INPUTS + i] as i32).sum();
-            let on = sum.clamp(-4, 4);
-            for (o, v) in out.iter_mut().enumerate() {
-                *v += on * w[INPUTS * HIDDEN + h * OUTPUTS + o] as i32;
-            }
-        }
-        *slot = (0..answers[entry] as usize).max_by_key(|&o| (out[o], OUTPUTS - o)).unwrap() as u8;
+/// The question asked, and what the table knows when it is asked.
+fn inputs(question: usize, compare: usize, did: usize, signal: usize) -> [i32; INPUTS + MORE] {
+    let mut x = [0; INPUTS + MORE];
+    x[0] = 1;
+    x[1] = compare as i32 - 1;
+    (x[2], x[3]) = deed(did);
+    x[4] = (signal == 1) as i32;
+    x[5] = (signal == 2) as i32;
+    x[6] = (question & 1) as i32;
+    x[7] = (question >> 1 & 1) as i32;
+    x[8] = (question >> 2 & 1) as i32;
+    x
+}
+
+fn deed(did: usize) -> (i32, i32) { ((did == 1) as i32, (did == 2) as i32 - (did == 3) as i32) }
+
+/// What the wide net sees more. Sizes are seen in steps: 2, 4, 8 and 16 or more.
+fn see(x: &mut [i32; INPUTS + MORE], me: Side, other: Side) {
+    let more = &mut x[INPUTS..];
+    (more[0], more[1]) = deed(me.did);
+    for (k, size) in [me.tokens, me.links, other.tokens, other.links].into_iter().enumerate() {
+        for step in 0..STEPS { more[2 + k * STEPS + step] = (size >= 2 << step) as i32; }
     }
-    table
+}
+
+impl Net {
+    fn answer(&self, x: &[i32], answers: u8) -> u8 {
+        let (into, from) = self.weights.split_at(self.inputs * self.hidden);
+        let mut out = [0i32; OUTPUTS];
+        for (into, from) in into.chunks_exact(self.inputs).zip(from.chunks_exact(OUTPUTS)) {
+            let sum: i32 = x.iter().zip(into).map(|(&x, &w)| x * w as i32).sum();
+            let on = sum.clamp(-4, 4);
+            for (o, &w) in out.iter_mut().zip(from) { *o += on * w as i32; }
+        }
+        (0..answers as usize).max_by_key(|&o| (out[o], OUTPUTS - o)).unwrap() as u8
+    }
+
+    /// What the wide net does to one neighbour.
+    pub fn towards(&self, me: Side, other: Side, signal: usize, answers: u8) -> u8 {
+        let compare = match other.tokens.cmp(&me.tokens) { std::cmp::Ordering::Less => 0, std::cmp::Ordering::Equal => 1, _ => 2 };
+        let mut x = inputs(0, compare, other.did, signal);
+        see(&mut x, me, other);
+        self.answer(&x, answers)
+    }
+
+    fn act_out(&self, answers: &[u8; ENTRIES]) -> Table {
+        let mut table = [0u8; ENTRIES];
+        for (entry, slot) in table.iter_mut().enumerate() {
+            // The usual case for the wide net: four tokens, four links, and
+            // half or twice as many where the table says poorer or richer.
+            let usual = Side { tokens: 4, links: 4, did: 0 };
+            let (x, me, other) = if entry < HOME {
+                let (compare, did) = (entry / 12, entry / 3 % 4);
+                (inputs(0, compare, did, entry % 3), usual, Side { tokens: 2 << compare, ..usual })
+            } else {
+                let means = (entry - HOME) % 3;
+                (inputs(1 + (entry - HOME) / 3, means, 0, 0), Side { tokens: 2 << means, ..usual }, Side { tokens: 0, links: 0, did: 0 })
+            };
+            let mut x = x;
+            if self.inputs > INPUTS { see(&mut x, me, other); }
+            *slot = self.answer(&x[..self.inputs], answers[entry]);
+        }
+        table
+    }
 }
 
 impl Mind {
     pub fn founder(kind: u8, luck: u64, usage: &Use) -> Mind {
-        let mut mind = Mind { table: [0; ENTRIES], net: None, changed_read: 0, changed_unread: 0, name: mix2(luck, 77) };
-        if kind == NET {
-            let mut w = [0i8; WEIGHTS];
-            for (i, v) in w.iter_mut().enumerate() {
-                *v = below(mix2(luck, i as u64), 7) as i8 - 3;
-            }
-            let net = Net(w);
-            mind.table = act_out(&net, &usage.answers);
+        let mut mind = Mind { kind, table: [0; ENTRIES], net: None, changed_read: 0, changed_unread: 0, name: mix2(luck, 77) };
+        if kind >= NET {
+            let (inputs, hidden) = shape(kind);
+            let weights = (0..(inputs + OUTPUTS) * hidden).map(|i| below(mix2(luck, i as u64), 7) as i8 - 3).collect();
+            let net = Net { inputs, hidden, weights };
+            mind.table = net.act_out(&usage.answers);
             mind.net = Some(Arc::new(net));
         } else {
             for (i, v) in mind.table.iter_mut().enumerate() {
@@ -156,9 +210,9 @@ impl Mind {
         mind.name = luck;
         if let Some(net) = &self.net {
             let mut net = (**net).clone();
-            let at = below(luck, WEIGHTS as u32) as usize;
-            net.0[at] = if luck & 1 == 0 { net.0[at].saturating_add(1) } else { net.0[at].saturating_sub(1) };
-            mind.table = act_out(&net, &usage.answers);
+            let w = &mut net.weights[below(luck, (net.inputs + OUTPUTS) as u32 * net.hidden as u32) as usize];
+            *w = if luck & 1 == 0 { w.saturating_add(1) } else { w.saturating_sub(1) };
+            mind.table = net.act_out(&usage.answers);
             mind.net = Some(Arc::new(net));
             for i in 0..ENTRIES {
                 if mind.table[i] != self.table[i] {
@@ -185,9 +239,29 @@ mod tests {
 
     #[test]
     fn nets_act_out_many_tables() {
-        let tables: std::collections::HashSet<Table> =
-            (0..200).map(|i| Mind::founder(NET, i, &use_all()).table).collect();
-        assert!(tables.len() > 190, "{}", tables.len());
+        for kind in [NET, LARGE, WIDE] {
+            let tables: std::collections::HashSet<Table> = (0..200).map(|i| Mind::founder(kind, i, &use_all()).table).collect();
+            assert!(tables.len() > 190, "{kind}: {}", tables.len());
+        }
+    }
+
+    /// The table of a wide net says what it does in the usual cases, and
+    /// outside of them it often does something else.
+    #[test]
+    fn a_wide_net_sees_more_than_its_table() {
+        let (mut other, mut all) = (0, 0);
+        for luck in 0..100 {
+            let mind = Mind::founder(WIDE, luck, &use_all());
+            let net = mind.net.as_ref().unwrap();
+            for entry in TOWARDS..HOME {
+                let (compare, did, signal) = (entry / 12, entry / 3 % 4, entry % 3);
+                let look = |me, tokens, links| net.towards(Side { tokens: me, links: 4, did: 0 }, Side { tokens, links, did }, signal, 3);
+                assert_eq!(look(4, 2 << compare, 4), mind.table[entry]);
+                all += 1;
+                other += (look(16, [4, 16, 32][compare], 16) != mind.table[entry]) as u32;
+            }
+        }
+        assert!(other * 5 > all && other * 5 < all * 4, "{other} of {all}");
     }
 
     #[test]

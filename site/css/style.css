@@ -89,6 +89,7 @@ th { color: var(--muted); font-weight: 500; white-space: nowrap; }
 
 /* ---- Atlas ---- */
 .filters { margin: 0 0 14px; }
+.filters ~ .panel { margin-top: 8px; }
 .filters label { color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
 .map { height: 460px; }
 .map circle { cursor: pointer; }

@@ -155,6 +155,8 @@ pub struct Spec {
     /// How many agents stand on the ring at the start. 0 is one for every four
     /// tokens, and then the address does not name it.
     pub founders: u32,
+    /// Every second founder has this kind of mind instead: which one spreads?
+    pub rival: Option<u8>,
 }
 
 impl Spec {
@@ -164,7 +166,7 @@ impl Spec {
         let digits: Vec<u8> = parts.next().unwrap_or("").bytes().map(|b| b.wrapping_sub(b'0')).collect();
         let digits: [u8; DIGITS] = digits.try_into().map_err(|_| format!("a law has {DIGITS} digits"))?;
         let law = Law::from_digits(digits).ok_or("a digit of the law is too large")?;
-        let mut spec = Spec { law, game: games::ROCK_PAPER_SCISSORS, mind: 2, mu: 4, tokens: 4096, seed: 1, trial: 0, founders: 0 };
+        let mut spec = Spec { law, game: games::ROCK_PAPER_SCISSORS, mind: 2, mu: 4, tokens: 4096, seed: 1, trial: 0, founders: 0, rival: None };
         for part in parts {
             let (key, value) = part.split_at(part.chars().next().map_or(0, char::len_utf8));
             let number: u64 = value.parse().map_err(|_| format!("not a number: {part}"))?;
@@ -176,11 +178,12 @@ impl Spec {
                 "s" => spec.seed = number,
                 "d" => spec.trial = number as u8,
                 "f" => spec.founders = number as u32,
+                "r" => spec.rival = Some(number.min(255) as u8),
                 _ => return Err(format!("unknown part: {part}")),
             }
         }
         if spec.game as usize >= games::COUNT { return Err("no such game".into()); }
-        if spec.mind > crate::mind::LAST { return Err("no such mind".into()); }
+        if spec.mind.max(spec.rival.unwrap_or(0)) > crate::mind::LAST { return Err("no such mind".into()); }
         if spec.mu > 63 { return Err("the rate is 1 in 2^u, u up to 63".into()); }
         if spec.founders != 0 && !(3..=spec.tokens / 4).contains(&spec.founders) { return Err("3 founders, or up to a quarter of the tokens".into()); }
         if spec.trial > TRIALS { return Err("no such trial".into()); }
@@ -191,7 +194,11 @@ impl Spec {
     pub fn canonical(mut self) -> Spec {
         self.law = self.law.canonical();
         if self.law.contest != LINK_MOVES { self.game = 0; }
-        if self.mind == 3 && !self.law.signals() { self.mind = 2; }
+        if !self.law.signals() {
+            if self.mind == 3 { self.mind = 2; }
+            if self.rival == Some(3) { self.rival = Some(2); }
+        }
+        if self.rival == Some(self.mind) { self.rival = None; }
         if self.trial == 7 && self.law.death == ONE_HEIR { self.law.death = NO_PASSAGE; }
         let meant_for = match self.trial { SEWN | IN_PLACE => LARGEST_PIECE, 3..=5 => ONE_HEIR, 6 => JOIN_HANDS, _ => NONE };
         if self.law.death != meant_for { self.trial = 0; }
@@ -201,8 +208,9 @@ impl Spec {
 
     pub fn text(&self) -> String {
         let trial = if self.trial > 0 { format!("-d{}", self.trial) } else { String::new() };
+        let rival = self.rival.map_or(String::new(), |r| format!("-r{r}"));
         let start = if self.founders > 0 { format!("-f{}", self.founders) } else { String::new() };
-        format!("{}-g{}-m{}-u{}-t{}-s{}{trial}{start}", self.law.text(), self.game, self.mind, self.mu, self.tokens, self.seed)
+        format!("{}-g{}-m{}-u{}-t{}-s{}{trial}{start}{rival}", self.law.text(), self.game, self.mind, self.mu, self.tokens, self.seed)
     }
 }
 
@@ -221,6 +229,11 @@ mod tests {
         assert_eq!(Spec::parse(trial).unwrap().text(), trial);
         assert_eq!(Spec::parse("101103001-g8-m3-u4-t4096-s2-d1").unwrap().trial, 0);
         assert_eq!(Spec::parse("101103101-g8-m2-u4-t4096-s2-d7").unwrap().text(), "101103301-g8-m2-u4-t4096-s2");
+        // Two kinds of mind in one world, unless they are the same.
+        let two = "101103201-g8-m4-u4-t4096-s2-f32-r5";
+        assert_eq!(Spec::parse(two).unwrap().text(), two);
+        assert_eq!(Spec::parse("101103201-g8-m2-u4-t4096-s2-r3").unwrap().text(), "101103201-g8-m2-u4-t4096-s2");
+        assert!(Spec::parse("101103201-r9").is_err());
         assert!(Spec::parse("9").is_err());
         assert!(Spec::parse("423313232").is_err());
     }

@@ -36,6 +36,8 @@ def ask(db, address, steps, branch, why, rank=0.0):
     law += f"-d{parts['d']}" if "d" in parts else ""
     # So is another start.
     law += f"-f{parts['f']}" if "f" in parts else ""
+    # And two kinds of mind in one world.
+    law += f"-r{parts['r']}" if "r" in parts else ""
     db.execute("insert or ignore into runs(address,law,tokens,seed,steps,branch,why,rank,added) values(?,?,?,?,?,?,?,?,?)",
                (address, law, int(parts["t"]), int(parts["s"]), steps, branch, why, rank, time.time()))
 
