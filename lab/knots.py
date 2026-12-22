@@ -8,7 +8,7 @@ Raise k step by step. When what is left splits into two parts with at least LEAS
 The same network dealt out again, with the same number of links for every agent, says how many knots chance makes.
 """
 import random, statistics, subprocess, sys
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 import atlas, forecast
 
 LAWS, SEEDS, STEPS, LEAST = ("403002340", "403002240", "403103220", "402303240"), (7, 8, 9), 4096, 10
@@ -75,20 +75,21 @@ def knots(near):
 
 
 def look(job):
-    law, tokens, seed = job
-    out = subprocess.run(["nice", "-n", "19", atlas.GOL2, "links", forecast.address(law, tokens, seed, ""), str(STEPS)], capture_output=True, text=True, check=True).stdout
+    law, tokens, seed, start = job
+    out = subprocess.run(["nice", "-n", "19", atlas.GOL2, "links", forecast.address(law, tokens, seed, start), str(STEPS)], capture_output=True, text=True, check=True).stdout
     edges = [tuple(map(int, line.split())) for line in out.splitlines()]
     return (len(net(edges)), *knots(net(edges)), knots(net(dealt(edges, seed)))[0])
 
 
 if __name__ == "__main__":
     laws = sys.argv[1:] or LAWS
-    print(f"from the ring, {STEPS} steps, the middle of seeds {SEEDS}\n\nlaw         tokens  agents   knots (each seed)   dealt again   agents in the largest   most links inside")
-    jobs = [(law, t, s) for law in laws for t in forecast.SIZES for s in SEEDS]
-    with ThreadPoolExecutor(2) as pool:
+    jobs = [(law, t, s, start) for law in laws for start in forecast.STARTS for t in forecast.SIZES for s in SEEDS]
+    print(f"{STEPS} steps, the middle of seeds {SEEDS}\n\nlaw        start        tokens  agents   knots (each seed)   dealt again   agents in the largest   most links inside")
+    with ProcessPoolExecutor(3) as pool:
         rows = dict(zip(jobs, pool.map(look, jobs)))
     for law in laws:
-        for t in forecast.SIZES:
-            n, count, size, k, chance = zip(*(rows[law, t, s] for s in SEEDS))
-            mid = statistics.median
-            print(f"{law}  {t:7,}  {mid(n):6,.0f}   {mid(count):5.0f} {str(count):<14}   {mid(chance):8.0f}   {mid(size):12.0f}   {mid(k):15.0f}")
+        for start in forecast.STARTS:
+            for t in forecast.SIZES:
+                n, count, size, k, chance = zip(*(rows[law, t, s, start] for s in SEEDS))
+                mid = statistics.median
+                print(f"{law}  {'32 founders' if start else 'ring':<11}  {t:6,}  {mid(n):6,.0f}   {mid(count):5.0f} {str(count):<14}   {mid(chance):8.0f}   {mid(size):12.0f}   {mid(k):15.0f}")

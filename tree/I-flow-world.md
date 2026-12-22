@@ -323,16 +323,16 @@ The long ruler of tree K says the same for all 12 laws. 403002240 misses “busy
 
 **So one law of the flow world grows, is busy, and needs no view of the whole network.** But look at what grows in it.
 
-**One centre or many?** This was asked after the result, so it is a hint and no test. The page World shows 403002340 as one crowded centre with thin arms. `lab/knots.py` counts such centres: it takes away the agents with few links, more and more of them, and looks into how many parts the rest splits. The number of centres from the ring, seeds 7 to 9, after 4,096 steps:
+**One centre or many?** This was asked after the result, so it is a hint and no test. The page World shows 403002340 as one crowded centre with thin arms. `lab/knots.py` counts such centres: it takes away the agents with few links, more and more of them, and looks into how many parts the rest splits. The number of centres after 4,096 steps, seeds 7 to 9, at 4,096, 16,384 and 65,536 tokens:
 
-| law | X | 4,096 tokens | 16,384 | 65,536 |
+| law | X | from the ring, middle of three | from 32 founders | each seed at 65,536 tokens |
 |---|---|---|---|---|
-| 403002340 | 3 | 1, 1, 1 | 1, 1, 1 | 1, 1, 1 |
-| 403002240 | 2 | 1, 2, 1 | 2, 1, 2 | 3, 2, 3 |
-| 403103220 | 2 | 3, 4, 2 | 9, 12, 6 | 33, 36, 43 |
-| 402303240 (from I4) | 2 | 3, 3, 4 | 15, 5, 12 | 30, 17, 22 |
+| 403002340 | 3 | 1, 1, 1 | 1, 1, 1 | 1, 1, 1 and 1, 1, 1 |
+| 403002240 | 2 | 1, 2, 3 | 1, 2, 8 | 3, 2, 3 and 8, 8, 2 |
+| 403103220 | 2 | 3, 9, 36 | 6, 18, 48 | 33, 36, 43 and 48, 48, 51 |
+| 402303240 (from I4) | 2 | 3, 12, 22 | 1, 9, 16 | 30, 17, 22 and 16, 22, 7 |
 
-Dealt out again by chance, each of these networks has one centre. In the local law the same centre only gets larger: 82, 417 and 1,750 agents. So a larger world is no richer in places. In 403103220 and 402303240 a larger world has more centres. The clumping cannot tell the two apart. And 403002240, whose clumping is among the highest of all, has two or three. The count has a limit too: two centres joined by many links are counted as one.
+Dealt out again by chance, each of these networks has one centre. In the local law the same centre only gets larger: 82, 417 and 1,750 agents from the ring. So a larger world is no richer in places. In 403103220 and 402303240 a larger world has more centres. The clumping cannot tell the two apart. And 403002240, whose clumping is among the highest of all, has only a few. The count has a limit too: two centres joined by many links are counted as one.
 
 **What the search can miss:** 402103220 is busy and grew in I4, but it did not pass the first stage, because one seed is little. So there can be more such laws than these two.
 
@@ -400,3 +400,24 @@ In I5 the laws that grow got a local rule in place of X 2, and nothing else was 
 5. In at least half of the laws that grow, the number of centres does not rise from 4,096 to 65,536 tokens. Then a local rule gives a larger crowd, but not more places.
 
 Queued with `lab/design.py flow-followed`. Read with `lab/busy.py local`.
+
+**Result, 22 December 2026.** 81 of the 93 local laws that rose with one seed still rose with three. The best 12 were played with six new seeds, 432 worlds. **Four of them grow by the rule above.** The middle of six worlds, at 4,096, 16,384 and 65,536 tokens:
+
+| law | X | from the ring | from 32 founders | births for 1,000 agents in a step | half are younger than | centres |
+|---|---|---|---|---|---|---|
+| 402300040 | 0 | 0.8, 1.5, 6.9 | 1.0, 1.3, 4.9 | 0.0 | 15,618 | 1, 1, 2 and 1, 1, 1 |
+| 402301040 | 0 | 0.8, 1.4, 6.1 | 1.6, 2.5, 42.3 | 0.0 | 15,769 | 1, 1, 1 and 1, 1, 1 |
+| 402301140 | 1 | 0.9, 2.0, 7.0 | 1.3, 1.5, 15.8 | 0.0 | 15,804 | 1, 1, 1 and 1, 1, 1 |
+| **403002360** | 3 | 3.1, 5.0, 7.2 | 3.1, 4.7, 8.9 | 3.9 | 4,678 | 1, 1, 1 and 1, 1, 1 |
+
+1. **Right.** At least 2 laws were to grow, and 4 do.
+2. **Wrong.** All were to have X 3 and F 3. One does.
+3. **Wrong.** All were to have at least 10 births for 1,000 agents. None does.
+4. **Right.** None reaches 20 from both starts.
+5. **Right.** From both starts the number of centres does not rise in 403002360, 402301040 and 402301140. In 402300040 it goes from 1 to 2 from the ring, and stays 1 from 32 founders.
+
+**Three of the four are at rest.** In 402300040, 402301040 and 402301140 hardly anyone is born or dies after the beginning. Half of the agents are nearly as old as the world. From the ring they have barely more than one link per agent, and two agents are up to 175 steps apart: the ring they began with is still there. From 32 founders half or more of the food lies on the ground in the largest worlds. So the rule that was set before calls this growth, but nothing is built by agents that come and go.
+
+**The lead is gone.** The close relatives 403112360, 403114360, 403312360, 403313360, 403314340 and 403314360 looked best with one seed. None grows. At 65,536 tokens from 32 founders five of the six have a clumping below 4. From the ring 403112360 and 403114360 reach 17, so one start alone would have fooled us again.
+
+**What this means:** together with 403002340 from I6 there are two local laws in which agents come and go and the clumping grows. They are neighbours: only the last way of moving links differs (L 4 or 6). When the seeds are drawn again by chance, 403002340 still grows in 100 of 100 cases and 403002360 in 95. But both have one crowded centre at every size. **So a local rule can make a crowd that grows. That it makes more and more places, as “only the largest piece lives on” does, is not shown.** 403002340 was not among the 12 here: by clumping it was 18th of 81. So there can be more like it.
