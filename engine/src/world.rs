@@ -119,6 +119,8 @@ pub struct World {
     pub events: Events,
     /// The size of every piece dropped in this step, and its tokens.
     pub dropped: Vec<(u32, u32)>,
+    /// Who went into a neighbour and is still in `live`.
+    merged: Vec<u32>,
     /// Every link cut in this step; kept only for trials.
     cuts: Vec<(u32, u32)>,
     luck: u64,
@@ -152,7 +154,7 @@ impl World {
             spec, law: spec.law, usage, game, step: 0,
             id: vec![], tokens: vec![], ground: vec![], minds: vec![], signal: vec![], born: vec![],
             since: vec![], parent: vec![], links: vec![], live: vec![], free: vec![], link_count: 0,
-            events: Events::default(), dropped: vec![], cuts: vec![], luck: mix(spec.seed), s: Scratch::default(),
+            events: Events::default(), dropped: vec![], merged: vec![], cuts: vec![], luck: mix(spec.seed), s: Scratch::default(),
         };
         for i in 0..founders {
             let id = mix2(spec.seed, i as u64);
@@ -287,7 +289,11 @@ impl World {
         if self.law.cuts() { self.cut_unused(&mut s); }
         self.bury(&mut s);
         if self.law.cost != law::FREE { self.make_room(&mut s); }
-        if self.law.death == law::LARGEST_PIECE { self.keep_largest(&mut s); }
+        match self.law.death {
+            law::LARGEST_PIECE => self.keep_largest(&mut s),
+            law::TWO_LINKS => self.take_in(&mut s),
+            _ => {}
+        }
         self.s = s;
         self.events
     }
@@ -717,7 +723,7 @@ impl World {
             }
         }
         let key = |w: &World, a: u32, b: u32| mix2(w.luck ^ 0xCC, w.id[a as usize].wrapping_add(w.id[b as usize]));
-        if self.law.death == law::LARGEST_PIECE {
+        if matches!(self.law.death, law::LARGEST_PIECE | law::MERGE) {
             for &i in &self.live {
                 for l in &self.links[i as usize] {
                     if l.idle && self.id[i as usize] < self.id[l.to as usize] {
@@ -757,8 +763,61 @@ impl World {
         s.pairs.sort_unstable();
         for at in 0..s.pairs.len() {
             let (_, i, j) = s.pairs[at];
-            if let Some(k) = self.find(i, j) { self.part(i, k); }
+            let Some(k) = self.find(i, j) else { continue };
+            if self.law.death == law::MERGE { self.part_or_merge(i, k); } else { self.part(i, k); }
         }
+        if self.law.death == law::MERGE { self.forget_merged(); }
+    }
+
+    /// Whether two agents have a neighbour in common.
+    fn share(&self, a: u32, b: u32) -> bool {
+        let (few, other) = if self.degree(a) <= self.degree(b) { (a, b) } else { (b, a) };
+        self.links[few as usize].iter().any(|l| l.to != other && self.find(l.to, other).is_some())
+    }
+
+    /// Cuts a link if its ends stay joined through a common neighbour. If not,
+    /// the poorer end goes into the richer, so the network never falls apart.
+    fn part_or_merge(&mut self, a: u32, k: usize) {
+        let b = self.links[a as usize][k].to;
+        if self.share(a, b) { return self.part(a, k); }
+        let rank = |i: u32| (self.tokens[i as usize], mix2(self.luck ^ 0x3E, self.id[i as usize]));
+        if rank(a) < rank(b) { self.merge(a, b) } else { self.merge(b, a) }
+    }
+
+    /// One agent goes into a neighbour, with its tokens and its links. It stays
+    /// in `live` until `forget_merged`.
+    fn merge(&mut self, gone: u32, into: u32) {
+        let around: Vec<u32> = self.links[gone as usize].iter().map(|l| l.to).collect();
+        let (g, i) = (gone as usize, into as usize);
+        self.events.moved += self.tokens[g];
+        self.tokens[i] += std::mem::take(&mut self.tokens[g]);
+        self.ground[i] += std::mem::take(&mut self.ground[g]);
+        self.remove(gone);
+        self.merged.push(gone);
+        for x in around {
+            if x != into && self.find(x, into).is_none() { self.join(into, x); }
+        }
+    }
+
+    fn forget_merged(&mut self) {
+        if self.merged.is_empty() { return; }
+        let gone: std::collections::HashSet<u32> = self.merged.drain(..).collect();
+        self.live.retain(|i| !gone.contains(i));
+    }
+
+    /// Who hangs on a single link is taken in by that neighbour. Who comes to
+    /// hang on one only now waits for the next step.
+    fn take_in(&mut self, s: &mut Scratch) {
+        s.order.clear();
+        for &i in &self.live {
+            if self.degree(i) == 1 { s.order.push((mix2(self.luck ^ 0x2F, self.id[i as usize]), i)); }
+        }
+        s.order.sort_unstable();
+        for at in 0..s.order.len() {
+            let i = s.order[at].1;
+            if self.degree(i) == 1 { self.merge(i, self.links[i as usize][0].to); }
+        }
+        self.forget_merged();
     }
 
     fn remove(&mut self, i: u32) {
@@ -789,7 +848,7 @@ impl World {
                         if self.find(pair[0], pair[1]).is_none() { self.join(pair[0], pair[1]); }
                     }
                 }
-                law::ONE_HEIR => {
+                law::ONE_HEIR | law::MERGE | law::TWO_LINKS => {
                     let heir = around.iter().copied().max_by_key(|&x| {
                         (self.tokens[x as usize], mix2(self.luck ^ self.id[i as usize], self.id[x as usize]))
                     });
@@ -830,6 +889,16 @@ impl World {
                 }
                 continue;
             }
+            if self.law.death == law::MERGE {
+                // Which links go is chance, among those that stood here before.
+                s.targets.clear();
+                s.targets.extend(self.links[u].iter().map(|l| (mix2(key, self.id[l.to as usize]), l.to)));
+                s.targets.sort_unstable();
+                for &(_, x) in s.targets.iter().take(extra as usize) {
+                    if let Some(k) = self.find(i, x) { self.part_or_merge(i, k); }
+                }
+                continue;
+            }
             if extra == 0 { continue; }
             for l in &self.links[u] { s.stamp[l.to as usize] = i; }
             let mut k = below(key, self.links[u].len() as u32) as usize;
@@ -863,6 +932,7 @@ impl World {
                 extra -= 1;
             }
         }
+        self.forget_merged();
     }
 
     /// The original rule, and the one that is not local: only the largest

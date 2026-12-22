@@ -5,6 +5,7 @@
     python3.12 lab/design.py digits         branch A: the three laws with loops, B, H and X changed one at a time
     python3.12 lab/design.py original       branch B: the original's law, each digit changed alone
     python3.12 lab/design.py rates          branch A: the three laws with loops at two other mutation rates
+    python3.12 lab/design.py local 34 16384 branch A: local rules (options 3, 4 of X) in the three laws, up to so many tokens
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
@@ -12,6 +13,7 @@ import atlas, growth
 
 
 def laws():
+    """Every law. The first screen drew from those with X up to 2, when there were no others."""
     return subprocess.run([atlas.GOL2, "laws"], capture_output=True, text=True, check=True).stdout.split()
 
 
@@ -32,7 +34,7 @@ def spread(pool, n, luck):
 
 def screen(db, n):
     """The game is rock-paper-scissors where moves are contested; minds remember and listen."""
-    for k, law in enumerate(spread(laws(), n, 1)):
+    for k, law in enumerate(spread([law for law in laws() if law[6] < "3"], n, 1)):
         game = 8 if law[0] == "1" else 0
         for tokens in (4096, 16384):
             atlas.ask(db, f"{law}-g{game}-m3-u4-t{tokens}-s1", 1024, "A",
@@ -48,9 +50,9 @@ def again(db):
                           "second look: does growth hold with new seeds and at the next size?", 1000 + tokens / 1000 + seed / 10)
 
 
-def changed(law, places):
-    """The law, and every meaningful law that differs from it in one of these digits."""
-    known, options = set(laws()), (4, 3, 4, 4, 3, 4, 3, 4, 3)
+def changed(law, places, options_of_x=3):
+    """The law, and every meaningful law that differs from it in one of these digits. A3 and B3 knew three options of X."""
+    known, options = set(laws()), (4, 3, 4, 4, 3, 4, options_of_x, 4, 3)
     other = (law[:k] + str(v) + law[k + 1:] for k in places for v in range(options[k]) if str(v) != law[k])
     return [law] + [x for x in other if x in known]
 
@@ -89,6 +91,9 @@ if __name__ == "__main__":
                 for u in (2, 6):
                     for seed in (2, 3, 4):
                         atlas.ask(db, f"{law}-m3-u{u}-t{tokens}-s{seed}", 1024, "A", "does growth depend on the mutation rate?", 3000 + tokens / 1000)
+    if sys.argv[1] == "local":
+        ask_laws(db, [law[:6] + x + law[7:] for law in LOOPS for x in sys.argv[2]], [t for t in (4096, 16384, 65536) if t <= int(sys.argv[3])],
+                 "does a local rule do what the largest piece does?", 5000)
     if sys.argv[1] == "trials":
         for trial in ("-d1", "-d2"):
             ask_laws(db, LOOPS, [t for t in (4096, 16384, 65536) if t <= int(sys.argv[2])], "why does the largest piece matter?", 4000, trial)

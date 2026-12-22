@@ -6,7 +6,7 @@ export const DIGITS = [
   ['P', 'What else passes along links?', ['nothing', 'tokens', 'signals', 'both']],
   ['B', 'When is a child born?', ['with enough for two', 'by choice', 'after a win']],
   ['H', 'Which links does it get?', ['its parent', 'half of its parent’s', 'one neighbour’s too', 'as many as it has room for']],
-  ['X', 'What if an agent dies?', ['neighbours join hands', 'one heir takes its links', 'only the largest piece lives on']],
+  ['X', 'What if an agent dies?', ['neighbours join hands', 'one heir takes its links', 'only the largest piece lives on', 'a link that must go joins its ends', 'who has one link is taken in']],
   ['L', 'How do links move?', ['never', 'the loser steps on', 'unused ones are cut', 'both']],
   ['K', 'What does a link cost?', ['room for a token', 'a locked token', 'nothing']],
 ];

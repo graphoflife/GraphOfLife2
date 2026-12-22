@@ -4,6 +4,7 @@
     python3.12 lab/growth.py again       the second look, by its own rule
     python3.12 lab/growth.py digits      the three laws with loops, each of B, H and X changed alone
     python3.12 lab/growth.py original    the original's law, each digit changed alone
+    python3.12 lab/growth.py local       local rules in its place: the three laws with every option of X
     python3.12 lab/growth.py trials      why the largest piece matters: each law with loops beside its two trials
 """
 import collections, statistics, sys
@@ -14,10 +15,12 @@ LETTERS = "CDFPBHXLK"
 LOOPS = ("101103201", "212303200", "321303221")
 
 
-def by_law(db, branch):
+def by_law(db, branch, rate="u4"):
+    """Runs by law, then by tokens and seed. A4 played the same worlds at other mutation rates: those are kept apart."""
     out = collections.defaultdict(dict)
     for run in atlas.finished(db, branch):
-        out[run["law"]][run["tokens"], run["seed"]] = run
+        if rate in run["address"].split("-"):
+            out[run["law"]][run["tokens"], run["seed"]] = run
     return out
 
 
@@ -105,5 +108,6 @@ def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4)):
 if __name__ == "__main__":
     {"screen": screen, "again": again,
      "digits": lambda db: table(db, "A", LOOPS, (4, 5, 6)),
+     "local": lambda db: beside(db, [[law[:6] + x + law[7:] for x in "21034"] for law in LOOPS]),
      "trials": lambda db: beside(db, [[law, law + "-d1", law + "-d2"] for law in LOOPS]),
      "original": lambda db: table(db, "B", ("321213222",), range(9))}[sys.argv[1]](atlas.connect())

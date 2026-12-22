@@ -8,7 +8,7 @@
 use crate::games;
 
 pub const DIGITS: usize = 9;
-pub const OPTIONS: [u8; DIGITS] = [4, 3, 4, 4, 3, 4, 3, 4, 3];
+pub const OPTIONS: [u8; DIGITS] = [4, 3, 4, 4, 3, 4, 5, 4, 3];
 pub const LETTERS: [char; DIGITS] = ['C', 'D', 'F', 'P', 'B', 'H', 'X', 'L', 'K'];
 
 /// What is contested.
@@ -29,6 +29,10 @@ pub const AROUND: u8 = 3;
 pub const JOIN_HANDS: u8 = 0;
 pub const ONE_HEIR: u8 = 1;
 pub const LARGEST_PIECE: u8 = 2;
+/// As with one heir, and a link that has to go but may not makes its two ends one.
+pub const MERGE: u8 = 3;
+/// As with one heir, and who hangs on a single link is taken in by that neighbour.
+pub const TWO_LINKS: u8 = 4;
 /// Trials with "only the largest piece lives on": a piece that breaks off is
 /// tied on again; or its tokens fall to those it broke off from.
 pub const SEWN: u8 = 1;

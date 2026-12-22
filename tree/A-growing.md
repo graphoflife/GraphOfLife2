@@ -95,5 +95,43 @@ Each is played at 4,096 and 16,384 tokens with seeds 2, 3 and 4, beside the law 
 2. With tokens that fall in place, at least two of the three go on.
 3. More than half of the dropped pieces are single agents, in each of the three laws. If so, a rule that sees only its neighbours could do most of the dropping.
 
+**Result, 22 December 2026: dropping matters, free cutting does not.** The doubt was real, so 65,536 tokens were played too. Clumping, world over twin, median of three seeds:
+
+| law | trial | 4,096 | 16,384 | 65,536 | links per agent | died |
+|---|---|---|---|---|---|---|
+| 101103201 | as it is | 3.3 | 9.8 | 26.0 | 3.3 | 0 of 9 |
+| | d1, sewn back | 1.8 | 2.9 | 3.0 | 1.1 | 0 of 9 |
+| | d2, tokens fall in place | 9.5 | 21.3 | 51.8 | 3.5 | 0 of 9 |
+| 212303200 | as it is | 5.2 | 21.0 | 24.3 | 2.3 | 0 of 9 |
+| | d1, sewn back | 0.2 | 0.2 | 0.2 | 1.0 | 0 of 9 |
+| | d2, tokens fall in place | 6.8 | 4.8 | 22.9 | 2.3 | 0 of 9 |
+| 321303221 | as it is | 2.1 | 7.7 | 15.4 | 3.1 | 0 of 9 |
+| | d1, sewn back | 0.0 | 0.0 | 0.0 | 1.0 | 0 of 9 |
+| | d2, tokens fall in place | 2.7 | 6.2 | 0.0 | 0.0 | 5 of 9 |
+
+1. **Sewn back: held but for one law.** All three become near-trees, as foreseen. By the letter of the rule 101103201 goes on (1.8, then 2.9), and then stops at 3.0, where the law as it is reaches 26.
+2. **Tokens fall in place: held.** Two of three go on at 16,384 tokens. But at 65,536 all three worlds of 321303221 died. It drops 11 to 17% of all tokens in every step, and needs them spread again over the world. The other two do well without that.
+3. **Single agents: refuted.** They are 10 to 45% of the dropped pieces and hold at most 3% of the dropped tokens. Half or more of the tokens are in pieces of more than 100 agents (`lab/pieces.py`).
+
+**What it means:** the rule works because whatever hangs on by a thread is lost, and what is joined by loops stays. Any rule that only keeps the network whole will fail.
+
+## A6. Two local rules in its place
+Both keep the network whole and look only at neighbours. Neither has a constant to tune. When an agent dies, one heir takes its links, as under X 1.
+
+- **X 3, joining:** when a link has to go and its two ends share a neighbour, it is cut. If they share none, the poorer end goes into the richer, with its tokens and links. So dead ends shrink together and loops stay. Which link goes is chance.
+- **X 4, one link does not hold:** who has only one link is taken in by that neighbour. So hanging branches vanish from their tips, one agent a step. Links are cut as carefully as under X 1.
+
+A third idea was not built: never cut the link to the parent, and cut the others freely. It keeps the network whole and drops nobody, which is what d1 tried.
+
+**Closest earlier experiments:** A3 (X 0 and X 1 in the same laws) and A5.
+
+The three laws with loops are played with X 3 and X 4 at 4,096 and 16,384 tokens, seeds 2, 3 and 4. A law **goes on** as in A5: median clumping, world over twin, at least 2 at 16,384 tokens and higher than at 4,096. Growth counts as the same kind only if the largest hub joins less than a tenth of the agents. The next size is predicted after this look.
+
+**Prediction, written on 22 December 2026 before these runs:**
+
+1. X 3 goes on in at least two of the three laws, with at least 1.5 links per agent.
+2. X 4 goes on in at most one. Hanging branches are only part of what the largest piece drops, and careful cutting still takes the loops away.
+3. In 321303221 X 3 fails through one giant hub or death, since most of its links are unused in every step and so its agents join in masses.
+
 ## Next
 Find a local rule that does what "only the largest piece lives on" does.
