@@ -164,7 +164,7 @@ impl World {
         let usage = mind::usage(&spec.law, spec.mind.max(spec.rival.unwrap_or(0)), game.moves);
         // A trial of another rule for the dying stands in for that digit.
         let mut law = spec.law;
-        if spec.trial > law::IN_PLACE && spec.trial != law::BLIND { law.death = 10 + spec.trial; }
+        if (law::IN_PLACE + 1..law::BLIND).contains(&spec.trial) { law.death = 10 + spec.trial; }
         let mut w = World {
             spec, law, usage, game, step: 0,
             id: vec![], tokens: vec![], ground: vec![], minds: vec![], signal: vec![], born: vec![],
@@ -328,6 +328,8 @@ impl World {
         self.show("bury");
         if self.law.cost != law::FREE { self.make_room(&mut s); self.show("room"); }
         match self.law.death {
+            law::LARGEST_PIECE if self.spec.trial == law::PIECES => {}
+            law::LARGEST_PIECE if self.spec.trial == law::STRANGERS => self.meet_strangers(),
             law::LARGEST_PIECE => self.keep_largest(&mut s),
             law::TWO_LINKS => self.take_in(&mut s),
             law::NO_PASSAGE => {
@@ -1279,6 +1281,18 @@ impl World {
         self.forget_merged();
     }
 
+    /// Who has no link left is linked to one of all the others, by chance.
+    fn meet_strangers(&mut self) {
+        let n = self.live.len() as u32;
+        if n < 2 { return; }
+        for a in 0..n {
+            let i = self.live[a as usize];
+            if !self.links[i as usize].is_empty() { continue; }
+            let other = below(mix2(self.luck ^ 0x57, self.id[i as usize]), n - 1);
+            self.join(i, self.live[(other + (other >= a) as u32) as usize]);
+        }
+    }
+
     /// The original rule, and the one that is not local: only the largest
     /// piece lives on. The tokens of the others fall to survivors at random.
     fn keep_largest(&mut self, s: &mut Scratch) {
@@ -1441,7 +1455,7 @@ impl World {
             }
         }
         if ends != 2 * self.link_count { return Err(format!("{ends} ends of {} links", self.link_count)); }
-        if self.pieces() != 1 { return Err(format!("{} pieces", self.pieces())); }
+        if !self.spec.apart() && self.pieces() != 1 { return Err(format!("{} pieces", self.pieces())); }
         Ok(())
     }
 
@@ -1629,6 +1643,49 @@ mod tests {
         }
     }
 
+    /// By hand: two pairs and one alone. Under trial 9 they stay apart and all
+    /// live on. Under trial 10 the one alone has a link after the step.
+    #[test]
+    fn pieces_live_on() {
+        for (trial, pieces) in [(law::PIECES, 3), (law::STRANGERS, 2)] {
+            let mut w = five("403103200", [4; 5], [0; 5]);
+            w.spec.trial = trial;
+            for (a, b) in [(0, 1), (2, 3), (3, 4)] {
+                let k = w.find(a, b).unwrap();
+                w.part(a, k);
+            }
+            let mut s = Scratch::default();
+            assert_eq!(w.pieces(), 3);
+            match trial { law::PIECES => {} , _ => w.meet_strangers() }
+            assert_eq!((w.agents(), w.pieces()), (5, pieces));
+            w.check().unwrap();
+            // Only trial 0 drops the smaller pieces.
+            w.spec.trial = 0;
+            w.events.cut = 1;
+            w.keep_largest(&mut s);
+            assert_eq!(w.pieces(), 1);
+        }
+    }
+
+    /// In a real world: pieces break off, nobody is dropped, and strangers leave nobody alone.
+    #[test]
+    fn worlds_in_pieces_drop_nobody() {
+        for law in ["402103220", "403103240", "402303240"] {
+            for trial in [law::PIECES, law::STRANGERS] {
+                let mut w = World::new(Spec::parse(&format!("{law}-m2-t2048-s5-d{trial}")).unwrap());
+                let mut most = 0;
+                for _ in 0..400 {
+                    w.step();
+                    most = most.max(w.pieces());
+                    assert!(w.dropped.is_empty() && w.events.culled == 0);
+                    if trial == law::STRANGERS { assert!(w.live.iter().all(|&i| w.degree(i) > 0)); }
+                }
+                w.check().unwrap();
+                assert!(most > 1, "{law} never fell apart");
+            }
+        }
+    }
+
     /// Who says yes to everybody chooses nothing: the child gets as many links
     /// as under H 3. Who says no to everybody has H 0, and never buys.
     #[test]
@@ -1671,9 +1728,8 @@ mod tests {
     fn news_travels_only_along_links() {
         let mut tried = 0;
         for (i, law) in some_laws(900).into_iter().chain(flow_laws(13)).enumerate() {
-            if law.death == law::LARGEST_PIECE { continue; }
             // Each local trial is asked as well, where its digit stands.
-            let trial = [0, 3, 4, 5, 6, 8][i % 6];
+            let trial = if law.death == law::LARGEST_PIECE { law::PIECES } else { [0, 3, 4, 5, 6, 8][i % 6] };
             let s = Spec { tokens: 8000, trial, founders: 0, ..spec(law, i as u64) }.canonical();
             let (mut a, mut b) = (World::new(s), World::new(s));
             b.tokens[0] += 1;

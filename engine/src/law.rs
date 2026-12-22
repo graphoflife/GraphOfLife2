@@ -54,7 +54,13 @@ pub const TRIANGLE_SHARED: u8 = 16;
 /// 7 was good enough: it is `NO_PASSAGE`.
 /// 8: where a mind chooses links, chance picks whom. The mind only says how many (tree C).
 pub const BLIND: u8 = 8;
-pub const TRIALS: u8 = 8;
+/// Trials in the place of "only the largest piece lives on" (tree I7): links
+/// are cut as freely, but nobody is dropped. Every piece lives on by itself.
+pub const PIECES: u8 = 9;
+/// As before. Besides, who has no link left meets a stranger: one agent out of
+/// all, by chance, and the two are linked.
+pub const STRANGERS: u8 = 10;
+pub const TRIALS: u8 = 10;
 /// Which links a child gets: those its parent's mind says yes to.
 pub const CHOSEN: u8 = 4;
 /// What a link costs.
@@ -223,6 +229,9 @@ impl Spec {
         Ok(spec.canonical())
     }
 
+    /// Whether the network may lie in several pieces.
+    pub fn apart(&self) -> bool { matches!(self.trial, PIECES | STRANGERS) }
+
     pub fn canonical(mut self) -> Spec {
         self.law = self.law.canonical();
         if self.law.contest != LINK_MOVES { self.game = 0; }
@@ -232,7 +241,7 @@ impl Spec {
         }
         if self.rival == Some(self.mind) { self.rival = None; }
         if self.trial == 7 && self.law.death == ONE_HEIR { self.law.death = NO_PASSAGE; }
-        let meant_for = match self.trial { SEWN | IN_PLACE => LARGEST_PIECE, 3..=5 => ONE_HEIR, 6 => JOIN_HANDS, _ => NONE };
+        let meant_for = match self.trial { SEWN | IN_PLACE | PIECES | STRANGERS => LARGEST_PIECE, 3..=5 => ONE_HEIR, 6 => JOIN_HANDS, _ => NONE };
         if self.law.death != meant_for && !(self.trial == BLIND && self.law.chooses()) { self.trial = 0; }
         if self.founders == (self.tokens / 4).max(3) { self.founders = 0; }
         if !self.law.flows() { self.wear = WEAR; }
@@ -262,6 +271,9 @@ mod tests {
         let trial = "101103201-g8-m2-u4-t4096-s2-d1";
         assert_eq!(Spec::parse(trial).unwrap().text(), trial);
         assert_eq!(Spec::parse("101103001-g8-m3-u4-t4096-s2-d1").unwrap().trial, 0);
+        for (law, trial, kept) in [("402103220", 9, 9), ("402103220", 10, 10), ("402103120", 9, 0), ("402103020", 10, 0)] {
+            assert_eq!(Spec::parse(&format!("{law}-m2-d{trial}")).unwrap().trial, kept);
+        }
         assert_eq!(Spec::parse("101103101-g8-m2-u4-t4096-s2-d7").unwrap().text(), "101103301-g8-m2-u4-t4096-s2");
         // Two kinds of mind in one world, unless they are the same.
         let two = "101103201-g8-m4-u4-t4096-s2-f32-r5";

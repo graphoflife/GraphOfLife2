@@ -297,3 +297,24 @@ Whoever is best of 2,048 is partly lucky. That is why the third stage uses seeds
 4. All laws that are busy and grow have X 2.
 
 Queued with `lab/design.py flow-busy`, called again after each stage. Read with `lab/busy.py`.
+
+## I7. Pieces that break off live on
+**Picked by the author.** All rules of I5 keep the network in one piece at any price. Here it may fall apart, and every piece lives on by itself. No agent has to know which piece is the largest. Two trials stand in the place of X 2:
+
+- `-d9`, **pieces live on:** links are cut as freely as under X 2, and the links of the dead vanish. But nobody is dropped.
+- `-d10`, **who is alone meets a stranger:** besides, an agent without any link is linked to one other agent out of all, by chance. It has to know only that it is alone. But the stranger can be anywhere, so news can jump. This is not local in the strict sense.
+
+**Closest earlier experiment:** G-E82 in a world with fights. It took the dropping away, and the network fell apart into lone agents.
+
+**What is measured:** a network in pieces is read by its largest piece alone. A law **holds** if in every world the largest piece has at least half of all agents.
+
+**Played:** the seven laws of I5, both trials, both starts, 4,096 and 16,384 tokens, seeds 1 to 3, 4,096 steps: 168 worlds.
+
+**Seen before the prediction:** while the rule was built, 402103220 and 403103240 were played with seed 99 for 1,024 steps. All four worlds fell into thousands of pieces, and the largest had less than 1 in 100 agents. So the first point below is no brave one.
+
+**Prediction, written on 22 December 2026 before these runs:**
+1. No law holds under either trial.
+2. In all seven laws the largest piece has fewer than 200 agents at 16,384 tokens, so its size does not follow the size of the world.
+3. Under “pieces live on” more than half of all agents are alone in at least 4 of 7 laws. A link that is lost never comes back, because agents can only find new neighbours among the neighbours of their neighbours.
+
+Queued with `lab/design.py flow-apart`. Read with `lab/apart.py`.

@@ -106,6 +106,7 @@ fn main() {
         // Plays a world, deals its links out again by chance (or leaves them), and plays on as long: does the structure come back?
         Some(how @ ("deal" | "leave")) => {
             let (spec, steps) = (spec(1), number(&args, 2, 4096));
+            if spec.apart() { fail("the links of a network in pieces are not dealt out".into()); }
             let mut w = World::new(spec);
             let mut tally = Tally::default();
             let read = |w: &World, tally: &Tally, after: u64| say(format!("{{\"after\":{after},\"readings\":{}}}", json(&measure::all(w, tally, true))));

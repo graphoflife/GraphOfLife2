@@ -132,9 +132,18 @@ pub fn lives(w: &World, tally: &Tally) -> Reading {
 
 /// Everything at once; with `twin`, the same network readings of its random twin.
 pub fn all(w: &World, tally: &Tally, twin: bool) -> Reading {
-    let net = w.net();
+    let mut net = w.net();
     let luck = mix2(w.spec.seed, 0x5EE);
-    let mut out = structure::read(&net, luck);
+    let mut out: Reading = vec![];
+    // A network in pieces is read by its largest piece alone. The lives are those of all.
+    if w.spec.apart() {
+        let all = net.len().max(1) as f64;
+        let alone = w.live.iter().filter(|&&i| w.degree(i) == 0).count() as f64;
+        let (piece, pieces) = net.largest();
+        out.extend([("pieces".into(), pieces as f64), ("largest_piece".into(), piece.len() as f64 / all), ("alone".into(), alone / all), ("all_agents".into(), all)]);
+        net = piece;
+    }
+    out.extend(structure::read(&net, luck));
     out.extend(lives(w, tally));
     if twin && net.len() >= 8 {
         out.extend(structure::read(&net.twin(luck), luck).into_iter().map(|(k, v)| (format!("twin.{k}"), v)));
