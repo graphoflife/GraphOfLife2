@@ -173,6 +173,10 @@ def settled(db):
             print(f"           grows in {still:.0f} of 100 cases with seeds drawn again")
         if min(map(len, both)) == 4 and all(m[3] >= 1.2 * m[2] for m in both):
             on.append(law)
+        if min(map(len, both)) == 4:
+            worlds = [[[seen[other(law, t, s, start)][0] for s in SEEDS] for t in (65536, LARGEST)] for start in forecast.STARTS]
+            still = sum(all(again(b) >= 1.2 * again(a) for a, b in worlds) for _ in range(4000)) / 40
+            print(f"           goes on in {still:.0f} of 100 cases with seeds drawn again")
     print(f"\ngrow from 4,096 to 65,536 tokens: {len(grow)} of {len(GROW)}: {', '.join(grow)}")
     print(f"go on at {LARGEST:,}: {len(on)} of {len(GROW)}: {', '.join(on)}")
 

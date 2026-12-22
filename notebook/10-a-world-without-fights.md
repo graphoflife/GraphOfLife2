@@ -1,6 +1,6 @@
 # A world without fights builds structure too, and repairs it
 
-In all worlds so far agents took tokens from each other, or shared them. In the flow world nobody fights. **Even so, seven of its laws build structure that grows up to worlds of 65,536 tokens. And when we destroy the structure, it comes back.** Whether it grows without limit we cannot say, and the first signs speak against it.
+In all worlds so far agents took tokens from each other, or shared them. In the flow world nobody fights. **Even so, seven of its laws build structure that grows up to worlds of 65,536 tokens. And when we destroy the structure, it comes back.** In most of them it levels off after that size.
 
 ## The new rule
 
@@ -49,11 +49,11 @@ In 402103220 half of the agents are younger than ten steps. Its structure is bac
 - That at least 5 of the 17 most promising laws grow: wrong, 3 did.
 - That the finding holds at other rates, and in worlds played four times longer: foreseen, and right.
 - That structure comes back in only two of the eight laws for sure: wrong, it came back in all.
-- That at least 5 laws go on in worlds four times larger still: wrong, 1 did.
+- That at least 5 laws go on in worlds four times larger still: wrong, 1 did. Then we said at most 2 when those worlds are finished: right, 2 do.
 
 ## How sure is this?
 
-- **Up to 65,536 tokens, not beyond.** At 262,144 tokens, after 4,096 steps, only one of the eight laws clearly went on. Some of those worlds were not finished. Longer ones are being played now.
+- **Up to 65,536 tokens, not beyond.** In finished worlds with 262,144 tokens only two of the eight laws go on, 402303240 and 402104240, and not firmly. The others stay near 30 times the random twin or below. So this is growth up to a size, not growth without limit.
 - Clumping goes up and down over time, so single worlds of one law differ a lot. When we draw the six worlds of a law again by chance, each of the seven laws still grows in 78 to 100 of 100 cases.
 - In all eight laws only the largest piece of the network lives on. That rule is not local: no agent could know it.
 - Four of the eight laws had been picked after a first look with another seed. The other four came out of 34 laws nobody had looked at.

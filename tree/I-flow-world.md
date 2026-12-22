@@ -207,6 +207,24 @@ Queued with `lab/design.py flow-settled`, read with `lab/flow.py settled`.
 
 **So up to 65,536 tokens this counts as a finding:** laws without any fight whose structure grows with the size of the world, at three values of both rates, in finished worlds, and made again when it is lost (J2). For “without limit” the worlds with 262,144 tokens decide (points 3 and 4). They are being played.
 
+**Result at 262,144 tokens, 22 December 2026.** 96 worlds, none died. **Most laws level off, two go on.** The middle of six seeds after 16,384 steps:
+
+| law | ring: 65,536 and 262,144 | times | 32 founders | times | goes on | drawn again |
+|---|---|---|---|---|---|---|
+| 402303240 | 15.2, 20.1 | 1.32 | 13.2, 23.3 | 1.77 | **yes** | 70 |
+| 402104240 | 18.6, 30.4 | 1.63 | 28.2, 47.4 | 1.68 | **yes** | 59 |
+| 402103200 | 26.9, 30.1 | 1.12 | 24.3, 32.8 | 1.35 | no | 39 |
+| 403104200 | 9.0, 38.1 | 4.23 | 30.7, 28.1 | 0.92 | no | 31 |
+| 403103200 | 26.6, 30.0 | 1.13 | 28.0, 29.0 | 1.04 | no | 10 |
+| 402103220 | 5.6, 8.3 | 1.48 | 6.0, 5.2 | 0.87 | no | 8 |
+| 403103240 | 27.9, 29.4 | 1.05 | 35.0, 32.1 | 0.92 | no | 1 |
+| 402314240 | 22.3, 14.5 | 0.65 | 20.6, 16.0 | 0.78 | no | 0 |
+
+3. **Right.** At most 2 of the 8 laws were to go on, and 2 do.
+4. **Right.** 402103220 does not go on. Its medians are 8.3 and 5.2, between 4 and 10.
+
+**What this means:** up to 65,536 tokens larger worlds have more structure in seven laws. After that most of them stay near 30 times the random twin or less. So for most of them it is growth up to a size, not without limit. In 402303240 and 402104240 it goes on, but not firmly: with the seeds drawn again they pass in 70 and 59 of 100 cases.
+
 ## I5. The flow world with local rules only
 **Picked by the author.** In all laws of the flow world that grow, only the largest piece of the network lives on (X 2). No agent could follow that rule, because nobody sees the whole network. All other rules look only at neighbours. So: does the flow world still grow when X 2 is replaced by a rule that agents can follow?
 
