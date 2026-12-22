@@ -38,7 +38,7 @@ Two limits. It was tested only on laws with the three rules of the first forecas
 | `322103200-g0-m2-u4-t4096-s1-f32` | 35.8 and 34.9 |
 | `322103210-g0-m2-u4-t4096-s1-f32` | 41.4 and 32.1 |
 | `211103211-g0-m2-u4-t4096-s1-f32` | 28.1 and 32.6 |
-| `213203200-g0-m2-u4-t4096-s1-f32` | 11.0 and 11.3 |
+| `213203200-g0-m3-u4-t4096-s1-f32` | 11.0 and 11.3 |
 
 Before, only two laws had passed this test, 101103201 and 212303200. In none of the four does one agent hold the world together.
 
