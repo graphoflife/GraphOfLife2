@@ -28,6 +28,37 @@ A world is played for 4,096 steps. Then its links are dealt out again by chance.
 2. In both laws with lasting births it is made again.
 3. Left alone, all eight laws keep at least 0.8 of it.
 
+**Result, 22 December 2026.** 192 worlds. The middle of six seeds; “comes back” is the share after 4,096 steps:
+
+| law | start | clumping before | 16 steps after | 4,096 steps after | comes back | left alone | verdict |
+|---|---|---|---|---|---|---|---|
+| 321303221 | ring | 7.0 | 6.4 | 7.2 | 0.90 | 0.81 | made again |
+| | small | 6.1 | 5.4 | 5.4 | 0.90 | 0.85 | |
+| 200103231 | ring | 2.0 | 1.8 | 2.1 | 0.70 | 0.99 | made again |
+| | small | 2.5 | 2.4 | 2.2 | 0.81 | 0.44 | |
+| 322103210 | ring | 15.1 | 3.6 | 9.6 | 0.95 | 1.00 | made again |
+| | small | 10.4 | 3.2 | 6.0 | 0.74 | 1.06 | |
+| 322103200 | ring | 10.5 | 2.9 | 10.1 | 1.22 | 1.00 | open |
+| | small | 14.4 | 3.6 | 3.9 | 0.41 | 1.00 | |
+| 101103201 | ring | 8.0 | 1.9 | 2.5 | 0.35 | 1.11 | open |
+| | small | 13.4 | 3.2 | 6.7 | 0.73 | 1.03 | |
+| 212303200 | ring | 12.3 | 2.5 | 4.0 | 0.47 | 1.00 | open |
+| | small | 12.9 | 2.3 | 3.7 | 0.39 | 0.98 | |
+| 211103211 | ring | 5.9 | 3.3 | 2.8 | 0.40 | 1.00 | open |
+| | small | 6.2 | 2.5 | 2.3 | 0.40 | 1.00 | |
+| 213203200 | ring | 6.8 | 1.4 | 1.8 | 0.20 | 1.00 | left over |
+| | small | 2.9 | 1.0 | 1.1 | 0.03 | 1.00 | |
+
+1. **Wrong.** The structure was to be left over in all six laws that keep growing. By the rule it is in only one, 213203200. In 322103210 it is even made again. The other four lie between.
+2. **Right.** In both laws with lasting births it is made again.
+3. **Wrong.** 200103231 from the small start kept 0.44, not 0.8. It clumps so little that chance moves it a lot.
+
+**Two ways to have structure.** In the two laws with lasting births it is back after 16 steps, because it is made all the time. In the laws that grow this takes hundreds of steps and mostly stays incomplete. Left alone, most of their worlds hardly change at all. Dealing the links out again wakes them up: some agents die, others have room, children are born, and the world builds until it is full once more.
+
+So the structure of 322103210 does come from its rules, not from its start. But the world does not go on making it. It is built, and then it stands. That is more like a crystal that grows back when it is broken than like something alive.
+
+**None of the six older laws has both:** structure that grows with the size of the world, and that is made anew all the time.
+
 ## J2. The same for the flow world
 Eight laws grow where nobody fights and food runs downhill (I1). In one of them, 402103220, agents are replaced all the time.
 
