@@ -306,7 +306,35 @@ Queued with `lab/design.py flow-busy`, called again after each stage. Read with 
 
 1. **Right.** Between a quarter and a half were to be busy, and 27% are.
 
-The other points wait for the third stage.
+**Second and third stage, 22 December 2026.** With three seeds 12 of the 20 were still good. These 12 were played with six new seeds, 432 worlds. Three of the 12 grow. The middle of six worlds, at 4,096, 16,384 and 65,536 tokens:
+
+| law | from the ring | from 32 founders | births for 1,000 agents in a step | half are younger than | largest hub | busy |
+|---|---|---|---|---|---|---|
+| **403002340** | 3.2, 7.1, 10.4 | 3.5, 7.1, 10.1 | 13 | 190 | 0.005 | **yes** |
+| **403103220** | 2.0, 3.3, 4.8 | 2.8, 4.1, 5.3 | 67 | 10 | 0.002 | **yes** |
+| 403002240 | 3.5, 21.4, 38.8 | 3.3, 22.7, 56.1 | 10 | 100 | 0.010 | just not |
+
+The long ruler of tree K says the same for all 12 laws. 403002240 misses “busy” by a hair: from 32 founders 9.8 births for 1,000 agents, where 10 were asked for. The rule was written before the runs, so it does not count.
+
+1. **Right,** see above.
+2. **Wrong.** At least 3 laws were to be busy and grow. Two are.
+3. **Wrong,** if only just. 403002340 reaches 10.4 and 10.1.
+4. **Wrong.** All were to have X 2. 403002340 has X 3, a rule that agents can follow. In all its worlds nobody was ever dropped.
+
+**So one law of the flow world grows, is busy, and needs no view of the whole network.** But look at what grows in it.
+
+**One centre or many?** This was asked after the result, so it is a hint and no test. The page World shows 403002340 as one crowded centre with thin arms. `lab/knots.py` counts such centres: it takes away the agents with few links, more and more of them, and looks into how many parts the rest splits. The number of centres from the ring, seeds 7 to 9, after 4,096 steps:
+
+| law | X | 4,096 tokens | 16,384 | 65,536 |
+|---|---|---|---|---|
+| 403002340 | 3 | 1, 1, 1 | 1, 1, 1 | 1, 1, 1 |
+| 403002240 | 2 | 1, 2, 1 | 2, 1, 2 | 3, 2, 3 |
+| 403103220 | 2 | 3, 4, 2 | 9, 12, 6 | 33, 36, 43 |
+| 402303240 (from I4) | 2 | 3, 3, 4 | 15, 5, 12 | 30, 17, 22 |
+
+Dealt out again by chance, each of these networks has one centre. In the local law the same centre only gets larger: 82, 417 and 1,750 agents. So a larger world is no richer in places. In 403103220 and 402303240 a larger world has more centres. The clumping cannot tell the two apart. And 403002240, whose clumping is among the highest of all, has two or three. The count has a limit too: two centres joined by many links are counted as one.
+
+**What the search can miss:** 402103220 is busy and grew in I4, but it did not pass the first stage, because one seed is little. So there can be more such laws than these two.
 
 ## I7. Pieces that break off live on
 **Picked by the author.** All rules of I5 keep the network in one piece at any price. Here it may fall apart, and every piece lives on by itself. No agent has to know which piece is the largest. Two trials stand in the place of X 2:
@@ -366,5 +394,9 @@ In I5 the laws that grow got a local rule in place of X 2, and nothing else was 
 2. All laws that grow have X 3 and F 3.
 3. In all of them at least 1 child is born for every 100 agents in a step.
 4. None reaches a clumping of 20 from both starts at 65,536 tokens. Local rules give less structure than X 2.
+
+**Added on 22 December 2026,** after I6 was read and before the third stage of I8 was: 403002340, a local law, grows, but has one crowded centre at every size. So the centres are counted here too, with `lab/knots.py` as in I6, in every law that grows.
+
+5. In at least half of the laws that grow, the number of centres does not rise from 4,096 to 65,536 tokens. Then a local rule gives a larger crowd, but not more places.
 
 Queued with `lab/design.py flow-followed`. Read with `lab/busy.py local`.

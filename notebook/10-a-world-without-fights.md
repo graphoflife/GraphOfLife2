@@ -37,7 +37,7 @@ We let a world grow, dealt its links out again by chance, and let it go on. Ever
 - **In the flow world it came back in all eight laws**, from both starts.
 - **In the six older laws that grow**, with fights, it clearly came back in one, 322103210, and not in another, 213203200. The other four lie between. Most of these worlds build their network once, and then it stands.
 
-In 402103220 half of the agents are younger than ten steps. Its structure is back after about 64 steps. We know no other law that grows and is so busy.
+In 402103220 half of the agents are younger than ten steps. Its structure is back after about 64 steps. Later we searched all 2,048 laws of the flow world and found one more that grows and is about as busy, 403103220.
 
 ## What is not there
 
@@ -55,5 +55,5 @@ In 402103220 half of the agents are younger than ten steps. Its structure is bac
 
 - **Up to 65,536 tokens. Beyond that we do not know yet.** This page said for some hours that most laws level off at 262,144 tokens. That was a mistake: our ruler ended too early in worlds of that size. It could not have seen more structure if there was any. Now it is longer, and these worlds are being played again. In two laws, 402303240 and 402104240, even the short ruler saw growth.
 - Clumping goes up and down over time, so single worlds of one law differ a lot. When we draw the six worlds of a law again by chance, each of the seven laws still grows in 78 to 100 of 100 cases.
-- In all eight laws only the largest piece of the network lives on. That rule is not local: no agent could know it. We put six rules in its place that agents can follow. With none of them a law grows. We also let pieces break off and live on by themselves. Then the world falls into thousands of tiny pieces.
+- In all eight laws only the largest piece of the network lives on. That rule is not local: no agent could know it. We put six rules in its place that agents can follow. With none of them a law grows. In the search through all laws one was found that grows with a rule agents can follow, 403002340. But it has one crowded centre that only gets larger, where other laws get more and more centres. More such laws are being tested. We also let pieces break off and live on by themselves. Then the world falls into thousands of tiny pieces.
 - Four of the eight laws had been picked after a first look with another seed. The other four came out of 34 laws nobody had looked at.
