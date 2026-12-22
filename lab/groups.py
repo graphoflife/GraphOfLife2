@@ -2,6 +2,7 @@
 
     python3.12 lab/groups.py play          G1: plays what is missing, four worlds at a time at the lowest priority
     python3.12 lab/groups.py read          G1: the table and the verdict
+    python3.12 lab/groups.py play flow     G2: the same for four laws that grow where food runs downhill; and read flow
     python3.12 lab/groups.py try FILE      the same worlds with seed 99, written elsewhere; no finding
     python3.12 lab/groups.py read FILE     reads that file instead
     python3.12 lab/groups.py age [DB]      in which laws are agents still replaced after 4,096 steps? Reads the atlas only
@@ -16,6 +17,10 @@ RESULTS = f"{atlas.ROOT}/notebook/data/groups.jsonl"
 WORKERS = 4
 # Two laws that grow, then five in which agents are always replaced, from slow to fast.
 LAWS = ("101103200-g8-m2", "211103211-g0-m2", "101103241-g8-m2", "311203222-g0-m3", "310303220-g0-m3", "321303221-g0-m3", "200103231-g0-m2")
+FLOW = ("402103220-g0-m2", "402314240-g0-m3", "402303240-g0-m3", "403103240-g0-m2")
+if sys.argv[-1] == "flow":
+    LAWS = FLOW
+    sys.argv.pop()
 SIZES = (16384, 65536)
 STARTS = ("", "-f32")
 SEEDS = range(11, 17)

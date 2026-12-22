@@ -3,7 +3,7 @@ id: J
 title: Is the structure only left over?
 status: open
 choice: none
-recommendation: follow
+recommendation: stop
 closest: A14, D1
 ---
 ## Question
@@ -68,3 +68,35 @@ Eight laws grow where nobody fights and food runs downhill (I1). In one of them,
 1. In 402103220 and 402314240 the structure is made again. In 4,096 steps each agent there is replaced about 30 times or more.
 2. In 402103200, 403103200, 403104200 and 402104240 it is left over.
 3. In 402303240 and 403103240 a part comes back, more than 0.25 and less than 0.5 of it.
+
+**Result, 22 December 2026.** 192 worlds. **In all eight laws the structure is made again.** The middle of six seeds:
+
+| law | start | clumping before | 16 steps after | 256 | 4,096 | comes back | left alone | births per 1,000 agents and step |
+|---|---|---|---|---|---|---|---|---|
+| 402103220 | ring | 3.8 | 1.3 | 5.0 | 4.0 | 1.10 | 1.07 | 68.7 |
+| | small | 3.2 | 1.1 | 3.8 | 2.9 | 0.92 | 1.04 | 68.2 |
+| 402314240 | ring | 11.2 | 6.7 | 7.2 | 12.3 | 1.00 | 1.05 | 4.2 |
+| | small | 12.0 | 6.4 | 10.3 | 14.8 | 1.10 | 1.06 | 5.6 |
+| 402303240 | ring | 10.7 | 4.2 | 2.6 | 10.7 | 1.05 | 0.97 | 2.3 |
+| | small | 11.4 | 4.3 | 2.9 | 8.5 | 0.97 | 1.00 | 1.5 |
+| 403103240 | ring | 13.2 | 2.5 | 2.9 | 10.6 | 0.94 | 0.95 | 1.5 |
+| | small | 12.0 | 2.0 | 3.3 | 13.7 | 1.03 | 0.99 | 1.2 |
+| 402104240 | ring | 12.9 | 4.8 | 5.7 | 10.2 | 0.83 | 1.24 | 0.7 |
+| | small | 12.1 | 4.2 | 5.6 | 16.6 | 1.15 | 0.87 | 0.6 |
+| 403104200 | ring | 19.1 | 3.4 | 2.3 | 17.3 | 1.02 | 1.03 | 1.1 |
+| | small | 22.7 | 5.1 | 3.3 | 20.5 | 1.01 | 0.86 | 1.2 |
+| 402103200 | ring | 14.5 | 1.7 | 2.5 | 4.0 | 0.61 | 1.01 | 0.7 |
+| | small | 15.0 | 2.0 | 3.0 | 11.3 | 0.81 | 0.91 | 0.4 |
+| 403103200 | ring | 15.6 | 1.9 | 2.8 | 9.8 | 0.88 | 0.79 | 0.5 |
+| | small | 13.3 | 1.7 | 2.7 | 9.7 | 0.83 | 0.99 | 0.3 |
+
+1. **Right.** In 402103220 and 402314240 the structure is made again.
+2. **Wrong.** 402103200, 403103200, 403104200 and 402104240 were to have left-over structure. It is made again there too, only slowly.
+3. **Wrong.** In 402303240 and 403103240 all of it comes back, not a part.
+
+**The difference to J1:** tokens wear off, so no agent can rest. Left alone, these worlds go on replacing agents, and none has come to a stop. In the laws with fights a full world can stand still for ever. So the structure of the flow world is no monument. It is kept up, or made anew when it is lost.
+
+**How fast?** In 402103220 it is back after 64 steps, about eight times the median age of its agents. In the slow laws it takes 1,000 steps and more.
+
+## Where this leaves the question
+**In the older growing laws the structure is mostly built once and then stands. In the flow world it is made all the time.** Its eight laws are the first we know that have both: structure that grows with the size of the world, and that comes back when it is destroyed. The rate at which tokens wear off is still the only one tried (tree I).

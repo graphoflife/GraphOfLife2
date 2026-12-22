@@ -103,3 +103,17 @@ So this prediction is not bold. It says that seed 99 was no exception.
 **Played with** `lab/groups.py play`, **read with** `lab/groups.py read`. The readings are in `notebook/data/groups.jsonl`.
 
 **It is worth going on** if groups that outlive their members are shown in any law. If not, this branch should stop, unless a law is found that grows and goes on replacing its agents.
+
+## G2. The same in the flow world
+This branch was to stop unless a law is found that grows and goes on replacing its agents. Now there are some (I1, J2).
+
+**Played:** the four laws of the flow world that grow and replace their agents fastest: 402103220, 402314240, 402303240 and 403103240. All else as in G1, with the same rules: 96 worlds, and 48 watched with one triangle. **Closest earlier experiment:** G1.
+
+**Not looked at before:** no group was followed in any world of these laws, not even with seed 99.
+
+**Prediction, written on 22 December 2026 before these runs, and before G1 was read:**
+1. No law has groups that outlive their members: the median share is below 0.1 everywhere.
+2. In 402103220 half of the looks are at groups that ended before all their first members were gone.
+3. In at least one of the four laws the median share is larger than in every law of G1.
+
+**Played with** `lab/groups.py play flow`, **read with** `lab/groups.py read flow`.
