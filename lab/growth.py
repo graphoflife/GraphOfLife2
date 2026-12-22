@@ -14,7 +14,7 @@
     python3.12 lab/growth.py onward      the six laws that keep growing, four times larger
     python3.12 lab/growth.py trials      why the largest piece matters: each law with loops beside its two trials
 """
-import collections, statistics, sys
+import collections, random, statistics, sys
 import atlas
 from export import ratio
 
@@ -160,9 +160,12 @@ def plain(law, tokens, seed, start=""):
 def onward(db):
     """Goes on: from both starts the median at 262,144 tokens is at least 1.2 times that at 65,536."""
     runs = {r["address"]: r for branch in "ACEF" for r in atlas.finished(db, branch) if r["steps"] == 4096}
+    # Without signals a mind that listens (3) hears nothing and plays the same world as one that remembers (2). A14 wrote such addresses with 3.
+    runs |= {a.replace("-m3-", "-m2-"): r for a, r in runs.items() if "-m3-" in a and a[3] in "01"}
     print("law        start   4,096  16,384  65,536 262,144   seeds at the largest                 agents  links/agent    hub  distance  stopped")
+    luck = random.Random(1)
     for law in GROWING:
-        steps = []
+        steps, seeds = [], []
         for start in ("", "-f32"):
             row = {t: [r for s in range(1, 23) if (r := runs.get(plain(law, t, s, start)))] for t in (4096, 16384, 65536, 262144)}
             m = {t: statistics.median(0 if r["ending"] == "dead" else ratio(r["readings"]) or 0 for r in v) for t, v in row.items() if v}
@@ -171,10 +174,14 @@ def onward(db):
                 print(f"{law}  {len(last)} of 6 played")
                 continue
             steps.append(m[262144] / m[65536])
+            seeds.append([[ratio(r["readings"]) or 0 for r in row[t]] for t in (65536, 262144)])
             mid = lambda key: statistics.median(r["readings"].get(key, 0) or 0 for r in last)
             print(f"{law}  {start or 'ring':<5}" + "".join(f"{v:8.1f}" for v in m.values()) + "   " + f"{'/'.join(f'{ratio(r["readings"]) or 0:.0f}' for r in last):<32}" + f"{mid('agents'):10,.0f}{mid('links_per_agent'):13.2f}{mid('top_hub'):7.3f}{mid('distance'):10.0f}{sum(r['ending'] == 'still' for r in last):>7}/{len(last)}   x{steps[-1]:.2f}")
         if len(steps) == 2:
-            print(f"           {'goes on' if min(steps) >= 1.2 else 'does not go on'}")
+            # The seeds drawn again by chance, from those that were played: how often would the law still go on?
+            again = lambda v: statistics.median(luck.choices(v, k=len(v)))
+            still = sum(all(again(large) >= 1.2 * again(small) for small, large in seeds) for _ in range(4000)) / 4000
+            print(f"           {'goes on' if min(steps) >= 1.2 else 'does not go on'}, and in {100 * still:.0f} of 100 cases with seeds drawn again")
 
 
 if __name__ == "__main__":

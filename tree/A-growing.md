@@ -446,3 +446,32 @@ Branch E found five more laws that keep growing (E2, E3). So there are seven: 10
 1. At least four of the seven laws go on.
 2. 213203200 does not. If its agents stay five steps apart, no place is far enough from another to differ from it.
 3. 322103200 and 322103210 both go on.
+
+**Result, 22 December 2026.** Three of six laws go on, two of them clearly. Clumping over the twin, the middle of the seeds:
+
+| law | start | 16,384 | 65,536 | 262,144 | times | goes on |
+|---|---|---|---|---|---|---|
+| 322103200 | ring | 13.7 | 35.8 | 89.4 | 2.50 | yes |
+| | small | 15.6 | 34.9 | 65.6 | 1.88 | |
+| 322103210 | ring | 12.3 | 41.4 | 99.9 | 2.41 | yes |
+| | small | 15.2 | 32.1 | 84.8 | 2.64 | |
+| 213203200 | ring | 5.7 | 11.0 | 40.3 | 3.66 | yes, but not firmly |
+| | small | 7.4 | 11.3 | 45.4 | 4.02 | |
+| 101103201 | ring | 13.8 | 27.4 | 28.7 | 1.05 | no |
+| | small | 8.7 | 13.4 | 20.9 | 1.56 | |
+| 212303200 | ring | 16.6 | 29.2 | 26.3 | 0.90 | no |
+| | small | 8.9 | 40.3 | 84.8 | 2.10 | |
+| 211103211 | ring | 5.1 | 28.1 | 19.3 | 0.69 | no |
+| | small | 12.2 | 32.6 | 37.5 | 1.15 | |
+
+1. **Wrong.** At least four were to go on, and three do.
+2. **Wrong.** 213203200 goes on, though its agents stay five or six steps apart.
+3. **Right.** 322103200 and 322103210 both go on.
+
+**How firm is this?** Worlds of one law differ a lot. In 212303200 six seeds gave 13 to 160. So the seeds were drawn again by chance from those that were played. 322103210 then goes on in 99 of 100 cases and 322103200 in 93. 213203200 does so in only 64, and the other three in 23 to 29. For those three it is **not shown** that they go on. It is not shown either that they have stopped: six seeds are too few for that.
+
+**The two clear ones** differ from each other only in L, so they are nearly one law. In both, agents stake tokens on places, a coalition can outbid the largest stake, and what is lost falls to the ground. None of the other four has any of these three. All six have B 0, H 3 and X 2: a child is born with enough for two and gets as many links as it has room for, and only the largest piece lives on. In the two clear ones the largest hub is linked to 1 or 2 in 1,000 agents, so the network is no star. In 213203200 one agent is linked to about 1 in 20 of all others.
+
+**A note on the addresses:** A14 wrote 101103201 with mind 3, here it is mind 2. Without signals a mind that listens hears nothing. Both play the same worlds, with the same fingerprints.
+
+**Still open:** whether this structure is made as long as the world lives, or only while it fills up (tree J). Read with `lab/growth.py onward`.
