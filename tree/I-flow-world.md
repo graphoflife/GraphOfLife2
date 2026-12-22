@@ -302,6 +302,12 @@ Whoever is best of 2,048 is partly lucky. That is why the third stage uses seeds
 
 Queued with `lab/design.py flow-busy`, called again after each stage. Read with `lab/busy.py`.
 
+**First stage, 22 December 2026.** All 2,048 laws are played with one seed. 557 are busy, 166 rise from both starts, and 20 do both. If the two had nothing to do with each other, 45 would do both. So busy laws rise less often. With X 2 two of three laws are busy, with the local rules only about one in seven.
+
+1. **Right.** Between a quarter and a half were to be busy, and 27% are.
+
+The other points wait for the third stage.
+
 ## I7. Pieces that break off live on
 **Picked by the author.** All rules of I5 keep the network in one piece at any price. Here it may fall apart, and every piece lives on by itself. No agent has to know which piece is the largest. Two trials stand in the place of X 2:
 
