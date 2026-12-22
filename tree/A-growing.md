@@ -75,5 +75,25 @@ The three laws with loops at a change in one copy of 4 and of 64 (so far one in 
 | 321303221 | 1 in 4 | 3.0 | 5.0 | 7.9 |
 | 321303221 | 1 in 64 | 1.7 | 8.9 | 4.4 |
 
+## A5. Why does "only the largest piece lives on" matter?
+That rule does three things at once. Links may be cut freely. The smaller pieces are dropped. And the tokens of the dropped fall on agents anywhere in the world. Here the three are told apart, on the three laws with loops.
+
+**Closest earlier experiment:** G-E82 took the dropping away and kept the free cutting. The network fell apart into lone agents. So here the network is kept whole in another way.
+
+**Two trials,** written behind the address. They look at the whole network, so they serve to find the reason and are no answer themselves.
+
+- `d1`, **sewn back:** links are cut as freely as before, but a piece that breaks off is tied on again by a link and nobody is dropped.
+- `d2`, **tokens fall in place:** the smaller pieces are dropped as before, but their tokens go to the agents they broke off from.
+
+Each is played at 4,096 and 16,384 tokens with seeds 2, 3 and 4, beside the law as it is. **It goes on** if the median clumping, world over twin, is at least 2 at 16,384 tokens and higher than at 4,096. The size 65,536 is played only if these leave a doubt.
+
+**Read before, from the atlas:** under X 0 and X 1 a link may be cut only where its two ends share a neighbour. So careful cutting takes away the loops and keeps every dead end. These worlds hold 2.6 tokens per agent, against 8 to 11 where the largest piece lives on.
+
+**Prediction, written on 22 December 2026 before these runs:** dropping is what matters.
+
+1. Sewn back, none of the three laws goes on, and all three have fewer than 1.5 links per agent at 16,384 tokens.
+2. With tokens that fall in place, at least two of the three go on.
+3. More than half of the dropped pieces are single agents, in each of the three laws. If so, a rule that sees only its neighbours could do most of the dropping.
+
 ## Next
 Find a local rule that does what "only the largest piece lives on" does.
