@@ -150,8 +150,11 @@ impl World {
     pub fn on_ring(spec: Spec, founders: u32) -> World {
         let game = games::all()[spec.game as usize];
         let usage = mind::usage(&spec.law, spec.mind, game.moves);
+        // A trial of another rule for the dying stands in for that digit.
+        let mut law = spec.law;
+        if spec.trial > law::IN_PLACE { law.death = spec.trial; }
         let mut w = World {
-            spec, law: spec.law, usage, game, step: 0,
+            spec, law, usage, game, step: 0,
             id: vec![], tokens: vec![], ground: vec![], minds: vec![], signal: vec![], born: vec![],
             since: vec![], parent: vec![], links: vec![], live: vec![], free: vec![], link_count: 0,
             events: Events::default(), dropped: vec![], merged: vec![], cuts: vec![], luck: mix(spec.seed), s: Scratch::default(),
@@ -292,6 +295,7 @@ impl World {
         match self.law.death {
             law::LARGEST_PIECE => self.keep_largest(&mut s),
             law::TWO_LINKS => self.take_in(&mut s),
+            law::TRIANGLE | law::TRIANGLE_SHARED => self.hold_by_triangles(&mut s),
             _ => {}
         }
         self.s = s;
@@ -713,6 +717,43 @@ impl World {
         }
     }
 
+    /// Whoever stands in no triangle and is poorer than all its neighbours goes.
+    /// No two neighbours are the poorest at once, so this is one step of news.
+    fn hold_by_triangles(&mut self, s: &mut Scratch) {
+        s.order.clear();
+        for &i in &self.live {
+            let links = &self.links[i as usize];
+            let rank = |i: u32| (self.tokens[i as usize], mix2(self.luck ^ 0x71, self.id[i as usize]));
+            if links.is_empty() || links.iter().any(|l| rank(l.to) < rank(i)) { continue; }
+            if links.iter().any(|l| self.share(i, l.to)) { continue; }
+            s.order.push((mix2(self.luck ^ 0x72, self.id[i as usize]), i));
+        }
+        s.order.sort_unstable();
+        for at in 0..s.order.len() {
+            let i = s.order[at].1;
+            let mut around: Vec<u32> = self.links[i as usize].iter().map(|l| l.to).collect();
+            if self.law.death == law::TRIANGLE {
+                let into = around.iter().copied().max_by_key(|&x| (self.tokens[x as usize], mix2(self.luck ^ 0x73, self.id[x as usize])));
+                self.merge(i, into.unwrap());
+                continue;
+            }
+            // The tokens go round, one by one, in an order that is chance; what lay on the ground too.
+            around.sort_by_cached_key(|&x| mix2(self.luck ^ 0x74 ^ self.id[i as usize], self.id[x as usize]));
+            let all = std::mem::take(&mut self.tokens[i as usize]) + std::mem::take(&mut self.ground[i as usize]);
+            let n = around.len() as u32;
+            for (k, &x) in around.iter().enumerate() {
+                self.tokens[x as usize] += all / n + ((k as u32) < all % n) as u32;
+            }
+            self.events.moved += all;
+            self.remove(i);
+            self.merged.push(i);
+            for pair in around.windows(2) {
+                if self.find(pair[0], pair[1]).is_none() { self.join(pair[0], pair[1]); }
+            }
+        }
+        self.forget_merged();
+    }
+
     fn cut_unused(&mut self, s: &mut Scratch) {
         s.pairs.clear();
         for a in 0..self.live.len() {
@@ -843,12 +884,12 @@ impl World {
             let around: Vec<u32> = self.links[i as usize].iter().map(|l| l.to).collect();
             self.remove(i);
             match self.law.death {
-                law::JOIN_HANDS => {
+                law::JOIN_HANDS | law::TRIANGLE_SHARED => {
                     for pair in around.windows(2) {
                         if self.find(pair[0], pair[1]).is_none() { self.join(pair[0], pair[1]); }
                     }
                 }
-                law::ONE_HEIR | law::MERGE | law::TWO_LINKS => {
+                law::ONE_HEIR | law::MERGE | law::TWO_LINKS | law::TRIANGLE => {
                     let heir = around.iter().copied().max_by_key(|&x| {
                         (self.tokens[x as usize], mix2(self.luck ^ self.id[i as usize], self.id[x as usize]))
                     });
@@ -1153,9 +1194,9 @@ mod tests {
     #[test]
     fn trials_keep_their_tokens_and_stay_whole() {
         for (i, law) in some_laws(900).into_iter().enumerate() {
-            if law.death != law::LARGEST_PIECE { continue; }
             for trial in 1..=law::TRIALS {
-                let s = Spec { trial, ..spec(law, i as u64) };
+                let s = Spec { trial, ..spec(law, i as u64) }.canonical();
+                if s.trial == 0 { continue; }
                 let mut w = World::new(s);
                 for _ in 0..40 {
                     w.step();
@@ -1182,7 +1223,9 @@ mod tests {
         let mut tried = 0;
         for (i, law) in some_laws(900).into_iter().enumerate() {
             if law.death == law::LARGEST_PIECE { continue; }
-            let s = Spec { tokens: 8000, ..spec(law, i as u64) };
+            // Each local trial is asked as well, where its digit stands.
+            let trial = [0, law::MERGE, law::TWO_LINKS, law::TRIANGLE, law::TRIANGLE_SHARED][i % 5];
+            let s = Spec { tokens: 8000, trial, ..spec(law, i as u64) }.canonical();
             let (mut a, mut b) = (World::new(s), World::new(s));
             b.tokens[0] += 1;
             b.tokens[1] -= 1;

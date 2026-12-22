@@ -27,11 +27,11 @@ Read `CHARTER.md` first: it holds the goal and what counts as a finding. `KNOWN.
 | P | what else passes | 0 nothing, 1 tokens, 2 signals, 3 both |
 | B | when a child is born | 0 enough for two, 1 by choice, 2 after a win |
 | H | the child's links | 0 parent, 1 half the parent's handed over, 2 one of the parent's neighbours too, 3 as many as it has room for |
-| X | when an agent dies | 0 neighbours join hands, 1 one heir takes its links, 2 links vanish and only the largest piece survives, 3 as 1, and a link that has to go makes its ends one if they share no neighbour, 4 as 1, and who has a single link is taken in by that neighbour |
+| X | when an agent dies | 0 neighbours join hands, 1 one heir takes its links, 2 links vanish and only the largest piece survives |
 | L | how links move | 0 never, 1 the loser steps on, 2 unused ones are cut, 3 both |
 | K | what a link costs | 0 room, 1 a token locked at each end, 2 nothing |
 
-`g` is the game (used when C is 1), `m` the mind (0 one fixed move, 1 compares wealth, 2 remembers, 3 listens, 4 a small neural net), `u` the changes: one in 2^u copies (63: never), `t` the tokens, `s` the seed. Digits without a meaning beside the others are set to 0. `-d1` and `-d2` behind an address with X 2 are trials that take that rule apart (tree A5); they are no laws.
+`g` is the game (used when C is 1), `m` the mind (0 one fixed move, 1 compares wealth, 2 remembers, 3 listens, 4 a small neural net), `u` the changes: one in 2^u copies (63: never), `t` the tokens, `s` the seed. Digits without a meaning beside the others are set to 0. `-d1` to `-d6` behind an address are trials of other rules in the place of X (tree A5 to A7, `law.rs`); they are no laws.
 
 ## How research is done
 

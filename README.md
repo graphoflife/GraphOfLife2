@@ -2,7 +2,7 @@
 
 Agents stand on a network and hold tokens. They see only their neighbours, contest, breed, die, and move their links. The number of tokens never changes.
 
-Every world has a number, like a cellular automaton. There are 56,800 laws, and an address such as `321213222-g0-m3-u4-t4096-s1` is a whole world.
+Every world has a number, like a cellular automaton. There are 34,080 laws, and an address such as `321213222-g0-m3-u4-t4096-s1` is a whole world.
 
 **The question:** for which simple laws does the network, seen as one whole, get more complex the larger the world is, without limit? And can that be predicted from the rules alone?
 

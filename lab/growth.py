@@ -4,7 +4,7 @@
     python3.12 lab/growth.py again       the second look, by its own rule
     python3.12 lab/growth.py digits      the three laws with loops, each of B, H and X changed alone
     python3.12 lab/growth.py original    the original's law, each digit changed alone
-    python3.12 lab/growth.py local       local rules in its place: the three laws with every option of X
+    python3.12 lab/growth.py local       local rules in its place: the three laws with each local trial
     python3.12 lab/growth.py trials      why the largest piece matters: each law with loops beside its two trials
 """
 import collections, statistics, sys
@@ -87,6 +87,11 @@ def table(db, branch, bases, places, sizes=(4096, 16384, 65536), seeds=(2, 3, 4)
             print(f"{law}  {a:6.2f} {b:6.2f} {c:6.2f}  {'grows' if c >= 2 and a < b < c else '     '}  {links:6.2f}      {dead}/9   {what}")
 
 
+def put(law, trial):
+    """The law with the digit X that a local trial is meant for: 0 where neighbours join hands, else 1."""
+    return law[:6] + ("0" if trial == "6" else "1") + law[7:]
+
+
 def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4)):
     """Laws side by side: median clumping over the twin at every size played, and what the largest worlds look like."""
     runs = by_law(db, "A")
@@ -108,6 +113,6 @@ def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4)):
 if __name__ == "__main__":
     {"screen": screen, "again": again,
      "digits": lambda db: table(db, "A", LOOPS, (4, 5, 6)),
-     "local": lambda db: beside(db, [[law[:6] + x + law[7:] for x in "21034"] for law in LOOPS]),
+     "local": lambda db: beside(db, [[law] + [put(law, d) + f"-d{d}" for d in "3456"] for law in LOOPS]),
      "trials": lambda db: beside(db, [[law, law + "-d1", law + "-d2"] for law in LOOPS]),
      "original": lambda db: table(db, "B", ("321213222",), range(9))}[sys.argv[1]](atlas.connect())

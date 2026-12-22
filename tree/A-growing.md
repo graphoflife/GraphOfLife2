@@ -133,5 +133,40 @@ The three laws with loops are played with X 3 and X 4 at 4,096 and 16,384 tokens
 2. X 4 goes on in at most one. Hanging branches are only part of what the largest piece drops, and careful cutting still takes the loops away.
 3. In 321303221 X 3 fails through one giant hub or death, since most of its links are unused in every step and so its agents join in masses.
 
+**Result, 22 December 2026: neither rule is good enough.** Clumping, world over twin, median of three seeds:
+
+| law | rule | 4,096 | 16,384 | links per agent | largest hub |
+|---|---|---|---|---|---|
+| 101103201 | X 3, joining | 0.8 | 0.5 | 1.7 | 46% |
+| | X 4, one link | 3.7 | 6.5 | 1.5 | 1.5% |
+| 212303200 | X 3, joining | 1.0 | 0.8 | 1.2 | 30% |
+| | X 4, one link | 2.3 | 2.2 | 1.1 | 0.1% |
+| 321303221 | X 3, joining | 1.8 | 2.4 | 6.9 | 13% |
+| | X 4, one link | 1.5 | 1.4 | 1.1 | 0.1% |
+
+1. **X 3: refuted.** It goes on in one law by its numbers, and in none once the hub is counted. Who takes in others has more links than room, so it must take in still more: everything runs together into one hub.
+2. **X 4: held.** It goes on in one of three. The others are left as rings and long chains, with about one link per agent, because an agent in a chain has two links and is safe.
+3. **The giant hub: held** in 321303221, but it came in all three laws, which was not foreseen.
+
+**The numbers of the rules:** only a rule that works gets a digit. So these two are now trials, `-d3` and `-d4` behind an address with X 1. Their worlds are the same, only their names changed.
+
+## A7. Whoever stands in no triangle goes
+A chain is as empty as a dead end. What tells both from a place with loops, for an agent that sees only its neighbours, is that no two of its neighbours are linked: it stands in no triangle. Two rules, again without a constant:
+
+- `d5`: who stands in no triangle, and is poorer than all its neighbours, is taken in by the richest. The rest is as under X 1.
+- `d6`: the same agent dies, but its neighbours join hands and share its tokens. The rest is as under X 0. Nobody gains more than one link, so no hub can feed on it.
+
+"Poorer than all its neighbours" keeps the rule from emptying a whole region in one step.
+
+**Closest earlier experiment:** A6.
+
+Played as in A6: 4,096 and 16,384 tokens, seeds 2, 3 and 4, the same two conditions (goes on, and the largest hub below a tenth).
+
+**Prediction, written on 22 December 2026 before these runs:**
+
+1. d6 goes on in at least two of the three laws, and has at least 1.5 links per agent in all three.
+2. d5 goes on in fewer laws than d6, or in as many, and its largest hub is larger in at least two laws.
+3. One link does not hold (d4) in 101103201: at 65,536 tokens its clumping is above 6.5, so it goes on growing.
+
 ## Next
 Find a local rule that does what "only the largest piece lives on" does.

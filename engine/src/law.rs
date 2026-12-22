@@ -8,7 +8,7 @@
 use crate::games;
 
 pub const DIGITS: usize = 9;
-pub const OPTIONS: [u8; DIGITS] = [4, 3, 4, 4, 3, 4, 5, 4, 3];
+pub const OPTIONS: [u8; DIGITS] = [4, 3, 4, 4, 3, 4, 3, 4, 3];
 pub const LETTERS: [char; DIGITS] = ['C', 'D', 'F', 'P', 'B', 'H', 'X', 'L', 'K'];
 
 /// What is contested.
@@ -29,15 +29,20 @@ pub const AROUND: u8 = 3;
 pub const JOIN_HANDS: u8 = 0;
 pub const ONE_HEIR: u8 = 1;
 pub const LARGEST_PIECE: u8 = 2;
-/// As with one heir, and a link that has to go but may not makes its two ends one.
-pub const MERGE: u8 = 3;
-/// As with one heir, and who hangs on a single link is taken in by that neighbour.
-pub const TWO_LINKS: u8 = 4;
 /// Trials with "only the largest piece lives on": a piece that breaks off is
 /// tied on again; or its tokens fall to those it broke off from.
 pub const SEWN: u8 = 1;
 pub const IN_PLACE: u8 = 2;
-pub const TRIALS: u8 = 2;
+/// Trials with "one heir takes its links", local rules that may drop an agent.
+/// A link that has to go but may not makes its two ends one.
+pub const MERGE: u8 = 3;
+/// Who hangs on a single link is taken in by that neighbour.
+pub const TWO_LINKS: u8 = 4;
+/// Who stands in no triangle and is poorer than all its neighbours is taken in by the richest.
+pub const TRIANGLE: u8 = 5;
+/// The same agent dies, its neighbours join hands and share its tokens.
+pub const TRIANGLE_SHARED: u8 = 6;
+pub const TRIALS: u8 = 6;
 /// What a link costs.
 pub const ROOM: u8 = 0;
 pub const LOCKED: u8 = 1;
@@ -174,7 +179,8 @@ impl Spec {
         self.law = self.law.canonical();
         if self.law.contest != LINK_MOVES { self.game = 0; }
         if self.mind == 3 && !self.law.signals() { self.mind = 2; }
-        if self.law.death != LARGEST_PIECE { self.trial = 0; }
+        let meant_for = match self.trial { 0 => self.law.death, SEWN | IN_PLACE => LARGEST_PIECE, TRIANGLE_SHARED => JOIN_HANDS, _ => ONE_HEIR };
+        if self.law.death != meant_for { self.trial = 0; }
         self
     }
 
