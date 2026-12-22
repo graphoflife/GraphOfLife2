@@ -230,6 +230,8 @@ d7 in the three laws at 4,096, 16,384 and 65,536 tokens, all with six new seeds,
 
 If the first two hold, d7 gets the digit X 3.
 
+**Read this with A12: the growth below hangs on the large ring at the start.**
+
 **Result, 22 December 2026: not luck. All three laws keep growing under a local rule.** Median of six new seeds:
 
 | law | rule | 4,096 | 16,384 | 65,536 | links per agent | largest hub | centres, by size |
@@ -273,6 +275,8 @@ The doubt that is left: do 212303300 and 321303321 level off? The three laws wit
 2. 321303321 goes on, but slowly: above 7.7 and below 15.
 3. 212303300 has levelled off: its median is below 5.
 
+**Read this with A12.**
+
 **Result, 22 December 2026: one law goes on, two have levelled off.** Medians, the first three sizes from A9:
 
 | law | 4,096 | 16,384 | 65,536 | 262,144 | largest hub | centres at 262,144 |
@@ -304,5 +308,29 @@ X 2 also does a fourth thing, which A5 missed. In the first steps it breaks the 
 2. X 1 keeps growing in none and has fewer than 1.5 links per agent at 65,536 tokens in all three. So dropping matters all along, not only at the start.
 3. X 3 keeps growing in at least two of the three laws, and the typical distance at 65,536 tokens is below 40 in all three.
 
+**Result, 22 December 2026: X 3 does not do the job. Its growth hangs on the start.** Median of three seeds, all from 32 founders:
+
+| law | X | 4,096 | 16,384 | 65,536 | links per agent | distance at 65,536 | keeps growing |
+|---|---|---|---|---|---|---|---|
+| 101103 01 | 1 | 0.8 | 1.6 | 0.9 | 1.0 | 29 | no |
+| | 2 | 5.3 | 8.1 | 25.4 | 2.3 | 42 | yes |
+| | 3 | 2.4 | 1.6 | 0.9 | 1.7 | 8 | no |
+| 212303 00 | 1 | 1.3 | 1.4 | 0.5 | 1.1 | 32 | no |
+| | 2 | 7.6 | 19.9 | 8.8 | 2.1 | 33 | no |
+| | 3 | 2.5 | 3.8 | 7.4 | 2.0 | 8 | yes |
+| 321303 21 | 1 | 5.5 | 5.1 | 1.9 | 1.6 | 8 | no |
+| | 2 | 2.3 | 7.8 | 16.1 | 3.3 | 7 | yes |
+| | 3 | 3.4 | 1.2 | 3.1 | 2.1 | 7 | no |
+
+1. **X 2: held.** It keeps growing in two of three laws, with nearly the same numbers as from the large ring. So its effect does not come from its small beginning.
+2. **X 1: held but for one number.** None grows. But 321303121 has 1.6 links per agent, not fewer than 1.5.
+3. **X 3: refuted.** The long ring is gone, as foreseen. But only one law keeps growing, and it is 212303300, which had levelled off from the large ring. The best case of A9 and A11, 101103301, falls to chance: 0.9 instead of 25.5.
+
+**What this does to A9 to A11:** their numbers are right, but they do not show what they seemed to show. Under X 3 no law of the three grows from both starts. What grew in 101103301 were patches along the ring it started from.
+
+**Answer to the question of A3, so far: no.** What X 2 does is to go on dropping what hangs by a thread, and that was shown from both starts (A5, A12). X 3 is the best local rule found. It brings the loops back in all three laws, but not the growth. One difference is known: about half or more of the tokens X 2 drops are in pieces of more than 100 agents, and X 3 only ever drops one agent at a time.
+
+**For later experiments:** growth counts only if it holds from both starts. The seven near-trees of A2 were never played from a small one.
+
 ## Next
-Read A12 before anything is claimed for X 3.
+Play the ten laws of A2 from 32 founders. Then look for a local rule by which a whole branch can tell that it hangs by a thread, for example with a number that neighbours pass on.
