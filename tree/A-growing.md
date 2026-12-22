@@ -353,5 +353,48 @@ A12 left a rule behind: growth counts only if it holds from both starts. Of the 
 
 **What comes after:** a near-tree that keeps growing gets six new seeds as well. If none does, only the laws with loops go on.
 
+**Result, 22 December 2026: the three laws with loops hold. Of the seven near-trees, one is left.** Clumping, world over twin, median over the seeds:
+
+| law | start | 4,096 | 16,384 | 65,536 | agents at 65,536 | distance at 65,536 | keeps growing |
+|---|---|---|---|---|---|---|---|
+| 103310110 | ring | 0.4 | 4.3 | 10.4 | 36,588 | 518 | yes |
+| | small | 1.4 | 5.7 | 5.3 | 33,808 | 77 | no |
+| 210321020 | ring | 0.2 | 2.6 | 11.5 | 26,418 | 345 | yes |
+| | small | 0.8 | 0.3 | 0.9 | 37,729 | 114 | no |
+| 210321100 | ring | 0.5 | 1.5 | 13.6 | 25,151 | 288 | yes |
+| | small | 0.1 | 3.2 | 9.7 | 35,773 | 93 | yes |
+| 312220130 | ring | 0.9 | 2.8 | 3.9 | 17,519 | 146 | yes |
+| | small | 0.6 | 0.7 | 0.3 | 7,415 | 32 | no |
+| 323220120 | ring | 0.6 | 3.4 | 3.8 | 30,666 | 349 | yes |
+| | small | 0.6 | 1.0 | 1.1 | 31,487 | 89 | no |
+| 322202132 | ring | 0.8 | 1.5 | 2.5 | 20,936 | 292 | yes |
+| | small | 1.1 | 6.7 | 2.5 | 12,341 | 77 | no |
+| 101022131 | ring | 0.9 | 1.7 | 2.1 | 32,302 | 70 | yes |
+| | small | 3.3 | 2.7 | 4.6 | 33,400 | 24 | no |
+| 101103201 | small, seeds 5 to 10 | 4.6 | 8.5 | 25.3 | | 32 | yes |
+| 212303200 | small, seeds 5 to 10 | 5.4 | 18.0 | 55.4 | | 27 | yes |
+| 321303221 | small, seeds 5 to 10 | 3.1 | 4.3 | 14.2 | | 11 | yes |
+
+1. **Held.** One of the seven keeps growing, 210321100.
+2. **Held, in all seven.**
+3. **Refuted.** Only 103310110, 323220120 and 101022131 have about as many agents as from the ring. So for these three it is shown that their growth came from the start. For the other four the test says little yet.
+4. **Refuted in the good direction.** 212303200 keeps growing too, and most clearly of all. The levelling off in A2 and A12 was the chance of three seeds.
+
+**Read alongside:** from the ring, five of the seven hold exactly one loop at all three sizes. It is the ring they started from.
+
+## A14. Does it last?
+Four near-trees had not settled after 1,024 steps. The author's assistant then looked at them with seed 2 at 16,384 tokens for 4,096 steps, **before writing this**: from the ring, 210321020 and 210321100 shrink from more than 8,000 agents to 16 or fewer, and the other two come closer to their number from the small start. If these had not settled, the three laws with loops may not have either.
+
+**The test:** the four near-trees and the three laws with loops for 4,096 steps, from the ring and from 32 founders, at 4,096, 16,384 and 65,536 tokens with seeds 2, 3 and 4. And 210321100 from 32 founders with the six new seeds 5 to 10 for 1,024 steps, as promised in A13.
+
+**Closest earlier experiments:** A2 and A13, the same worlds for 1,024 steps.
+
+**Prediction, written on 22 December 2026 after that look and before these runs:**
+
+1. None of the four near-trees keeps growing from both starts.
+2. 210321100 does not keep growing with six new seeds.
+3. For 312220130 and 322202132 the numbers of agents from the two starts are within a fifth of each other at 65,536 tokens.
+4. All three laws with loops keep growing from both starts, and have as many agents after 4,096 steps as after 1,024, to within a fifth.
+
 ## Next
 Look for a local rule by which a whole branch can tell that it hangs by a thread, for example with a number that neighbours pass on.

@@ -10,6 +10,7 @@
     python3.12 lab/growth.py larger      X 3 up to 262,144 tokens
     python3.12 lab/growth.py small       X 1, 2 and 3 from a large ring and from 32 founders
     python3.12 lab/growth.py ten         the ten laws of A2 from a large ring and from 32 founders
+    python3.12 lab/growth.py longer      seven of them from both starts, after 4,096 steps
     python3.12 lab/growth.py trials      why the largest piece matters: each law with loops beside its two trials
 """
 import collections, statistics, sys
@@ -20,13 +21,15 @@ LETTERS = "CDFPBHXLK"
 LOOPS = ("101103201", "212303200", "321303221")
 # The other seven laws of A2 that kept growing from the large ring.
 TREES = ("103310110", "210321020", "210321100", "312220130", "323220120", "322202132", "101022131")
+# Of these, the ones that had not settled after 1,024 steps.
+UNSETTLED = ("210321020", "210321100", "312220130", "322202132")
 
 
-def by_law(db, branch, rate="u4"):
-    """Runs by law, then by tokens and seed. A4 played the same worlds at other mutation rates: those are kept apart."""
+def by_law(db, branch, rate="u4", steps=1024):
+    """Runs by law, then by tokens and seed. The same worlds at other mutation rates (A4) or played longer (A14) are kept apart."""
     out = collections.defaultdict(dict)
     for run in atlas.finished(db, branch):
-        if rate in run["address"].split("-"):
+        if rate in run["address"].split("-") and run["steps"] == steps:
             out[run["law"]][run["tokens"], run["seed"]] = run
     return out
 
@@ -100,12 +103,12 @@ def put(law, rule):
     return law[:6] + digit + law[7:] + name
 
 
-def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4), branch="A", rate="u4"):
+def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4), branch="A", rate="u4", steps=1024):
     """Laws side by side: median clumping over the twin at every size played, and what the largest worlds look like."""
-    runs = by_law(db, branch, rate)
-    print(f"\nbranch {branch}, mutation rate {rate}")
+    runs = by_law(db, branch, rate, steps)
+    print(f"\nbranch {branch}, mutation rate {rate}, {steps:,} steps")
     for group in groups:
-        print("\nlaw            " + "".join(f"{t:>8,}" for t in sizes) + "        seeds at the largest          links/agent  tokens/agent  hub    died   distance, by size")
+        print("\nlaw            " + "".join(f"{t:>8,}" for t in sizes) + "        seeds at the largest          links/agent      agents  hub    died   distance, by size")
         for law in group:
             r = {t: [runs[law][t, s] for s in seeds if (t, s) in runs[law]] for t in sizes}
             r = {t: x for t, x in r.items() if len(x) == len(seeds)}
@@ -118,7 +121,7 @@ def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4), branch="A", 
             grows = "grows" if m[-1] >= 2 and len(m) == len(sizes) and all(a < b for a, b in zip(m, m[1:])) else ""
             mid = lambda key: statistics.median(x["readings"].get(key, 0) for x in r[last])
             print(f"{law:<14} " + "".join(f"{statistics.median(cells[t]):8.1f}" if t in cells else "       -" for t in sizes)
-                  + f" {grows:<5}  {'/'.join(f'{v:.1f}' for v in cells[last]):<27} {mid('links_per_agent'):8.2f}  {1 / max(mid('agents_per_token'), 1e-9):10.1f}    {mid('top_hub'):.3f}  {sum(x['ending'] == 'dead' for row in r.values() for x in row)}/{sum(map(len, r.values()))}   "
+                  + f" {grows:<5}  {'/'.join(f'{v:.1f}' for v in cells[last]):<27} {mid('links_per_agent'):8.2f}  {mid('agents'):10,.0f}    {mid('top_hub'):.3f}  {sum(x['ending'] == 'dead' for row in r.values() for x in row)}/{sum(map(len, r.values()))}   "
                   + " ".join(f"{statistics.median(x['readings'].get('distance', 0) for x in row):.0f}" for row in r.values()))
 
 
@@ -134,12 +137,17 @@ def ten(db):
     beside(db, [[law + "-f32" for law in LOOPS]], seeds=range(2, 11))
 
 
+def longer(db):
+    beside(db, [[law, law + "-f32"] for law in UNSETTLED + LOOPS], steps=4096)
+    beside(db, [["210321100-f32"]], seeds=range(5, 11))
+
+
 if __name__ == "__main__":
     {"screen": screen, "again": again,
      "digits": lambda db: table(db, "A", LOOPS, (4, 5, 6)),
      "local": lambda db: beside(db, [[law] + [put(law, d) for d in "34567"] for law in LOOPS]),
      "fresh": lambda db: beside(db, [[put(law, "7")] for law in LOOPS], seeds=range(5, 11)),
-     "x3": x3, "ten": ten,
+     "x3": x3, "ten": ten, "longer": longer,
      "larger": lambda db: beside(db, [[put(law, "7") for law in LOOPS]], (4096, 16384, 65536, 262144), (5, 6, 7)),
      "small": lambda db: beside(db, [[law[:6] + x + law[7:] + start for start in ("", "-f32") for x in "123"] for law in LOOPS]),
      "trials": lambda db: beside(db, [[law, law + "-d1", law + "-d2"] for law in LOOPS]),
