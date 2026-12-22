@@ -3,7 +3,7 @@ id: E
 title: Forecast from the rules
 status: open
 choice: none
-recommendation: follow
+recommendation: stop
 closest: G-S06
 ---
 ## Question
@@ -83,7 +83,7 @@ Each is played for 4,096 steps from the ring and from 32 founders. **A law grows
 
 Medians of six seeds after 4,096 steps. In 101003332 one agent is linked to four fifths of the world. That is a star, not order at many scales. **213203200 is the clear find:** it is the third law that keeps growing from both starts after 4,096 steps.
 
-**Why the forecast looked better than it was:** it was read off worlds with one start, one seed and 1,024 steps. By the harder rule used here only two of those nine laws had held.
+**Why the forecast looked better than it was:** it was read off worlds with one start, one seed and 1,024 steps. Only three of those nine laws had been played by the harder rule used here, and two of them had held.
 
 ## E3. Do links have to stay where they are?
 **Read afterwards in E2:** the three laws that last, 101103201, 212303200 and 213203200, share two more digits. Links never move and are never cut for being idle (L 0), and something passes between neighbours beside the contest (P 1 to 3). Of the 14 laws of E2 with the three rules and L 1 to 3 one grew. That was seen after the run, so it needs new laws.
@@ -96,3 +96,39 @@ Medians of six seeds after 4,096 steps. In 101003332 one agent is linked to four
 1. At least 5 of the 20 laws whose links stay grow, and at most 1 of the 20 others.
 2. In every law with L 0 that grows, the largest hub has fewer than a tenth of all agents at 65,536 tokens (median over both starts).
 3. Fewer than half of the laws with L 0 grow.
+
+**Result, 22 December 2026: this forecast does not work either.** Read with `lab/forecast.py stay`, 720 worlds. 2 of the 20 laws whose links stay grow, and 3 of the 20 others.
+
+1. **Wrong.** 2 instead of 5, and 3 instead of at most 1. With three seeds it was 4 and 3. Two of the four did not hold with six.
+2. **Held.** In 101103200 and 322103200 the largest hub has 0.3% of the agents.
+3. Held, but it says little now.
+
+**What the search found by the way:** seven of the sixty laws with the three rules grow in E2 and E3 together. Five of them clearly: they reach 11 or more from both starts, the largest hub never has more than 7% of the agents, and no world died. Medians of six seeds after 4,096 steps:
+
+| law | start | 4,096 | 16,384 | 65,536 | links per agent |
+|---|---|---|---|---|---|
+| 101103200 | ring | 4.8 | 10.9 | 29.3 | 3.1 |
+| | small | 4.9 | 8.1 | 18.9 | 2.6 |
+| 211103211 | ring | 3.3 | 5.1 | 28.1 | 2.6 |
+| | small | 3.9 | 12.2 | 32.6 | 2.5 |
+| 213203200 | ring | 2.1 | 5.7 | 11.0 | 5.1 |
+| | small | 1.5 | 7.4 | 11.3 | 4.8 |
+| 322103200 | ring | 5.8 | 13.7 | 35.8 | 4.0 |
+| | small | 3.0 | 15.6 | 34.9 | 3.7 |
+| 322103210 | ring | 7.2 | 12.3 | 41.4 | 4.9 |
+| | small | 5.4 | 15.2 | 32.1 | 3.7 |
+
+101103200 differs from 101103201, which was known, only in what a link costs. The other two of the seven are weak: 200103231 reaches 3.0 and 2.6, and 321203211 reaches 2.1 and 4.9, with a few dense agents in the middle.
+
+**Looked at:** 101103200, 211103211, 213203200 and 322103200 were drawn from the small start. None shows a ring. The first two are many small groups on long branches, the other two have several dense groups joined to each other.
+
+**Read afterwards, not foreseen:**
+- Where links stay, there is more clumping: 7.4 against 1.9 at 16,384 tokens for the middle law, and 327 of 400 pairs of laws lie that way. So L 0 seems to say how much clumping there is, not whether it goes on rising.
+- 5 of the 17 laws in which only tokens pass (P 1) grow, 2 of the 38 with signals (P 2 and 3), and none of the 5 with neither.
+
+Both would need new laws again. Two such patterns have now failed on new laws, so they should not be believed yet.
+
+## Where this leaves the question
+**Loops can be forecast from the rules, growth cannot yet.** The three rules narrow the search: about 1 law in 9 among them grows. But nothing we tried says which one.
+
+A limit of the test: "rises at both steps" throws out a law that goes 7.2, 11.8, 11.0 from one start and 7.1, 10.9, 20.1 from the other (320103201). A forecast of how much clumping there is at 65,536 tokens would use more of what the worlds say than yes and no.
