@@ -2,7 +2,7 @@
 id: I
 title: Flow world
 status: open
-choice: none
+choice: follow
 recommendation: follow
 closest: S-E057, S-E062
 ---
@@ -206,3 +206,33 @@ Queued with `lab/design.py flow-settled`, read with `lab/flow.py settled`.
 **The doubt was fair, but it does not overturn the finding.** In 402103200 and 403103200 from 32 founders the clumping after 4,096 steps had been twice as high as it is in the end. Now both starts come out nearly alike, as they should when a world has forgotten its start.
 
 **So up to 65,536 tokens this counts as a finding:** laws without any fight whose structure grows with the size of the world, at three values of both rates, in finished worlds, and made again when it is lost (J2). For “without limit” the worlds with 262,144 tokens decide (points 3 and 4). They are being played.
+
+## I5. The flow world with local rules only
+**Picked by the author.** In all laws of the flow world that grow, only the largest piece of the network lives on (X 2). No agent could follow that rule, because nobody sees the whole network. All other rules look only at neighbours. So: does the flow world still grow when X 2 is replaced by a rule that agents can follow?
+
+In worlds with fights six such rules were tried, and none did the job (A6 to A15). “No passages” seemed to, but its growth hung on the large ring at the start (A12). The flow world makes its structure anew all the time (J2). So it may forget its start, and it may need less help.
+
+**The six local rules,** all built before, none with a constant to tune:
+
+| rule | digit | what happens |
+|---|---|---|
+| neighbours join hands | X 0 | who dies leaves its neighbours linked to each other |
+| one heir | X 1 | one neighbour takes over the links of the dead |
+| no passages | X 3 | one heir. And who has one link, or only passes between two strangers and is poorer than both, goes too |
+| one link does not hold | X 1, `-d4` | one heir. And who has one link is taken in by that neighbour |
+| no triangle: taken in | X 1, `-d5` | one heir. And who stands in no triangle and is poorer than all around it is taken in by the richest |
+| no triangle: shared out | X 0, `-d6` | the same agent dies, and its neighbours join hands and share its tokens |
+
+**Played, first look:** the seven laws that grow in finished worlds (I4), each with all six rules, 4,096 and 16,384 tokens, both starts, seeds 1 to 3, 4,096 steps: 504 worlds. A case **rises** if from both starts the median clumping goes up and is at least 2 at 16,384 tokens.
+
+**Played, verdict:** only the cases that rise. New seeds 7 to 12, three sizes up to 65,536 tokens, both starts, 16,384 steps. With 42 cases in the first look some rise by luck, so only these new worlds count. **A case grows** by the rule of I1, and if its largest hub holds less than a tenth of all agents. **A local rule does the job** if at least 2 of the 7 laws grow with it.
+
+**Closest earlier experiments:** A12, the same question in worlds with fights, and I4. Of the forty laws of I1, fourteen had X 0, 1 or 3, and none of them grew. But none of them had the other digits of the laws that grow.
+
+**Prediction, written on 22 December 2026 before these runs:**
+1. With “neighbours join hands” and with “one heir” no law rises. They stay near-trees, with fewer than 1.3 links per agent in at least 5 of 7 laws.
+2. “No passages” rises in at least 3 of the 7 laws, more than any other rule or as many.
+3. A local rule does the job, and it is “no passages”.
+4. In the verdict both starts come out alike: in at least two thirds of the cases played, the larger of the two medians at 65,536 tokens is less than twice the smaller.
+
+Queued with `lab/design.py flow-local`, called again after the first look. Read with `lab/local.py`.

@@ -25,10 +25,11 @@
     python3.12 lab/design.py flow           branch I: forty laws in which food runs downhill, in the same three stages as forecast
     python3.12 lab/design.py flow-rates     branch I: the eight laws that grow, at four other rates and four times larger
     python3.12 lab/design.py flow-settled   branch I: the same eight laws played four times longer
+    python3.12 lab/design.py flow-local     branch I: the flow world with local rules, in two stages
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
-import amount, atlas, choice, flow, forecast, games, growth, minds
+import amount, atlas, choice, flow, forecast, games, growth, local, minds
 
 
 def laws():
@@ -195,6 +196,9 @@ if __name__ == "__main__":
     if sys.argv[1] == "flow-settled":
         for tokens, address in flow.settled_wanted():
             atlas.ask(db, address, flow.LONG, "I", "do the laws of the flow world still grow when their worlds are finished?", 24000 + tokens / 1000)
+    if sys.argv[1] == "flow-local":
+        for tokens, address, steps in local.wanted(db):
+            atlas.ask(db, address, steps, "I", "does the flow world grow when agents can follow every rule?", 25000 + tokens / 1000)
     if sys.argv[1] == "choice":
         for tokens in choice.SIZES:
             for law in choice.LAWS:
