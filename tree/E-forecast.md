@@ -128,6 +128,47 @@ Medians of six seeds after 4,096 steps. In 101003332 one agent is linked to four
 
 Both would need new laws again. Two such patterns have now failed on new laws, so they should not be believed yet.
 
+## E4. How much does a law clump?
+E2 and E3 asked for yes or no. Now the forecast is a number.
+
+**The number of a world** is log2(1 + clumping over the twin) after 4,096 steps at 16,384 tokens. A dead world has 0. A world like its random twin has 1. A world that clumps 3 times as much has 2, 7 times as much 3. If one agent is linked to more than a quarter of all, or if there are fewer than 0.1 loops per agent, the world is a star or nearly a tree, and it counts as 1 at most. **The number of a law** is the mean over its seeds, then over the two starts.
+
+**Which laws it is about:** only those with B 0, H 3 and X 2, where something is contested and no links are bought. 61 such laws were played for 4,096 steps from both starts (E2, E3 and three from A14). Outside this corner nearly all we have is short worlds from the ring with one seed. There the forecast ranks 165 laws hardly better than chance (0.55). So nothing is claimed there.
+
+**The forecast:** 0.7 + 0.9 × kept + 1.3 × evened + 0.5 × taken over. The four weights were fitted on the 61 laws and rounded.
+- **Kept** starts at 1 and is halved for each way a link can go although both its ends live and have room: links step on (L 1, 3), idle ones are cut (L 2, 3), or links cost nothing, so that only use holds them (K 2).
+- **Evened** is the same number if tokens pass by themselves (P 1, 3), else 0. A token goes to the poorest neighbour. That keeps it alive, and with it its links. It needs a link that is still there.
+- **Taken over** is 1 if places are contested (C 3), else 0. There the loser gets another mind and lives on. Elsewhere a way of playing spreads only by births and deaths.
+
+The reasons were written after looking at the 61 laws. So only new laws can test them.
+
+**On the old laws**, each left out once (`lab/amount.py learn`). Order is now how often two laws come out the right way round. Explained is the share of the spread between laws that the forecast accounts for.
+
+| forecast | order | explained |
+|---|---|---|
+| the same number for every law | 0.50 | 0.00 |
+| bare digits | 0.74 | 0.47 |
+| worked-out numbers | 0.74 | 0.56 |
+
+Other seeds move a law's number by about 0.3, while the laws spread by 1.0. So a perfect forecast could explain about 0.91. The numbers rank the laws no better than the bare digits. They look better when they are fitted before E3 and tried on E3 (explained 0.57 against 0.20), or the other way round (0.43 against 0.23). But the three numbers were chosen with all these laws in view, so this flatters them.
+
+**The test:** eighty laws of the corner nobody has played, drawn from 805 so that all digits show evenly. Both forecasts for each law stand in `lab/amount.py` (`said` prints them). They are not fitted again.
+- All eighty are played with 16,384 tokens, from the ring and from 32 founders, with seeds 1 and 2: 320 worlds.
+- The eight laws with the highest and the eight with the lowest forecast are also played with 65,536 tokens, seeds 1 to 3: 96 worlds.
+
+**The forecast works** if on the eighty laws its order is at least 0.65 and it explains at least 0.25. In 4,000 trials by luck alone no forecast passed (`lab/amount.py luck`). One that misses as widely as ours does on the old laws passes nearly always. If its misses are half as wide again, it passes in 3 of 4 cases.
+
+**Thinking helps** if the worked-out numbers have the smaller error than the bare digits in at least 95 of 100 redraws of the eighty laws. If they are as good as they look, the test shows this in about 8 of 10 cases. If not shown, it stays open.
+
+**Closest earlier experiments:** E3, from which two of the three numbers come. Here the target is a number, the forecast is one for each law, and all eighty laws are new.
+
+**Prediction, written on 22 December 2026 before the first of these runs:**
+1. The forecast works. Its order is between 0.68 and 0.80, and it explains between 0.3 and 0.6.
+2. Its error is smaller than that of the bare digits. Whether this reaches 95 of 100 is open.
+3. From 16,384 to 65,536 tokens the number of the eight laws with the highest forecast rises by 0.4 or more in the mean, that of the eight lowest by 0.3 or less. A chance split of the sixteen laws gives such a difference in at most 1 of 20 cases. Nothing was fitted to this step in size. But the old laws that were played that large show it: 0.7 in nine laws with a high forecast, 0.0 in five with a low one. Those had been picked because they rose before, these are not.
+
+**Found while preparing it:** without stakes (C 0 and 1) a locked token changes nothing, so K 1 and K 0 are the same worlds, agent by agent. So 101103200, listed in E3 as a new law that grows, is 101103201, which was known. And 101203200 of E3 is 101203201 of E2. Of the laws in E3 whose links stay 18 were new, not 20, and 1 of them grew, not 2. The search found four new laws that grow clearly, not five. In E4 each such pair counts as one law.
+
 ## Where this leaves the question
 **Loops can be forecast from the rules, growth cannot yet.** The three rules narrow the search: about 1 law in 9 among them grows. But nothing we tried says which one.
 
