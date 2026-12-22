@@ -7,6 +7,7 @@ pub mod world;
 pub mod trace;
 pub mod structure;
 pub mod measure;
+pub mod groups;
 pub mod layout;
 #[cfg(target_arch = "wasm32")]
 pub mod web;

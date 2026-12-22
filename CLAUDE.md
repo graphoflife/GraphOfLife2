@@ -4,7 +4,7 @@ Read `CHARTER.md` first: it holds the goal and what counts as a finding. `KNOWN.
 
 ## Where things are
 
-- `engine/` (Rust, no dependencies): `law.rs` numbers the laws, `games.rs` the games, `mind.rs` the minds, `world.rs` plays a step, `structure.rs` measures any network, `measure.rs` reads a world, `deal.rs` deals the links of a living world out again (tree J), `trace.rs` records one step in slow motion for the page Learn. The program `gol2` prints JSON lines.
+- `engine/` (Rust, no dependencies): `law.rs` numbers the laws, `games.rs` the games, `mind.rs` the minds, `world.rs` plays a step, `structure.rs` measures any network, `measure.rs` reads a world, `deal.rs` deals the links of a living world out again (tree J), `groups.rs` follows dense groups from step to step (tree G), `trace.rs` records one step in slow motion for the page Learn. The program `gol2` prints JSON lines.
 - `lab/` (Python 3.12, numpy): chooses, plays and judges runs. `forecast.py` says from the digits which laws make loops (tree E). `atlas/` holds its database, which is not committed.
 - `build.sh` builds the engine for the browser into `site/`. `lab/export.py` writes what the site shows, `lab/server.py` serves it on this computer (port 8020).
 - `site/js/explain.js` says in words and as a Python program what a law does, for the page Learn. A rule changed in `world.rs` must be changed there too; `node tests/program.mjs 60 /usr/bin/python3.12` compares them.
