@@ -62,5 +62,8 @@ Law 321213322 is the original with X 3: one heir, and who hangs on one link or o
 
 **Read afterwards, not foreseen:** at 16,384 tokens the two worlds that were looked at had about 4,000 agents after the first step and 7 after 39 and 45 steps. Agents came at 0.55 to 0.8 a step for each one living, and went at 0.57 to 1.02. Under X 1 far fewer go. The original contests places with everything an agent has, so many agents are poor at any moment, and X 3 takes the poor away before they have links that hold.
 
+## A warning from branch F
+On 22 December 2026 the original law was played for 4,096 steps in the new engine for the first time. With a mind that remembers, 11 of 12 worlds of 4,096 and 16,384 tokens died out, and with twelve new seeds 24 of 24. B3 was read after 1,024 steps. So it says how young worlds grow, not that they last. B1 and B2 read the recorded worlds of the first project and are not touched by this. Larger worlds have not been played that long.
+
 ## Next
 A local rule for the original that spares the poor and still drops what holds nothing together.

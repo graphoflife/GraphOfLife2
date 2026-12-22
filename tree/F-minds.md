@@ -42,7 +42,7 @@ The three laws at 4,096 tokens with seeds 11 to 58, so 48 votes for each pair: 0
 **Limit of this test:** the minds meet as founders drawn by chance, and it is soon over. It says which kind is better from the start, not which one learns more in the end.
 
 **Result of F1, 22 December 2026:** all three predictions held.
-1. The fixed mind gives fewer agents with more links and loops than one that remembers, in all three laws at 16,384 tokens. For example 1,328 agents with 3.3 links against 2,148 with 2.5 in 212303200.
+1. In the two laws that grow, the fixed mind gives fewer agents with more links and loops than one that remembers, for example 1,328 agents with 3.3 links each against 2,148 with 2.5 in 212303200 at 16,384 tokens. In the original law its worlds live while the others die.
 2. The small and the large net give no difference that counts. They differ in one law at one size, in the original law at 16,384 tokens.
 3. Seeing more gives none that counts either.
 
@@ -68,3 +68,19 @@ Worlds of the original law with the large net died less often. Either a larger n
 **Prediction, written on 22 December 2026 before these runs:**
 1. Pace matters: for minds 3 and 4, the fastest pace kills at least 9 more of 24 than the slowest.
 2. Size does not: at none of the three paces do minds 4 and 5 differ.
+
+**Result, 22 December 2026:** worlds of 24 that died out.
+
+| mind | slow | middle | fast |
+|---|---|---|---|
+| 3, remembers (a list of answers) | 21 | 24 | 19 |
+| 4, small net | 9 | 12 | 17 |
+| 5, large net | 6 | 12 | 15 |
+
+1. **Refuted.** For the mind that remembers, pace makes no difference. For the small net it goes the way I foresaw, 9 against 17, but that is one world short of the line set before.
+2. **Held.** The small and the large net differ at no pace.
+
+**Read afterwards, not foreseen:** what matters is whether a mind is a net at all. At the slow and at the middle pace, worlds with a list of answers die 12 more times of 24 than worlds with the small net, though both can do the same things. A guess, not tested: in a net the answers hang together. One mistake shifts several answers in the same direction, while a list changes one answer and leaves the rest.
+
+## Next
+Whether this is really the reason can be tested with a list in which one mistake changes three neighbouring answers at once. Larger nets are not worth more computing time in these three laws.
