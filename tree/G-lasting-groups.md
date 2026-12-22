@@ -104,6 +104,34 @@ So this prediction is not bold. It says that seed 99 was no exception.
 
 **It is worth going on** if groups that outlive their members are shown in any law. If not, this branch should stop, unless a law is found that grows and goes on replacing its agents.
 
+**Result, 22 December 2026.** 168 worlds, none died. **Too small to matter: groups do not outlive their members.** The middle of the worlds that can be asked:
+
+| law | tokens | can be asked | groups at a look | half of the members dead after | life of a group | ended | slid | outlived |
+|---|---|---|---|---|---|---|---|---|
+| 101103200 | 16,384 | 6 of 12 | 165 | 50 steps | 85 steps | 0.89 | 0.07 | 0.000 |
+| | 65,536 | 4 of 12 | 728 | 35 | 116 | 0.86 | 0.09 | 0.000 |
+| 211103211 | 16,384 | 4 of 12 | 154 | 29 | 40 | 0.92 | 0.06 | 0.000 |
+| | 65,536 | 3 of 12 | too few | | | | | |
+| 101103241 | 16,384 | 11 of 12 | 62 | 103 | 21 | 0.93 | 0.04 | 0.000 |
+| | 65,536 | 11 of 12 | 256 | 75 | 18 | 0.92 | 0.05 | 0.001 |
+| 311203222 | 16,384 | 12 of 12 | 47 | 14 | 12 | 0.94 | 0.02 | 0.002 |
+| | 65,536 | 12 of 12 | 151 | 23 | 8 | 0.95 | 0.02 | 0.002 |
+| 310303220 | 16,384 | 12 of 12 | 138 | 18 | 23 | 0.88 | 0.10 | 0.000 |
+| | 65,536 | 12 of 12 | 540 | 16 | 20 | 0.90 | 0.09 | 0.000 |
+| 321303221 | 16,384 | 12 of 12 | 31 | 3 | 1 | 0.96 | 0.00 | 0.000 |
+| | 65,536 | 12 of 12 | 153 | 4 | 1 | 0.99 | 0.00 | 0.000 |
+| 200103231 | 16,384 | 12 of 12 | 68 | 3 | 1 | 0.99 | 0.00 | 0.000 |
+| | 65,536 | 12 of 12 | 251 | 3 | 1 | 0.99 | 0.00 | 0.000 |
+
+1. **Right.** No law passes. Groups that outlived their members fill 0.2 of 100 looks at most in the median, and less than 1 of 100 in the best single world.
+2. **Right.** In 8 of 10 cases a group lives shorter than its members. The other two are 310303220.
+3. **Wrong.** In 101103200 a group lives 1.7 times as long as its members at the smaller size, but 3.3 times at the larger. It was to be twice at most.
+4. **Right.** Where a group is renewed, it mostly slid along the network.
+5. **Right.** The groups are no accident: with links dealt out by chance there are fewer than 2 for every 100.
+6. **Right.** The kinder rule gives the same answer in every law.
+
+**What this means:** these worlds are full of dense groups, far more than chance makes. But a group is a passing knot. About 9 of 10 looks fall on groups that come apart before their first members are all gone.
+
 ## G2. The same in the flow world
 This branch was to stop unless a law is found that grows and goes on replacing its agents. Now there are some (I1, J2).
 
