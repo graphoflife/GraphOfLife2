@@ -1,6 +1,6 @@
-# Loops can be forecast, growth not yet
+# What the rules tell us before a world is played
 
-The goal of this project has two halves: find simple laws whose network gets more complex the larger the world is, and say so from the rules alone. This was the first try at the second half. **We can say which laws make loops. We tried twice to say which laws grow, and failed twice.** But the search found four new laws that do.
+The goal of this project has two halves: find simple laws whose network gets more complex the larger the world is, and say so from the rules alone. This was the first try at the second half. **We can say which laws make loops. We tried twice to say which laws grow, and failed twice. Then we asked for a number instead of yes or no, and that worked.** The search also found four new laws that grow.
 
 ## What works: loops
 
@@ -10,7 +10,7 @@ Some of it follows from the rules without any world being played. Only two rules
 
 Whether loops stay is harder. We gave the computer six numbers worked out from the rules, such as how many loops a birth adds. It learned from one half of 400 laws and was tested on the other half. Given a law with loops and one without, it ranks the right one first in 92 of 100 cases. Still, the plain digits of the law did as well as our worked-out numbers.
 
-## What does not work: growth
+## What does not work: growth, yes or no
 
 A law grows if clumping, compared with a random twin, rises from 4,096 to 16,384 to 65,536 tokens, both from a large ring and from 32 agents.
 
@@ -20,6 +20,16 @@ A law grows if clumping, compared with a random twin, rises from 4,096 to 16,384
 | the same, and links stay where they are | 1 of 18 | 3 of 20 |
 
 All 78 laws were new. The forecasts were published before the first run. Each came from a pattern in earlier worlds that looked clear, and neither held up in new ones.
+
+## What works again: how much a law clumps
+
+Yes or no throws much away. So the next forecast was a number: how much more a network clumps than its random twin, counted in doublings. A short formula says it from three things: whether links stay, whether tokens pass to poorer neighbours, and whether agents fight for places.
+
+It was tested on 80 laws nobody had played, in 320 worlds. **Given two of them, it says which one clumps more in 74 of 100 cases.** It accounts for 0.44 of the differences between laws. Because chance moves every world, no forecast could get above 0.89.
+
+It also says something about size. The eight laws with the highest forecast gained 0.57 doublings when the world got four times larger. The eight with the lowest lost 0.05.
+
+Two limits. It was tested only on laws with the three rules of the first forecast in the table above. And our reasons did not help: a plain fit on the digits is just as good. So we can say how much, but we do not know why.
 
 ## Four new laws that grow
 
@@ -37,10 +47,12 @@ Before, only two laws had passed this test, 101103201 and 212303200. In none of 
 - That loops can be forecast: foreseen, and right.
 - That at least 5 of 20 named laws grow: wrong, twice.
 - That links must stay where they are: wrong. Two of the four new laws move links.
+- That the formula ranks 68 to 80 of 100 pairs right: foreseen, and right.
+- That the formula has smaller errors than the plain digits: wrong.
 
 ## How sure is this?
 
 - **Corrected on the day it was written.** This page first counted five new laws. The fifth, 101103200, plays exactly the same worlds as the known 101103201: where agents play a game on their links, it makes no difference whether a token is locked in a link or only has to be there. One more law had been counted twice in the same way.
-- Each of the four has six seeds from each start. None has been played above 65,536 tokens. An earlier law levelled off one size later.
+- Each of the four has six seeds from each start. At 262,144 tokens, 322103200 and 322103210 clearly go on. 213203200 does too, but not firmly. For 211103211 it was not shown.
 - All worlds had minds that remember, or that also listen, and one rate of change. Other minds were not tried.
-- The four came out of 78 tries, so one of them may be luck. They need new seeds or a larger size before we build on them.
+- The four came out of 78 tries, so one of them may be luck. The first two of the table have held up at a larger size, the others need more seeds.

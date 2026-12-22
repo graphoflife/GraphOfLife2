@@ -173,7 +173,27 @@ Other seeds move a law's number by about 0.3, while the laws spread by 1.0. So a
 
 **Found while preparing it:** without stakes (C 0 and 1) a locked token changes nothing, so K 1 and K 0 are the same worlds, agent by agent. So 101103200, listed in E3 as a new law that grows, is 101103201, which was known. And 101203200 of E3 is 101203201 of E2. Of the laws in E3 whose links stay 18 were new, not 20, and 1 of them grew, not 2. The search found four new laws that grow clearly, not five. In E4 each such pair counts as one law.
 
-## Where this leaves the question
-**Loops can be forecast from the rules, growth cannot yet.** The three rules narrow the search: about 1 law in 10 among them grows. But nothing we tried says which one.
+**Result, 22 December 2026.** The forecast works.
 
-A limit of the test: "rises at both steps" throws out a law that goes 7.2, 11.8, 11.0 from one start and 7.1, 10.9, 20.1 from the other (320103201). A forecast of how much clumping there is at 65,536 tokens would use more of what the worlds say than yes and no.
+| forecast, eighty new laws | order | explained |
+|---|---|---|
+| the same number for every law | 0.50 | −0.09 |
+| worked-out numbers | 0.74 | 0.44 |
+| bare digits | 0.75 | 0.46 |
+
+1. **Right.** Order 0.74 and explained 0.44, both inside the ranges said before. Other seeds move a law’s number by 0.35, so no forecast could explain more than about 0.89. It says about half of what could be said.
+2. **Wrong.** The worked-out numbers do not beat the bare digits. Their error is smaller in 35 of 100 redraws of the laws, and 95 were needed. That thinking helps is **not shown**. It looked better on the old laws, but the numbers had been chosen with those in view.
+3. **Right.** From 16,384 to 65,536 tokens the eight laws with the highest forecast gain 0.57 in the mean, the eight lowest lose 0.05. A chance split does this in 16 of 1,000 cases. Of the eight highest, seven gain.
+
+**Where it misses:** it says too much for 103103210 (said 1.8, came out at 0.35) and for 103103200 and 313303201. It says too little for 203303211, 212103211 and 212103230, which clump more than twice as much as said.
+
+Read with `lab/amount.py read`.
+
+## Where this leaves the question
+**Said from the rules alone: which laws make loops, and about how much a law clumps.** The second holds only in the corner of the laws where a child is born with enough for two (B 0), gets as many links as it has room for (H 3), and only the largest piece lives on (X 2). There a formula with three numbers ranks two new laws the right way round in 3 of 4 cases.
+
+**Whether one law passes the yes-or-no test of growth we could not say** (E2, E3). As a group, laws with a high forecast do gain more when the world gets larger. So the number was the better question.
+
+**Why** some laws clump more is still open. The reasons behind the formula do no better than a fit on the digits.
+
+The formula also does not say whether the structure is still being made or only left over from the time the world filled up. That is tree J.
