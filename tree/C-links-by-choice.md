@@ -3,7 +3,7 @@ id: C
 title: Links by choice
 status: open
 choice: none
-recommendation: follow
+recommendation: stop
 closest: S-E067, Z-R3, A-24, G-E14
 ---
 ## Question
@@ -63,3 +63,12 @@ The rule for a difference is the one of C1, with the same share of pairs: at mos
 1. Chosen buying clumps less than its twin by the rule in 212303240. In 101103241 the median is lower too, but the rule is not met. So it does not count.
 2. Minds aim at the richer when buying, in both laws.
 3. The old law with minds that never change loses at most 3 of 12 worlds at each size. So it is the still minds that keep these worlds alive, not the new rules.
+
+### Result of C2
+Read with `lab/choice.py again`, all 120 worlds.
+
+1. **The difference in clumping was not shown again.** Chosen buying against its twin: 5.0 and 7.1 in 101103241, 6.3 and 7.4 in 212303240, with 188 and 178 of 576 pairs the other way, where 108 were allowed. No other reading differs either. The prediction that it would hold in 212303240 was wrong. The medians lean the same way as in C1, so a small difference stays possible.
+2. **Minds aim in one law only**, so it does not count by the rule, and the prediction was half wrong. In 101103241, 22 of 24 worlds say yes more often to the richer, their twins 9. In 212303240 it is 12 of 24, the twins 14. In the first law this fits C1 (10 of 12 at the same size, the twins 7).
+3. **Still minds keep the original law alive, with or without the new rules**, as predicted: 2 of 12 and 0 of 12 worlds died.
+
+**In short:** minds can learn whom to link with, but no reading of the network shows it. How many links there are matters. With whom was not shown to matter. The recommendation is to stop here: the question of the branch has its first answer, and nothing in it calls for larger worlds.
