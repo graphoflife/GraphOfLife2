@@ -178,3 +178,31 @@ Queued with `lab/design.py flow-rates`, read with `lab/flow.py rates`.
 4. 402103220 does not go on. Its clumping stays between 4 and 10 there.
 
 Queued with `lab/design.py flow-settled`, read with `lab/flow.py settled`.
+
+**Result up to 65,536 tokens, 22 December 2026.** 288 worlds, none died. **Growth with size stands: 7 of 8 laws still grow.** Clumping over the twin after 16,384 steps, the middle of six seeds:
+
+| law | start | 4,096 | 16,384 | 65,536 | the same after 4,096 steps | agents, end against step 8,192 | grows | drawn again |
+|---|---|---|---|---|---|---|---|---|
+| 402103220 | ring | 3.0 | 4.1 | 5.6 | 6.3 | 1.06 | yes | 89 |
+| | small | 2.6 | 4.3 | 6.0 | 8.2 | 0.96 | | |
+| 402314240 | ring | 6.9 | 14.2 | 22.3 | 17.5 | 0.99 | yes | 83 |
+| | small | 8.2 | 13.0 | 20.6 | 18.7 | 0.94 | | |
+| 402303240 | ring | 3.8 | 8.7 | 15.2 | 21.6 | 1.06 | yes | 78 |
+| | small | 4.1 | 7.2 | 13.2 | 15.2 | 0.86 | | |
+| 403103240 | ring | 4.9 | 12.6 | 27.9 | 24.6 | 1.06 | yes | 100 |
+| | small | 4.4 | 12.7 | 35.0 | 32.1 | 1.01 | | |
+| 402104240 | ring | 5.5 | 8.7 | 18.6 | 17.8 | 0.99 | yes | 93 |
+| | small | 3.4 | 9.7 | 28.2 | 28.8 | 0.97 | | |
+| 403104200 | ring | 3.7 | 18.7 | 9.0 | 30.4 | 0.98 | **no** | 18 |
+| | small | 9.2 | 16.3 | 30.7 | 45.0 | 1.04 | | |
+| 402103200 | ring | 5.6 | 9.4 | 26.9 | 35.5 | 1.00 | yes | 93 |
+| | small | 3.0 | 12.5 | 24.3 | 50.0 | 1.06 | | |
+| 403103200 | ring | 5.7 | 13.9 | 26.6 | 32.5 | 1.08 | yes | 99 |
+| | small | 5.8 | 13.8 | 28.0 | 62.3 | 0.98 | | |
+
+1. **Right.** 7 of 8 laws grow, and 5 were needed.
+2. **Wrong, by one case.** 402303240 from 32 founders has 0.86 times as many agents at the end as after 8,192 steps, and at least 0.9 was said. All others are finished at 65,536 tokens.
+
+**The doubt was fair, but it does not overturn the finding.** In 402103200 and 403103200 from 32 founders the clumping after 4,096 steps had been twice as high as it is in the end. Now both starts come out nearly alike, as they should when a world has forgotten its start.
+
+**So up to 65,536 tokens this counts as a finding:** laws without any fight whose structure grows with the size of the world, at three values of both rates, in finished worlds, and made again when it is lost (J2). For “without limit” the worlds with 262,144 tokens decide (points 3 and 4). They are being played.

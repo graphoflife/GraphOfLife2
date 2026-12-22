@@ -99,4 +99,4 @@ Eight laws grow where nobody fights and food runs downhill (I1). In one of them,
 **How fast?** In 402103220 it is back after 64 steps, about eight times the median age of its agents. In the slow laws it takes 1,000 steps and more.
 
 ## Where this leaves the question
-**In the older growing laws the structure is mostly built once and then stands. In the flow world it is made all the time.** Its eight laws are the first we know that have both: structure that grows with the size of the world, and that comes back when it is destroyed. The rate at which tokens wear off is still the only one tried (tree I).
+**In the older growing laws the structure is mostly built once and then stands. In the flow world it is made all the time.** Its eight laws are the first we know that have both: structure that grows with the size of the world, and that comes back when it is destroyed. Seven of the eight still grow when their worlds are played four times longer, and they grow at other rates too (tree I2, I4). Whether the structure also comes back at other rates was not tried.

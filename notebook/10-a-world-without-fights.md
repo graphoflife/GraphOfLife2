@@ -1,0 +1,59 @@
+# A world without fights builds structure too, and repairs it
+
+In all worlds so far agents took tokens from each other, or shared them. In the flow world nobody fights. **Even so, seven of its laws build structure that grows up to worlds of 65,536 tokens. And when we destroy the structure, it comes back.** Whether it grows without limit we cannot say, and the first signs speak against it.
+
+## The new rule
+
+It comes from an older project of the author and is option 4 of the first digit.
+
+- **Eat, or dam.** Everybody eats one token of the food at its own place. Or it dams the place: then it eats nothing, and no food leaves.
+- **Food runs downhill.** From each place without a dam one token goes to the neighbour with the least food.
+- **Tokens wear off.** Each token an agent holds falls off with a chance of 1 in 32 and becomes food again.
+
+So nobody can rest. Who gets no food wears away.
+
+## Growing with the size of the world
+
+We played forty of these laws, and eight grew. Then we played the eight four times longer, for 16,384 steps, because some of their large worlds had not been finished. Seven still grow. Clumping over the random twin, the middle of six worlds:
+
+| world | from the ring: 4,096, 16,384 and 65,536 tokens | from 32 agents |
+|---|---|---|
+| `402103220-g0-m2-u4-t4096-s1-f32` | 3.0, 4.1, 5.6 | 2.6, 4.3, 6.0 |
+| `402314240-g0-m3-u4-t4096-s1-f32` | 6.9, 14.2, 22.3 | 8.2, 13.0, 20.6 |
+| `402303240-g0-m3-u4-t4096-s1-f32` | 3.8, 8.7, 15.2 | 4.1, 7.2, 13.2 |
+| `403103240-g0-m2-u4-t4096-s1-f32` | 4.9, 12.6, 27.9 | 4.4, 12.7, 35.0 |
+| `402104240-g0-m2-u4-t4096-s1-f32` | 5.5, 8.7, 18.6 | 3.4, 9.7, 28.2 |
+| `402103200-g0-m2-u4-t4096-s1-f32` | 5.6, 9.4, 26.9 | 3.0, 12.5, 24.3 |
+| `403103200-g0-m2-u4-t4096-s1-f32` | 5.7, 13.9, 26.6 | 5.8, 13.8, 28.0 |
+
+The eighth, 403104200, fell back when it was played longer.
+
+This does not hang on the two rates that had to be chosen. When tokens wear off twice as fast or half as fast, or when copies change twice or half as often, 7 or 8 of the 8 laws grow each time.
+
+## Coming back after being destroyed
+
+We let a world grow, dealt its links out again by chance, and let it go on. Every agent kept its tokens, its mind and its number of links. Only the structure was gone.
+
+- **In the flow world it came back in all eight laws**, from both starts.
+- **In the six older laws that grow**, with fights, it clearly came back in one, 322103210, and not in another, 213203200. The other four lie between. Most of these worlds build their network once, and then it stands.
+
+In 402103220 half of the agents are younger than ten steps. Its structure is back after about 64 steps. We know no other law that grows and is so busy.
+
+## What is not there
+
+- **No groups that last.** We followed small dense groups for 2,048 steps, in four laws of the flow world and in seven others. Hardly any group kept its place while all its members were replaced. So the structure as a whole is kept up, while every knot in it comes and goes.
+- **The older flow world itself does not grow.** The two laws nearest to it stay nearly pure trees.
+
+## What we foresaw and what we did not
+
+- That at least 5 of the 17 most promising laws grow: wrong, 3 did.
+- That the finding holds at other rates, and in worlds played four times longer: foreseen, and right.
+- That structure comes back in only two of the eight laws for sure: wrong, it came back in all.
+- That at least 5 laws go on in worlds four times larger still: wrong, 1 did.
+
+## How sure is this?
+
+- **Up to 65,536 tokens, not beyond.** At 262,144 tokens, after 4,096 steps, only one of the eight laws clearly went on. Some of those worlds were not finished. Longer ones are being played now.
+- Clumping goes up and down over time, so single worlds of one law differ a lot. When we draw the six worlds of a law again by chance, each of the seven laws still grows in 78 to 100 of 100 cases.
+- In all eight laws only the largest piece of the network lives on. That rule is not local: no agent could know it.
+- Four of the eight laws had been picked after a first look with another seed. The other four came out of 34 laws nobody had looked at.

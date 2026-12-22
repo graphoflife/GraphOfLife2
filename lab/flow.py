@@ -149,7 +149,8 @@ def settled(db):
             seen[r["address"]] = (0 if r["ending"] == "dead" else ratio(r["readings"]) or 0, r["readings"]["agents"])
             half = db.execute("select readings from looks where run=? and step=?", (r["id"], LONG // 2)).fetchone()
             before[r["address"]] = json.loads(half[0])["agents"] if half else r["readings"]["agents"]
-    grow, on = [], []
+    grow, on, luck = [], [], random.Random(1)
+    again = lambda v: statistics.median(luck.choices(v, k=len(v)))
     print("clumping over the twin after 16,384 steps. In brackets: agents at the end, as a share of those at step 8,192")
     print("law         start  " + "".join(f"{t:>16,}" for t in sizes))
     for law in GROW:
@@ -166,6 +167,10 @@ def settled(db):
             print(f"{law}  {start or 'ring':<5}  " + "".join(f"{c:>16}" for c in cells))
         if min(map(len, both)) >= 3 and all(forecast.rises(m[:3]) for m in both):
             grow.append(law)
+        if min(map(len, both)) >= 3:
+            worlds = [[[seen[other(law, t, s, start)][0] for s in SEEDS] for t in forecast.SIZES] for start in forecast.STARTS]
+            still = sum(all(forecast.rises([again(v) for v in w]) for w in worlds) for _ in range(4000)) / 40
+            print(f"           grows in {still:.0f} of 100 cases with seeds drawn again")
         if min(map(len, both)) == 4 and all(m[3] >= 1.2 * m[2] for m in both):
             on.append(law)
     print(f"\ngrow from 4,096 to 65,536 tokens: {len(grow)} of {len(GROW)}: {', '.join(grow)}")
