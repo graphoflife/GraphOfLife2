@@ -362,9 +362,8 @@ pub fn features(net: &Net) -> Vec<Vec<f64>> {
 /// links, so that they say nothing that the links have said already.
 ///
 /// Returns (steps, agents in the surroundings, clumping of each value).
-pub fn clumping(net: &Net, features: &[Vec<f64>], seed: u64) -> Vec<(u32, f64, Vec<f64>)> {
+pub fn clumping(net: &Net, features: &[Vec<f64>], seed: u64, steps: u32) -> Vec<(u32, f64, Vec<f64>)> {
     const DEALS: usize = 4;
-    const STEPS: u32 = 512;
     let n = net.len();
     let width = features.len() * (1 + DEALS);
     let weight: Vec<f64> = (0..n as u32).map(|i| net.degree(i) as f64).collect();
@@ -400,7 +399,7 @@ pub fn clumping(net: &Net, features: &[Vec<f64>], seed: u64) -> Vec<(u32, f64, V
     let mut next = now.clone();
     let mut out = vec![];
     let mut look = 1;
-    for step in 1..=STEPS {
+    for step in 1..=steps {
         for i in 0..n {
             let row = &mut next[i * width..(i + 1) * width];
             row.fill(0.0);
@@ -446,6 +445,27 @@ pub fn centres(net: &Net) -> Vec<(u32, usize)> {
         let count = (0..n as u32).filter(|&i| net.degree(i) > 0 && net.of(i).iter().all(|&j| now[j as usize] < now[i as usize] - 1e-12)).count();
         out.push((step, count));
     }
+    out
+}
+
+/// So far the surroundings grow in `read`. In networks of more than some ten
+/// thousand agents they could grow further: see `far`.
+const STEPS: u32 = 512;
+const FAR: u32 = 16384;
+
+/// Clumping of links again, but the surroundings grow until only some thirty
+/// stand side by side, whatever the size of the network. At most `FAR` steps:
+/// in a network like a thread they grow too slowly to get there.
+pub fn far(net: &Net, seed: u64) -> Reading {
+    if net.len() < 8 { return vec![]; }
+    let clumps = clumping(net, &features(net)[..1], mix2(seed, 300), FAR);
+    let mut out: Reading = clumps.iter().filter(|c| c.0 > STEPS)
+        .flat_map(|(step, size, c)| [(format!("around_{step}"), *size), (format!("clump_links_{step}"), c[0])]).collect();
+    if let Some((step, size, c)) = clumps.last() {
+        out.extend([("far_steps".into(), *step as f64), ("around_far".into(), *size), ("clump_far".into(), c[0])]);
+    }
+    let points: Vec<(f64, f64)> = clumps.iter().map(|(_, size, c)| (size.ln(), c[0].max(1e-6).ln())).collect();
+    if points.len() >= 4 { out.push(("order_far".into(), slope(&points[points.len() / 2 - 1..]))); }
     out
 }
 
@@ -519,7 +539,7 @@ pub fn read(net: &Net, seed: u64) -> Reading {
     put("levels", k as f64 + 1.0);
 
     let values = features(net);
-    let clumps = clumping(net, &values, mix2(seed, 300));
+    let clumps = clumping(net, &values, mix2(seed, 300), STEPS);
     for (step, size, c) in &clumps {
         put(&format!("around_{step}"), *size);
         for (name, v) in ["links", "triangles", "core"].iter().zip(c) { put(&format!("clump_{name}_{step}"), *v); }
@@ -629,6 +649,15 @@ pub mod known {
         Net::from_edges((side * side) as usize, &e)
     }
 
+    /// A grid that keeps each link with a chance of `keep` in 1000, and of that
+    /// the largest piece. At 500 it is just about to fall apart: its critical
+    /// point, known exactly. Pieces of every size, and holes of every size.
+    pub fn torn(depth: u32, keep: u64, seed: u64) -> Net {
+        let whole = grid(1 << depth);
+        let left: Vec<_> = whole.edges().into_iter().filter(|&(a, b)| mix2(seed, (a as u64) << 32 | b as u64) % 1000 < keep).collect();
+        Net::from_edges(whole.len(), &left).largest().0
+    }
+
     /// Four copies of a network joined at a corner, again and again.
     pub fn nested(depth: u32) -> Net {
         let mut n = 4u32;
@@ -655,6 +684,24 @@ pub mod known {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The ruler without an end gives the same as the short one where that was long enough, and goes on where it was not.
+    #[test]
+    fn the_long_ruler_goes_on_where_the_short_one_ends() {
+        let short = known::nested(6);
+        assert_eq!(at(&far(&short, 1), "clump_far"), at(&read(&short, 1), "clump_links"));
+        let long = known::torn(7, 520, 1);
+        let (a, b) = (read(&long, 1), far(&long, 1));
+        assert!(at(&b, "far_steps") > 512.0 && at(&b, "around_far") > at(&a, "around"));
+    }
+
+    #[test]
+    fn the_largest_piece() {
+        let (piece, pieces) = Net::from_edges(7, &[(0, 1), (2, 5), (5, 6), (6, 2)]).largest();
+        assert_eq!((piece.len(), piece.links(), pieces), (3, 3, 4));
+        let whole = known::grid(8);
+        assert_eq!((whole.largest().0.edges(), whole.largest().1), (whole.edges(), 1));
+    }
 
     fn at(r: &Reading, name: &str) -> f64 { r.iter().find(|x| x.0 == name).map(|x| x.1).unwrap_or(f64::NAN) }
 

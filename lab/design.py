@@ -27,11 +27,12 @@
     python3.12 lab/design.py flow-settled   branch I: the same eight laws played four times longer
     python3.12 lab/design.py flow-local     branch I: the flow world with local rules, in two stages
     python3.12 lab/design.py flow-apart     branch I: pieces that break off live on
+    python3.12 lab/design.py critical       branch K: the zoom without an end, and the pieces that break off
     python3.12 lab/design.py flow-busy      branch I: all laws of the flow world, in three stages
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
-import amount, apart, atlas, busy, choice, flow, forecast, games, growth, local, minds
+import amount, apart, atlas, busy, choice, critical, flow, forecast, games, growth, local, minds
 
 
 def laws():
@@ -204,6 +205,9 @@ if __name__ == "__main__":
     if sys.argv[1] == "flow-apart":
         for tokens, address, steps in apart.wanted():
             atlas.ask(db, address, steps, "I", "may pieces of the network break off and live on by themselves?", 25000 + tokens / 1000)
+    if sys.argv[1] == "critical":
+        for tokens, address, steps in critical.wanted():
+            atlas.ask(db, address, steps, "K", "do worlds have a scale of their own?", 26000 + tokens / 1000)
     if sys.argv[1] == "flow-busy":
         for tokens, address, steps in busy.wanted(db):
             atlas.ask(db, address, steps, "I", "which laws of the flow world are busy and grow as well?", 26000 + tokens / 1000)

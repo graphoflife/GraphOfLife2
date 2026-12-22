@@ -1,6 +1,6 @@
 # A world without fights builds structure too, and repairs it
 
-In all worlds so far agents took tokens from each other, or shared them. In the flow world nobody fights. **Even so, seven of its laws build structure that grows up to worlds of 65,536 tokens. And when we destroy the structure, it comes back.** In most of them it levels off after that size.
+In all worlds so far agents took tokens from each other, or shared them. In the flow world nobody fights. **Even so, seven of its laws build structure that grows up to worlds of 65,536 tokens. And when we destroy the structure, it comes back.** Whether it goes on in still larger worlds is being measured again.
 
 ## The new rule
 
@@ -49,11 +49,11 @@ In 402103220 half of the agents are younger than ten steps. Its structure is bac
 - That at least 5 of the 17 most promising laws grow: wrong, 3 did.
 - That the finding holds at other rates, and in worlds played four times longer: foreseen, and right.
 - That structure comes back in only two of the eight laws for sure: wrong, it came back in all.
-- That at least 5 laws go on in worlds four times larger still: wrong, 1 did. Then we said at most 2 when those worlds are finished: right, 2 do.
+- That at least 5 laws go on in worlds four times larger still: wrong, 1 did. Then we said at most 2 when those worlds are finished, and 2 did. But the ruler was too short, so neither counts.
 
 ## How sure is this?
 
-- **Up to 65,536 tokens, not beyond.** In finished worlds with 262,144 tokens only two of the eight laws go on, 402303240 and 402104240, and not firmly. The others stay near 30 times the random twin or below. So this is growth up to a size, not growth without limit.
+- **Up to 65,536 tokens. Beyond that we do not know yet.** This page said for some hours that most laws level off at 262,144 tokens. That was a mistake: our ruler ended too early in worlds of that size. It could not have seen more structure if there was any. Now it is longer, and these worlds are being played again. In two laws, 402303240 and 402104240, even the short ruler saw growth.
 - Clumping goes up and down over time, so single worlds of one law differ a lot. When we draw the six worlds of a law again by chance, each of the seven laws still grows in 78 to 100 of 100 cases.
-- In all eight laws only the largest piece of the network lives on. That rule is not local: no agent could know it. We put six rules in its place that agents can follow. With none of them a law grows.
+- In all eight laws only the largest piece of the network lives on. That rule is not local: no agent could know it. We put six rules in its place that agents can follow. With none of them a law grows. We also let pieces break off and live on by themselves. Then the world falls into thousands of tiny pieces.
 - Four of the eight laws had been picked after a first look with another seed. The other four came out of 34 laws nobody had looked at.

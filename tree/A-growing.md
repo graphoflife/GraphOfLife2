@@ -277,6 +277,8 @@ The doubt that is left: do 212303300 and 321303321 level off? The three laws wit
 
 **Read this with A12.**
 
+**Corrected on 22 December 2026:** the ruler for clumping ended too early in nearly all worlds of 262,144 tokens (tree K). So “two have levelled off” is not shown. It is measured again in K1.
+
 **Result, 22 December 2026: one law goes on, two have levelled off.** Medians, the first three sizes from A9:
 
 | law | 4,096 | 16,384 | 65,536 | 262,144 | largest hub | centres at 262,144 |
@@ -446,6 +448,8 @@ Branch E found five more laws that keep growing (E2, E3). So there are seven: 10
 1. At least four of the seven laws go on.
 2. 213203200 does not. If its agents stay five steps apart, no place is far enough from another to differ from it.
 3. 322103200 and 322103210 both go on.
+
+**Corrected on 22 December 2026:** the ruler for clumping ended too early in nearly all worlds of 262,144 tokens (tree K). So a “no” in the last column of this table may be the fault of the ruler. It is measured again in K1.
 
 **Result, 22 December 2026.** Three of six laws go on, two of them clearly. Clumping over the twin, the middle of the seeds:
 

@@ -34,6 +34,12 @@ pub struct Tally {
     pub culled: u64,
     pub asked: [[u64; 3]; 2],
     pub yes: [[u64; 3]; 2],
+    /// Pieces that broke off and were dropped, by size: 1, 2 to 3, 4 to 7 and so on.
+    pub pieces: [u64; 24],
+    /// Their sizes added up, and the squares of their sizes; and the largest.
+    pub lost: u64,
+    pub lost_squares: f64,
+    pub lost_most: u32,
     /// Steps in a row in which nothing happened at all.
     pub still: u64,
 }
@@ -54,6 +60,16 @@ impl Tally {
             self.yes[q][c] += e.yes[q][c] as u64;
         } }
         self.still = if e.any() { 0 } else { self.still + 1 };
+    }
+
+    /// The pieces dropped in the last step.
+    pub fn count(&mut self, dropped: &[(u32, u32)]) {
+        for &(size, _) in dropped {
+            self.pieces[(size.max(1).ilog2() as usize).min(23)] += 1;
+            self.lost += size as u64;
+            self.lost_squares += size as f64 * size as f64;
+            self.lost_most = self.lost_most.max(size);
+        }
     }
 
     pub fn restart(&mut self) { *self = Tally { still: self.still, ..Tally::default() }; }
@@ -80,6 +96,12 @@ pub fn lives(w: &World, tally: &Tally) -> Reading {
     put("links_cut", tally.cut as f64 / each);
     put("moved", tally.moved as f64 / (total * tally.steps.max(1) as f64));
     put("culled", tally.culled as f64 / (total * tally.steps.max(1) as f64));
+    if tally.lost > 0 {
+        for (k, &pieces) in tally.pieces.iter().enumerate() { if pieces > 0 { put(&format!("pieces_{}", 1u32 << k), pieces as f64); } }
+        // The size of the piece that a dropped agent was in, on average; and the largest piece.
+        put("piece_typical", tally.lost_squares / tally.lost as f64);
+        put("piece_most", tally.lost_most as f64);
+    }
     let mut wealth: Vec<u32> = w.live.iter().map(|&i| w.tokens[i as usize]).collect();
     wealth.sort_unstable();
     put("gini", gini(&wealth));
@@ -146,7 +168,11 @@ pub fn all(w: &World, tally: &Tally, twin: bool) -> Reading {
     out.extend(structure::read(&net, luck));
     out.extend(lives(w, tally));
     if twin && net.len() >= 8 {
-        out.extend(structure::read(&net.twin(luck), luck).into_iter().map(|(k, v)| (format!("twin.{k}"), v)));
+        let by_chance = net.twin(luck);
+        out.extend(structure::far(&net, luck));
+        // A sparse twin falls into pieces, which clump by being apart. So its largest piece is read alone as well.
+        out.extend(structure::far(&by_chance.largest().0, luck).into_iter().filter(|(k, _)| k == "clump_far").map(|(k, v)| (format!("twin_piece.{k}"), v)));
+        out.extend(structure::read(&by_chance, luck).into_iter().chain(structure::far(&by_chance, luck)).map(|(k, v)| (format!("twin.{k}"), v)));
     }
     out
 }

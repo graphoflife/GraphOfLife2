@@ -33,6 +33,7 @@ fn run(spec: Spec, steps: u64) {
     let end = loop {
         let e = w.step();
         tally.add(&e, w.agents());
+        tally.count(&w.dropped);
         let end = if w.agents() < 8 { Some("dead") }
             else if w.link_count > 2 * spec.tokens { Some("too many links") }
             else if tally.still >= 64 { Some("still") }
@@ -201,10 +202,15 @@ fn main() {
                 Some("regions") => known::holes(depth, true, seed),
                 Some("hubs") => known::hubs(1 << (2 * depth), seed),
                 Some("nested") => known::nested(depth),
+                Some("torn") => known::torn(depth, number(&args, 4, 500), seed),
                 Some("twice") => known::twice(&known::holes(depth, false, seed)),
-                _ => fail("grid, random, hubs, holes, regions, nested or twice".into()),
+                _ => fail("grid, random, hubs, holes, regions, nested, torn or twice".into()),
             };
-            say(json(&structure::read(&net, seed)));
+            let mut r = structure::read(&net, seed);
+            r.extend(structure::far(&net, seed));
+            let twin = net.twin(seed);
+            r.extend(structure::read(&twin, seed).into_iter().chain(structure::far(&twin, seed)).map(|(k, v)| (format!("twin.{k}"), v)));
+            say(json(&r));
         }
         Some("speed") => {
             let steps = number(&args, 2, 100);

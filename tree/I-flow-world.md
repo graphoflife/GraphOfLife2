@@ -140,6 +140,8 @@ Queued with `lab/design.py flow-rates`, read with `lab/flow.py rates`.
 | 403103200 | 32.5, 62.3 | 36.6, 26.9 | 46.7, 49.4 | 37.5, 58.5 | 31.4, 64.2 |
 | **grow** | 8 of 8 | 7 of 8 | 7 of 8 | 8 of 8 | 8 of 8 |
 
+**Corrected on 22 December 2026:** the ruler for clumping ended too early in nearly all worlds of 262,144 tokens (tree K). So “does not go on” is not shown. It is measured again in K1.
+
 **Result of I3.** 96 worlds, none died. **Only 1 of 8 laws goes on at 262,144 tokens.**
 
 | law | ring: 65,536 and 262,144 | times | 32 founders | times | goes on |
@@ -206,6 +208,8 @@ Queued with `lab/design.py flow-settled`, read with `lab/flow.py settled`.
 **The doubt was fair, but it does not overturn the finding.** In 402103200 and 403103200 from 32 founders the clumping after 4,096 steps had been twice as high as it is in the end. Now both starts come out nearly alike, as they should when a world has forgotten its start.
 
 **So up to 65,536 tokens this counts as a finding:** laws without any fight whose structure grows with the size of the world, at three values of both rates, in finished worlds, and made again when it is lost (J2). For “without limit” the worlds with 262,144 tokens decide (points 3 and 4). They are being played.
+
+**Corrected on 22 December 2026:** the ruler for clumping ended too early in nearly all worlds of 262,144 tokens (tree K). So “most laws level off” is not shown. It is measured again in K1.
 
 **Result at 262,144 tokens, 22 December 2026.** 96 worlds, none died. **Most laws level off, two go on.** The middle of six seeds after 16,384 steps:
 
@@ -318,3 +322,21 @@ Queued with `lab/design.py flow-busy`, called again after each stage. Read with 
 3. Under “pieces live on” more than half of all agents are alone in at least 4 of 7 laws. A link that is lost never comes back, because agents can only find new neighbours among the neighbours of their neighbours.
 
 Queued with `lab/design.py flow-apart`. Read with `lab/apart.py`.
+
+**Result, 22 December 2026.** 168 worlds. **No law holds, under either trial.** With 16,384 tokens, both starts together, the middle of six worlds:
+
+| law | `-d9`: agents, pieces | largest piece | alone | `-d10`: agents, pieces | largest piece |
+|---|---|---|---|---|---|
+| 402103220 | 12,791 in 12,791 | 1 | 100% | 6,068 in 2,192 | 9 |
+| 402314240 | 6,644 in 4,590 | 5 | 39% | 8,569 in 4,056 | 5 |
+| 402303240 | 3,602 in 2,104 | 10 | 25% | 5,795 in 1,997 | 12 |
+| 403103240 | 4,988 in 2,938 | 8 | 32% | 6,416 in 2,364 | 10 |
+| 402104240 | 4,534 in 2,566 | 6 | 28% | 6,092 in 2,142 | 14 |
+| 402103200 | 3,336 in 2,040 | 16 | 24% | 6,281 in 2,292 | 11 |
+| 403103200 | 4,230 in 2,513 | 65 | 25% | 6,616 in 2,498 | 9 |
+
+1. **Right.** No law holds.
+2. **Right.** The largest piece has at most 65 agents.
+3. **Wrong.** More than half of all agents are alone in only 1 of 7 laws, not in 4.
+
+**What this means:** falling apart goes one way. Pieces break again and again, and nothing joins them. A stranger for those who are all alone is too little: two agents that found each other are not alone any more, and their pair never meets another. So a local rule needs something that brings pieces together as fast as they break. Between the two there must be a point where one large piece just forms. That is a critical point (tree K).
