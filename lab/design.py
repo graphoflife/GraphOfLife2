@@ -18,7 +18,7 @@
     python3.12 lab/design.py pace           branch F: does the original die of large minds or of fast ones?
     python3.12 lab/design.py choice         branch C: links chosen by minds, by chance, and by minds that never change
     python3.12 lab/design.py choice-again   branch C: bought links with new seeds, and the original law with minds that never change
-    python3.12 lab/design.py onward         branch A: the seven laws that keep growing, at 262,144 tokens
+    python3.12 lab/design.py onward         branch A: the six laws that keep growing, at 262,144 tokens
     python3.12 lab/design.py games          branch D: all 51 games in one law; again: the best and worst three with new seeds and larger
     python3.12 lab/design.py forecast       branch E: twice forty laws nobody has played, at two sizes; again: the next size for those that rise; and again: three more seeds for those that grow
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens

@@ -434,6 +434,8 @@ In A14 this law gave 1.9, 6.1 and 5.4 from the ring after 4,096 steps, median of
 **Looked at:** the three laws with loops were drawn at 16,384 tokens, seed 2, after 1,024 steps. None shows a ring any more. 101103201 has a few dense cores with rays, 321303221 from the small start one large core, and 212303200 many groups of all sizes without a centre.
 
 ## A16. Seven laws, four times larger
+**Corrected before any of these worlds was read:** 101103200 plays the same worlds as 101103201 (see E3). So there are six laws and 72 worlds. The prediction stays as it was written, at least four go on.
+
 Branch E found five more laws that keep growing (E2, E3). So there are seven: 101103201, 212303200, 101103200, 211103211, 213203200, 322103200 and 322103210. None was played above 65,536 tokens for 4,096 steps.
 
 **The test:** each at 262,144 tokens, from the ring and from 32 founders, seeds 1 to 6, for 4,096 steps, 84 worlds. **A law goes on** if from both starts the median clumping, world over twin, is at least 1.2 times its median at 65,536 tokens (three seeds for the first two laws, six for the others). **Closest earlier experiment:** A11, where two of three laws levelled off at this size, under X 3 and after 1,024 steps.

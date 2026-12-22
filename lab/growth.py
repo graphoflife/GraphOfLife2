@@ -11,7 +11,7 @@
     python3.12 lab/growth.py small       X 1, 2 and 3 from a large ring and from 32 founders
     python3.12 lab/growth.py ten         the ten laws of A2 from a large ring and from 32 founders
     python3.12 lab/growth.py longer      seven of them from both starts, after 4,096 steps
-    python3.12 lab/growth.py onward      the seven laws that keep growing, four times larger
+    python3.12 lab/growth.py onward      the six laws that keep growing, four times larger
     python3.12 lab/growth.py trials      why the largest piece matters: each law with loops beside its two trials
 """
 import collections, statistics, sys
@@ -147,8 +147,9 @@ def longer(db):
     beside(db, [["321303221", "321303221-f32"]], seeds=range(5, 11), steps=4096)
 
 
+# 101103200 is left out: it plays the same worlds as 101103201.
 # The laws that keep growing from both starts after 4,096 steps, up to 65,536 tokens (A14, E2, E3).
-GROWING = ("101103201", "212303200", "101103200", "211103211", "213203200", "322103200", "322103210")
+GROWING = ("101103201", "212303200", "211103211", "213203200", "322103200", "322103210")
 
 
 def plain(law, tokens, seed, start=""):

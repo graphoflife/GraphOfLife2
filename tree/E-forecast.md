@@ -97,6 +97,8 @@ Medians of six seeds after 4,096 steps. In 101003332 one agent is linked to four
 2. In every law with L 0 that grows, the largest hub has fewer than a tenth of all agents at 65,536 tokens (median over both starts).
 3. Fewer than half of the laws with L 0 grow.
 
+**Corrected on 22 December 2026, later the same day.** Where nothing is staked (C 0 and 1), K 0 and K 1 are the same rule: a locked token only matters for stakes. So 101103200 is the known law 101103201, and 101203200 was already played in E2 as 101203201. The first group had 18 new laws, of which 1 grows, not 20 with 2. The numbers below are left as they were first written, and what they become is said at the end.
+
 **Result, 22 December 2026: this forecast does not work either.** Read with `lab/forecast.py stay`, 720 worlds. 2 of the 20 laws whose links stay grow, and 3 of the 20 others.
 
 1. **Wrong.** 2 instead of 5, and 3 instead of at most 1. With three seeds it was 4 and 3. Two of the four did not hold with six.
@@ -128,7 +130,9 @@ Medians of six seeds after 4,096 steps. In 101003332 one agent is linked to four
 
 Both would need new laws again. Two such patterns have now failed on new laws, so they should not be believed yet.
 
+**After the correction:** 1 of 18 laws whose links stay grows, and 3 of 20 others. Of the 58 new laws with the three rules in E2 and E3 six grow, four of them clearly: 211103211, 213203200, 322103200 and 322103210. Of the laws in which only tokens pass, 4 of 16 grow. The answer stays the same: the forecast does not work.
+
 ## Where this leaves the question
-**Loops can be forecast from the rules, growth cannot yet.** The three rules narrow the search: about 1 law in 9 among them grows. But nothing we tried says which one.
+**Loops can be forecast from the rules, growth cannot yet.** The three rules narrow the search: about 1 law in 10 among them grows. But nothing we tried says which one.
 
 A limit of the test: "rises at both steps" throws out a law that goes 7.2, 11.8, 11.0 from one start and 7.1, 10.9, 20.1 from the other (320103201). A forecast of how much clumping there is at 65,536 tokens would use more of what the worlds say than yes and no.
