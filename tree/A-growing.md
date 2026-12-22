@@ -287,7 +287,20 @@ The doubt that is left: do 212303300 and 321303321 level off? The three laws wit
 
 Every world here is 1,024 steps old. A larger world may need longer to finish what it builds, and this was not tested.
 
-**Answer to the question of A3:** yes, a local rule can do what "only the largest piece lives on" does, fully in one law of three. In the other two it brings the loops back and lifts clumping to 3 to 8 times chance, and then growth ends. X 2 itself was never played beyond 65,536 tokens, so nobody knows whether it goes on.
+## A12. Is it the rule, or the ring at the start?
+**A mistake found by looking at a world.** Every world starts as one large ring, one agent for every four tokens. Under X 3 it stays one. The typical distance between two agents at 65,536 tokens (median of six seeds) is 46 in 101103301, 245 in 212303300 and 641 in 321303321, and from there to 262,144 tokens it grows about as fast as the world. Under X 2 it is 20, 31 and 8, and hardly grows. So the many separate centres in A9 are patches along a ring that know nothing of each other. **They were read as a good sign, and they are not.**
+
+X 2 also does a fourth thing, which A5 missed. In the first steps it breaks the ring and keeps one piece: in the worlds looked at, at most 3,100 of 16,384 agents are left after four steps, and in one law 36 after the first. The world then grows again from there. So its effect may come from this small beginning, and not from dropping pieces ever after.
+
+**The test:** the three laws with X 1, X 2 and X 3, started from three founders who share all tokens (`-f3` behind the address), at 4,096, 16,384 and 65,536 tokens with seeds 2, 3 and 4.
+
+**Closest earlier experiments:** A3, A5 and A9, all from the large ring.
+
+**Prediction, written on 22 December 2026 before these runs:**
+
+1. X 2 keeps growing in at least two of the three laws. It makes its own small beginning, so the start changes little.
+2. X 1 keeps growing in none and has fewer than 1.5 links per agent at 65,536 tokens in all three. So dropping matters all along, not only at the start.
+3. X 3 keeps growing in at least two of the three laws, and the typical distance at 65,536 tokens is below 40 in all three.
 
 ## Next
-Play X 2 at 262,144 tokens, and 101103301 for longer, to see whether either growth ends. Then ask what 101103301 has that the other two laws lack.
+Read A12 before anything is claimed for X 3.

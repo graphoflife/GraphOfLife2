@@ -142,9 +142,10 @@ fn compare(mine: u32, theirs: u32) -> usize {
 
 impl World {
     /// Founders stand on a ring with four tokens each and minds drawn at
-    /// random: one token for each place around them, and one to spare.
+    /// random: one token for each place around them, and one to spare. If the
+    /// address names a number of founders, these share all tokens.
     pub fn new(spec: Spec) -> World {
-        Self::on_ring(spec, (spec.tokens / 4).max(3))
+        Self::on_ring(spec, if spec.founders > 0 { spec.founders } else { (spec.tokens / 4).max(3) })
     }
 
     pub fn on_ring(spec: Spec, founders: u32) -> World {
@@ -1198,7 +1199,7 @@ mod tests {
     }
 
     fn spec(law: Law, i: u64) -> Spec {
-        Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % 5) as u8, mu: 3, tokens: 600, seed: i, trial: 0 }.canonical()
+        Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % 5) as u8, mu: 3, tokens: 600, seed: i, trial: 0, founders: if i % 4 == 3 { 3 } else { 0 } }.canonical()
     }
 
     /// Four parts, so that four cores can share them.
@@ -1256,7 +1257,7 @@ mod tests {
             if law.death == law::LARGEST_PIECE { continue; }
             // Each local trial is asked as well, where its digit stands.
             let trial = [0, 3, 4, 5, 6][i % 5];
-            let s = Spec { tokens: 8000, trial, ..spec(law, i as u64) }.canonical();
+            let s = Spec { tokens: 8000, trial, founders: 0, ..spec(law, i as u64) }.canonical();
             let (mut a, mut b) = (World::new(s), World::new(s));
             b.tokens[0] += 1;
             b.tokens[1] -= 1;

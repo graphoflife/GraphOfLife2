@@ -34,6 +34,8 @@ def ask(db, address, steps, branch, why, rank=0.0):
     parts = {p[0]: p[1:] for p in address.split("-")[1:]}
     # A trial takes a law apart. It is kept beside the law, never mixed with it.
     law += f"-d{parts['d']}" if "d" in parts else ""
+    # So is another start.
+    law += f"-f{parts['f']}" if "f" in parts else ""
     db.execute("insert or ignore into runs(address,law,tokens,seed,steps,branch,why,rank,added) values(?,?,?,?,?,?,?,?,?)",
                (address, law, int(parts["t"]), int(parts["s"]), steps, branch, why, rank, time.time()))
 

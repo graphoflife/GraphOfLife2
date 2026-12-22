@@ -9,6 +9,7 @@
     python3.12 lab/design.py fresh          branch A: the best local rule (X 3) with six new seeds
     python3.12 lab/design.py x3             branch A: X 3 at two other mutation rates; branch B: the original with X 3
     python3.12 lab/design.py larger         branch A: X 3 at 262,144 tokens
+    python3.12 lab/design.py small          branch A: X 1, 2 and 3 from three founders
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
@@ -71,12 +72,12 @@ LOOPS = growth.LOOPS
 
 
 def ask_laws(db, laws, sizes, why, rank, seeds=(2, 3, 4), u=4, branch="A"):
-    """A trial stands behind its law: 101103101-d4."""
+    """A trial or another start stands behind its law: 101103101-d4, 101103101-f3."""
     for tokens in sizes:
         for law in laws:
             for seed in seeds:
-                digits, _, trial = law.partition("-")
-                atlas.ask(db, f"{digits}-g{8 if law[0] == '1' else 0}-m3-u{u}-t{tokens}-s{seed}" + (f"-{trial}" if trial else ""), 1024, branch, why, rank + tokens / 1000)
+                digits, _, behind = law.partition("-")
+                atlas.ask(db, f"{digits}-g{8 if law[0] == '1' else 0}-m3-u{u}-t{tokens}-s{seed}" + (f"-{behind}" if behind else ""), 1024, branch, why, rank + tokens / 1000)
 
 
 if __name__ == "__main__":
@@ -107,6 +108,8 @@ if __name__ == "__main__":
         ask_laws(db, ["321213322"], (4096, 16384, 65536), "does the original grow with the local rule X 3?", 7000, branch="B")
     if sys.argv[1] == "larger":
         ask_laws(db, [growth.put(law, "7") for law in LOOPS], (262144,), "does growth under X 3 go on at the next size?", 8000, (5, 6, 7))
+    if sys.argv[1] == "small":
+        ask_laws(db, [law[:6] + x + law[7:] + "-f3" for law in LOOPS for x in "123"], (4096, 16384, 65536), "is it the rule, or the large ring at the start?", 9000)
     if sys.argv[1] == "trials":
         for trial in ("-d1", "-d2"):
             ask_laws(db, [law + trial for law in LOOPS], [t for t in (4096, 16384, 65536) if t <= int(sys.argv[2])], "why does the largest piece matter?", 4000)

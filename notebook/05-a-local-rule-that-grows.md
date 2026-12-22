@@ -1,5 +1,7 @@
 # A local rule can replace "only the largest piece lives on", in one law of three
 
+**Being checked again, 22 December 2026.** Under the new rule the worlds stay one long ring, the shape they start from. So this page claims too much until the worlds have been played from another start.
+
 Three laws with loops grew in structure only with the help of a rule that no agent could follow: only the largest piece of the network lives on. **We found a rule that looks no further than an agent's neighbours and brings the loops back in all three laws.** In one of them structure grows as strongly as before. In the other two it grows for a while and then stops.
 
 ## Why the old rule worked

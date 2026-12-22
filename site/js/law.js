@@ -16,7 +16,7 @@ export const GAMES = { 0: 'the simplest', 8: 'rock, paper, scissors' };
 export function parse(address) {
   const [law, ...rest] = address.trim().split('-');
   const p = Object.fromEntries(rest.map(x => [x[0], x.slice(1)]));
-  return { law, g: +(p.g ?? 8), m: +(p.m ?? 2), u: +(p.u ?? 4), t: +(p.t ?? 4096), s: +(p.s ?? 1), d: +(p.d ?? 0) };
+  return { law, g: +(p.g ?? 8), m: +(p.m ?? 2), u: +(p.u ?? 4), t: +(p.t ?? 4096), s: +(p.s ?? 1), d: +(p.d ?? 0), f: +(p.f ?? 0) };
 }
-export const text = a => `${a.law}-g${a.g}-m${a.m}-u${a.u}-t${a.t}-s${a.s}${a.d ? `-d${a.d}` : ''}`;
+export const text = a => `${a.law}-g${a.g}-m${a.m}-u${a.u}-t${a.t}-s${a.s}${a.d ? `-d${a.d}` : ''}${a.f ? `-f${a.f}` : ''}`;
 export const BASELINE = '321213222-g0-m3-u4-t4096-s1';
