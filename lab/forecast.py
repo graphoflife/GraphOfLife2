@@ -158,8 +158,8 @@ def cells(db, branch="E"):
     from export import ratio
     out = {}
     for r in atlas.finished(db, branch):
-        # The same laws at other rates (I2) are read by lab/flow.py.
-        if "-u4-" not in r["address"] or "-w" in r["address"]:
+        # The same laws at other rates (I2) and played longer (I4) are read by lab/flow.py.
+        if "-u4-" not in r["address"] or "-w" in r["address"] or r["steps"] != 4096:
             continue
         start = "-f32" if "-f32" in r["address"] else ""
         out[r["law"][:9], start, r["tokens"], r["seed"]] = (0 if r["ending"] == "dead" else ratio(r["readings"]) or 0, r["readings"])

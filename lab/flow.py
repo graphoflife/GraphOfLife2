@@ -2,6 +2,7 @@
 
     python3.12 lab/flow.py draw      I1: draws the laws, evenly over all with C 4 and from the corner that looks best
     python3.12 lab/flow.py           I1: which of them grow, and are their networks still alive?
+    python3.12 lab/flow.py settled   I4: the eight laws after 16,384 steps; are their worlds finished, and do they still grow?
     python3.12 lab/flow.py rates     I2: do the eight that grow do so at other rates too, and I3: four times larger?
 """
 import random, statistics, sys
@@ -126,5 +127,50 @@ def rates(db):
         print(f"{law}  " + "  ".join(f"{a:7.1f} {b:7.1f}  x{b / a:.2f}   " for a, b in both) + ("goes on" if min(times) >= 1.2 else "does not go on"))
 
 
+LONG = 16384
+
+
+def settled_wanted():
+    """The step from 4,096 to 65,536 tokens decides, so it is played first."""
+    for tokens in forecast.SIZES + (LARGEST,):
+        for law in GROW:
+            for start in forecast.STARTS:
+                for seed in SEEDS:
+                    yield tokens, other(law, tokens, seed, start)
+
+
+def settled(db):
+    """Settled: the median number of agents moved by at most a tenth from step 8,192 to the end."""
+    import json
+    from export import ratio
+    sizes, seen, before = forecast.SIZES + (LARGEST,), {}, {}
+    for r in atlas.finished(db, "I"):
+        if r["steps"] == LONG:
+            seen[r["address"]] = (0 if r["ending"] == "dead" else ratio(r["readings"]) or 0, r["readings"]["agents"])
+            half = db.execute("select readings from looks where run=? and step=?", (r["id"], LONG // 2)).fetchone()
+            before[r["address"]] = json.loads(half[0])["agents"] if half else r["readings"]["agents"]
+    grow, on = [], []
+    print("clumping over the twin after 16,384 steps. In brackets: agents at the end, as a share of those at step 8,192")
+    print("law         start  " + "".join(f"{t:>16,}" for t in sizes))
+    for law in GROW:
+        both = []
+        for start in forecast.STARTS:
+            row, cells = [], []
+            for t in sizes:
+                a = [other(law, t, s, start) for s in SEEDS]
+                if any(x not in seen for x in a):
+                    break
+                row.append(statistics.median(seen[x][0] for x in a))
+                cells.append(f"{row[-1]:.1f} ({statistics.median(seen[x][1] / before[x] for x in a):.2f})")
+            both.append(row)
+            print(f"{law}  {start or 'ring':<5}  " + "".join(f"{c:>16}" for c in cells))
+        if min(map(len, both)) >= 3 and all(forecast.rises(m[:3]) for m in both):
+            grow.append(law)
+        if min(map(len, both)) == 4 and all(m[3] >= 1.2 * m[2] for m in both):
+            on.append(law)
+    print(f"\ngrow from 4,096 to 65,536 tokens: {len(grow)} of {len(GROW)}: {', '.join(grow)}")
+    print(f"go on at {LARGEST:,}: {len(on)} of {len(GROW)}: {', '.join(on)}")
+
+
 if __name__ == "__main__":
-    draw() if sys.argv[1:] == ["draw"] else rates(atlas.connect()) if sys.argv[1:] == ["rates"] else read(atlas.connect())
+    draw() if sys.argv[1:] == ["draw"] else {"rates": rates, "settled": settled}[sys.argv[1]](atlas.connect()) if len(sys.argv) > 1 else read(atlas.connect())

@@ -125,3 +125,56 @@ The charter says that a finding is repeated at three values of every rate. Here 
 4. At least 5 of the 8 laws go on at 262,144 tokens, and 402103220 is one of them.
 
 Queued with `lab/design.py flow-rates`, read with `lab/flow.py rates`.
+
+**Result of I2, 22 December 2026.** 1,152 worlds, none died. **By the rule set before, the finding stands.** The middle of six seeds at 65,536 tokens, from the ring and from 32 founders; a cross means that the law does not grow there:
+
+| law | as before | wears off twice as fast | half as fast | copies change twice as often | half as often |
+|---|---|---|---|---|---|
+| 402103220 | 6.3, 8.2 | 4.2, 4.7 | 9.3, 9.2 | 7.5, 5.5 | 5.3, 7.0 |
+| 402314240 | 17.5, 18.7 | 12.5, 15.9 | 20.2, 14.1 ✕ | 15.3, 15.1 | 20.8, 15.2 |
+| 402303240 | 21.6, 15.2 | 20.2, 14.8 | 16.2, 16.4 | 24.4, 12.5 | 21.0, 13.6 |
+| 403103240 | 24.6, 32.1 | 34.9, 22.6 | 30.2, 21.0 | 29.8, 22.4 | 31.0, 21.9 |
+| 402104240 | 17.8, 28.8 | 16.6, 18.6 | 24.1, 27.9 | 22.4, 26.7 | 17.3, 17.8 |
+| 403104200 | 30.4, 45.0 | 6.9, 23.2 ✕ | 45.2, 39.9 | 28.9, 23.6 | 19.5, 36.0 |
+| 402103200 | 35.5, 50.0 | 29.2, 29.6 | 58.3, 45.9 | 25.9, 39.7 | 27.5, 50.2 |
+| 403103200 | 32.5, 62.3 | 36.6, 26.9 | 46.7, 49.4 | 37.5, 58.5 | 31.4, 64.2 |
+| **grow** | 8 of 8 | 7 of 8 | 7 of 8 | 8 of 8 | 8 of 8 |
+
+**Result of I3.** 96 worlds, none died. **Only 1 of 8 laws goes on at 262,144 tokens.**
+
+| law | ring: 65,536 and 262,144 | times | 32 founders | times | goes on |
+|---|---|---|---|---|---|
+| 403103240 | 24.6, 41.2 | 1.68 | 32.1, 43.4 | 1.35 | yes |
+| 402303240 | 21.6, 25.6 | 1.19 | 15.2, 18.3 | 1.21 | no, by a hair |
+| 403103200 | 32.5, 36.4 | 1.12 | 62.3, 100.9 | 1.62 | no |
+| 402104240 | 17.8, 32.3 | 1.82 | 28.8, 27.8 | 0.96 | no |
+| 403104200 | 30.4, 37.3 | 1.23 | 45.0, 36.8 | 0.82 | no |
+| 402103200 | 35.5, 29.2 | 0.82 | 50.0, 125.9 | 2.52 | no |
+| 402103220 | 6.3, 7.0 | 1.11 | 8.2, 5.4 | 0.66 | no |
+| 402314240 | 17.5, 10.1 | 0.57 | 18.7, 10.0 | 0.54 | no |
+
+1. **Right.** At each of the four rates at least 5 of the 8 laws grow: 7, 7, 8 and 8.
+2. **Right.** 402103220 grows at all four.
+3. **Right.** At the two other rates of change 16 of 16 cases grow, at the two other wear rates 14 of 16.
+4. **Wrong.** At least 5 laws were to go on at 262,144 tokens, 402103220 among them. One does, and it is another one.
+
+**A doubt that came up while reading.** After 4,096 steps some of the largest worlds are not finished. 402103200 with 262,144 tokens from 32 founders has 4,700 agents after 1,024 steps, 7,700 after 2,048 and 16,800 after 4,096, while the same law from the ring has 35,000. In one world that was played on, it had 32,000 after 8,192 steps, and the clumping had halved meanwhile. At 65,536 tokens the same law from 32 founders still grew from 3,100 to 5,700 agents in the last 2,048 steps. So a larger world is also a younger one, and part of “more with size” could be “not finished yet”.
+
+402103220 and 402314240 are finished early, at every size. In them this cannot be the reason. But they are also the ones that stop at 262,144 tokens.
+
+**So this is not called a finding yet**, although it passes the rule of I2.
+
+## I4. The same laws when their worlds are finished
+**Played:** the eight laws for 16,384 steps, four times longer, with 4,096, 16,384, 65,536 and 262,144 tokens, both starts, seeds 1 to 6: 384 worlds. Usual rates. **Closest earlier experiments:** I1 and I3, 4,096 steps; and A14, where 1,024 steps had been too few.
+
+**Growth with size stands** if at least 5 of the 8 laws still grow from 4,096 to 16,384 to 65,536 tokens, by the rule of I1. **A law goes on** if the median at 262,144 tokens is at least 1.2 times that at 65,536 from both starts. A law counts as **finished** at a size if its worlds have between 0.9 and 1.1 times as many agents at the end as after 8,192 steps.
+
+**Seen before the prediction:** all worlds of I1 to I3 after 1,024, 2,048 and 4,096 steps, and one world each of four laws with 262,144 tokens, up to 4,096 or 8,192 steps.
+
+**Prediction, written on 22 December 2026 before these runs:**
+1. Growth with size stands: at least 5 of the 8 laws grow up to 65,536 tokens.
+2. All eight are finished at 65,536 tokens from both starts.
+3. At most 2 of the 8 go on at 262,144 tokens.
+4. 402103220 does not go on. Its clumping stays between 4 and 10 there.
+
+Queued with `lab/design.py flow-settled`, read with `lab/flow.py settled`.
