@@ -6,7 +6,8 @@
     python3.12 lab/design.py original       branch B: the original's law, each digit changed alone
     python3.12 lab/design.py rates          branch A: the three laws with loops at two other mutation rates
     python3.12 lab/design.py local 34 16384 branch A: local rules (trials 3, 4) in the three laws, up to so many tokens
-    python3.12 lab/design.py fresh          branch A: the best local rule (trial 7) with six new seeds
+    python3.12 lab/design.py fresh          branch A: the best local rule (X 3) with six new seeds
+    python3.12 lab/design.py x3             branch A: X 3 at two other mutation rates; branch B: the original with X 3
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
@@ -33,8 +34,8 @@ def spread(pool, n, luck):
 
 
 def screen(db, n):
-    """The game is rock-paper-scissors where moves are contested; minds remember and listen."""
-    for k, law in enumerate(spread(laws(), n, 1)):
+    """Drawn when X had three options. The game is rock-paper-scissors where moves are contested; minds remember and listen."""
+    for k, law in enumerate(spread([law for law in laws() if law[6] < "3"], n, 1)):
         game = 8 if law[0] == "1" else 0
         for tokens in (4096, 16384):
             atlas.ask(db, f"{law}-g{game}-m3-u4-t{tokens}-s1", 1024, "A",
@@ -68,11 +69,13 @@ def one_at_a_time(db, bases, places, branch, why, rank):
 LOOPS = growth.LOOPS
 
 
-def ask_laws(db, laws, sizes, why, rank, trial="", seeds=(2, 3, 4)):
+def ask_laws(db, laws, sizes, why, rank, seeds=(2, 3, 4), u=4, branch="A"):
+    """A trial stands behind its law: 101103101-d4."""
     for tokens in sizes:
         for law in laws:
             for seed in seeds:
-                atlas.ask(db, f"{law}-g{8 if law[0] == '1' else 0}-m3-u4-t{tokens}-s{seed}{trial}", 1024, "A", why, rank + tokens / 1000)
+                digits, _, trial = law.partition("-")
+                atlas.ask(db, f"{digits}-g{8 if law[0] == '1' else 0}-m3-u{u}-t{tokens}-s{seed}" + (f"-{trial}" if trial else ""), 1024, branch, why, rank + tokens / 1000)
 
 
 if __name__ == "__main__":
@@ -94,10 +97,14 @@ if __name__ == "__main__":
     if sys.argv[1] == "local":
         for d in sys.argv[2]:
             ask_laws(db, [growth.put(law, d) for law in LOOPS], [t for t in (4096, 16384, 65536) if t <= int(sys.argv[3])],
-                     "does a local rule do what the largest piece does?", 5000, f"-d{d}")
+                     "does a local rule do what the largest piece does?", 5000)
     if sys.argv[1] == "fresh":
-        ask_laws(db, [growth.put(law, "7") for law in LOOPS], (4096, 16384, 65536), "does the best local rule hold with new seeds?", 6000, "-d7", range(5, 11))
+        ask_laws(db, [growth.put(law, "7") for law in LOOPS], (4096, 16384, 65536), "does the best local rule hold with new seeds?", 6000, range(5, 11))
+    if sys.argv[1] == "x3":
+        for u in (2, 6):
+            ask_laws(db, [growth.put(law, "7") for law in LOOPS], (4096, 16384, 65536), "does growth under X 3 depend on the mutation rate?", 7000, u=u)
+        ask_laws(db, ["321213322"], (4096, 16384, 65536), "does the original grow with the local rule X 3?", 7000, branch="B")
     if sys.argv[1] == "trials":
         for trial in ("-d1", "-d2"):
-            ask_laws(db, LOOPS, [t for t in (4096, 16384, 65536) if t <= int(sys.argv[2])], "why does the largest piece matter?", 4000, trial)
+            ask_laws(db, [law + trial for law in LOOPS], [t for t in (4096, 16384, 65536) if t <= int(sys.argv[2])], "why does the largest piece matter?", 4000)
     print(db.execute("select count(*) from runs where state='waiting'").fetchone()[0], "worlds waiting")

@@ -230,5 +230,26 @@ d7 in the three laws at 4,096, 16,384 and 65,536 tokens, all with six new seeds,
 
 If the first two hold, d7 gets the digit X 3.
 
+**Result, 22 December 2026: not luck. All three laws keep growing under a local rule.** Median of six new seeds:
+
+| law | rule | 4,096 | 16,384 | 65,536 | links per agent | largest hub | centres, by size |
+|---|---|---|---|---|---|---|---|
+| 101103201 | d7 | 2.6 | 6.4 | 25.5 | 1.8 | 1.1% | 18, 86, 339 |
+| 212303200 | d7 | 2.5 | 3.2 | 3.4 | 1.6 | 0.1% | 10, 52, 178 |
+| 321303221 | d7 | 3.2 | 4.6 | 7.7 | 1.7 | below 0.1% | 23, 97, 366 |
+
+All four predictions held. None of the 54 worlds died. The separate centres multiply about as fast as the tokens, so this is not one core.
+
+**How strong it is:** in 101103201 the local rule does as well as "only the largest piece" (25.5 against 26.0, so the fourth prediction held only just). In 321303221 it reaches half. In 212303200 it rises so little that it may be levelling off.
+
+**d7 is now X 3.** The address `101103301-g8-m3-u4-t4096-s2` is the world that was called `101103101-g8-m3-u4-t4096-s2-d7`. All older addresses mean what they meant.
+
+## A10. X 3 at other mutation rates
+The charter asks for three rates. The three laws with X 3, at a change in one copy of 4 and of 64 (so far one in 16), at the three sizes and seeds 2, 3 and 4.
+
+**Closest earlier experiments:** A4 (the same with X 2) and A9.
+
+**Prediction, written on 22 December 2026 before these runs:** at least four of the six cases keep growing by the rule of A2, and 101103301 and 321303321 do at both rates. Any exception is 212303300, whose growth is weak.
+
 ## Next
 Find a local rule that does what "only the largest piece lives on" does.

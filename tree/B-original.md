@@ -39,6 +39,13 @@ It is the world everything started from, and it was recorded from 800 to 409,600
 
 It grows about as the 0.55, 0.47 and 0.35 power of the tokens. Single worlds differ widely (1.4 to 22), and three worlds a size cannot tell a power from a logarithm. Surroundings are also larger in larger worlds, so part of this is that one sees further, not that nearby places are more alike.
 
+## B4. The original with the local rule X 3
+Law 321213322 is the original with X 3: one heir, and who hangs on one link or only passes between two strangers goes too (branch A, A8). It is played at 4,096, 16,384 and 65,536 tokens with seeds 2, 3 and 4.
+
+**Closest earlier experiment:** B3, where X 1 instead of X 2 still grew (1.0, 1.5, 3.7), as a near-tree.
+
+**Prediction, written on 22 December 2026 before these runs:** it keeps growing by the rule of A2, now with loops: at least 1.3 links per agent at 65,536 tokens. None of the nine worlds dies.
+
 ## Next
 Which rule makes it? The new engine plays the same rules with tiny minds (law 321213222), where each rule can be taken away by changing one digit.
 

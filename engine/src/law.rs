@@ -8,7 +8,7 @@
 use crate::games;
 
 pub const DIGITS: usize = 9;
-pub const OPTIONS: [u8; DIGITS] = [4, 3, 4, 4, 3, 4, 3, 4, 3];
+pub const OPTIONS: [u8; DIGITS] = [4, 3, 4, 4, 3, 4, 4, 4, 3];
 pub const LETTERS: [char; DIGITS] = ['C', 'D', 'F', 'P', 'B', 'H', 'X', 'L', 'K'];
 
 /// What is contested.
@@ -29,22 +29,27 @@ pub const AROUND: u8 = 3;
 pub const JOIN_HANDS: u8 = 0;
 pub const ONE_HEIR: u8 = 1;
 pub const LARGEST_PIECE: u8 = 2;
+/// As with one heir. Besides, who hangs on a single link is taken in by that
+/// neighbour. And who only passes between two that are strangers, and is poorer
+/// than both, goes too: the two are linked and share its tokens.
+pub const NO_PASSAGE: u8 = 3;
 /// Trials with "only the largest piece lives on": a piece that breaks off is
 /// tied on again; or its tokens fall to those it broke off from.
+const NONE: u8 = u8::MAX;
 pub const SEWN: u8 = 1;
 pub const IN_PLACE: u8 = 2;
-/// Trials with "one heir takes its links", local rules that may drop an agent.
-/// A link that has to go but may not makes its two ends one.
-pub const MERGE: u8 = 3;
-/// Who hangs on a single link is taken in by that neighbour.
-pub const TWO_LINKS: u8 = 4;
-/// Who stands in no triangle and is poorer than all its neighbours is taken in by the richest.
-pub const TRIANGLE: u8 = 5;
-/// The same agent dies, its neighbours join hands and share its tokens.
-pub const TRIANGLE_SHARED: u8 = 6;
-/// Who hangs on a single link is taken in. Who only passes between two that are
-/// strangers, and is poorer than both, goes too: the two are linked and share its tokens.
-pub const NO_PASSAGE: u8 = 7;
+/// Trials of local rules that may drop an agent. None was good enough for a
+/// digit (tree A6 and A7). In a world they stand in the digit's place, as 10
+/// more than their number.
+/// 3: a link that has to go but may not makes its two ends one.
+pub const MERGE: u8 = 13;
+/// 4: who hangs on a single link is taken in by that neighbour.
+pub const TWO_LINKS: u8 = 14;
+/// 5: who stands in no triangle and is poorer than all its neighbours is taken in by the richest.
+pub const TRIANGLE: u8 = 15;
+/// 6: the same agent dies, its neighbours join hands and share its tokens.
+pub const TRIANGLE_SHARED: u8 = 16;
+/// 7 was good enough: it is `NO_PASSAGE`.
 pub const TRIALS: u8 = 7;
 /// What a link costs.
 pub const ROOM: u8 = 0;
@@ -182,7 +187,8 @@ impl Spec {
         self.law = self.law.canonical();
         if self.law.contest != LINK_MOVES { self.game = 0; }
         if self.mind == 3 && !self.law.signals() { self.mind = 2; }
-        let meant_for = match self.trial { 0 => self.law.death, SEWN | IN_PLACE => LARGEST_PIECE, TRIANGLE_SHARED => JOIN_HANDS, _ => ONE_HEIR };
+        if self.trial == 7 && self.law.death == ONE_HEIR { self.law.death = NO_PASSAGE; }
+        let meant_for = match self.trial { SEWN | IN_PLACE => LARGEST_PIECE, 3..=5 => ONE_HEIR, 6 => JOIN_HANDS, _ => NONE };
         if self.law.death != meant_for { self.trial = 0; }
         self
     }
@@ -204,6 +210,7 @@ mod tests {
         let trial = "101103201-g8-m2-u4-t4096-s2-d1";
         assert_eq!(Spec::parse(trial).unwrap().text(), trial);
         assert_eq!(Spec::parse("101103001-g8-m3-u4-t4096-s2-d1").unwrap().trial, 0);
+        assert_eq!(Spec::parse("101103101-g8-m2-u4-t4096-s2-d7").unwrap().text(), "101103301-g8-m2-u4-t4096-s2");
         assert!(Spec::parse("9").is_err());
         assert!(Spec::parse("423313232").is_err());
     }

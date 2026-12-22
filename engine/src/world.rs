@@ -152,7 +152,7 @@ impl World {
         let usage = mind::usage(&spec.law, spec.mind, game.moves);
         // A trial of another rule for the dying stands in for that digit.
         let mut law = spec.law;
-        if spec.trial > law::IN_PLACE { law.death = spec.trial; }
+        if spec.trial > law::IN_PLACE { law.death = 10 + spec.trial; }
         let mut w = World {
             spec, law, usage, game, step: 0,
             id: vec![], tokens: vec![], ground: vec![], minds: vec![], signal: vec![], born: vec![],
@@ -1255,7 +1255,7 @@ mod tests {
         for (i, law) in some_laws(900).into_iter().enumerate() {
             if law.death == law::LARGEST_PIECE { continue; }
             // Each local trial is asked as well, where its digit stands.
-            let trial = [0, law::MERGE, law::TWO_LINKS, law::TRIANGLE, law::TRIANGLE_SHARED, law::NO_PASSAGE][i % 6];
+            let trial = [0, 3, 4, 5, 6][i % 5];
             let s = Spec { tokens: 8000, trial, ..spec(law, i as u64) }.canonical();
             let (mut a, mut b) = (World::new(s), World::new(s));
             b.tokens[0] += 1;

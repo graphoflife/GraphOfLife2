@@ -6,6 +6,7 @@
     python3.12 lab/growth.py original    the original's law, each digit changed alone
     python3.12 lab/growth.py local       local rules in its place: the three laws with each local trial
     python3.12 lab/growth.py fresh       the best local rule with six new seeds
+    python3.12 lab/growth.py x3          X 3 at two other mutation rates, and the original with X 0 to 3
     python3.12 lab/growth.py trials      why the largest piece matters: each law with loops beside its two trials
 """
 import collections, statistics, sys
@@ -88,14 +89,16 @@ def table(db, branch, bases, places, sizes=(4096, 16384, 65536), seeds=(2, 3, 4)
             print(f"{law}  {a:6.2f} {b:6.2f} {c:6.2f}  {'grows' if c >= 2 and a < b < c else '     '}  {links:6.2f}      {dead}/9   {what}")
 
 
-def put(law, trial):
-    """The law with the digit X that a local trial is meant for: 0 where neighbours join hands, else 1."""
-    return law[:6] + ("0" if trial == "6" else "1") + law[7:]
+def put(law, rule):
+    """The law with a local rule in the place of X. Trial 7 became X 3; the others stand behind the law, with the digit they build on."""
+    digit, name = {"6": ("0", "-d6"), "7": ("3", "")}.get(rule, ("1", f"-d{rule}"))
+    return law[:6] + digit + law[7:] + name
 
 
-def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4)):
+def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4), branch="A", rate="u4"):
     """Laws side by side: median clumping over the twin at every size played, and what the largest worlds look like."""
-    runs = by_law(db, "A")
+    runs = by_law(db, branch, rate)
+    print(f"\nbranch {branch}, mutation rate {rate}")
     for group in groups:
         print("\nlaw            " + "".join(f"{t:>8,}" for t in sizes) + "   seeds at the largest          links/agent  tokens/agent  hub    died   centres, by size")
         for law in group:
@@ -112,10 +115,17 @@ def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4)):
                   + " ".join(f"{statistics.median(x['readings'].get('centres_64', 0) for x in row):.0f}" for row in r.values()))
 
 
+def x3(db):
+    for rate in ("u2", "u6"):
+        beside(db, [[put(law, "7") for law in LOOPS]], rate=rate)
+    beside(db, [["321213" + x + "22" for x in "0123"]], branch="B")
+
+
 if __name__ == "__main__":
     {"screen": screen, "again": again,
      "digits": lambda db: table(db, "A", LOOPS, (4, 5, 6)),
-     "local": lambda db: beside(db, [[law] + [put(law, d) + f"-d{d}" for d in "34567"] for law in LOOPS]),
-     "fresh": lambda db: beside(db, [[put(law, "7") + "-d7"] for law in LOOPS], seeds=range(5, 11)),
+     "local": lambda db: beside(db, [[law] + [put(law, d) for d in "34567"] for law in LOOPS]),
+     "fresh": lambda db: beside(db, [[put(law, "7")] for law in LOOPS], seeds=range(5, 11)),
+     "x3": x3,
      "trials": lambda db: beside(db, [[law, law + "-d1", law + "-d2"] for law in LOOPS]),
      "original": lambda db: table(db, "B", ("321213222",), range(9))}[sys.argv[1]](atlas.connect())
