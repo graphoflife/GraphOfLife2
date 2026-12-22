@@ -105,3 +105,23 @@ The last column: the seeds were drawn again by chance from those that were playe
 **No artefact of the start:** all eight grow from both starts. The distance between agents about doubles while the world gets 16 times larger. A stretched ring would grow 16 times longer. Pictures of three of them show branching networks.
 
 **Still open:** whether the structure is made again when it is lost (J2), whether it grows at two other rates of wearing off, and larger worlds. Until the rates are tried, this does not count as a finding.
+
+## I2. Do they grow at other rates too?
+The charter says that a finding is repeated at three values of every rate. Here there are two: how often a copy changes, and how fast tokens wear off. The second is now part of the address: `-w4` is 1 in 16, `-w6` is 1 in 64, and without it 1 in 32. Unused links wither at the same rate, as before.
+
+**Played:** the eight laws that grow. One rate is changed at a time, to twice as much or half as much: tokens wear off with 1 in 16 or 1 in 64, or 1 copy in 8 or in 32 changes. 4,096, 16,384 and 65,536 tokens, both starts, seeds 1 to 6: 1,152 worlds. A law grows by the same rule as in I1.
+
+**The finding stands** if at each of the four other rates at least 5 of the 8 laws grow. Not all 8 can be asked for: with the seeds of I1 drawn again, one of them grew in only 65 of 100 cases.
+
+**Closest earlier experiments:** I1, and A4, which changed the rate of change in laws with fights.
+
+## I3. Four times larger
+**Played:** the same eight laws at the usual rates with 262,144 tokens, both starts, seeds 1 to 6: 96 worlds. **A law goes on** by the rule of A16: from both starts the median is at least 1.2 times that at 65,536 tokens. **Closest earlier experiment:** A16, where 3 of 6 laws with fights went on.
+
+**Prediction for both, written on 22 December 2026 before these runs.** No world with another wear rate was looked at, only the tests of the engine were run.
+1. The finding stands: at each of the four rates at least 5 of the 8 laws grow.
+2. 402103220 grows at all four.
+3. The rate of change matters less than the wear rate: more laws grow at the two other rates of change together than at the two other wear rates.
+4. At least 5 of the 8 laws go on at 262,144 tokens, and 402103220 is one of them.
+
+Queued with `lab/design.py flow-rates`, read with `lab/flow.py rates`.

@@ -2,6 +2,7 @@
 
     python3.12 lab/flow.py draw      I1: draws the laws, evenly over all with C 4 and from the corner that looks best
     python3.12 lab/flow.py           I1: which of them grow, and are their networks still alive?
+    python3.12 lab/flow.py rates     I2: do the eight that grow do so at other rates too, and I3: four times larger?
 """
 import random, statistics, sys
 import atlas, forecast
@@ -61,5 +62,69 @@ def read(db):
     print(f"so many in the corner or more by luck alone: {forecast.by_luck(sum(won[l] for l in CORNER), len(CORNER), sum(won[l] for l in EVEN), len(EVEN)):.4f}")
 
 
+GROW = ("402103220", "402314240", "402303240", "403103240", "402104240", "403104200", "402103200", "403103200")
+# One rate is changed at a time: tokens wear off twice as fast or half as fast, copies change twice as often or half as often.
+RATES = {"tokens wear off with 1 in 16": ("u4", "-w4"), "tokens wear off with 1 in 64": ("u4", "-w6"),
+    "1 copy in 8 changes": ("u3", ""), "1 copy in 32 changes": ("u5", "")}
+SEEDS, LARGEST = range(1, 7), 262144
+HALF = 5  # At each rate so many of the eight laws must grow.
+
+
+def other(law, tokens, seed, start, change="u4", wear=""):
+    return forecast.address(law, tokens, seed, start).replace("-u4-", f"-{change}-") + wear
+
+
+def rates_wanted():
+    """First the small worlds, so that something can be read early."""
+    for tokens in forecast.SIZES:
+        for change, wear in RATES.values():
+            for law in GROW:
+                for start in forecast.STARTS:
+                    for seed in SEEDS:
+                        yield tokens, other(law, tokens, seed, start, change, wear)
+    for law in GROW:
+        for start in forecast.STARTS:
+            for seed in SEEDS:
+                yield LARGEST, other(law, LARGEST, seed, start)
+
+
+def rates(db):
+    from export import ratio
+    seen = {r["address"]: (0 if r["ending"] == "dead" else ratio(r["readings"]) or 0) for r in atlas.finished(db, "I") if r["steps"] == 4096}
+    def row(law, start, sizes, *rate):
+        out = []
+        for t in sizes:
+            v = [seen.get(other(law, t, s, start, *rate)) for s in SEEDS]
+            if None in v:
+                break
+            out.append(statistics.median(v))
+        return out
+    count, enough = dict.fromkeys(GROW, 0), []
+    for name, rate in {"as before: tokens wear off with 1 in 32, 1 copy in 16 changes": ("u4", ""), **RATES}.items():
+        won = []
+        print(f"\n{name}\nlaw         from the ring              from 32 founders")
+        for law in GROW:
+            both = [row(law, start, forecast.SIZES, *rate) for start in forecast.STARTS]
+            whole = min(map(len, both)) == 3
+            if whole and all(map(forecast.rises, both)):
+                won.append(law)
+            print(f"{law}  " + "  ".join(f"{' '.join(f'{v:7.1f}' for v in m):<25}" for m in both) + ("" if whole else "  not finished") + ("  grows" if law in won else ""))
+        print(f"{len(won)} of {len(GROW)} grow")
+        if name in RATES:
+            enough.append(len(won) >= HALF)
+            for law in won:
+                count[law] += 1
+    print("\ngrow at so many of the four other rates: " + ", ".join(f"{law} {n}" for law, n in count.items()))
+    print(f"at each of them at least {HALF} of {len(GROW)}: {'yes' if all(enough) else 'no'}")
+    print(f"\nfour times larger: 65,536 and {LARGEST:,} tokens")
+    for law in GROW:
+        both = [row(law, start, (65536, LARGEST)) for start in forecast.STARTS]
+        if min(map(len, both)) < 2:
+            print(f"{law}  not finished")
+            continue
+        times = [b / a for a, b in both]
+        print(f"{law}  " + "  ".join(f"{a:7.1f} {b:7.1f}  x{b / a:.2f}   " for a, b in both) + ("goes on" if min(times) >= 1.2 else "does not go on"))
+
+
 if __name__ == "__main__":
-    draw() if sys.argv[1:] == ["draw"] else read(atlas.connect())
+    draw() if sys.argv[1:] == ["draw"] else rates(atlas.connect()) if sys.argv[1:] == ["rates"] else read(atlas.connect())

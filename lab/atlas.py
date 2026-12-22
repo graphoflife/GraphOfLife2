@@ -38,6 +38,8 @@ def ask(db, address, steps, branch, why, rank=0.0):
     law += f"-f{parts['f']}" if "f" in parts else ""
     # And two kinds of mind in one world.
     law += f"-r{parts['r']}" if "r" in parts else ""
+    # And another rate at which tokens wear off, where food runs.
+    law += f"-w{parts['w']}" if "w" in parts else ""
     db.execute("insert or ignore into runs(address,law,tokens,seed,steps,branch,why,rank,added) values(?,?,?,?,?,?,?,?,?)",
                (address, law, int(parts["t"]), int(parts["s"]), steps, branch, why, rank, time.time()))
 

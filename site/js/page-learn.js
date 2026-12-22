@@ -74,7 +74,7 @@ export function show(page, [given]) {
       rows.fill(address);
       pick.replaceChildren(el('option', { value: '' }, 'Worlds to start with'), ...PICKS.map(([v, t]) => el('option', { value: v, selected: v === address }, t)));
       live.href = `#/world/${address}`;
-      list = parts(plain.law, plain.m);
+      list = parts(plain.law, plain.m, plain.w);
       whole.textContent = program(plain, slow.beats);
       about(plain);
       list_.replaceChildren(...list.map((p, k) => el('li', {}, el('button', { onclick: () => { run(false); go(k); } }, el('b', {}, String(k + 1)), ` ${p.title}`))));

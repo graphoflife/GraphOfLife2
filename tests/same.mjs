@@ -11,7 +11,7 @@ const flows = laws.filter(l => l[0] === '4');
 let same = 0;
 for (let k = 0; k < 60; k++) {
   const from = k % 6 === 4 ? flows : laws;
-  const address = `${from[(k * 7919 + 13) % from.length]}-g${k % 51}-m${k % 7}-u3-t${[600, 2000, 5000][k % 3]}-s${k}${k % 6 === 5 ? `-r${(k * 5 + 1) % 7}` : ''}`;
+  const address = `${from[(k * 7919 + 13) % from.length]}-g${k % 51}-m${k % 7}-u3-t${[600, 2000, 5000][k % 3]}-s${k}${k % 6 === 5 ? `-r${(k * 5 + 1) % 7}` : ''}${k % 12 === 4 ? `-w${4 + k % 5}` : ''}`;
   const given = Buffer.from(address);
   new Uint8Array(gol.memory.buffer, gol.inbox(), 256).set(given);
   if (gol.open(given.length, false) < 0) throw new Error(`${address} does not open`);

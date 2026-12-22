@@ -142,10 +142,9 @@ fn means(tokens: u32, degree: usize) -> usize {
     (tokens >= places) as usize + (tokens >= 2 * places) as usize
 }
 
-/// The chance at which tokens wear off and unused links wither where food runs:
-/// 1 in 32, close to the 0.03 of the older world it comes from (tree I).
+/// True once in 2^wear cases: how tokens wear off and unused links wither where food runs.
 #[inline(always)]
-fn rare(luck: u64) -> bool { mix(luck) >> 59 == 0 }
+fn rare(luck: u64, wear: u8) -> bool { mix(luck) >> (64 - wear) == 0 }
 
 #[inline(always)]
 fn compare(mine: u32, theirs: u32) -> usize {
@@ -731,7 +730,7 @@ impl World {
             let u = i as usize;
             let own = self.luck ^ self.id[u];
             let luck = mix2(own, 0xEA);
-            let fallen = (0..self.tokens[u] as u64).filter(|&k| rare(luck.wrapping_add(k))).count() as u32;
+            let fallen = (0..self.tokens[u] as u64).filter(|&k| rare(luck.wrapping_add(k), self.spec.wear)).count() as u32;
             if fallen == 0 { continue; }
             self.tokens[u] -= fallen;
             self.events.moved += fallen;
@@ -1054,7 +1053,7 @@ impl World {
         }
         let key = |w: &World, a: u32, b: u32| mix2(w.luck ^ 0xCC, w.id[a as usize].wrapping_add(w.id[b as usize]));
         // Where food runs, links age like tokens: only some of the unused go in each step.
-        let stays = |w: &World, a: u32, b: u32| w.law.flows() && !rare(mix(key(w, a, b)));
+        let stays = |w: &World, a: u32, b: u32| w.law.flows() && !rare(mix(key(w, a, b)), w.spec.wear);
         if matches!(self.law.death, law::LARGEST_PIECE | law::MERGE) {
             for &i in &self.live {
                 for l in &self.links[i as usize] {
@@ -1475,7 +1474,7 @@ mod tests {
     }
 
     fn spec(law: Law, i: u64) -> Spec {
-        Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % (mind::LAST as u64 + 1)) as u8, mu: 3, tokens: 600, seed: i, trial: 0, founders: if i % 4 == 3 { 3 } else { 0 }, rival: if i % 6 == 5 { Some((i / 6 % 7) as u8) } else { None } }.canonical()
+        Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % (mind::LAST as u64 + 1)) as u8, mu: 3, tokens: 600, seed: i, trial: 0, founders: if i % 4 == 3 { 3 } else { 0 }, rival: if i % 6 == 5 { Some((i / 6 % 7) as u8) } else { None }, wear: 4 + (i % 3) as u8 }.canonical()
     }
 
     /// The laws in which food runs downhill are few beside all others, so they are tested on their own too.
@@ -1554,11 +1553,12 @@ mod tests {
     /// Tokens wear off at the rate that was meant, and fall where the law says.
     #[test]
     fn tokens_wear_off() {
-        for (law, falls) in [("402100100", 0), ("403100100", 1)] {
+        for (law, falls, wear) in [("402100100", 0, 5), ("403100100", 1, 5), ("402100100", 0, 4), ("403100100", 1, 6)] {
             let (mut s, mut fallen) = (Scratch::default(), 0);
             for luck in 0..400 {
                 let mut w = five(law, [320, 0, 0, 0, 0], [0, 7, 1, 1, 3]);
                 w.luck = mix(luck);
+                w.spec.wear = wear;
                 s.gain.resize(5, 0);
                 w.wear_off(&mut s);
                 w.check().unwrap();
@@ -1568,7 +1568,7 @@ mod tests {
                 assert_eq!(w.ground, if falls == 0 { [n, 7, 1, 1, 3] } else { [0, 7 + n / 2, 1, 1, 3 + n.div_ceil(2)] });
                 assert_eq!((used(&w, 0, 1), used(&w, 0, 4)), (falls == 1 && n > 1, falls == 1 && n > 0));
             }
-            assert!((fallen as f64 / (400.0 * 320.0) * 32.0 - 1.0).abs() < 0.05, "{fallen}");
+            assert!((fallen as f64 / (400.0 * 320.0) * (1u32 << wear) as f64 - 1.0).abs() < 0.07, "{wear}: {fallen}");
         }
     }
 

@@ -181,7 +181,13 @@ pub struct Spec {
     pub founders: u32,
     /// Every second founder has this kind of mind instead: which one spreads?
     pub rival: Option<u8>,
+    /// Where food runs downhill, a token wears off and an unused link withers
+    /// with a chance of 1 in 2^wear. At `WEAR` the address does not name it.
+    pub wear: u8,
 }
+
+/// 1 in 32, close to the 0.03 of the older world this comes from (tree I).
+pub const WEAR: u8 = 5;
 
 impl Spec {
     /// `333331223-g5-m2-u4-t4096-s7`; every part after the law may be left out.
@@ -190,7 +196,7 @@ impl Spec {
         let digits: Vec<u8> = parts.next().unwrap_or("").bytes().map(|b| b.wrapping_sub(b'0')).collect();
         let digits: [u8; DIGITS] = digits.try_into().map_err(|_| format!("a law has {DIGITS} digits"))?;
         let law = Law::from_digits(digits).ok_or("a digit of the law is too large")?;
-        let mut spec = Spec { law, game: games::ROCK_PAPER_SCISSORS, mind: 2, mu: 4, tokens: 4096, seed: 1, trial: 0, founders: 0, rival: None };
+        let mut spec = Spec { law, game: games::ROCK_PAPER_SCISSORS, mind: 2, mu: 4, tokens: 4096, seed: 1, trial: 0, founders: 0, rival: None, wear: WEAR };
         for part in parts {
             let (key, value) = part.split_at(part.chars().next().map_or(0, char::len_utf8));
             let number: u64 = value.parse().map_err(|_| format!("not a number: {part}"))?;
@@ -202,6 +208,7 @@ impl Spec {
                 "s" => spec.seed = number,
                 "d" => spec.trial = number as u8,
                 "f" => spec.founders = number as u32,
+                "w" => spec.wear = number.min(255) as u8,
                 "r" => spec.rival = Some(number.min(255) as u8),
                 _ => return Err(format!("unknown part: {part}")),
             }
@@ -209,6 +216,7 @@ impl Spec {
         if spec.game as usize >= games::COUNT { return Err("no such game".into()); }
         if spec.mind.max(spec.rival.unwrap_or(0)) > crate::mind::LAST { return Err("no such mind".into()); }
         if spec.mu > 63 { return Err("the rate is 1 in 2^u, u up to 63".into()); }
+        if !(1..=16).contains(&spec.wear) { return Err("tokens wear off with 1 in 2^w, w from 1 to 16".into()); }
         if spec.founders != 0 && !(3..=spec.tokens / 4).contains(&spec.founders) { return Err("3 founders, or up to a quarter of the tokens".into()); }
         if spec.trial > TRIALS { return Err("no such trial".into()); }
         if !(16..=1 << 24).contains(&spec.tokens) { return Err("16 to 16,777,216 tokens".into()); }
@@ -227,6 +235,7 @@ impl Spec {
         let meant_for = match self.trial { SEWN | IN_PLACE => LARGEST_PIECE, 3..=5 => ONE_HEIR, 6 => JOIN_HANDS, _ => NONE };
         if self.law.death != meant_for && !(self.trial == BLIND && self.law.chooses()) { self.trial = 0; }
         if self.founders == (self.tokens / 4).max(3) { self.founders = 0; }
+        if !self.law.flows() { self.wear = WEAR; }
         self
     }
 
@@ -234,7 +243,8 @@ impl Spec {
         let trial = if self.trial > 0 { format!("-d{}", self.trial) } else { String::new() };
         let rival = self.rival.map_or(String::new(), |r| format!("-r{r}"));
         let start = if self.founders > 0 { format!("-f{}", self.founders) } else { String::new() };
-        format!("{}-g{}-m{}-u{}-t{}-s{}{trial}{start}{rival}", self.law.text(), self.game, self.mind, self.mu, self.tokens, self.seed)
+        let wear = if self.wear != WEAR { format!("-w{}", self.wear) } else { String::new() };
+        format!("{}-g{}-m{}-u{}-t{}-s{}{trial}{start}{rival}{wear}", self.law.text(), self.game, self.mind, self.mu, self.tokens, self.seed)
     }
 }
 
@@ -265,6 +275,11 @@ mod tests {
         assert!(Spec::parse("9").is_err());
         assert!(Spec::parse("523313232").is_err());
         // Without fights it means nothing who wins, and nothing is staked.
+        // How fast tokens wear off is only named where they do, and not at its usual value.
+        for (from, to) in [("402103220-w4", "402103220-g0-m2-u4-t4096-s1-w4"), ("402103220-w5", "402103220-g0-m2-u4-t4096-s1"), ("101103201-g8-w4", "101103201-g8-m2-u4-t4096-s1")] {
+            assert_eq!(Spec::parse(from).unwrap().text(), to);
+        }
+        assert!(Spec::parse("402103220-w0").is_err());
         assert_eq!(Spec::parse("421323121-g8-m2").unwrap().law.text(), "402103120");
         assert_eq!(Spec::parse("403304100").unwrap().law.text(), "403304100");
         assert_eq!(Spec::parse("423310102").unwrap().law.text(), "403110100");

@@ -23,6 +23,7 @@
     python3.12 lab/design.py forecast       branch E: twice forty laws nobody has played, at two sizes; again: the next size for those that rise; and again: three more seeds for those that grow
     python3.12 lab/design.py amount         branch E: eighty laws nobody has played, for a forecast of how much they clump
     python3.12 lab/design.py flow           branch I: forty laws in which food runs downhill, in the same three stages as forecast
+    python3.12 lab/design.py flow-rates     branch I: the eight laws that grow, at four other rates and four times larger
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
@@ -186,6 +187,10 @@ if __name__ == "__main__":
             atlas.ask(db, address, 4096, "E", "how much does a law clump whose number was said from its digits alone?", 21000 + tokens / 1000)
     if sys.argv[1] == "flow":
         forecasts(db, flow.LAWS, "I", "does a world without fights grow, where food runs downhill?", 22000)
+    if sys.argv[1] == "flow-rates":
+        for tokens, address in flow.rates_wanted():
+            why = "do the laws of the flow world grow at other rates too?" if tokens < flow.LARGEST else "do the laws of the flow world go on growing?"
+            atlas.ask(db, address, 4096, "I", why, 23000 + tokens / 1000)
     if sys.argv[1] == "choice":
         for tokens in choice.SIZES:
             for law in choice.LAWS:
