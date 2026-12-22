@@ -1,4 +1,4 @@
-/* Graph of Life 2. Colours come from themes.css; the front page from home.css. */
+/* Graph of Life. Colours come from themes.css; the front page from home.css. */
 *, *::before, *::after { box-sizing: border-box; }
 html { scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 400 13px/1.5 var(--font); min-height: 100vh; }
@@ -108,6 +108,57 @@ th { color: var(--muted); font-weight: 500; white-space: nowrap; }
 .prose p, .prose ul, .prose ol { margin: .6em 0; }
 .prose code { font: 400 .8em var(--font); color: var(--code-ink); }
 .prose table { font: 400 12.5px/1.5 var(--font); }
+
+/* ---- what is meant ---- */
+.rule { display: grid; grid-template-columns: minmax(0, auto) 1fr; gap: 3px 6px; align-items: center; margin-bottom: 8px; color: var(--muted); font-size: 11.5px; }
+.rule label { margin: 0; }
+.rule select { grid-column: 1 / -1; width: 100%; }
+.tip { justify-self: start; width: 17px; height: 17px; min-height: 0; padding: 0; border-radius: 50%; font: 600 10.5px/1 var(--font); color: var(--muted); background: none; border-color: var(--border-strong); position: relative; }
+.tip::after { content: ""; position: absolute; inset: -9px; }
+.tip:hover, .tip[aria-expanded="true"] { color: var(--on-accent); background: var(--accent-dim); border-color: var(--accent-dim); }
+.tip-card { position: fixed; z-index: 60; width: min(400px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; padding: 12px 14px; background: var(--panel); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: 0 10px 34px rgba(var(--shade-rgb), .5); font: 400 15px/1.45 var(--font-read); color: var(--text-read); }
+.tip-card > b { font: 600 14px/1.3 var(--font-display); letter-spacing: .03em; color: var(--ivory); }
+.tip-card p { margin: 6px 0 0; }
+.tip-card ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; }
+.tip-card li { padding-left: 9px; border-left: 2px solid var(--border); }
+.tip-card li.now { border-left-color: var(--accent); }
+.tip-card li span { display: block; font: 500 11.5px/1.5 var(--font); color: var(--muted); }
+.tip-card li.now span { color: var(--accent); }
+
+/* ---- Learn ---- */
+.page-learn > h2 { font-size: 21px; margin: 34px 0 8px; }
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cards p, .page-learn .say p, .pair-text p, .pair-text li, .what { font: 400 16px/1.5 var(--font-read); color: var(--text-read); margin: 0; }
+.page-learn .address select { flex: 0 1 250px; min-width: 0; }
+.change summary, .whole summary { cursor: pointer; color: var(--accent); }
+.rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 2px 16px; margin-top: 12px; }
+.parts { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 12px; padding: 0; }
+.parts b { color: var(--accent); font-weight: 600; }
+.parts button.quiet { color: var(--muted); border-style: dashed; }
+.parts button[aria-current] { background: var(--accent-dim); border: 1px solid var(--accent-dim); color: var(--on-accent); }
+.parts button[aria-current] b { color: inherit; }
+.page-learn .desk { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.page-learn .stage { height: min(62vh, 560px); min-height: 340px; }
+.now h3 { font-size: 18px; margin: 0 0 8px; }
+.now h4 { font: 500 11.5px/1 var(--font); letter-spacing: 0; color: var(--muted); margin: 16px 0 6px; }
+.say { display: grid; gap: 8px; }
+.what { margin-top: 12px; padding: 8px 11px; border-radius: 6px; background: var(--panel-2); }
+.what b { color: var(--gold); font-weight: 600; }
+.code { margin: 0; padding: 11px 13px; overflow-x: auto; background: var(--stage); border: 1px solid var(--border); border-radius: 6px; color: var(--code-ink); font: 400 11.5px/1.55 var(--font); tab-size: 4; }
+.whole { margin-top: 14px; } .whole .code { margin-top: 10px; max-height: 70vh; overflow: auto; }
+.legend { max-width: none; } .legend span { white-space: nowrap; margin-left: 12px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; }
+.legend .token { background: var(--ex-rich); } .legend .new { background: var(--ex-good); } .legend .gone { background: var(--ex-lost); }
+.pair-text { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.pair-text ul { margin: 0; padding-left: 18px; }
+@media (max-width: 1080px) { .cards { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 860px) {
+  .page-learn .desk, .pair-text { grid-template-columns: minmax(0, 1fr); }
+  .page-learn .stage { height: 52vh; }
+  .parts { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; }
+  .parts button { white-space: nowrap; }
+}
+@media (max-width: 520px) { .cards { grid-template-columns: minmax(0, 1fr); } }
 
 @media (max-width: 1240px) { .byline span { display: none; } }
 @media (max-width: 1080px) { .byline { display: none; } .bar nav a { padding: 6px 7px; } .bar { gap: 6px 10px; } .home-controls { margin-left: 0; } }

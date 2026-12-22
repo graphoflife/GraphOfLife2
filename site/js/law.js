@@ -1,16 +1,42 @@
 // The digits of a law in words. The engine settles which laws have a meaning.
+// Each: letter, question, options, what is meant, and what each option does.
 export const DIGITS = [
-  ['C', 'What is contested?', ['nothing', 'links, by moves', 'links, by stakes', 'places, by stakes']],
-  ['D', 'Who wins?', ['the larger stake', 'a lottery', 'the larger, unless a coalition outbids it']],
-  ['F', 'Where do lost tokens go?', ['back', 'to the winner', 'to the ground', 'to the neighbours']],
-  ['P', 'What else passes along links?', ['nothing', 'tokens', 'signals', 'both']],
-  ['B', 'When is a child born?', ['with enough for two', 'by choice', 'after a win']],
-  ['H', 'Which links does it get?', ['its parent', 'half of its parent’s', 'one neighbour’s too', 'as many as it has room for']],
-  ['X', 'What if an agent dies?', ['neighbours join hands', 'one heir takes its links', 'only the largest piece lives on', 'one heir; who is only a passage goes too']],
-  ['L', 'How do links move?', ['never', 'the loser steps on', 'unused ones are cut', 'both']],
-  ['K', 'What does a link cost?', ['room for a token', 'a locked token', 'nothing']],
+  ['C', 'What is contested?', ['nothing', 'links, by a small game', 'links, by stakes (Blotto)', 'places, by stakes (Blotto)'],
+    'What agents fight about in every step. Blotto means: everybody splits its tokens over several fields at once, without seeing what the others do, and on each field the stakes are compared.',
+    ['No fight at all.', 'On every link the two neighbours play one round of a small game, such as rock, paper, scissors. The loser pays one token.', 'Everybody puts tokens on its links. On each link the two stakes are compared.', 'Everybody puts its tokens on its own place and on the places of neighbours. Who wins a place moves a copy of its mind in. The original Graph of Life works like this.']],
+  ['D', 'Who wins?', ['the larger stake', 'a lottery', 'the larger, unless a coalition outbids it'],
+    'How stakes are compared. It has no meaning where links are contested by a small game, or where nothing is contested.',
+    ['More tokens win, always.', 'Twice the stake, twice the chance. The small one can win too.', 'Neighbours can join against a place. If together they put down more than the largest stake, the strongest of them wins. Only for places.']],
+  ['F', 'Where do lost tokens go?', ['back', 'to the winner', 'to the ground', 'to the neighbours'],
+    'What happens to the tokens a loser put down. None is ever lost to the world: their number never changes.',
+    ['The stake goes back. On links the loser still pays the winner one token.', 'The winner gets it. On a place, all stakes stay there, for its new mind.', 'It falls down at that place. Whoever lives there picks up one token in each step.', 'It is spread over the neighbours.']],
+  ['P', 'What else passes along links?', ['nothing', 'tokens', 'signals', 'both'],
+    'What neighbours exchange apart from the contest.',
+    ['Nothing.', 'Everybody with two tokens or more gives one to its poorest neighbour, if that makes the two more equal.', 'Everybody shows a signal, 0, 1 or 2, before the others decide. It means only what evolution makes of it. Minds that listen can use it.', 'Tokens and signals.']],
+  ['B', 'When is a child born?', ['with enough for two', 'by choice', 'after a win'],
+    'A child always gets its tokens from its parent, and a copy of the parent’s mind that may hold a mistake.',
+    ['As soon as an agent could put two tokens on each link and on its own place. The child gets half.', 'The mind decides: none, a child with one token, or one with half of all tokens.', 'Who gained tokens in this step gives half of the gain to a child.']],
+  ['H', 'Which links does it get?', ['its parent', 'half of its parent’s', 'one neighbour’s too', 'as many as it has room for'],
+    'The child is always linked to its parent. This says who else it meets. Without more links than one, no loops can form.',
+    ['Only the parent.', 'Each of the parent’s other links is handed over with a chance of one half. The parent loses them.', 'The parent and one of the parent’s neighbours. That makes a triangle.', 'The parent and as many of the parent’s neighbours as the child has tokens for.']],
+  ['X', 'What if an agent dies?', ['neighbours join hands', 'one heir takes its links', 'only the largest piece lives on', 'one heir; who is only a passage goes too'],
+    'An agent without tokens dies. This says how its gap is closed, and who else must go.',
+    ['Its neighbours are linked to each other, one to the next, so the network stays whole.', 'Its richest neighbour takes over its links.', 'Its links vanish. If the network falls apart, all but the largest piece die and their tokens fall on the others by chance. This is the original rule, and the only one here that is not local.', 'As with one heir. Besides, who hangs on one link is taken in by that neighbour, and who only passes between two strangers goes if it is poorer than both.']],
+  ['L', 'How do links move?', ['never', 'the loser steps on', 'unused ones are cut', 'both'],
+    'How the network changes apart from births and deaths.',
+    ['Links stay.', 'Who lost lets go of the neighbour it lost most to, and links to a neighbour of that neighbour.', 'A link that no token passed in this step is cut.', 'Losers step on, and unused links are cut.']],
+  ['K', 'What does a link cost?', ['room for a token', 'a locked token', 'nothing'],
+    'Links must cost something, or everybody would be linked to everybody.',
+    ['An agent can have no more links than tokens. The tokens stay free to use.', 'The same, and one token for each link is locked and cannot be staked.', 'Links are free. This is allowed only where unused links are cut, because then every link needs a token to pass it in each step.']],
 ];
 export const MINDS = ['one fixed move', 'compares wealth', 'remembers', 'listens', 'small neural net'];
+export const MORE = {
+  m: ['What a mind knows', 'A mind is a list of answers, one for each situation it can tell apart. Nobody trains it. It is copied, now and then with a mistake, and what survives, survives.',
+    ['Does the same to everybody.', 'Sees if a neighbour is poorer, as rich or richer.', 'Also knows what that neighbour did to it last time.', 'Also hears the signal that neighbour shows. Without signals in the law this is the same as remembering.', 'Knows the same as a listener, but its answers come from a small neural net with 8 hidden units. A mistake changes one weight, so several answers can change together.']],
+  g: ['The game on each link', 'Used only if links are contested by a small game (C is 1). There are 51 different games of who beats whom: 2 with two moves, 7 with three and 42 with four. Number 8 is rock, paper, scissors. The page Learn shows the table of the one you chose.'],
+  u: ['Mistakes in copies', 'How often a copied mind differs from the one it was copied from. This is the only source of anything new, and the only rate in the whole world.'],
+  t: ['Tokens', 'How many tokens there are. This number never changes. More tokens make a larger world: some two to ten for each agent.'],
+};
 export const GAMES = { 0: 'the simplest', 8: 'rock, paper, scissors' };
 
 export function parse(address) {

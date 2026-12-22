@@ -3,6 +3,7 @@ pub mod law;
 pub mod mind;
 pub mod rng;
 pub mod world;
+pub mod trace;
 pub mod structure;
 pub mod measure;
 pub mod layout;

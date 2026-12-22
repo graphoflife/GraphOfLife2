@@ -1,0 +1,381 @@
+// What one step does under a given law: in words, and as a small Python program.
+// The engine itself is engine/src/world.rs. This says the same, shorter and slower.
+
+const on = (law, k) => +law[k];
+/** The digits by name. */
+export function rules(law) {
+  const [contest, decide, lost, pass, birth, child, death, move, cost] = [...law].map(Number);
+  return { contest, decide, lost, tokens: !!(pass & 1), signals: !!(pass & 2), birth, child, death, steps: !!(move & 1), cuts: !!(move & 2), cost, stakes: contest >= 2 };
+}
+
+const WHO = ['the larger stake wins', 'a lottery decides: twice the stake, twice the chance', 'the larger stake wins, unless neighbours who join together have put down more. Then the strongest of them wins'];
+
+/** The parts of a step, in the order they happen. Each: name in the engine, title, words, code, and what to say it did. */
+export function parts(law, mind) {
+  const r = rules(law), out = [], add = (part, title, say, code) => out.push({ part, title, say, code });
+  const knows = ['nothing: it always does the same', 'whether that neighbour is poorer, as rich or richer', 'whether that neighbour is poorer, as rich or richer, and what it did last time',
+    'whether that neighbour is poorer, as rich or richer, what it did last time, and the signal it shows', 'the same things as a listener, but a small neural net makes the answers'][mind];
+
+  add('look', 'Look', [
+    r.signals ? 'First everybody shows a signal, 0, 1 or 2. It costs nothing and means nothing by itself.' : '',
+    r.contest ? `Every agent looks at each neighbour and settles what to do to it${r.stakes ? ': stake nothing (0), a little (1) or a lot (2)' : ': one move of the game'}.` : 'Nothing is contested in this law, so there is nothing to decide about a neighbour.',
+    r.contest ? `Its mind knows ${knows}. All look at the same moment, before anything changes.` : '',
+  ], lookCode(r, mind));
+
+  if (r.contest === 1) add('settle', 'Play the game', [
+    'Each link is one round of a small game, like rock, paper, scissors. Both sides have chosen their move, and the table of the game says who wins.',
+    `The loser owes one token. ${['', 'It goes to the winner.', 'It falls to the ground at the loser’s place.', 'It goes to a neighbour of the loser.'][r.lost]} Who owes more than it has pays what it has.`], GAME[r.lost]);
+  if (r.stakes) add('stake', 'Put down stakes', [
+    `This is a Blotto game: everybody puts down ${r.cost === 1 ? 'all tokens that are not locked in links' : 'all its tokens'} at once, without seeing what the others do.`,
+    r.contest === 3 ? 'They go on its own place and on the places of neighbours: evenly on all it marked 2. If it marked none 2, on those marked 1. If none at all, on its own place.' : 'They go on its links and its own place: evenly on all it marked 2. If it marked none 2, on those marked 1. If none at all, on its own place.',
+    r.contest === 3 ? 'What stays at home defends its own place.' : 'What stays at home is safe.'], stakeCode(r));
+  if (r.contest === 2) add('settle', 'Settle the links', [
+    `On each link the two stakes meet, and ${WHO[r.decide]}. Equal stakes: ${r.decide === 1 ? 'chance decides' : 'nothing happens'}.`,
+    ['All stakes go back. The loser then pays the winner one token.', 'The loser’s stake goes to the winner.', 'The loser’s stake falls to the ground at its place.', 'The loser’s stake is spread over the loser’s neighbours.'][r.lost]], linkCode(r));
+  if (r.contest === 3) add('settle', 'Settle the places', [
+    `On each place the stakes are compared, and ${WHO[r.decide]}.`,
+    'If a neighbour wins, a copy of its mind moves in. The place and its links stay. This is how minds that win spread.',
+    ['Stakes that lost go back to who put them down.', 'All stakes stay on the place, so they belong to its new mind.', 'Stakes that lost fall to the ground there.', 'Stakes that lost are spread over the neighbours of the place.'][r.lost]], placeCode(r));
+  if (r.contest && r.lost === 2) add('gather', 'Gather', ['Whoever has tokens on the ground at its place picks up one.'], `
+def gather():
+    for a in near:
+        if ground[a]:
+            ground[a] -= 1
+            tokens[a] += 1`);
+  if (r.tokens) add('pass', 'Pass a token on', ['Everybody with two tokens or more gives one to its poorest neighbour, if that makes the two more equal.'], `
+def pass_on():
+    before = dict(tokens)
+    for a in near:
+        poorest = min(shuffled(near[a]), key=before.get, default=None)
+        if poorest is not None and before[a] >= 2 and before[poorest] + 2 <= before[a]:
+            tokens[a] -= 1
+            tokens[poorest] += 1
+            used.add(link(a, poorest))`);
+  add('breed', 'Have a child', [
+    ['An agent has a child as soon as it could put two tokens on each of its links and on its own place. The child gets half of its tokens.', 'The mind decides: no child, a child with one token, or a child with half of all tokens.', 'Who holds more than at the start of the step has a child, and gives it half of what it won.'][r.birth],
+    `The child is linked to its parent${['.', ', and each of the parent’s other links is handed over to it with a chance of one half, as far as it has tokens for them.', ' and to one of the parent’s neighbours.', ' and to as many of the parent’s neighbours as it has tokens for.'][r.child]}`,
+    'It gets a copy of the parent’s mind. Now and then a copy has one mistake in it. That is the only way something new comes in.'], breedCode(r));
+  if (r.steps) add('step', 'Move a link', [r.contest ? 'Who lost lets go of the neighbour it lost most to, and links to one of that neighbour’s neighbours instead.' : 'Everybody lets go of one neighbour, picked by chance, and links to one of that neighbour’s neighbours instead.'], stepCode(r));
+  if (r.cuts) add('cut', 'Cut unused links', [`Links that no token ${r.contest === 1 ? 'was owed over' : 'passed'} in this step are cut${r.death === 2 ? '. Pieces may break off.' : ', but only where the two ends stay joined through a common neighbour. So the network never falls apart.'}`], `
+def cut_unused():
+    for a, b in shuffled(links()):
+        if link(a, b) not in used${r.death === 2 ? '' : ' and near[a] & near[b]'}:
+            part(a, b)`);
+  add('bury', 'Bury the dead', ['Who has no token left dies.', ['Its neighbours join hands: each is linked to the next, so the network stays whole.', 'Its richest neighbour is the heir and takes over its links.', 'Its links vanish with it.', 'Its richest neighbour is the heir and takes over its links.'][r.death]], buryCode(r));
+  if (r.cost !== 2) add('room', 'Make room', [
+    `Every link needs one token at each end${r.cost === 1 ? ', and that token is locked there: it cannot be staked' : ''}. Who has more links than tokens must lose some.`,
+    r.death === 2 ? 'Chance picks which ones are cut. Pieces may break off.' : 'It cuts links whose two ends share a neighbour. If that is not enough, it hands links to the neighbour with the most room.'], roomCode(r));
+  if (r.death === 2) add('drop', 'Keep the largest piece', ['If the network has fallen apart, only the largest piece lives on. The tokens of all others fall on the survivors, by chance.', 'This is the one rule that is not local: no agent could know which piece is the largest.'], `
+def drop():
+    rest = set(near)
+    pieces = []
+    while rest:
+        piece, look_at = set(), [rest.pop()]
+        while look_at:
+            a = look_at.pop()
+            piece.add(a)
+            look_at += near[a] - piece
+        rest -= piece
+        pieces.append(piece)
+    pieces.sort(key=len, reverse=True)
+    for a in [a for piece in pieces[1:] for a in piece]:
+        fallen = tokens[a] + ground[a]
+        remove(a)
+        for _ in range(fallen):
+            tokens[random.choice(sorted(pieces[0]))] += 1`);
+  if (r.death === 3) add('drop', 'Take in who holds nothing', ['Who only passes between two agents that are not linked, and is poorer than both, goes (between equals, chance decides). The two are linked instead and share its tokens.', 'Who hangs on a single link is taken in by that neighbour.'], `
+def drop():
+    wealth = {a: (tokens[a], random.random()) for a in near}   # chance decides between equals
+    going = [a for a in near if len(near[a]) == 2 and wealth[a] < min(wealth[b] for b in near[a])]
+    for a in shuffled(going):
+        if len(near[a]) == 2:
+            b, c = shuffled(near[a])
+            if c not in near[b]:
+                everything = tokens[a] + ground[a]
+                remove(a)
+                join(b, c)
+                tokens[b] += everything // 2
+                tokens[c] += everything - everything // 2
+    for a in shuffled(a for a in near if len(near[a]) == 1):
+        if len(near[a]) == 1:
+            b, = near[a]
+            tokens[b] += tokens[a] + ground[a]
+            remove(a)`);
+  for (const p of out) { p.say = p.say.filter(Boolean); p.code = p.code.trim(); }
+  return out;
+}
+
+const mark = (r, mind) => ['"to",', '"to", richer(a, b)', '"to", richer(a, b), before.get((b, a), 0)'][Math.min(mind, 2)] + (mind >= 3 && r.signals ? ', signal[b]' : '');
+function lookCode(r, mind) {
+  const shows = r.signals ? `
+    signal = {a: mind[a]["show", means(a)] for a in near}` : '';
+  return `
+def look():
+    before = dict(did)${shows}
+    did.clear()
+    used.clear()${r.contest ? `
+    for a in near:
+        for b in near[a]:
+            did[a, b] = mind[a][${mark(r, mind)}]` : ''}`;
+}
+const TO = {
+  1: 'gain[b] += n', 2: 'ground[a] += n', 3: 'spread(a, n)',
+};
+const SPREAD = `
+def spread(a, n):
+    """Hands n tokens round the neighbours of a."""
+    around = shuffled(near[a]) or [a]
+    for k in range(n):
+        gain[around[k % len(around)]] += 1`;
+const PAY = lost => `
+def pay(a, b, n):
+    """a lost n tokens to b."""
+    tokens[a] -= n
+    ${TO[lost]}`;
+const LOST = `
+    if n > worst.get(a, (0, None))[0]:
+        worst[a] = (n, b)`;
+const GAME = [1, 1, 2, 3].map(lost => `${lost === 3 ? SPREAD + '\n' : ''}${PAY(lost)}
+
+def settle():
+    debts = {a: [] for a in near}
+    for a, b in links():
+        wins = BEATS[did[a, b]][did[b, a]]
+        if wins:
+            winner, loser = (a, b) if wins > 0 else (b, a)
+            debts[loser].append(winner)
+            used.add(link(a, b))
+    for a, winners in debts.items():
+        for b in shuffled(winners)[:tokens[a]]:
+            pay(a, b, 1)
+        if winners:
+            worst[a] = (1, random.choice(winners))`);
+const stakeCode = r => `
+def stake():
+    for a in near:
+        stakes[a] = {}
+    for a in near:
+        budget = ${r.cost === 1 ? 'max(0, tokens[a] - len(near[a]))' : 'tokens[a]'}
+        marks = {b: did[a, b] for b in near[a]}
+        marks[a] = mind[a]["home", means(a)]
+        most = 2 if 2 in marks.values() else 1
+        targets = shuffled(b for b in marks if marks[b] == most) or [a]
+        tokens[a] -= budget
+        for k in range(budget):
+            b = targets[k % len(targets)]
+            stakes[b][a] = stakes[b].get(a, 0) + 1
+            used.add(link(a, b))`;
+const linkCode = r => `${r.lost === 3 ? SPREAD + '\n' : ''}${PAY(r.lost || 1)}${LOST}
+
+def settle():
+    for a in near:                        # all stakes return, then the losers pay
+        for b, n in stakes[a].items():
+            tokens[b] += n
+    owes = []
+    for a, b in links():
+        x, y = stakes[b].get(a, 0), stakes[a].get(b, 0)${r.decide === 1 ? `
+        if x == y == 0:
+            continue
+        a_wins = random.random() * (x + y) < x` : `
+        if x == y:
+            continue
+        a_wins = x > y`}
+        winner, loser, n = (a, b, y) if a_wins else (b, a, x)
+        owes.append((loser, winner, ${r.lost === 0 ? '1' : 'n'}))
+    for loser, winner, n in shuffled(owes):
+        pay(loser, winner, min(n, tokens[loser]))`;
+const placeCode = r => `${r.lost === 3 ? SPREAD + '\n' : ''}
+def winner_of(place, bids):${r.decide === 1 ? `
+    return random.choices(list(bids), bids.values())[0]` : `
+    best = max(shuffled(bids), key=bids.get)${r.decide === 2 ? `
+    joined = [b for b in shuffled(bids) if b != place and mind[b]["join", rank[b, place]] == 1]
+    if sum(bids[b] for b in joined) > bids[best]:
+        best = max(joined, key=bids.get)` : ''}
+    return best`}
+
+def settle():
+    moving = {}
+    for place in near:
+        bids = stakes[place]
+        if not bids:
+            continue
+        winner = winner_of(place, bids)
+        for b, n in bids.items():
+            ${r.lost === 1 ? 'gain[place] += n' : `if b == winner:
+                gain[place] += n
+            else:
+                ${['gain[b] += n', '', 'ground[place] += n', 'spread(place, n)'][r.lost]}`}
+            if b != winner and b != place and n > worst.get(b, (0, None))[0]:
+                worst[b] = (n, place)
+        if winner != place:
+            moving[place] = copy(mind[winner])
+    mind.update(moving)
+    for place in moving:
+        worst.pop(place, None)`;
+const breedCode = r => `
+def breed():
+    plans = []
+    for a in shuffled(near):
+        t = tokens[a]
+        ${['half = t // 2 if means(a) == 2 else 0', 'half = (0, 1, t // 2)[mind[a]["child", means(a)]]', 'half = min((t - start[a] + 1) // 2, t - 1) if t > start[a] else 0'][r.birth]}
+        if t >= 2 and half > 0${r.cost === 2 ? '' : ' and len(near[a]) + 1 <= t - half'}:
+            plans.append((a, half))
+    for a, half in plans:
+        others = shuffled(near[a])
+        child = new_agent(half, copy(mind[a]))
+        tokens[a] -= half
+        join(a, child)${['', `
+        handed = [b for b in others if random.random() < 0.5]
+        for b in handed[:half - 1]:
+            part(a, b)
+            join(child, b)`, `
+        for b in [b for b in others if has_room(b)][:min(1, half - 1)]:
+            join(child, b)`, `
+        for b in [b for b in others if has_room(b)][:half - 1]:
+            join(child, b)`][r.child]}`;
+const stepCode = r => `
+def step():
+    for a in shuffled(near):
+        ${r.contest ? `b = worst.get(a, (0, None))[1]
+        if b not in near[a]:
+            continue` : `if not near[a]:
+            continue
+        b = random.choice(list(near[a]))`}
+        c = random.choice(list(near[b]))
+        if c != a and c not in near[a] and has_room(c):
+            part(a, b)
+            join(a, c)`;
+const buryCode = r => `
+def bury():
+    for a in shuffled(a for a in near if tokens[a] == ground[a] == 0):
+        ${r.death === 2 ? 'remove(a)' : 'around = shuffled(near[a])\n        remove(a)'}${r.death === 0 ? `
+        for b, c in zip(around, around[1:]):
+            join(b, c)` : r.death === 2 ? '' : `
+        if around:
+            heir = max(around, key=tokens.get)
+            for b in around:
+                join(heir, b)`}`;
+const roomCode = r => `
+def make_room():
+    for a in shuffled(near):
+        for b in shuffled(near[a]):
+            if len(near[a]) > tokens[a]${r.death === 2 ? '' : ' and near[a] & near[b]'}:
+                part(a, b)${r.death === 2 ? '' : `
+        while len(near[a]) > max(1, tokens[a]):
+            most = max(near[a], key=lambda b: tokens[b] - len(near[b]))
+            if not has_room(most):
+                break
+            b = next(b for b in near[a] if b != most)
+            part(a, b)
+            join(most, b)`}`;
+
+/** The whole program for one world. */
+export function program(world, beats) {
+  const r = rules(world.law), steps = parts(world.law, world.m), kinds = r.contest === 1 ? beats.length : 3;
+  const questions = [];
+  if (r.contest) questions.push([
+    `    ("to",): ${kinds},`,
+    `    **{("to", rich): ${kinds} for rich in range(3)},`,
+    `    **{("to", rich, last): ${kinds} for rich in range(3) for last in range(${kinds})},`,
+    r.signals ? `    **{("to", rich, last, shown): ${kinds} for rich in range(3) for last in range(${kinds}) for shown in range(3)},` : `    **{("to", rich, last): ${kinds} for rich in range(3) for last in range(${kinds})},`][Math.min(world.m, 3)]);
+  const per = name => questions.push(`    **{("${name}", means): 3 for means in range(3)},`);
+  if (r.stakes) per('home');
+  if (r.birth === 1) per('child');
+  if (r.signals) per('show');
+  if (r.contest === 3 && r.decide === 2) questions.push('    **{("join", rich): 3 for rich in range(3)},');
+  const names = { look: 'look', stake: 'stake', settle: 'settle', gather: 'gather', pass: 'pass_on', breed: 'breed', step: 'step', cut: 'cut_unused', bury: 'bury', room: 'make_room', drop: 'drop' };
+  const calls = [];
+  for (const p of steps) {
+    calls.push(`        ${names[p.part]}()`);
+    if (p.part === 'settle') calls.push('        for a in near:\n            tokens[a] += gain[a]');
+  }
+  return `# One world of the Graph of Life: law ${world.law}${r.contest === 1 ? `, game ${world.g}` : ''}.
+# The same rules as the real engine, written short. Chance falls differently here,
+# so it grows another world of the same kind.
+import random
+
+TOKENS, AGENTS, STEPS = 1000, 250, 200
+MISTAKE = ${world.u >= 63 ? '0' : `1 / ${2 ** world.u}`}                       # the chance of a mistake in a copied mind
+${r.contest === 1 ? `BEATS = ${JSON.stringify(beats)}   # 1: the row beats the column\n` : ''}
+# A mind is a list of answers, one for each situation it can be in.
+QUESTIONS = {
+${questions.join('\n')}
+}
+near, tokens, ground, mind = {}, {}, {}, {}
+did, stakes, used, worst, gain, start, rank = {}, {}, set(), {}, {}, {}, {}
+
+def shuffled(things):
+    things = list(things)
+    random.shuffle(things)
+    return things
+
+def link(a, b):
+    return min(a, b), max(a, b)
+
+def links():
+    return [(a, b) for a in near for b in near[a] if a < b]
+
+def join(a, b):
+    if a != b:
+        near[a].add(b)
+        near[b].add(a)
+        did.setdefault((a, b), 0)
+        did.setdefault((b, a), 0)
+        used.add(link(a, b))
+
+def part(a, b):
+    near[a].discard(b)
+    near[b].discard(a)
+
+def new_agent(amount, its_mind):
+    a = new_agent.next = getattr(new_agent, "next", 0) + 1
+    near[a], tokens[a], ground[a], mind[a], gain[a] = set(), amount, 0, its_mind, 0
+    return a
+
+def remove(a):
+    for b in list(near[a]):
+        part(a, b)
+    del near[a], tokens[a], ground[a], mind[a]
+
+def copy(m):
+    m = dict(m)
+    if m and random.random() < MISTAKE:
+        q = random.choice(list(m))
+        m[q] = (m[q] + random.randrange(1, QUESTIONS[q])) % QUESTIONS[q]
+    return m
+
+def means(a):
+    """0: too few tokens for its links and its place. 1: one for each. 2: two for each."""
+    places = len(near[a]) + 1
+    return (tokens[a] >= places) + (tokens[a] >= 2 * places)
+
+def richer(a, b):
+    """0: b is poorer than a. 1: as rich. 2: richer."""
+    return (tokens[b] >= tokens[a]) + (tokens[b] > tokens[a])
+
+def has_room(a):
+    return ${r.cost === 2 ? 'True' : 'len(near[a]) < tokens[a]'}
+
+${steps.map(p => p.code).join('\n\n')}
+
+def play():
+    for k in range(AGENTS):               # everybody starts on a ring
+        new_agent(TOKENS // AGENTS + (k < TOKENS % AGENTS), {q: random.randrange(n) for q, n in QUESTIONS.items()})
+    ring = list(near)
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        join(a, b)
+    for now in range(1, STEPS + 1):
+        start.clear(); start.update(tokens)
+        worst.clear()
+        for a in near:
+            gain[a] = 0${r.contest === 3 && r.decide === 2 ? `
+        rank.clear(); rank.update({(b, a): richer(b, a) for a in near for b in near[a]})` : ''}
+${calls.join('\n')}
+        assert sum(tokens.values()) + sum(ground.values()) == TOKENS
+        if len(near) < 3:
+            break
+    print("step", now, " agents", len(near), " links", len(links()))
+
+play()
+`;
+}

@@ -2,7 +2,7 @@
 import * as home from './home.js';
 
 const pages = {
-  world: () => import('./page-world.js'), structure: () => import('./page-structure.js'), atlas: () => import('./page-atlas.js'),
+  world: () => import('./page-world.js'), learn: () => import('./page-learn.js'), structure: () => import('./page-structure.js'), atlas: () => import('./page-atlas.js'),
   tree: () => import('./page-tree.js'), notebook: () => import('./page-notebook.js'), lab: () => import('./page-lab.js'),
 };
 const page = document.getElementById('page'), front = document.getElementById('view-home'), nav = document.getElementById('nav');
@@ -17,7 +17,7 @@ async function show() {
   close();
   const isHome = !pages[name];
   front.hidden = !isHome; front.classList.toggle('active', isHome); page.hidden = isHome;
-  document.title = isHome ? 'Graph of Life 2' : `${name[0].toUpperCase()}${name.slice(1)} · Graph of Life 2`;
+  document.title = isHome ? 'Graph of Life' : `${name[0].toUpperCase()}${name.slice(1)} · Graph of Life`;
   home.setActive(isHome);
   if (isHome) return;
   page.className = `view page-${name}`;

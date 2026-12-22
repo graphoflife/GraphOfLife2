@@ -116,6 +116,25 @@ pub extern "C" fn read_lives() -> u32 {
 #[no_mangle]
 pub extern "C" fn read_all() -> u32 { let p = page(); put(&measure::all(&p.world, &p.tally, true)) }
 
+/// Plays one step in slow motion: every part of it, as JSON.
+#[no_mangle]
+pub extern "C" fn slow_step() -> u32 {
+    let p = page();
+    if p.world.agents() < 2 { *text() = "null".into(); return 4; }
+    let t = p.world.slow_step();
+    *text() = format!("{{\"step\":{},\"frames\":{}}}", p.world.step, t.json());
+    text().len() as u32
+}
+
+/// Who beats whom in this world's game: 1 if the row beats the column.
+#[no_mangle]
+pub extern "C" fn beats() -> u32 {
+    let g = crate::games::all()[page().world.spec.game as usize];
+    let m = g.moves as usize;
+    *text() = format!("{:?}", g.beats[..m].iter().map(|r| r[..m].to_vec()).collect::<Vec<_>>());
+    text().len() as u32
+}
+
 /// The state in one number, as sixteen hexadecimal digits.
 #[no_mangle]
 pub extern "C" fn fingerprint() -> u32 { *text() = format!("{:016x}", page().world.fingerprint()); 16 }

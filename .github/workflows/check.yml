@@ -22,6 +22,8 @@ jobs:
         working-directory: engine
       - name: The browser plays the same worlds
         run: ./build.sh && node tests/same.mjs
+      - name: The sample programs follow the engine
+        run: node tests/program.mjs
       - name: The site is whole
         run: node tests/site.mjs
       - uses: actions/upload-pages-artifact@v5

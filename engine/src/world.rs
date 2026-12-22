@@ -12,6 +12,7 @@ use crate::games::{self, Game};
 use crate::law::{self, Law, Spec};
 use crate::mind::{self, Mind, Use};
 use crate::rng::{below, mix, mix2, race};
+use crate::trace::{self, Frame, Trace};
 
 pub const NONE: u32 = u32::MAX;
 
@@ -124,6 +125,8 @@ pub struct World {
     /// Every link cut in this step; kept only for trials.
     cuts: Vec<(u32, u32)>,
     luck: u64,
+    /// There only while a step is shown in slow motion.
+    pub(crate) trace: Option<Box<Trace>>,
     s: Scratch,
 }
 
@@ -158,7 +161,7 @@ impl World {
             spec, law, usage, game, step: 0,
             id: vec![], tokens: vec![], ground: vec![], minds: vec![], signal: vec![], born: vec![],
             since: vec![], parent: vec![], links: vec![], live: vec![], free: vec![], link_count: 0,
-            events: Events::default(), dropped: vec![], merged: vec![], cuts: vec![], luck: mix(spec.seed), s: Scratch::default(),
+            events: Events::default(), dropped: vec![], merged: vec![], cuts: vec![], luck: mix(spec.seed), trace: None, s: Scratch::default(),
         };
         for i in 0..founders {
             let id = mix2(spec.seed, i as u64);
@@ -267,16 +270,24 @@ impl World {
         s.start.clone_from(&self.tokens);
 
         self.look();
+        self.show("look");
         match self.law.contest {
             law::NOTHING => {}
-            law::LINK_MOVES => self.play_moves(&mut s),
+            law::LINK_MOVES => {
+                self.play_moves(&mut s);
+                self.show_gain(&s);
+            }
             law::LINK_STAKES => {
                 self.place_stakes(&mut s);
+                self.show("stake");
                 self.settle_links(&mut s);
+                self.show_gain(&s);
             }
             _ => {
                 self.place_stakes(&mut s);
+                self.show("stake");
                 self.settle_places(&mut s);
+                self.show_gain(&s);
             }
         }
         for &i in &self.live {
@@ -287,12 +298,15 @@ impl World {
                 self.tokens[i] += 1;
             }
         }
-        if self.law.gives() { self.pass_on(&mut s); }
+        if self.law.lost == law::GROUND { self.show("gather"); }
+        if self.law.gives() { self.pass_on(&mut s); self.show("pass"); }
         self.breed(&mut s);
-        if self.law.steps() { self.step_on(&mut s); }
-        if self.law.cuts() { self.cut_unused(&mut s); }
+        self.show("breed");
+        if self.law.steps() { self.step_on(&mut s); self.show("step"); }
+        if self.law.cuts() { self.cut_unused(&mut s); self.show("cut"); }
         self.bury(&mut s);
-        if self.law.cost != law::FREE { self.make_room(&mut s); }
+        self.show("bury");
+        if self.law.cost != law::FREE { self.make_room(&mut s); self.show("room"); }
         match self.law.death {
             law::LARGEST_PIECE => self.keep_largest(&mut s),
             law::TWO_LINKS => self.take_in(&mut s),
@@ -303,8 +317,41 @@ impl World {
             law::TRIANGLE | law::TRIANGLE_SHARED => self.hold_by_triangles(&mut s),
             _ => {}
         }
+        if self.law.death >= law::LARGEST_PIECE { self.show("drop"); }
         self.s = s;
         self.events
+    }
+
+    #[inline(always)]
+    fn moved(&mut self, from: u32, to: u32, amount: u32, what: u8) {
+        if let Some(t) = &mut self.trace { t.moves.push((from, to, amount, what)); }
+    }
+
+    /// Slow motion: a picture of the world as it is now.
+    fn show(&mut self, part: &'static str) {
+        if self.trace.is_some() { self.picture(part, None); }
+    }
+
+    /// The same after a contest, when what was won is not handed over yet.
+    fn show_gain(&mut self, s: &Scratch) {
+        if self.trace.is_some() { self.picture("settle", Some(&s.gain)); }
+    }
+
+    fn picture(&mut self, part: &'static str, gain: Option<&[u32]>) {
+        let name = |i: u32| if i == NONE { 0 } else { trace::short(self.id[i as usize]) };
+        let read = &self.usage.read;
+        let agents = self.live.iter().map(|&i| {
+            let u = i as usize;
+            let t = &self.minds[u].table;
+            let kind = (0..mind::ENTRIES).filter(|&k| read[k]).fold(7, |h, k| mix2(h, t[k] as u64));
+            let home = if self.law.stakes() { t[mind::HOME + means(self.tokens[u], self.links[u].len())] } else { 0 };
+            (name(i), self.tokens[u] + gain.map_or(0, |g| g[u]), self.ground[u], self.signal[u], home, trace::short(kind))
+        }).collect();
+        let links = self.live.iter().flat_map(|&i| self.links[i as usize].iter().filter(move |l| i < l.to).map(move |l| (i, l)))
+            .map(|(i, l)| (name(i), name(l.to), l.did, self.links[l.to as usize][l.rev as usize].did)).collect();
+        let moves = std::mem::take(&mut self.trace.as_mut().unwrap().moves);
+        let moves = moves.iter().map(|&(a, b, n, what)| (name(a), name(b), n, what)).collect();
+        self.trace.as_mut().unwrap().frames.push(Frame { part, agents, links, moves });
     }
 
     /// Everyone sees its neighbours as they were, and settles what to do to each.
@@ -395,9 +442,15 @@ impl World {
         self.tokens[loser as usize] -= amount;
         self.events.moved += amount;
         match to {
-            law::GROUND => self.ground[loser as usize] += amount,
+            law::GROUND => {
+                self.ground[loser as usize] += amount;
+                self.moved(loser, loser, amount, trace::TO_GROUND);
+            }
             law::AROUND => self.spread(s, loser, amount),
-            _ => s.gain[winner as usize] += amount,
+            _ => {
+                s.gain[winner as usize] += amount;
+                self.moved(loser, winner, amount, trace::PAID);
+            }
         }
     }
 
@@ -416,6 +469,12 @@ impl World {
         let first = below(mix2(self.luck ^ 0x51, self.id[place as usize] ^ amount as u64), n);
         for k in 0..amount % n {
             s.gain[links[((first + k) % n) as usize].to as usize] += 1;
+        }
+        if let Some(t) = &mut self.trace {
+            for k in 0..n {
+                let one = each + ((k + n - first) % n < amount % n) as u32;
+                if one > 0 { t.moves.push((place, self.links[place as usize][k as usize].to, one, trace::PAID)); }
+            }
         }
     }
 
@@ -458,7 +517,10 @@ impl World {
             let own = self.luck ^ self.id[u];
             if at_home {
                 let amount = each + (spare > 0 && mix2(own, 3) <= bar) as u32;
-                if amount > 0 { s.stakes.push(Stake { from: i, on: i, amount }); }
+                if amount > 0 {
+                    s.stakes.push(Stake { from: i, on: i, amount });
+                    self.moved(i, i, amount, trace::STAKED);
+                }
             }
             for k in 0..degree {
                 let l = self.links[u][k];
@@ -468,6 +530,7 @@ impl World {
                     s.stakes.push(Stake { from: i, on: l.to, amount });
                     self.links[u][k].stake = amount;
                     self.links[u][k].used = true;
+                    self.moved(i, l.to, amount, trace::STAKED);
                 }
             }
             self.tokens[u] -= budget;
@@ -557,9 +620,13 @@ impl World {
                 if k.on != k.from { self.events.moved += k.amount; }
             } else {
                 match self.law.lost {
-                    law::BACK => s.gain[k.from as usize] += k.amount,
+                    law::BACK => {
+                        s.gain[k.from as usize] += k.amount;
+                        self.moved(k.on, k.from, k.amount, trace::PAID);
+                    }
                     law::GROUND => {
                         self.ground[on] += k.amount;
+                        self.moved(k.on, k.on, k.amount, trace::TO_GROUND);
                         self.events.moved += k.amount;
                     }
                     _ => {
@@ -587,6 +654,7 @@ impl World {
             self.since[j as usize] = self.step as u32;
             s.conquered[j as usize] = true;
             self.events.conquests += 1;
+            self.moved(s.top[j as usize].who, j, 0, trace::MIND);
         }
     }
 
@@ -612,6 +680,8 @@ impl World {
                 s.gain[l.to as usize] += 1;
                 s.count[i] = 1;
                 self.events.moved += 1;
+                let to = l.to;
+                self.moved(i as u32, to, 1, trace::PAID);
             }
         }
         for &i in &self.live {
@@ -655,6 +725,7 @@ impl World {
             let child = self.settle(id, given, mind, self.id[u]);
             self.join(i, child);
             self.events.births += 1;
+            self.moved(i, child, given, trace::BIRTH);
             let spare = (given as usize - 1).min(before);
             if spare == 0 || self.law.child == 0 { continue; }
             match self.law.child {
@@ -739,6 +810,8 @@ impl World {
             if self.find(a, b).is_some() { continue; }
             let all = std::mem::take(&mut self.tokens[i as usize]) + std::mem::take(&mut self.ground[i as usize]);
             let (more, less) = if (mix(key) & 1 == 1) == (self.id[a as usize] < self.id[b as usize]) { (a, b) } else { (b, a) };
+            self.moved(i, more, all.div_ceil(2), trace::TAKEN_IN);
+            self.moved(i, less, all / 2, trace::TAKEN_IN);
             self.tokens[more as usize] += all.div_ceil(2);
             self.tokens[less as usize] += all / 2;
             self.events.moved += all;
@@ -862,6 +935,7 @@ impl World {
     fn merge(&mut self, gone: u32, into: u32) {
         let around: Vec<u32> = self.links[gone as usize].iter().map(|l| l.to).collect();
         let (g, i) = (gone as usize, into as usize);
+        self.moved(gone, into, self.tokens[g] + self.ground[g], trace::TAKEN_IN);
         self.events.moved += self.tokens[g];
         self.tokens[i] += std::mem::take(&mut self.tokens[g]);
         self.ground[i] += std::mem::take(&mut self.ground[g]);
@@ -1064,6 +1138,7 @@ impl World {
         for k in 0..pool {
             let i = self.live[below(mix2(self.luck ^ 0xC1, k as u64), n) as usize];
             self.tokens[i as usize] += 1;
+            self.moved(NONE, i, 1, trace::RAIN);
         }
     }
 

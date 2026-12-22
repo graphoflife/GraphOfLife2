@@ -34,6 +34,23 @@ function loop() {
 
 onmessage = async ({ data }) => {
   await ready;
+  // One step after the other in slow motion, for the page Learn.
+  if ('slow' in data) {
+    // So small a world often dies at once: the first seed that lives on is taken, or the one that lived longest.
+    const first = +(/-s(\d+)/.exec(data.slow)?.[1] ?? 1);
+    let best = null;
+    for (let seed = first; seed < first + 60 && !(best?.steps.length >= data.steps); seed++) {
+      const given = new TextEncoder().encode(data.slow.replace(/-s\d+/, `-s${seed}`)).slice(0, 256);
+      new Uint8Array(memory.buffer, gol.inbox(), 256).set(given);
+      const n = gol.open(given.length, true);
+      if (n < 0) { postMessage({ wrong: words(-n) }); return; }
+      const address = words(n), beats = JSON.parse(words(gol.beats())), steps = [];
+      while (steps.length < data.steps) { const s = JSON.parse(words(gol.slow_step())); if (!s) break; steps.push(s); }
+      if (!best || steps.length > best.steps.length) best = { address, beats, steps };
+    }
+    postMessage({ slow: best });
+    return;
+  }
   if ('open' in data) {
     clearTimeout(timer);
     const given = new TextEncoder().encode(data.open).slice(0, 256);

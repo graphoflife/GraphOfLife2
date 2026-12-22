@@ -16,6 +16,6 @@ cargo test --release
 cargo run --release -- run 321213222-g0-m3-u4-t4096-s1 1024
 ```
 
-The website: https://graphoflife.github.io/GraphOfLife2/
+The website: https://graphoflife.github.io/GraphOfLife2/. Its page [Learn](https://graphoflife.github.io/GraphOfLife2/#/learn) shows one step of any world in slow motion.
 
 By Stefan Beeler. MIT licence.
