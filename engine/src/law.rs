@@ -29,6 +29,11 @@ pub const AROUND: u8 = 3;
 pub const JOIN_HANDS: u8 = 0;
 pub const ONE_HEIR: u8 = 1;
 pub const LARGEST_PIECE: u8 = 2;
+/// Trials with "only the largest piece lives on": a piece that breaks off is
+/// tied on again; or its tokens fall to those it broke off from.
+pub const SEWN: u8 = 1;
+pub const IN_PLACE: u8 = 2;
+pub const TRIALS: u8 = 2;
 /// What a link costs.
 pub const ROOM: u8 = 0;
 pub const LOCKED: u8 = 1;
@@ -127,6 +132,9 @@ pub struct Spec {
     pub mu: u8,
     pub tokens: u32,
     pub seed: u64,
+    /// Trials take a law apart to see what makes it work. They are no laws of
+    /// their own: 0 is the law as it is, and then the address does not name it.
+    pub trial: u8,
 }
 
 impl Spec {
@@ -136,7 +144,7 @@ impl Spec {
         let digits: Vec<u8> = parts.next().unwrap_or("").bytes().map(|b| b.wrapping_sub(b'0')).collect();
         let digits: [u8; DIGITS] = digits.try_into().map_err(|_| format!("a law has {DIGITS} digits"))?;
         let law = Law::from_digits(digits).ok_or("a digit of the law is too large")?;
-        let mut spec = Spec { law, game: games::ROCK_PAPER_SCISSORS, mind: 2, mu: 4, tokens: 4096, seed: 1 };
+        let mut spec = Spec { law, game: games::ROCK_PAPER_SCISSORS, mind: 2, mu: 4, tokens: 4096, seed: 1, trial: 0 };
         for part in parts {
             let (key, value) = part.split_at(part.chars().next().map_or(0, char::len_utf8));
             let number: u64 = value.parse().map_err(|_| format!("not a number: {part}"))?;
@@ -146,12 +154,14 @@ impl Spec {
                 "u" => spec.mu = number as u8,
                 "t" => spec.tokens = number as u32,
                 "s" => spec.seed = number,
+                "d" => spec.trial = number as u8,
                 _ => return Err(format!("unknown part: {part}")),
             }
         }
         if spec.game as usize >= games::COUNT { return Err("no such game".into()); }
         if spec.mind > crate::mind::LAST { return Err("no such mind".into()); }
         if spec.mu > 63 { return Err("the rate is 1 in 2^u, u up to 63".into()); }
+        if spec.trial > TRIALS { return Err("no such trial".into()); }
         if !(16..=1 << 24).contains(&spec.tokens) { return Err("16 to 16,777,216 tokens".into()); }
         Ok(spec.canonical())
     }
@@ -160,11 +170,13 @@ impl Spec {
         self.law = self.law.canonical();
         if self.law.contest != LINK_MOVES { self.game = 0; }
         if self.mind == 3 && !self.law.signals() { self.mind = 2; }
+        if self.law.death != LARGEST_PIECE { self.trial = 0; }
         self
     }
 
     pub fn text(&self) -> String {
-        format!("{}-g{}-m{}-u{}-t{}-s{}", self.law.text(), self.game, self.mind, self.mu, self.tokens, self.seed)
+        let trial = if self.trial > 0 { format!("-d{}", self.trial) } else { String::new() };
+        format!("{}-g{}-m{}-u{}-t{}-s{}{trial}", self.law.text(), self.game, self.mind, self.mu, self.tokens, self.seed)
     }
 }
 
@@ -176,6 +188,9 @@ mod tests {
     fn an_address_reads_back() {
         let s = Spec::parse("323313232-g0-m2-u4-t1024-s9").unwrap();
         assert_eq!(Spec::parse(&s.text()).unwrap(), s);
+        let trial = "101103201-g8-m2-u4-t4096-s2-d1";
+        assert_eq!(Spec::parse(trial).unwrap().text(), trial);
+        assert_eq!(Spec::parse("101103001-g8-m3-u4-t4096-s2-d1").unwrap().trial, 0);
         assert!(Spec::parse("9").is_err());
         assert!(Spec::parse("423313232").is_err());
     }

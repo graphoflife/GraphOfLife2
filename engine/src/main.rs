@@ -95,6 +95,20 @@ fn main() {
             all.sort_by_key(|x| std::cmp::Reverse(x.1));
             for (t, c) in all.iter().take(12) { say(format!("{c:>7}  {t}")); }
         }
+        // Every piece dropped by "only the largest piece lives on": how many of each size, and their tokens.
+        Some("pieces") => {
+            let mut w = World::new(spec(1));
+            let mut sizes = std::collections::BTreeMap::<u32, (u64, u64)>::new();
+            for _ in 0..number(&args, 2, 1024) {
+                w.step();
+                for &(size, tokens) in &w.dropped {
+                    let e = sizes.entry(size).or_default();
+                    e.0 += 1;
+                    e.1 += tokens as u64;
+                }
+            }
+            for (size, (pieces, tokens)) in sizes { say(format!("{{\"size\":{size},\"pieces\":{pieces},\"tokens\":{tokens}}}")); }
+        }
         Some("read") => {
             let net = from_input();
             let mut r = structure::read(&net, 1);
@@ -129,6 +143,6 @@ fn main() {
                             1u32 << power, w.agents(), w.link_count, t / work.max(1) as f64, t / steps as f64 / (1u64 << power) as f64));
             }
         }
-        _ => fail("gol2 laws | run | name | state | links | minds | read | known | speed".into()),
+        _ => fail("gol2 laws | run | name | state | links | minds | pieces | read | known | speed".into()),
     }
 }

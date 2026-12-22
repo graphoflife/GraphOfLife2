@@ -5,6 +5,7 @@
     python3.12 lab/design.py digits         branch A: the three laws with loops, B, H and X changed one at a time
     python3.12 lab/design.py original       branch B: the original's law, each digit changed alone
     python3.12 lab/design.py rates          branch A: the three laws with loops at two other mutation rates
+    python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
 import atlas, growth
@@ -62,6 +63,16 @@ def one_at_a_time(db, bases, places, branch, why, rank):
                     atlas.ask(db, f"{law}-g{8 if law[0] == '1' else 0}-m3-u4-t{tokens}-s{seed}", 1024, branch, why, rank + tokens / 1000 + seed / 10)
 
 
+LOOPS = growth.LOOPS
+
+
+def ask_laws(db, laws, sizes, why, rank, trial=""):
+    for tokens in sizes:
+        for law in laws:
+            for seed in (2, 3, 4):
+                atlas.ask(db, f"{law}-g{8 if law[0] == '1' else 0}-m3-u4-t{tokens}-s{seed}{trial}", 1024, "A", why, rank + tokens / 1000)
+
+
 if __name__ == "__main__":
     db = atlas.connect()
     if sys.argv[1] == "screen":
@@ -69,7 +80,7 @@ if __name__ == "__main__":
     if sys.argv[1] == "again":
         again(db)
     if sys.argv[1] == "digits":
-        one_at_a_time(db, ("101103201", "212303200", "321303221"), (4, 5, 6), "A", "which of the three shared digits makes it grow?", 2000)
+        one_at_a_time(db, LOOPS, (4, 5, 6), "A", "which of the three shared digits makes it grow?", 2000)
     if sys.argv[1] == "original":
         one_at_a_time(db, ("321213222",), range(9), "B", "which rule of the original makes it grow?", 2000.05)
     if sys.argv[1] == "rates":
@@ -78,4 +89,7 @@ if __name__ == "__main__":
                 for u in (2, 6):
                     for seed in (2, 3, 4):
                         atlas.ask(db, f"{law}-m3-u{u}-t{tokens}-s{seed}", 1024, "A", "does growth depend on the mutation rate?", 3000 + tokens / 1000)
+    if sys.argv[1] == "trials":
+        for trial in ("-d1", "-d2"):
+            ask_laws(db, LOOPS, [t for t in (4096, 16384, 65536) if t <= int(sys.argv[2])], "why does the largest piece matter?", 4000, trial)
     print(db.execute("select count(*) from runs where state='waiting'").fetchone()[0], "worlds waiting")

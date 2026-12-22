@@ -117,6 +117,10 @@ pub struct World {
     free: Vec<u32>,
     pub link_count: u32,
     pub events: Events,
+    /// The size of every piece dropped in this step, and its tokens.
+    pub dropped: Vec<(u32, u32)>,
+    /// Every link cut in this step; kept only for trials.
+    cuts: Vec<(u32, u32)>,
     luck: u64,
     s: Scratch,
 }
@@ -148,7 +152,7 @@ impl World {
             spec, law: spec.law, usage, game, step: 0,
             id: vec![], tokens: vec![], ground: vec![], minds: vec![], signal: vec![], born: vec![],
             since: vec![], parent: vec![], links: vec![], live: vec![], free: vec![], link_count: 0,
-            events: Events::default(), luck: mix(spec.seed), s: Scratch::default(),
+            events: Events::default(), dropped: vec![], cuts: vec![], luck: mix(spec.seed), s: Scratch::default(),
         };
         for i in 0..founders {
             let id = mix2(spec.seed, i as u64);
@@ -231,6 +235,7 @@ impl World {
         self.drop_end(l.to, l.rev as usize);
         self.link_count -= 1;
         self.events.cut += 1;
+        if self.spec.trial > 0 { self.cuts.push((a, l.to)); }
     }
 
     /// Whether an agent can hold one more link.
@@ -243,6 +248,8 @@ impl World {
         self.step += 1;
         self.luck = mix2(self.spec.seed, self.step);
         self.events = Events::default();
+        self.dropped.clear();
+        self.cuts.clear();
         let slots = self.id.len();
         let mut s = std::mem::take(&mut self.s);
         s.gain.clear();
@@ -885,8 +892,17 @@ impl World {
             if size > best.0 || (size == best.0 && least < best.1) { best = (size, least, root); }
         }
         if best.0 == self.live.len() { return; }
+        if self.spec.trial == law::SEWN { return self.sew(s); }
+        let falls_to = if self.spec.trial == law::IN_PLACE { self.beside(s, best.2) } else { vec![] };
         let mut pool = 0;
         let live = std::mem::take(&mut self.live);
+        let mut sizes = std::collections::BTreeMap::new();
+        for &i in live.iter().filter(|&&i| s.place[i as usize] != best.2) {
+            let piece: &mut (u32, u32) = sizes.entry(s.place[i as usize]).or_default();
+            piece.0 += 1;
+            piece.1 += self.tokens[i as usize] + self.ground[i as usize];
+        }
+        self.dropped.extend(sizes.values());
         for &i in &live {
             if s.place[i as usize] == best.2 { continue; }
             pool += self.tokens[i as usize] + self.ground[i as usize];
@@ -897,10 +913,80 @@ impl World {
         self.live = live;
         self.live.retain(|&i| s.place[i as usize] == best.2);
         self.events.culled += pool;
+        if self.spec.trial == law::IN_PLACE {
+            for (piece, (_, tokens)) in sizes { self.tokens[falls_to[piece as usize] as usize] += tokens; }
+            return;
+        }
         let n = self.live.len() as u32;
         for k in 0..pool {
             let i = self.live[below(mix2(self.luck ^ 0xC1, k as u64), n) as usize];
             self.tokens[i as usize] += 1;
+        }
+    }
+
+    /// Trial: ties pieces together again where they broke apart. `place` holds
+    /// the piece of every agent. A dead agent is stood in for by a link
+    /// between those who were around it.
+    fn sew(&mut self, s: &mut Scratch) {
+        fn root(of: &mut [u32], mut i: u32) -> u32 {
+            while of[i as usize] != i {
+                of[i as usize] = of[of[i as usize] as usize];
+                i = of[i as usize];
+            }
+            i
+        }
+        let mut of: Vec<u32> = (0..self.id.len() as u32).map(|i| if s.place[i as usize] == NONE { i } else { s.place[i as usize] }).collect();
+        let alive = |i: u32| s.place[i as usize] != NONE;
+        let cuts = std::mem::take(&mut self.cuts);
+        // The dead who stood together leave one gap.
+        for &(a, b) in cuts.iter().filter(|c| !alive(c.0) && !alive(c.1)) {
+            let (a, b) = (root(&mut of, a), root(&mut of, b));
+            of[a as usize] = b;
+        }
+        let mut gaps: std::collections::HashMap<u32, Vec<(u64, u32)>> = Default::default();
+        let mut ties = vec![];
+        for &(a, b) in &cuts {
+            match (alive(a), alive(b)) {
+                (true, true) => ties.push((a, b)),
+                (true, false) => gaps.entry(root(&mut of, b)).or_default().push((self.id[a as usize], a)),
+                (false, true) => gaps.entry(root(&mut of, a)).or_default().push((self.id[b as usize], b)),
+                _ => {}
+            }
+        }
+        for around in gaps.values_mut() {
+            around.sort_unstable();
+            ties.extend(around.windows(2).map(|p| (p[0].1, p[1].1)));
+        }
+        let key = |w: &World, (a, b): (u32, u32)| mix2(w.luck ^ 0x5E, w.id[a as usize].wrapping_add(w.id[b as usize]));
+        ties.sort_by_cached_key(|&t| key(self, t));
+        for (a, b) in ties {
+            let (ra, rb) = (root(&mut of, a), root(&mut of, b));
+            if ra != rb {
+                of[ra as usize] = rb;
+                self.join(a, b);
+            }
+        }
+        self.cuts = cuts;
+    }
+
+    /// Trial: for every piece, the agent of the largest one it broke off from.
+    /// A piece that hung on another one is handed on with it.
+    fn beside(&self, s: &Scratch, largest: u32) -> Vec<u32> {
+        let piece = |i: u32| if s.place[i as usize] == NONE { i } else { s.place[i as usize] };
+        let mut cuts: Vec<(u32, u32)> = self.cuts.iter().flat_map(|&(a, b)| [(a, b), (b, a)]).collect();
+        cuts.sort_by_cached_key(|&(a, b)| mix2(self.luck ^ 0xFA ^ self.id[a as usize], self.id[b as usize]));
+        let mut to = vec![NONE; self.id.len()];
+        loop {
+            let mut more = false;
+            for &(a, b) in &cuts {
+                let from = if piece(a) == largest { a } else { to[piece(a) as usize] };
+                let b = piece(b);
+                if from != NONE && b != largest && to[b as usize] == NONE {
+                    to[b as usize] = from;
+                    more = true;
+                }
+            }
+            if !more { return to; }
         }
     }
 
@@ -970,7 +1056,7 @@ mod tests {
     }
 
     fn spec(law: Law, i: u64) -> Spec {
-        Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % 5) as u8, mu: 3, tokens: 600, seed: i }.canonical()
+        Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % 5) as u8, mu: 3, tokens: 600, seed: i, trial: 0 }.canonical()
     }
 
     /// Four parts, so that four cores can share them.
@@ -993,6 +1079,22 @@ mod tests {
     fn every_law_keeps_its_tokens_and_stays_whole_3() { keeps_whole(2) }
     #[test]
     fn every_law_keeps_its_tokens_and_stays_whole_4() { keeps_whole(3) }
+
+    #[test]
+    fn trials_keep_their_tokens_and_stay_whole() {
+        for (i, law) in some_laws(900).into_iter().enumerate() {
+            if law.death != law::LARGEST_PIECE { continue; }
+            for trial in 1..=law::TRIALS {
+                let s = Spec { trial, ..spec(law, i as u64) };
+                let mut w = World::new(s);
+                for _ in 0..40 {
+                    w.step();
+                    if let Err(e) = w.check() { panic!("{} at step {}: {e}", s.text(), w.step); }
+                    assert!(trial != law::SEWN || w.dropped.is_empty());
+                }
+            }
+        }
+    }
 
     #[test]
     fn the_same_address_is_the_same_world() {

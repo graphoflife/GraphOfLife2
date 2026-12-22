@@ -4,12 +4,14 @@
     python3.12 lab/growth.py again       the second look, by its own rule
     python3.12 lab/growth.py digits      the three laws with loops, each of B, H and X changed alone
     python3.12 lab/growth.py original    the original's law, each digit changed alone
+    python3.12 lab/growth.py trials      why the largest piece matters: each law with loops beside its two trials
 """
 import collections, statistics, sys
 import atlas
 from export import ratio
 
 LETTERS = "CDFPBHXLK"
+LOOPS = ("101103201", "212303200", "321303221")
 
 
 def by_law(db, branch):
@@ -82,7 +84,26 @@ def table(db, branch, bases, places, sizes=(4096, 16384, 65536), seeds=(2, 3, 4)
             print(f"{law}  {a:6.2f} {b:6.2f} {c:6.2f}  {'grows' if c >= 2 and a < b < c else '     '}  {links:6.2f}      {dead}/9   {what}")
 
 
+def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4)):
+    """Laws side by side: median clumping over the twin at every size played, and what the largest worlds look like."""
+    runs = by_law(db, "A")
+    for group in groups:
+        print("\nlaw            " + "".join(f"{t:>8,}" for t in sizes) + "   seeds at the largest     links/agent  tokens/agent  hub    died")
+        for law in group:
+            r = {t: [runs[law][t, s] for s in seeds if (t, s) in runs[law]] for t in sizes}
+            r = {t: x for t, x in r.items() if len(x) == len(seeds)}
+            if not r:
+                print(f"{law:<14} not played")
+                continue
+            cells = {t: [0 if x["ending"] == "dead" else ratio(x["readings"]) or 0 for x in row] for t, row in r.items()}
+            last = max(r)
+            mid = lambda key: statistics.median(x["readings"].get(key, 0) for x in r[last])
+            print(f"{law:<14} " + "".join(f"{statistics.median(cells[t]):8.1f}" if t in cells else "       -" for t in sizes)
+                  + f"   {'/'.join(f'{v:.1f}' for v in cells[last]):<22} {mid('links_per_agent'):8.2f}  {1 / max(mid('agents_per_token'), 1e-9):10.1f}    {mid('top_hub'):.3f}  {sum(x['ending'] == 'dead' for row in r.values() for x in row)}/{sum(map(len, r.values()))}")
+
+
 if __name__ == "__main__":
     {"screen": screen, "again": again,
-     "digits": lambda db: table(db, "A", ("101103201", "212303200", "321303221"), (4, 5, 6)),
+     "digits": lambda db: table(db, "A", LOOPS, (4, 5, 6)),
+     "trials": lambda db: beside(db, [[law, law + "-d1", law + "-d2"] for law in LOOPS]),
      "original": lambda db: table(db, "B", ("321213222",), range(9))}[sys.argv[1]](atlas.connect())
