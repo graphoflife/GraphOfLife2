@@ -8,7 +8,7 @@
 use crate::games;
 
 pub const DIGITS: usize = 9;
-pub const OPTIONS: [u8; DIGITS] = [4, 3, 4, 4, 3, 4, 4, 4, 3];
+pub const OPTIONS: [u8; DIGITS] = [4, 3, 4, 4, 3, 5, 4, 8, 3];
 pub const LETTERS: [char; DIGITS] = ['C', 'D', 'F', 'P', 'B', 'H', 'X', 'L', 'K'];
 
 /// What is contested.
@@ -50,7 +50,11 @@ pub const TRIANGLE: u8 = 15;
 /// 6: the same agent dies, its neighbours join hands and share its tokens.
 pub const TRIANGLE_SHARED: u8 = 16;
 /// 7 was good enough: it is `NO_PASSAGE`.
-pub const TRIALS: u8 = 7;
+/// 8: where a mind chooses links, chance picks whom. The mind only says how many (tree C).
+pub const BLIND: u8 = 8;
+pub const TRIALS: u8 = 8;
+/// Which links a child gets: those its parent's mind says yes to.
+pub const CHOSEN: u8 = 4;
 /// What a link costs.
 pub const ROOM: u8 = 0;
 pub const LOCKED: u8 = 1;
@@ -119,6 +123,10 @@ impl Law {
     pub fn gives(&self) -> bool { self.pass & 1 != 0 }
     pub fn steps(&self) -> bool { self.links & 1 != 0 }
     pub fn cuts(&self) -> bool { self.links & 2 != 0 }
+    /// Whether agents may buy a link to a neighbour's neighbour.
+    pub fn buys(&self) -> bool { self.links & 4 != 0 }
+    /// Whether minds answer yes or no to links.
+    pub fn chooses(&self) -> bool { self.child == CHOSEN || self.buys() }
     pub fn stakes(&self) -> bool { self.contest >= LINK_STAKES }
 
     pub fn text(&self) -> String {
@@ -201,7 +209,7 @@ impl Spec {
         if self.rival == Some(self.mind) { self.rival = None; }
         if self.trial == 7 && self.law.death == ONE_HEIR { self.law.death = NO_PASSAGE; }
         let meant_for = match self.trial { SEWN | IN_PLACE => LARGEST_PIECE, 3..=5 => ONE_HEIR, 6 => JOIN_HANDS, _ => NONE };
-        if self.law.death != meant_for { self.trial = 0; }
+        if self.law.death != meant_for && !(self.trial == BLIND && self.law.chooses()) { self.trial = 0; }
         if self.founders == (self.tokens / 4).max(3) { self.founders = 0; }
         self
     }
@@ -234,6 +242,10 @@ mod tests {
         assert_eq!(Spec::parse(two).unwrap().text(), two);
         assert_eq!(Spec::parse("101103201-g8-m2-u4-t4096-s2-r3").unwrap().text(), "101103201-g8-m2-u4-t4096-s2");
         assert!(Spec::parse("101103201-r9").is_err());
+        // Chance instead of choice, only where there is a choice.
+        assert_eq!(Spec::parse("101103201-g8-m2-u4-t4096-s2-d8").unwrap().trial, 0);
+        assert_eq!(Spec::parse("101104201-g8-m2-u4-t4096-s2-d8").unwrap().trial, BLIND);
+        assert_eq!(Spec::parse("101103241-g8-m2-u4-t4096-s2-d8").unwrap().trial, BLIND);
         assert!(Spec::parse("9").is_err());
         assert!(Spec::parse("423313232").is_err());
     }

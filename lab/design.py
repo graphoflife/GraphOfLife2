@@ -16,10 +16,11 @@
     python3.12 lab/design.py minds          branch F: small and large minds in three laws, side by side
     python3.12 lab/design.py rivals         branch F: two kinds of mind in one world
     python3.12 lab/design.py pace           branch F: does the original die of large minds or of fast ones?
+    python3.12 lab/design.py choice         branch C: links chosen by minds, by chance, and by minds that never change
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
-import atlas, growth, minds
+import atlas, choice, growth, minds
 
 
 def laws():
@@ -43,7 +44,7 @@ def spread(pool, n, luck):
 
 def screen(db, n):
     """Drawn when X had three options. The game is rock-paper-scissors where moves are contested; minds remember and listen."""
-    for k, law in enumerate(spread([law for law in laws() if law[6] < "3"], n, 1)):
+    for k, law in enumerate(spread([law for law in laws() if law[5] < "4" and law[6] < "3" and law[7] < "4"], n, 1)):
         game = 8 if law[0] == "1" else 0
         for tokens in (4096, 16384):
             atlas.ask(db, f"{law}-g{game}-m3-u4-t{tokens}-s1", 1024, "A",
@@ -141,6 +142,12 @@ if __name__ == "__main__":
         for tokens in minds.SIZES:
             for address in minds.paces(tokens):
                 atlas.ask(db, address, 4096, "F", "do worlds die of small minds or of fast ones?", 14000 + tokens / 1000)
+    if sys.argv[1] == "choice":
+        for tokens in choice.SIZES:
+            for law in choice.LAWS:
+                for kind in choice.KINDS:
+                    for seed in choice.SEEDS:
+                        atlas.ask(db, choice.address(law, kind, tokens, seed), 4096, "C", "does it matter who a mind chooses?", 15000 + tokens / 1000)
     if sys.argv[1] == "trials":
         for trial in ("-d1", "-d2"):
             ask_laws(db, [law + trial for law in LOOPS], [t for t in (4096, 16384, 65536) if t <= int(sys.argv[2])], "why does the largest piece matter?", 4000)

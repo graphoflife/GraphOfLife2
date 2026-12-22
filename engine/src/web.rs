@@ -81,7 +81,7 @@ pub extern "C" fn draw() -> u32 {
     for (k, &i) in w.live.iter().enumerate() { name[i as usize] = k as u32; }
     for &i in &w.live {
         let u = i as usize;
-        let mind = (0..mind::ENTRIES).filter(|&k| w.usage.read[k]).fold(7, |h, k| crate::rng::mix2(h, w.minds[u].table[k] as u64));
+        let mind = w.usage.name(&w.minds[u], 7);
         s.extend_from_slice(&p.layout.at[u]);
         s.extend([w.tokens[u] as f32, (w.step as u32 - w.born[u]) as f32, (w.step as u32 - w.since[u]) as f32,
                   w.links[u].len() as f32, (mind >> 40) as f32 / (1u64 << 24) as f32, i as f32]);

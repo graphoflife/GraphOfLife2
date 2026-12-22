@@ -43,6 +43,9 @@ pub struct Events {
     pub cut: u32,
     /// Tokens of agents that were dropped with a smaller piece.
     pub culled: u32,
+    /// Asked for a link with a child, or for one to buy, and said yes: by whether the other is poorer, as rich or richer.
+    pub asked: [[u32; 3]; 2],
+    pub yes: [[u32; 3]; 2],
 }
 
 impl Events {
@@ -156,7 +159,7 @@ impl World {
         let usage = mind::usage(&spec.law, spec.mind.max(spec.rival.unwrap_or(0)), game.moves);
         // A trial of another rule for the dying stands in for that digit.
         let mut law = spec.law;
-        if spec.trial > law::IN_PLACE { law.death = 10 + spec.trial; }
+        if spec.trial > law::IN_PLACE && spec.trial != law::BLIND { law.death = 10 + spec.trial; }
         let mut w = World {
             spec, law, usage, game, step: 0,
             id: vec![], tokens: vec![], ground: vec![], minds: vec![], signal: vec![], born: vec![],
@@ -304,6 +307,7 @@ impl World {
         self.breed(&mut s);
         self.show("breed");
         if self.law.steps() { self.step_on(&mut s); self.show("step"); }
+        if self.law.buys() { self.buy(&mut s); self.show("buy"); }
         if self.law.cuts() { self.cut_unused(&mut s); self.show("cut"); }
         self.bury(&mut s);
         self.show("bury");
@@ -340,11 +344,10 @@ impl World {
 
     fn picture(&mut self, part: &'static str, gain: Option<&[u32]>) {
         let name = |i: u32| if i == NONE { 0 } else { trace::short(self.id[i as usize]) };
-        let read = &self.usage.read;
         let agents = self.live.iter().map(|&i| {
             let u = i as usize;
             let t = &self.minds[u].table;
-            let kind = (0..mind::ENTRIES).filter(|&k| read[k]).fold(7, |h, k| mix2(h, t[k] as u64));
+            let kind = self.usage.name(&self.minds[u], 7);
             let home = if self.law.stakes() { t[mind::HOME + means(self.tokens[u], self.links[u].len())] } else { 0 };
             (name(i), self.tokens[u] + gain.map_or(0, |g| g[u]), self.ground[u], self.signal[u], home, trace::short(kind))
         }).collect();
@@ -379,7 +382,7 @@ impl World {
                     if kind == mind::WIDE {
                         let me = mind::Side { tokens: mine, links: self.links[i].len() as u32, did: l.did as usize };
                         let other = mind::Side { tokens: self.tokens[j], links: self.links[j].len() as u32, did };
-                        self.minds[i].net.as_ref().unwrap().towards(me, other, signal, self.usage.answers[mind::TOWARDS])
+                        self.minds[i].net.as_ref().unwrap().towards(0, me, other, signal, self.usage.answers[mind::TOWARDS])
                     } else {
                         self.minds[i].table[mind::towards(kind, compare(mine, self.tokens[j]), did, signal)]
                     }
@@ -756,6 +759,27 @@ impl World {
                         }
                     }
                 }
+                law::CHOSEN => {
+                    let holds = self.tokens[u] + given;
+                    let first = below(mix(id), before as u32) as usize;
+                    s.targets.clear();
+                    let mut yes = 0;
+                    for k in 0..before {
+                        let l = self.links[u][(first + k) % before];
+                        if !self.room(l.to) { continue; }
+                        let did = self.links[l.to as usize][l.rev as usize].did;
+                        // By chance: as many as it says yes to, whoever they are.
+                        s.targets.push((mix2(id ^ 0xB3, self.id[l.to as usize]), l.to));
+                        if self.says_yes(mind::CHILD, i, holds, before as u32, l.did, l.to, did) {
+                            yes += 1;
+                            if self.spec.trial != law::BLIND && yes <= spare { self.join(child, l.to); }
+                        }
+                    }
+                    if self.spec.trial == law::BLIND {
+                        s.targets.sort_unstable();
+                        for &(_, x) in s.targets.iter().take(yes.min(spare)) { self.join(child, x); }
+                    }
+                }
                 n => {
                     let wanted = if n == 2 { 1 } else { spare };
                     let first = below(mix(id), before as u32) as usize;
@@ -776,6 +800,62 @@ impl World {
     /// A loser lets go of the neighbour it lost most to, and takes one of that
     /// neighbour's neighbours instead. With nothing to lose, everyone moves one
     /// link a step.
+    /// What a mind answers when asked for a link with `to`.
+    #[allow(clippy::too_many_arguments)]
+    fn says_yes(&mut self, which: usize, i: u32, tokens: u32, links: u32, mine: u8, to: u32, did: u8) -> bool {
+        let (mind, x) = (&self.minds[i as usize], to as usize);
+        let signal = if self.law.signals() { self.signal[x] as usize } else { 0 };
+        let c = compare(tokens, self.tokens[x]);
+        let yes = if mind.kind == mind::WIDE {
+            let me = mind::Side { tokens, links, did: mine as usize };
+            let other = mind::Side { tokens: self.tokens[x], links: self.links[x].len() as u32, did: did as usize };
+            mind.net.as_ref().unwrap().towards(5 + which, me, other, signal, 2) == 1
+        } else {
+            mind.yes[which] >> mind::towards(mind.kind, c, if mind.kind >= mind::REMEMBER { did as usize } else { 0 }, signal) & 1 == 1
+        };
+        self.events.asked[which][c] += 1;
+        self.events.yes[which][c] += yes as u32;
+        yes
+    }
+
+    /// Everybody meets a neighbour of a neighbour, by chance, and may pay it a
+    /// token for a link. The token is the room the other needs for it, so only
+    /// the buyer must have room. All decide before the first pays.
+    fn buy(&mut self, s: &mut Scratch) {
+        s.pairs.clear();
+        for at in 0..self.live.len() {
+            let i = self.live[at];
+            let (t, d) = (self.tokens[i as usize], self.links[i as usize].len() as u32);
+            if d == 0 || t < 2 || (self.law.cost != law::FREE && t < d + 2) { continue; }
+            let key = mix2(self.luck ^ 0x5B, self.id[i as usize]);
+            let Some(met) = self.stranger(i, key) else { continue };
+            // By chance: the answer is for one, the link goes to another.
+            let from = if self.spec.trial == law::BLIND {
+                let Some(other) = self.stranger(i, mix2(key, 8)) else { continue };
+                other
+            } else { met };
+            if self.says_yes(mind::BUY, i, t, d, 0, met, 0) { s.pairs.push((key, i, from)); }
+        }
+        s.pairs.sort_unstable();
+        for at in 0..s.pairs.len() {
+            let (_, i, x) = s.pairs[at];
+            if self.find(i, x).is_some() { continue; }
+            self.tokens[i as usize] -= 1;
+            self.tokens[x as usize] += 1;
+            self.events.moved += 1;
+            self.moved(i, x, 1, trace::PAID);
+            self.join(i, x);
+        }
+    }
+
+    /// A neighbour's neighbour drawn by chance, if it is a stranger and alive.
+    fn stranger(&self, i: u32, key: u64) -> Option<u32> {
+        let near = &self.links[i as usize];
+        let there = &self.links[near[below(mix(key), near.len() as u32) as usize].to as usize];
+        let x = there[below(mix(key ^ 1), there.len() as u32) as usize].to;
+        (x != i && self.tokens[x as usize] > 0 && self.find(i, x).is_none()).then_some(x)
+    }
+
     fn step_on(&mut self, s: &mut Scratch) {
         s.pairs.clear();
         for &i in &self.live {
@@ -1225,6 +1305,7 @@ impl World {
             for c in self.minds[u].table.chunks(8) {
                 h = mix2(h, u64::from_le_bytes(c.try_into().unwrap()));
             }
+            if self.law.chooses() { h = mix2(h, mix2(self.minds[u].yes[0], self.minds[u].yes[1])); }
             // The table of a wide net is not the whole of it.
             if self.minds[u].kind == mind::WIDE { h = mix2(h, self.minds[u].name); }
             sum = sum.wrapping_add(h);
@@ -1324,6 +1405,33 @@ mod tests {
         }
     }
 
+    /// Who says yes to everybody chooses nothing: the child gets as many links
+    /// as under H 3. Who says no to everybody has H 0, and never buys.
+    #[test]
+    fn a_mind_with_one_answer_plays_the_old_rules() {
+        let at = |law: Law, i: u64, yes: u64| {
+            let mut w = World::new(Spec { mu: 63, trial: 0, rival: None, mind: (i % 4) as u8, ..spec(law, i) }.canonical());
+            for m in &mut w.minds { m.yes = [yes; 2]; }
+            for _ in 0..30 { w.step(); }
+            let mut out: Vec<_> = w.live.iter().map(|&i| {
+                let mut near: Vec<u64> = w.links[i as usize].iter().map(|l| w.id[l.to as usize]).collect();
+                near.sort_unstable();
+                (w.id[i as usize], w.tokens[i as usize], w.ground[i as usize], near)
+            }).collect();
+            out.sort_unstable();
+            out
+        };
+        for (i, law) in some_laws(1200).into_iter().enumerate() {
+            let i = i as u64;
+            let old = |child: u8| Law { child, links: law.links & 3, ..law }.canonical();
+            let new = Law { child: law::CHOSEN, ..old(0) }.canonical();
+            assert_eq!(at(new, i, 0), at(old(0), i, 0), "never, {}", new.text());
+            assert_eq!(at(new, i, !0), at(old(3), i, 0), "always, {}", new.text());
+            let buys = Law { links: old(law.child).links | 4, ..old(law.child) }.canonical();
+            if law.child != law::CHOSEN { assert_eq!(at(buys, i, 0), at(old(law.child), i, 0), "never buys, {}", buys.text()); }
+        }
+    }
+
     #[test]
     fn the_same_address_is_the_same_world() {
         for (i, law) in some_laws(100).into_iter().enumerate() {
@@ -1341,7 +1449,7 @@ mod tests {
         for (i, law) in some_laws(900).into_iter().enumerate() {
             if law.death == law::LARGEST_PIECE { continue; }
             // Each local trial is asked as well, where its digit stands.
-            let trial = [0, 3, 4, 5, 6][i % 5];
+            let trial = [0, 3, 4, 5, 6, 8][i % 6];
             let s = Spec { tokens: 8000, trial, founders: 0, ..spec(law, i as u64) }.canonical();
             let (mut a, mut b) = (World::new(s), World::new(s));
             b.tokens[0] += 1;
@@ -1351,7 +1459,7 @@ mod tests {
                 let i = w.live.iter().copied().find(|&i| w.id[i as usize] == far)?;
                 let mut around: Vec<u64> = w.links[i as usize].iter().map(|l| w.id[l.to as usize]).collect();
                 around.sort_unstable();
-                Some((w.tokens[i as usize], w.minds[i as usize].table, around))
+                Some((w.tokens[i as usize], w.minds[i as usize].table, w.minds[i as usize].yes, around))
             };
             for step in 0..12 {
                 a.step();

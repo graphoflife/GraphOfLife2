@@ -5,7 +5,7 @@ const on = (law, k) => +law[k];
 /** The digits by name. */
 export function rules(law) {
   const [contest, decide, lost, pass, birth, child, death, move, cost] = [...law].map(Number);
-  return { contest, decide, lost, tokens: !!(pass & 1), signals: !!(pass & 2), birth, child, death, steps: !!(move & 1), cuts: !!(move & 2), cost, stakes: contest >= 2 };
+  return { contest, decide, lost, tokens: !!(pass & 1), signals: !!(pass & 2), birth, child, death, steps: !!(move & 1), cuts: !!(move & 2), buys: !!(move & 4), chooses: child === 4 || !!(move & 4), cost, stakes: contest >= 2 };
 }
 
 const WHO = ['the larger stake wins', 'a lottery decides: twice the stake, twice the chance', 'the larger stake wins, unless neighbours who join together have put down more. Then the strongest of them wins'];
@@ -54,9 +54,11 @@ def pass_on():
             used.add(link(a, poorest))`);
   add('breed', 'Have a child', [
     ['An agent has a child as soon as it could put two tokens on each of its links and on its own place. The child gets half of its tokens.', 'The mind decides: no child, a child with one token, or a child with half of all tokens.', 'Who holds more than at the start of the step has a child, and gives it half of what it won.'][r.birth],
-    `The child is linked to its parent${['.', ', and each of the parent’s other links is handed over to it with a chance of one half, as far as it has tokens for them.', ' and to one of the parent’s neighbours.', ' and to as many of the parent’s neighbours as it has tokens for.'][r.child]}`,
-    'It gets a copy of the parent’s mind. Now and then a copy has one mistake in it. That is the only way something new comes in.'], breedCode(r));
+    `The child is linked to its parent${['.', ', and each of the parent’s other links is handed over to it with a chance of one half, as far as it has tokens for them.', ' and to one of the parent’s neighbours.', ' and to as many of the parent’s neighbours as it has tokens for.', '. The parent’s mind says yes or no to each of its neighbours, and the child is linked to those with a yes, as far as it has tokens for them.'][r.child]}`,
+    'It gets a copy of the parent’s mind. Now and then a copy has one mistake in it. That is the only way something new comes in.'], breedCode(r) + (r.child === 4 ? wantsCode(r, mind) : ''));
   if (r.steps) add('step', 'Move a link', [r.contest ? 'Who lost lets go of the neighbour it lost most to, and links to one of that neighbour’s neighbours instead.' : 'Everybody lets go of one neighbour, picked by chance, and links to one of that neighbour’s neighbours instead.'], stepCode(r));
+  if (r.buys) add('buy', 'Buy a link', [`Everybody meets one neighbour of a neighbour, by chance, if it has a token to spare${r.cost === 2 ? '' : ' and room for one more link'}. Its mind sees ${['nothing about this stranger', 'whether the stranger is poorer, as rich or richer'][Math.min(mind, 1)]}${mind >= 3 && r.signals ? ', and its signal' : ''}${mind === 6 ? ', and the tokens and links of both' : ''}, and says yes or no.`,
+    'After a yes it pays the stranger one token, and the two are linked. The token is the room the stranger needs for the link.'], buyCode(r) + (r.child === 4 ? '' : wantsCode(r, mind)));
   if (r.cuts) add('cut', 'Cut unused links', [`Links that no token ${r.contest === 1 ? 'was owed over' : 'passed'} in this step are cut${r.death === 2 ? '. Pieces may break off.' : ', but only where the two ends stay joined through a common neighbour. So the network never falls apart.'}`], `
 def cut_unused():
     for a, b in shuffled(links()):
@@ -109,7 +111,7 @@ def drop():
 const mark = (r, mind) => ['"to",', '"to", richer(a, b)', '"to", richer(a, b), before.get((b, a), 0)'][Math.min(mind, 2)] + (mind >= 3 && r.signals ? ', signal[b]' : '') + (mind === 6 ? ',\n                before.get((a, b), 0), *(size(n) for n in (tokens[a], len(near[a]), tokens[b], len(near[b])))' : '');
 function lookCode(r, mind) {
   const shows = r.signals ? `
-    signal = {a: mind[a]["show", means(a)] for a in near}` : '';
+    ${r.chooses ? 'signal.clear()\n    signal.update({a: mind[a]["show", means(a)] for a in near})' : 'signal = {a: mind[a]["show", means(a)] for a in near}'}` : '';
   return `
 def look():
     before = dict(did)${shows}
@@ -117,13 +119,13 @@ def look():
     used.clear()${r.contest ? `
     for a in near:
         for b in near[a]:
-            did[a, b] = ${mind === 6 ? 'answer(a, ' : 'mind[a]['}${mark(r, mind)}${mind === 6 ? ')' : ']'}` : ''}${mind === 6 && r.contest ? `
+            did[a, b] = ${mind === 6 ? 'answer(a, ' : 'mind[a]['}${mark(r, mind)}${mind === 6 ? ')' : ']'}` : ''}${mind === 6 && (r.contest || r.chooses) ? `
 
 def size(n):                                 # 0 or 1, then 2, 4, 8, and 16 or more
     return min(4, max(1, n).bit_length() - 1)
 
 def answer(a, *situation):                   # far too many to list: drawn when first met
-    return mind[a].setdefault(situation, random.randrange(DEEDS))` : ''}`;
+    return mind[a].setdefault(situation, random.randrange(ANSWERS[situation[0]]))` : ''}`;
 }
 const TO = {
   1: 'gain[b] += n', 2: 'ground[a] += n', 3: 'spread(a, n)',
@@ -229,7 +231,7 @@ def breed():
             plans.append((a, half))
     for a, half in plans:
         others = shuffled(near[a])
-        child = new_agent(half, copy(mind[a]))
+        ${r.child === 4 ? 'friends = [b for b in others if has_room(b) and wants(a, "friend", b)]\n        ' : ''}child = new_agent(half, copy(mind[a]))
         tokens[a] -= half
         join(a, child)${['', `
         handed = [b for b in others if random.random() < 0.5]
@@ -239,7 +241,29 @@ def breed():
         for b in [b for b in others if has_room(b)][:min(1, half - 1)]:
             join(child, b)`, `
         for b in [b for b in others if has_room(b)][:half - 1]:
+            join(child, b)`, `
+        for b in friends[:half - 1]:
             join(child, b)`][r.child]}`;
+const wantsCode = (r, mind) => `
+
+def wants(a, what, b):
+    """Whether the mind of a says yes to a link with b."""
+    return ${mind === 6 ? 'answer(a, ' : 'mind[a]['}${asks(r, mind)}${mind === 6 ? ')' : ']'} == 1`;
+const asks = (r, mind) => ['what,', 'what, richer(a, b)', 'what, richer(a, b), did.get((b, a), 0)'][Math.min(mind, 2)] + (mind >= 3 && r.signals ? ', signal.get(b, 0)' : '')
+  + (mind === 6 ? ',\n                  did.get((a, b), 0), *(size(n) for n in (tokens[a], len(near[a]), tokens[b], len(near[b])))' : '');
+const buyCode = r => `
+def buy():
+    plans = []
+    for a in near:
+        if near[a] and tokens[a] >= ${r.cost === 2 ? '2' : 'len(near[a]) + 2'}:
+            b = random.choice(list(near[random.choice(list(near[a]))]))
+            if b != a and b not in near[a] and tokens[b] > 0 and wants(a, "buy", b):
+                plans.append((a, b))
+    for a, b in shuffled(plans):
+        if b not in near[a]:
+            tokens[a] -= 1
+            tokens[b] += 1
+            join(a, b)`;
 const stepCode = r => `
 def step():
     for a in shuffled(near):
@@ -285,12 +309,20 @@ export function program(world, beats) {
     `    **{("to", rich): ${kinds} for rich in range(3)},`,
     `    **{("to", rich, last): ${kinds} for rich in range(3) for last in range(${kinds})},`,
     r.signals ? `    **{("to", rich, last, shown): ${kinds} for rich in range(3) for last in range(${kinds}) for shown in range(3)},` : `    **{("to", rich, last): ${kinds} for rich in range(3) for last in range(${kinds})},`][Math.min(world.m, 3)]);
+  // Yes or no to a link, from the same things a mind knows when it fights.
+  const asked = [r.child === 4 && 'friend', r.buys && 'buy'].filter(Boolean), last = r.contest ? kinds : 1;
+  if (world.m < 6) for (const name of asked) questions.push([
+    `    ("${name}",): 2,`,
+    `    **{("${name}", rich): 2 for rich in range(3)},`,
+    `    **{("${name}", rich, last): 2 for rich in range(3) for last in range(${last})},`,
+    r.signals ? `    **{("${name}", rich, last, shown): 2 for rich in range(3) for last in range(${last}) for shown in range(3)},` : `    **{("${name}", rich, last): 2 for rich in range(3) for last in range(${last})},`][Math.min(world.m, 3)]);
+  const wide = world.m === 6 && (r.contest || r.chooses);
   const per = name => questions.push(`    **{("${name}", means): 3 for means in range(3)},`);
   if (r.stakes) per('home');
   if (r.birth === 1) per('child');
   if (r.signals) per('show');
   if (r.contest === 3 && r.decide === 2) questions.push('    **{("join", rich): 3 for rich in range(3)},');
-  const names = { look: 'look', stake: 'stake', settle: 'settle', gather: 'gather', pass: 'pass_on', breed: 'breed', step: 'step', cut: 'cut_unused', bury: 'bury', room: 'make_room', drop: 'drop' };
+  const names = { look: 'look', stake: 'stake', settle: 'settle', gather: 'gather', pass: 'pass_on', breed: 'breed', step: 'step', buy: 'buy', cut: 'cut_unused', bury: 'bury', room: 'make_room', drop: 'drop' };
   const calls = [];
   for (const p of steps) {
     calls.push(`        ${names[p.part]}()`);
@@ -305,11 +337,11 @@ TOKENS, AGENTS, STEPS = 1000, 250, 200
 MISTAKE = ${world.u >= 63 ? '0' : `1 / ${2 ** world.u}`}                       # the chance of a mistake in a copied mind
 ${r.contest === 1 ? `BEATS = ${JSON.stringify(beats)}   # 1: the row beats the column\n` : ''}
 # A mind is a list of answers, one for each situation it can be in.
-${world.m === 6 && r.contest ? `DEEDS = ${kinds}\n` : ''}QUESTIONS = {
+${wide ? `ANSWERS = {"to": ${kinds}, "friend": 2, "buy": 2}\n` : ''}QUESTIONS = {
 ${questions.join('\n')}
 }
 near, tokens, ground, mind = {}, {}, {}, {}
-did, stakes, used, worst, gain, start, rank = {}, {}, set(), {}, {}, {}, {}
+${r.chooses && r.signals ? 'signal = {}\n' : ''}did, stakes, used, worst, gain, start, rank = {}, {}, set(), {}, {}, {}, {}
 
 def shuffled(things):
     things = list(things)
@@ -346,10 +378,13 @@ def remove(a):
 
 def copy(m):
     m = dict(m)
-    if m and random.random() < MISTAKE:
+${r.chooses ? `    links = ("friend", "buy")                    # these answers change on their own
+    for part in ([q for q in m if q[0] not in links], *([q for q in m if q[0] == x] for x in links)):
+        if part and random.random() < MISTAKE:
+            q = random.choice(part)
+            ${wide ? 'n = QUESTIONS.get(q) or ANSWERS[q[0]]\n            m[q] = (m[q] + random.randrange(1, n)) % n' : 'm[q] = (m[q] + random.randrange(1, QUESTIONS[q])) % QUESTIONS[q]'}` : `    if m and random.random() < MISTAKE:
         q = random.choice(list(m))
-${world.m === 6 && r.contest ? `        n = QUESTIONS.get(q, DEEDS)
-        m[q] = (m[q] + random.randrange(1, n)) % n` : '        m[q] = (m[q] + random.randrange(1, QUESTIONS[q])) % QUESTIONS[q]'}
+        ${wide ? 'n = QUESTIONS.get(q) or ANSWERS[q[0]]\n        m[q] = (m[q] + random.randrange(1, n)) % n' : 'm[q] = (m[q] + random.randrange(1, QUESTIONS[q])) % QUESTIONS[q]'}`}
     return m
 
 def means(a):

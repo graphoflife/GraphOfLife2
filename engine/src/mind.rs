@@ -25,6 +25,14 @@ pub const SIGNAL: usize = 42;
 pub const JOIN: usize = 45;
 pub const ENTRIES: usize = 48;
 
+/// Where a law lets minds choose links, they also answer yes or no: to linking
+/// a child with one of its parent's neighbours, and to buying a link to a
+/// neighbour's neighbour. They know the same as when they fight, so each
+/// question has as many answers as there are entries towards a neighbour. The
+/// answers stand beside the table, one bit each, and are 0 in all other laws.
+pub const CHILD: usize = 0;
+pub const BUY: usize = 1;
+
 pub const FIXED: u8 = 0;
 pub const COMPARE: u8 = 1;
 pub const REMEMBER: u8 = 2;
@@ -66,6 +74,7 @@ pub struct Side { pub tokens: u32, pub links: u32, pub did: usize }
 pub struct Mind {
     pub kind: u8,
     pub table: Table,
+    pub yes: [u64; 2],
     pub net: Option<Arc<Net>>,
     /// Changes since the founder, in entries that are read and that are not.
     pub changed_read: u32,
@@ -91,6 +100,17 @@ pub fn towards(kind: u8, compare: usize, did: usize, signal: usize) -> usize {
 pub struct Use {
     pub read: [bool; ENTRIES],
     pub answers: [u8; ENTRIES],
+    /// Which yes and no answers are ever asked for.
+    pub choices: [u64; 2],
+}
+
+impl Use {
+    /// A name for what a mind does: the same for all that answer alike.
+    pub fn name(&self, mind: &Mind, start: u64) -> u64 {
+        let mut h = (0..ENTRIES).filter(|&k| self.read[k]).fold(start, |h, k| mix2(h, mind.table[k] as u64));
+        for (yes, asked) in mind.yes.iter().zip(self.choices) { if asked != 0 { h = mix2(h, yes & asked); } }
+        h
+    }
 }
 
 pub fn usage(law: &Law, kind: u8, moves: u8) -> Use {
@@ -113,7 +133,16 @@ pub fn usage(law: &Law, kind: u8, moves: u8) -> Use {
         out[SIGNAL + i] = law.signals() && kind >= LISTEN;
         out[JOIN + i] = law.contest == law::PLACE_STAKES && law.decide == law::COALITION;
     }
-    Use { read: out, answers }
+    // With no contest nobody does anything to anybody, so there is nothing to remember.
+    let mut seen = 0;
+    for compare in 0..3 {
+        for did in 0..if law.contest == law::NOTHING { 1 } else { deeds as usize } {
+            for signal in 0..if law.signals() { 3 } else { 1 } { seen |= 1 << towards(kind, compare, did, signal); }
+        }
+    }
+    // Strangers have done nothing yet.
+    let strangers = (0..3).flat_map(|c| (0..3).map(move |s| 1 << towards(kind, c, 0, if law.signals() { s } else { 0 }))).fold(0, |a, b: u64| a | b);
+    Use { read: out, answers, choices: [if law.child == law::CHOSEN { seen } else { 0 }, if law.buys() { strangers } else { 0 }] }
 }
 
 /// The question asked, and what the table knows when it is asked.
@@ -153,12 +182,26 @@ impl Net {
         (0..answers as usize).max_by_key(|&o| (out[o], OUTPUTS - o)).unwrap() as u8
     }
 
-    /// What the wide net does to one neighbour.
-    pub fn towards(&self, me: Side, other: Side, signal: usize, answers: u8) -> u8 {
+    /// What the wide net does to one neighbour (question 0), or whether it says yes to a link.
+    pub fn towards(&self, question: usize, me: Side, other: Side, signal: usize, answers: u8) -> u8 {
         let compare = match other.tokens.cmp(&me.tokens) { std::cmp::Ordering::Less => 0, std::cmp::Ordering::Equal => 1, _ => 2 };
-        let mut x = inputs(0, compare, other.did, signal);
+        let mut x = inputs(question, compare, other.did, signal);
         see(&mut x, me, other);
         self.answer(&x, answers)
+    }
+
+    fn yes(&self, choices: [u64; 2]) -> [u64; 2] {
+        let mut out = [0; 2];
+        for (which, bits) in out.iter_mut().enumerate() {
+            if choices[which] == 0 { continue; }
+            for entry in 0..HOME {
+                let usual = Side { tokens: 4, links: 4, did: 0 };
+                let mut x = inputs(5 + which, entry / 12, entry / 3 % 4, entry % 3);
+                if self.inputs > INPUTS { see(&mut x, usual, Side { tokens: 2 << (entry / 12), ..usual }); }
+                *bits |= (self.answer(&x[..self.inputs], 2) as u64) << entry;
+            }
+        }
+        out
     }
 
     fn act_out(&self, answers: &[u8; ENTRIES]) -> Table {
@@ -184,14 +227,18 @@ impl Net {
 
 impl Mind {
     pub fn founder(kind: u8, luck: u64, usage: &Use) -> Mind {
-        let mut mind = Mind { kind, table: [0; ENTRIES], net: None, changed_read: 0, changed_unread: 0, name: mix2(luck, 77) };
+        let mut mind = Mind { kind, table: [0; ENTRIES], yes: [0; 2], net: None, changed_read: 0, changed_unread: 0, name: mix2(luck, 77) };
         if kind >= NET {
             let (inputs, hidden) = shape(kind);
             let weights = (0..(inputs + OUTPUTS) * hidden).map(|i| below(mix2(luck, i as u64), 7) as i8 - 3).collect();
             let net = Net { inputs, hidden, weights };
             mind.table = net.act_out(&usage.answers);
+            mind.yes = net.yes(usage.choices);
             mind.net = Some(Arc::new(net));
         } else {
+            for which in [CHILD, BUY] {
+                if usage.choices[which] != 0 { mind.yes[which] = mix2(luck, 100 + which as u64) & ((1 << HOME) - 1); }
+            }
             for (i, v) in mind.table.iter_mut().enumerate() {
                 *v = below(mix2(luck, i as u64), usage.answers[i] as u32) as u8;
             }
@@ -203,6 +250,14 @@ impl Mind {
     #[inline]
     pub fn copy(&self, mu: u8, luck: u64, usage: &Use) -> Mind {
         let mut mind = self.clone();
+        // The answers to links change at the same rate, each on its own, so
+        // that the rest of a mind changes as fast as in a law without them.
+        if self.net.is_none() && mu < 63 {
+            for which in [CHILD, BUY] {
+                let luck = mix2(luck, 100 + which as u64);
+                if usage.choices[which] != 0 && luck & ((1u64 << mu) - 1) == 0 { mind.yes[which] ^= 1 << below(mix2(luck, 5), HOME as u32); }
+            }
+        }
         if mu >= 63 || luck & ((1u64 << mu) - 1) != 0 {
             return mind;
         }
@@ -213,6 +268,7 @@ impl Mind {
             let w = &mut net.weights[below(luck, (net.inputs + OUTPUTS) as u32 * net.hidden as u32) as usize];
             *w = if luck & 1 == 0 { w.saturating_add(1) } else { w.saturating_sub(1) };
             mind.table = net.act_out(&usage.answers);
+            mind.yes = net.yes(usage.choices);
             mind.net = Some(Arc::new(net));
             for i in 0..ENTRIES {
                 if mind.table[i] != self.table[i] {
@@ -234,7 +290,7 @@ mod tests {
     use super::*;
 
     fn use_all() -> Use {
-        Use { read: [true; ENTRIES], answers: [3; ENTRIES] }
+        Use { read: [true; ENTRIES], answers: [3; ENTRIES], choices: [0; 2] }
     }
 
     #[test]
@@ -255,7 +311,7 @@ mod tests {
             let net = mind.net.as_ref().unwrap();
             for entry in TOWARDS..HOME {
                 let (compare, did, signal) = (entry / 12, entry / 3 % 4, entry % 3);
-                let look = |me, tokens, links| net.towards(Side { tokens: me, links: 4, did: 0 }, Side { tokens, links, did }, signal, 3);
+                let look = |me, tokens, links| net.towards(0, Side { tokens: me, links: 4, did: 0 }, Side { tokens, links, did }, signal, 3);
                 assert_eq!(look(4, 2 << compare, 4), mind.table[entry]);
                 all += 1;
                 other += (look(16, [4, 16, 32][compare], 16) != mind.table[entry]) as u32;

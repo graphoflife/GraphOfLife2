@@ -98,7 +98,7 @@ fn main() {
         // For each kind of mind: how often one mistake changes any answer to a
         // neighbour, and how many answers it then changes. All answers three.
         Some("mistakes") => for kind in [mind::LISTEN, mind::NET, mind::LARGE, mind::WIDE] {
-            let usage = mind::Use { read: [true; mind::ENTRIES], answers: [3; mind::ENTRIES] };
+            let usage = mind::Use { read: [true; mind::ENTRIES], answers: [3; mind::ENTRIES], choices: [0; 2] };
             let (mut heard, mut share, minds, looks) = (0u32, 0.0, 4000, 200);
             for k in 0..minds {
                 let a = Mind::founder(kind, k, &usage);
@@ -110,7 +110,7 @@ fn main() {
                                        Side { tokens: size(3), links: size(4), did: below(mix2(h, 5), 3) as usize });
                     let signal = below(mix2(h, 6), 3) as usize;
                     let entry = mind::towards(kind, (other.tokens >= me.tokens) as usize + (other.tokens > me.tokens) as usize, other.did, signal);
-                    let does = |m: &Mind| if kind == mind::WIDE { m.net.as_ref().unwrap().towards(me, other, signal, 3) } else { m.table[entry] };
+                    let does = |m: &Mind| if kind == mind::WIDE { m.net.as_ref().unwrap().towards(0, me, other, signal, 3) } else { m.table[entry] };
                     does(&a) != does(&b)
                 }).count();
                 heard += (changed > 0) as u32;

@@ -228,6 +228,7 @@ export function happened(was, now, r) {
     case 'pass': return count(PAID) ? `${many(count(PAID), 'token')} passed on.` : null;
     case 'breed': return count(BIRTH) ? `${many(count(BIRTH), 'child', 'children')} born, ${many(made, 'new link')}.` : null;
     case 'step': return made ? `${many(made, 'link')} moved.` : null;
+    case 'buy': return made ? `${many(made, 'link')} bought.` : null;
     case 'cut': return cut ? `${many(cut, 'link')} cut.` : null;
     case 'room': return cut || made ? [cut && `${many(cut, 'link')} let go`, made && `${made} handed on`].filter(Boolean).join(', ') + '.' : null;
     default: return gone ? `${many(gone, 'agent')} gone, ${many(cut, 'link')} with ${gone === 1 ? 'it' : 'them'}${made ? `, ${many(made, 'new link')}` : ''}.` : null;

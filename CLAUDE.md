@@ -27,12 +27,12 @@ Read `CHARTER.md` first: it holds the goal and what counts as a finding. `KNOWN.
 | F | where the lost tokens go | 0 back, 1 winner, 2 ground, 3 neighbours |
 | P | what else passes | 0 nothing, 1 tokens, 2 signals, 3 both |
 | B | when a child is born | 0 enough for two, 1 by choice, 2 after a win |
-| H | the child's links | 0 parent, 1 half the parent's handed over, 2 one of the parent's neighbours too, 3 as many as it has room for |
+| H | the child's links | 0 parent, 1 half the parent's handed over, 2 one of the parent's neighbours too, 3 as many as it has room for, 4 those the parent's mind says yes to |
 | X | when an agent dies | 0 neighbours join hands, 1 one heir takes its links, 2 links vanish and only the largest piece survives, 3 one heir, and who hangs on one link or only passes between two strangers goes too |
-| L | how links move | 0 never, 1 the loser steps on, 2 unused ones are cut, 3 both |
+| L | how links move | 0 never, 1 the loser steps on, 2 unused ones are cut, 3 both, 4 to 7 the same as 0 to 3 and agents may buy a link to a neighbour's neighbour for a token |
 | K | what a link costs | 0 room, 1 a token locked at each end, 2 nothing |
 
-`g` is the game (used when C is 1), `m` the mind (0 one fixed move, 1 compares wealth, 2 remembers, 3 listens, 4 a small neural net, 5 a large one, 6 a large one that also sees tokens and links), `u` the changes: one in 2^u copies (63: never), `t` the tokens, `s` the seed. Digits without a meaning beside the others are set to 0. `-d1` to `-d6` behind an address are trials of other rules in the place of X (tree A5 to A7, `law.rs`); they are no laws. `-f32` starts the world with so many founders instead of one for every four tokens (tree A12). `-r5` gives every second founder mind 5 instead: which kind spreads? (tree F2)
+`g` is the game (used when C is 1), `m` the mind (0 one fixed move, 1 compares wealth, 2 remembers, 3 listens, 4 a small neural net, 5 a large one, 6 a large one that also sees tokens and links), `u` the changes: one in 2^u copies (63: never), `t` the tokens, `s` the seed. Digits without a meaning beside the others are set to 0. `-d1` to `-d6` behind an address are trials of other rules in the place of X (tree A5 to A7, `law.rs`); they are no laws. `-d8` goes with H 4 and L 4 to 7: the mind only says how many links, chance says with whom (tree C1). `-f32` starts the world with so many founders instead of one for every four tokens (tree A12). `-r5` gives every second founder mind 5 instead: which kind spreads? (tree F2)
 
 ## How research is done
 

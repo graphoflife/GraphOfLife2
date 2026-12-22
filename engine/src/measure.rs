@@ -32,6 +32,8 @@ pub struct Tally {
     pub made: u64,
     pub cut: u64,
     pub culled: u64,
+    pub asked: [[u64; 3]; 2],
+    pub yes: [[u64; 3]; 2],
     /// Steps in a row in which nothing happened at all.
     pub still: u64,
 }
@@ -47,6 +49,10 @@ impl Tally {
         self.made += e.made as u64;
         self.cut += e.cut as u64;
         self.culled += e.culled as u64;
+        for q in 0..2 { for c in 0..3 {
+            self.asked[q][c] += e.asked[q][c] as u64;
+            self.yes[q][c] += e.yes[q][c] as u64;
+        } }
         self.still = if e.any() { 0 } else { self.still + 1 };
     }
 
@@ -88,10 +94,7 @@ pub fn lives(w: &World, tally: &Tally) -> Reading {
 
     // Strategies: only the entries that are read count.
     let read = &w.usage.read;
-    let names: Vec<u64> = w.live.iter().map(|&i| {
-        let t = &w.minds[i as usize].table;
-        (0..ENTRIES).filter(|&k| read[k]).fold(1, |h, k| mix2(h, t[k] as u64))
-    }).collect();
+    let names: Vec<u64> = w.live.iter().map(|&i| w.usage.name(&w.minds[i as usize], 1)).collect();
     let (kinds, bits) = kinds_and_bits(&names);
     put("strategies", kinds as f64);
     put("strategy_bits", bits);
@@ -105,6 +108,19 @@ pub fn lives(w: &World, tally: &Tally) -> Reading {
     }
     if reads > 0.0 && b > 0.0 { put("kept_changes", (a / reads) / (b / (ENTRIES as f64 - reads))); }
     put("changes", (a + b) / n);
+    // How often minds said yes to a link with somebody poorer, as rich and
+    // richer: what they did, and what all minds alive would answer.
+    for (which, name) in ["child", "buy"].iter().enumerate() {
+        if w.usage.choices[which] == 0 { continue; }
+        put(&format!("{name}_yes"), tally.yes[which].iter().sum::<u64>() as f64 / each);
+        for (c, who) in ["poorer", "equal", "richer"].iter().enumerate() {
+            if tally.asked[which][c] > 0 { put(&format!("{name}_yes_{who}"), tally.yes[which][c] as f64 / tally.asked[which][c] as f64); }
+            let asked = w.usage.choices[which] & (0xFFF << (12 * c));
+            if asked == 0 { continue; }
+            let yes: u32 = w.live.iter().map(|&i| (w.minds[i as usize].yes[which] & asked).count_ones()).sum();
+            put(&format!("{name}_would_{who}"), yes as f64 / asked.count_ones() as f64 / n);
+        }
+    }
     // How far the second kind of mind has spread, where two kinds began.
     if let Some(rival) = w.spec.rival {
         let theirs = || w.live.iter().filter(|&&i| w.minds[i as usize].kind == rival);

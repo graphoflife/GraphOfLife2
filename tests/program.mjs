@@ -8,7 +8,7 @@ const many = +(process.argv[2] ?? 60), python = process.argv[3] ?? 'python3', RP
 const laws = execFileSync(gol2, ['laws'], { maxBuffer: 1e8 }).toString().trim().split('\n');
 const jobs = Array.from({ length: many }, (_, k) => ({ law: laws[(k * 7919 + 13) % laws.length], m: k % 7, steps: 25, tokens: 200, agents: 50 }));
 // These live long, and their size hardly depends on chance.
-const same = ['101103001', '101103301', '103301310', '212303300', '321303321', '310303130', '313303010', '200302110', '000303010', '212303000'].map(law => ({ law, m: 3, steps: 100, tokens: 1000, agents: 250, seeds: 5 }));
+const same = ['101103001', '101103301', '103301310', '212303300', '321303321', '310303130', '313303010', '200302110', '000303010', '212303000', '101104101', '212304100', '000304040', '101103140', '212304140'].map(law => ({ law, m: 3, steps: 100, tokens: 1000, agents: 250, seeds: 5 }));
 const middle = v => v.sort((a, b) => a - b)[v.length >> 1];
 let wrong = 0;
 const say = t => { console.log(t); wrong++; };
