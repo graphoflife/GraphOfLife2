@@ -92,3 +92,48 @@ Queued with `lab/design.py critical`. Read with `lab/critical.py`.
 3. Structure rises in no law at any rate. To hold together, nearly everybody must meet somebody in every step. Links dealt out by chance so often leave no regions.
 
 Queued with `lab/design.py meet`. Read with `lab/meet.py`.
+
+**Result, 22 December 2026.** 588 worlds, none died.
+
+1. **Right.** Two of the 7 laws hold, 403103240 when everybody meets somebody in every step, and 403103200 at 87.5 of 100. 402103220 and 402314240 crumble at every rate.
+2. **Wrong.** A critical rate was to show in at least 3 laws. By the rule it shows in one, 403103240, and only by a hair: 1.31 where 1.3 was asked for. And the rule was badly made, see below. So this is **not shown**.
+3. **Right.** Structure rises in no law at any rate. In the two laws that hold, the largest piece clumps at most about as much as its random twin.
+
+**So meeting by chance is not the local rule we look for.** It can hold a world together, but only if at least about every second agent meets somebody in every step. That makes a random network, not one with regions.
+
+**What we had not expected: two states.** The rule put both starts together, and they end in different worlds. Law 403103240 with 16,384 tokens, the middle of three seeds, read one start at a time after the result (`lab/states.py first`):
+
+| meet, of 100 | ring: largest piece | ring: others | ring: tokens held by an agent | 32 founders: largest piece | 32 founders: tokens held |
+|---|---|---|---|---|---|
+| 25 | 0.01 | 4.9 | 1.3 | 0.01 | 1.7 |
+| 37.5 | 0.02 | 11.6 | 1.4 | 0.22 | 1.8 |
+| 50 | 0.10 | 27.4 | 1.6 | 0.97 | 2.7 |
+| 62.5 | 0.29 | 8.3 | 1.6 | 1.00 | 7.3 |
+| 75 | 0.40 | 7.1 | 1.7 | 1.00 | 9.3 |
+| 100 | 0.58 | 4.6 | 1.8 | 1.00 | 18.7 |
+
+“Others” is the size of the piece of an agent outside the largest one.
+
+- **From the ring the world is crowded.** There are about 8,000 poor agents. Who has few links gets children cheaply, and who holds one or two tokens has no room for more links. The largest piece grows step by step with the rate, and the other pieces are largest at about 50 of 100.
+- **From 32 founders it is roomy,** where agents meet often. There are some hundred rich agents, all in one piece.
+
+The same law at the same rate, and two worlds. Water does this too: it can stay liquid for a while where ice would last. But the roomy worlds may only be young. At 25 of 100 they were whole for 2,048 steps as well, and then crumbled.
+
+## K3. A critical rate, and two states?
+Both were read off K2 afterwards, in three seeds. So they are tested here, one start at a time, in the two laws that hold: 403103240 and 403103200.
+
+**Played:**
+1. **The critical rate,** from the ring only: seven rates between 25 and 75 of 100, now with 4,096, 16,384 and 65,536 tokens, new seeds 4 to 9, 4,096 steps: 252 worlds. It shows if the other pieces are largest at a rate inside the range, there become at least 1.4 times larger with both steps of the size, and at both ends of the range less than 1.3 times with the last step. The middle of six seeds counts.
+2. **The two states,** from both starts and four times longer: 50, 75 and 100 of 100, 4,096 and 16,384 tokens, seeds 4 to 9, 16,384 steps: 144 worlds. A world is roomy if an agent holds 3 tokens or more on average.
+
+**What theory says:** where links are laid by chance, the other pieces at the critical point grow like the cube root of the network. That is 1.6 times for each step by four.
+
+**Closest earlier experiment:** K2.
+
+**Prediction, written on 22 December 2026 before these runs:**
+1. A critical rate shows in both laws. It lies between 43 and 63 of 100.
+2. There, from 4,096 to 65,536 tokens, the other pieces grow between 2 and 3.6 times. By theory it is 2.5.
+3. From the ring no world is roomy at any rate, also after 16,384 steps.
+4. At 100 of 100 at least 18 of the 24 worlds from 32 founders are still roomy after 16,384 steps. At 50 of 100 at most 6 of 24 are. So there are two states at high rates, and only one at low ones.
+
+Queued with `lab/design.py meet-states`. Read with `lab/states.py`.
