@@ -137,3 +137,28 @@ Both were read off K2 afterwards, in three seeds. So they are tested here, one s
 4. At 100 of 100 at least 18 of the 24 worlds from 32 founders are still roomy after 16,384 steps. At 50 of 100 at most 6 of 24 are. So there are two states at high rates, and only one at low ones.
 
 Queued with `lab/design.py meet-states`. Read with `lab/states.py`.
+
+**Result, 23 December 2026.** 396 worlds, none died.
+
+**The critical rate.** From the ring, the middle of six seeds, at 4,096, 16,384 and 65,536 tokens:
+
+| meet, of 100 | 403103240: largest piece | others | 403103200: largest piece | others |
+|---|---|---|---|---|
+| 25 | 0.02, 0.01, 0.00 | 4.3, 4.7, 4.8 | 0.02, 0.01, 0.00 | 3.8, 4.4, 4.7 |
+| 37.5 | 0.04, 0.02, 0.01 | 8.5, 10.2, 11.7 | 0.03, 0.01, 0.01 | 8.7, 11.6, 12.3 |
+| **43.75** | 0.04, 0.03, 0.02 | 10.7, 16.9, 25.0 | 0.06, 0.04, 0.02 | **9.9, 17.5, 27.2** |
+| **50** | 0.09, 0.11, 0.07 | **14.5, 19.5, 32.3** | 0.10, 0.12, 0.15 | 17.2, 18.6, 16.6 |
+| 56.25 | 0.22, 0.23, 0.21 | 12.5, 17.7, 16.1 | 0.22, 0.21, 0.26 | 10.4, 18.0, 11.1 |
+| 62.5 | 0.29, 0.29, 0.29 | 9.4, 10.1, 11.0 | 0.29, 0.31, 0.31 | 12.2, 8.3, 9.1 |
+| 75 | 0.42, 0.42, 0.43 | 6.4, 7.5, 7.0 | 0.40, 0.42, 0.43 | 6.8, 6.5, 6.5 |
+
+1. **Half right.** By the rule a critical rate shows in 403103200, at 43.75. In 403103240 the others are largest at 50, inside the range named, but the first step is 1.34 times and 1.4 was asked for.
+2. **Right.** At the peak the others grow 2.2 and 2.7 times from the smallest to the largest world, and theory says 2.5. With the seeds drawn again, 9 of 10 cases lie between 1.5 and 3.4, so this does not prove the theory.
+3. **Right.** From the ring no world is roomy.
+4. **Wrong.** Of the 24 worlds from 32 founders at 100 of 100 none is roomy after 16,384 steps.
+
+**There is only one state.** The roomy worlds of K2 were young. At 75 and 100 of 100 every world from 32 founders was roomy up to step 2,048, most still at 4,096, and all became crowded by 16,384. So the start is forgotten, only slowly.
+
+**The critical rate** fits what is known of networks, in all it shows. Below it the largest piece is a smaller and smaller share of a larger world. Above it the share stays. Between the two, at 44 to 50 of 100, the other pieces grow with the world. One law passes the rule and the other misses it by little. So we call it **likely, not shown**.
+
+**What this means for the question:** yes, a network has a critical point, and we can turn a world of ours through it. But the network there is a random one: the large piece clumps no more than its twin. So standing at such a point does not give structure by itself. Whether the growing laws go to a critical point by themselves is asked in K1.
