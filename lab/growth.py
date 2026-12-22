@@ -11,6 +11,7 @@
     python3.12 lab/growth.py small       X 1, 2 and 3 from a large ring and from 32 founders
     python3.12 lab/growth.py ten         the ten laws of A2 from a large ring and from 32 founders
     python3.12 lab/growth.py longer      seven of them from both starts, after 4,096 steps
+    python3.12 lab/growth.py onward      the seven laws that keep growing, four times larger
     python3.12 lab/growth.py trials      why the largest piece matters: each law with loops beside its two trials
 """
 import collections, statistics, sys
@@ -146,8 +147,38 @@ def longer(db):
     beside(db, [["321303221", "321303221-f32"]], seeds=range(5, 11), steps=4096)
 
 
+# The laws that keep growing from both starts after 4,096 steps, up to 65,536 tokens (A14, E2, E3).
+GROWING = ("101103201", "212303200", "101103200", "211103211", "213203200", "322103200", "322103210")
+
+
+def plain(law, tokens, seed, start=""):
+    """The address of a law with the usual game, mind and rate of change."""
+    return f"{law}-g{8 if law[0] == '1' else 0}-m{3 if law[3] in '23' else 2}-u4-t{tokens}-s{seed}{start}"
+
+
+def onward(db):
+    """Goes on: from both starts the median at 262,144 tokens is at least 1.2 times that at 65,536."""
+    runs = {r["address"]: r for branch in "ACEF" for r in atlas.finished(db, branch) if r["steps"] == 4096}
+    print("law        start   4,096  16,384  65,536 262,144   seeds at the largest                 agents  links/agent    hub  distance  stopped")
+    for law in GROWING:
+        steps = []
+        for start in ("", "-f32"):
+            row = {t: [r for s in range(1, 23) if (r := runs.get(plain(law, t, s, start)))] for t in (4096, 16384, 65536, 262144)}
+            m = {t: statistics.median(0 if r["ending"] == "dead" else ratio(r["readings"]) or 0 for r in v) for t, v in row.items() if v}
+            last = row[262144]
+            if len(last) < 6:
+                print(f"{law}  {len(last)} of 6 played")
+                continue
+            steps.append(m[262144] / m[65536])
+            mid = lambda key: statistics.median(r["readings"].get(key, 0) or 0 for r in last)
+            print(f"{law}  {start or 'ring':<5}" + "".join(f"{v:8.1f}" for v in m.values()) + "   " + f"{'/'.join(f'{ratio(r["readings"]) or 0:.0f}' for r in last):<32}" + f"{mid('agents'):10,.0f}{mid('links_per_agent'):13.2f}{mid('top_hub'):7.3f}{mid('distance'):10.0f}{sum(r['ending'] == 'still' for r in last):>7}/{len(last)}   x{steps[-1]:.2f}")
+        if len(steps) == 2:
+            print(f"           {'goes on' if min(steps) >= 1.2 else 'does not go on'}")
+
+
 if __name__ == "__main__":
-    {"screen": screen, "again": again,
+    {"onward": onward,
+     "screen": screen, "again": again,
      "digits": lambda db: table(db, "A", LOOPS, (4, 5, 6)),
      "local": lambda db: beside(db, [[law] + [put(law, d) for d in "34567"] for law in LOOPS]),
      "fresh": lambda db: beside(db, [[put(law, "7")] for law in LOOPS], seeds=range(5, 11)),

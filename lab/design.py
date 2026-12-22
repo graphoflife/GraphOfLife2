@@ -18,11 +18,13 @@
     python3.12 lab/design.py pace           branch F: does the original die of large minds or of fast ones?
     python3.12 lab/design.py choice         branch C: links chosen by minds, by chance, and by minds that never change
     python3.12 lab/design.py choice-again   branch C: bought links with new seeds, and the original law with minds that never change
+    python3.12 lab/design.py onward         branch A: the seven laws that keep growing, at 262,144 tokens
+    python3.12 lab/design.py games          branch D: all 51 games in one law; again: the best and worst three with new seeds and larger
     python3.12 lab/design.py forecast       branch E: twice forty laws nobody has played, at two sizes; again: the next size for those that rise; and again: three more seeds for those that grow
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
-import atlas, choice, forecast, growth, minds
+import atlas, choice, forecast, games, growth, minds
 
 
 def laws():
@@ -163,6 +165,18 @@ if __name__ == "__main__":
         for tokens in minds.SIZES:
             for address in minds.paces(tokens):
                 atlas.ask(db, address, 4096, "F", "do worlds die of small minds or of fast ones?", 14000 + tokens / 1000)
+    if sys.argv[1] == "onward":
+        for seed in range(1, 7):
+            for law in growth.GROWING:
+                for start in ("", "-f32"):
+                    atlas.ask(db, growth.plain(law, 262144, seed, start), 4096, "A", "does growth go on at the next size?", 21000 + seed)
+    if sys.argv[1] == "games":
+        rank = games.ranked(games.readings(db))
+        for tokens in games.LARGER if rank else games.SIZES:
+            for game in rank[:3] + rank[-3:] if rank else range(len(games.games())):
+                for seed in games.NEW_SEEDS if rank else games.SEEDS:
+                    for start in games.STARTS if rank else ("",):
+                        atlas.ask(db, games.address(game, tokens, seed, start), 4096, "D", "does the game on the links shape the network?", 20500 + tokens / 1000)
     if sys.argv[1] == "forecast":
         forecasts(db)
     if sys.argv[1] == "choice":

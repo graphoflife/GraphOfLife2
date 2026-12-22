@@ -433,5 +433,14 @@ In A14 this law gave 1.9, 6.1 and 5.4 from the ring after 4,096 steps, median of
 
 **Looked at:** the three laws with loops were drawn at 16,384 tokens, seed 2, after 1,024 steps. None shows a ring any more. 101103201 has a few dense cores with rays, 321303221 from the small start one large core, and 212303200 many groups of all sizes without a centre.
 
-## Next
-101103201 and 212303200 at 262,144 tokens, from both starts and for 4,096 steps: does it go on? Then look for a local rule by which a whole branch can tell that it hangs by a thread, for example with a number that neighbours pass on.
+## A16. Seven laws, four times larger
+Branch E found five more laws that keep growing (E2, E3). So there are seven: 101103201, 212303200, 101103200, 211103211, 213203200, 322103200 and 322103210. None was played above 65,536 tokens for 4,096 steps.
+
+**The test:** each at 262,144 tokens, from the ring and from 32 founders, seeds 1 to 6, for 4,096 steps, 84 worlds. **A law goes on** if from both starts the median clumping, world over twin, is at least 1.2 times its median at 65,536 tokens (three seeds for the first two laws, six for the others). **Closest earlier experiment:** A11, where two of three laws levelled off at this size, under X 3 and after 1,024 steps.
+
+**Seen before this was written:** in 213203200 every world has come to a stop before step 4,096, and in 322103200 and 322103210 about half have. Their networks are built early and then stay as they are. The distance between agents hardly grows in 213203200 (5 at every size).
+
+**Prediction, written on 22 December 2026 before these runs:**
+1. At least four of the seven laws go on.
+2. 213203200 does not. If its agents stay five steps apart, no place is far enough from another to differ from it.
+3. 322103200 and 322103210 both go on.
