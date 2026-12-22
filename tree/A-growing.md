@@ -273,5 +273,21 @@ The doubt that is left: do 212303300 and 321303321 level off? The three laws wit
 2. 321303321 goes on, but slowly: above 7.7 and below 15.
 3. 212303300 has levelled off: its median is below 5.
 
+**Result, 22 December 2026: one law goes on, two have levelled off.** Medians, the first three sizes from A9:
+
+| law | 4,096 | 16,384 | 65,536 | 262,144 | largest hub | centres at 262,144 |
+|---|---|---|---|---|---|---|
+| 101103301 | 2.6 | 6.4 | 25.5 | 31.1 | 0.3% | 1,287 |
+| 321303321 | 3.2 | 4.6 | 7.7 | 7.2 | below 0.1% | 1,478 |
+| 212303300 | 2.5 | 3.2 | 3.4 | 3.6 | 0.1% | 727 |
+
+1. **101103301: held.** But the last step is small, 1.2 times for four times the tokens. It may be slowing down as well.
+2. **321303321: refuted.** It does not rise any more.
+3. **212303300: held.**
+
+Every world here is 1,024 steps old. A larger world may need longer to finish what it builds, and this was not tested.
+
+**Answer to the question of A3:** yes, a local rule can do what "only the largest piece lives on" does, fully in one law of three. In the other two it brings the loops back and lifts clumping to 3 to 8 times chance, and then growth ends. X 2 itself was never played beyond 65,536 tokens, so nobody knows whether it goes on.
+
 ## Next
-Find a local rule that does what "only the largest piece lives on" does.
+Play X 2 at 262,144 tokens, and 101103301 for longer, to see whether either growth ends. Then ask what 101103301 has that the other two laws lack.

@@ -39,6 +39,18 @@ It is the world everything started from, and it was recorded from 800 to 409,600
 
 It grows about as the 0.55, 0.47 and 0.35 power of the tokens. Single worlds differ widely (1.4 to 22), and three worlds a size cannot tell a power from a logarithm. Surroundings are also larger in larger worlds, so part of this is that one sees further, not that nearby places are more alike.
 
+## B3. The original with tiny minds, each digit changed alone
+Law 321213222 and every law that differs from it in one digit, at 4,096, 16,384 and 65,536 tokens with seeds 2, 3 and 4. A world that died counts as 0.
+
+**Known before:** in a first try at 1,024 to 8,192 tokens (steps 1,024), 4 of 8 worlds of the original died. With 1,024 tokens it holds 0.14 agents per token, as the old project's worlds did.
+
+**Prediction, written on 21 December 2026 before these runs:** the original itself does not keep growing here, because more than a third of its nine worlds die, which the old project's larger brains avoided. The one change that helps most is B 0: a child as soon as there is enough for two, instead of by choice. It makes the law 321203222, close to the three laws with loops that grow.
+
+**Result, 21 December 2026: half right.** The original does keep growing by the rule used here (at 16,384 and 65,536 tokens 2.2 and 5.4), and none of its nine worlds died, against the prediction. Its 0 at 4,096 tokens means that too few agents were left to read, so the growth rests on one step up in size. B 0 helps most, as foreseen: 1.9, 3.3, 7.0.
+
+- **Needed for growth:** the winner takes the tokens (F), signals (P), a child linked to many (H), and links that cost nothing (K).
+- **Not needed:** the choice of the largest piece. With one heir taking the links instead (X 1) it still grows (1.0, 1.5, 3.7), though as a near-tree.
+
 ## B4. The original with the local rule X 3
 Law 321213322 is the original with X 3: one heir, and who hangs on one link or only passes between two strangers goes too (branch A, A8). It is played at 4,096, 16,384 and 65,536 tokens with seeds 2, 3 and 4.
 
@@ -51,16 +63,4 @@ Law 321213322 is the original with X 3: one heir, and who hangs on one link or o
 **Read afterwards, not foreseen:** at 16,384 tokens the two worlds that were looked at had about 4,000 agents after the first step and 7 after 39 and 45 steps. Agents came at 0.55 to 0.8 a step for each one living, and went at 0.57 to 1.02. Under X 1 far fewer go. The original contests places with everything an agent has, so many agents are poor at any moment, and X 3 takes the poor away before they have links that hold.
 
 ## Next
-Which rule makes it? The new engine plays the same rules with tiny minds (law 321213222), where each rule can be taken away by changing one digit.
-
-## B3. The original with tiny minds, each digit changed alone
-Law 321213222 and every law that differs from it in one digit, at 4,096, 16,384 and 65,536 tokens with seeds 2, 3 and 4. A world that died counts as 0.
-
-**Known before:** in a first try at 1,024 to 8,192 tokens (steps 1,024), 4 of 8 worlds of the original died. With 1,024 tokens it holds 0.14 agents per token, as the old project's worlds did.
-
-**Prediction, written on 21 December 2026 before these runs:** the original itself does not keep growing here, because more than a third of its nine worlds die, which the old project's larger brains avoided. The one change that helps most is B 0: a child as soon as there is enough for two, instead of by choice. It makes the law 321203222, close to the three laws with loops that grow.
-
-**Result, 21 December 2026: half right.** The original does keep growing by the rule used here (at 16,384 and 65,536 tokens 2.2 and 5.4), and none of its nine worlds died, against the prediction. Its 0 at 4,096 tokens means that too few agents were left to read, so the growth rests on one step up in size. B 0 helps most, as foreseen: 1.9, 3.3, 7.0.
-
-- **Needed for growth:** the winner takes the tokens (F), signals (P), a child linked to many (H), and links that cost nothing (K).
-- **Not needed:** the choice of the largest piece. With one heir taking the links instead (X 1) it still grows (1.0, 1.5, 3.7), though as a near-tree.
+A local rule for the original that spares the poor and still drops what holds nothing together.
