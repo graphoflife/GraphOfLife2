@@ -36,6 +36,6 @@ In the first two laws the old rule gives the same from both starts. The new one 
 ## How sure is this?
 
 - Medians of three seeds, and of six for the new rule from the large ring. Single worlds differ widely.
-- The third law is unclear. From the small start it does not keep growing with the old rule, and it does with the new one.
-- From now on growth counts only if it holds from both starts. Seven other laws that seemed to grow have not been tested that way.
+- The third law was unclear here, with three seeds. With six new seeds it does keep growing from the small start with the old rule (55.4 at 65,536 tokens). The second does not when it is played longer from the ring.
+- From now on growth counts only if it holds from both starts. The seven other laws that seemed to grow have now been tested that way, and none holds. See the next page.
 - The new rule does not fit everywhere. In the original Graph of Life it takes the poor away too soon, and all nine worlds died.

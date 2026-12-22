@@ -31,7 +31,7 @@ export function prose(text) {
     for (let m; (m = find.exec(rest)); rest = rest.slice(m.index + m[0].length)) {
       out.push(rest.slice(0, m.index));
       if (m[1]) out.push(el('strong', {}, ...inline(m[1])));
-      else if (m[2]) out.push(/^\d{9}(-[gmuts]\d+)+$/.test(m[2]) ? el('a', { href: `#/world/${m[2]}` }, el('code', {}, m[2])) : el('code', {}, m[2]));
+      else if (m[2]) out.push(/^\d{9}(-[gmutsdf]\d+)+$/.test(m[2]) ? el('a', { href: `#/world/${m[2]}` }, el('code', {}, m[2])) : el('code', {}, m[2]));
       else if (m[3]) out.push(/^(https?:|#)/.test(m[4]) ? el('a', { href: m[4] }, m[3]) : m[3]);
       else out.push(el('em', {}, m[5]));
     }

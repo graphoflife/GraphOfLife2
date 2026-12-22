@@ -396,6 +396,32 @@ Four near-trees had not settled after 1,024 steps. A first look at them, with se
 3. For 312220130 and 322202132 the numbers of agents from the two starts are within a fifth of each other at 65,536 tokens.
 4. All three laws with loops keep growing from both starts, and have as many agents after 4,096 steps as after 1,024, to within a fifth.
 
+**Result, 22 December 2026: two laws last from both starts, 101103201 and 212303200.** After 4,096 steps, median of three seeds:
+
+| law | start | 4,096 | 16,384 | 65,536 | agents at 65,536 | after 1,024 steps | keeps growing |
+|---|---|---|---|---|---|---|---|
+| 210321020 | ring | 0.6 | 0.3 | 0.5 | 3,586 | 26,418 | no |
+| | small | 0.1 | 0.1 | 0.2 | 37,827 | 37,729 | no |
+| 210321100 | ring | 0.1 | 0.2 | 0.6 | 6,611 | 25,151 | no |
+| | small | 0.0 | 1.0 | 2.6 | 37,205 | 35,773 | yes |
+| 312220130 | ring | 0.5 | 1.1 | 1.6 | 31,327 | 17,519 | no |
+| | small | 0.2 | 0.6 | 0.8 | 28,556 | 7,415 | no |
+| 322202132 | ring | 0.7 | 1.8 | 2.2 | 21,514 | 20,936 | yes |
+| | small | 1.1 | 6.2 | 3.3 | 21,344 | 12,341 | no |
+| 101103201 | ring | 7.6 | 9.9 | 27.4 | 7,062 | 7,110 | yes |
+| | small | 4.4 | 8.7 | 13.4 | 9,278 | 9,146 | yes |
+| 212303200 | ring | 4.2 | 18.4 | 29.2 | 9,268 | 8,790 | yes |
+| | small | 4.7 | 8.9 | 40.3 | 7,919 | 9,539 | yes |
+| 321303221 | ring | 1.9 | 6.1 | 5.4 | 6,009 | 4,759 | no |
+| | small | 3.9 | 4.5 | 8.3 | 5,224 | 4,796 | yes |
+
+1. **Held.** No near-tree keeps growing from both starts.
+2. **Refuted.** With six new seeds and 1,024 steps 210321100 gives 0.1, 2.3 and 6.1 from the small start. But from the ring it shrinks to a quarter of its agents, and its growth is gone.
+3. **Held.** 31,327 and 28,556 agents, and 21,514 and 21,344. Their number of agents no longer depends on the start, but only after more than 1,024 steps.
+4. **Refuted for one law of three.** 321303221 does not keep growing from the ring and has 26% more agents than after 1,024 steps. The other two held, also in their number of agents.
+
+**For later experiments:** a law is judged after 4,096 steps, and from both starts.
+
 ## A15. Does 321303221 last?
 In A14 this law gave 1.9, 6.1 and 5.4 from the ring after 4,096 steps, median of three seeds, and 3.9, 4.5 and 8.3 from the small start. By the rule it no longer keeps growing from the ring. But three seeds were too few twice before (A13, point 4).
 
@@ -403,5 +429,9 @@ In A14 this law gave 1.9, 6.1 and 5.4 from the ring after 4,096 steps, median of
 
 **Prediction, written on 22 December 2026 before these runs:** it keeps growing from both starts, and the median at 65,536 tokens is lower than the 14 to 16 it had after 1,024 steps.
 
+**Result, 22 December 2026: no.** From the ring it gives 3.1, 7.0 and 6.9, so it levels off, as it did with the first three seeds. From the small start it gives 2.9, 6.2 and 10.4 and keeps growing. So the prediction failed for the ring. That both numbers are lower than after 1,024 steps held. This law no longer counts as one that keeps growing.
+
+**Looked at:** the three laws with loops were drawn at 16,384 tokens, seed 2, after 1,024 steps. None shows a ring any more. 101103201 has a few dense cores with rays, 321303221 from the small start one large core, and 212303200 many groups of all sizes without a centre.
+
 ## Next
-Look for a local rule by which a whole branch can tell that it hangs by a thread, for example with a number that neighbours pass on.
+101103201 and 212303200 at 262,144 tokens, from both starts and for 4,096 steps: does it go on? Then look for a local rule by which a whole branch can tell that it hangs by a thread, for example with a number that neighbours pass on.

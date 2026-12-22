@@ -2,6 +2,8 @@
 
 Of 400 laws spread over all digits, 20 passed a first look. We played those 20 again with new seeds, up to 65,536 tokens. **Ten of them keep growing**: their agents stand together more and more beyond chance, the larger the world.
 
+**Corrected on 22 December 2026:** tested harder, two of these ten are left. See "Of ten laws that seemed to grow, two are left".
+
 Three of the ten build networks with loops, and they grow most clearly. The number is clumping in the world, divided by clumping in its random twin.
 
 | world | 4,096 tokens | 16,384 | 65,536 |

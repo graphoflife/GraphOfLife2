@@ -108,7 +108,7 @@ def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4), branch="A", 
     runs = by_law(db, branch, rate, steps)
     print(f"\nbranch {branch}, mutation rate {rate}, {steps:,} steps")
     for group in groups:
-        print("\nlaw            " + "".join(f"{t:>8,}" for t in sizes) + "        seeds at the largest          links/agent      agents  hub    died   distance, by size   centres, by size")
+        print("\nlaw            " + "".join(f"{t:>8,}" for t in sizes) + "        seeds at the largest          links/agent      agents  hub    died   distance, by size   loops, by size   centres, by size")
         for law in group:
             r = {t: [runs[law][t, s] for s in seeds if (t, s) in runs[law]] for t in sizes}
             r = {t: x for t, x in r.items() if len(x) == len(seeds)}
@@ -123,6 +123,7 @@ def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4), branch="A", 
             print(f"{law:<14} " + "".join(f"{statistics.median(cells[t]):8.1f}" if t in cells else "       -" for t in sizes)
                   + f" {grows:<5}  {'/'.join(f'{v:.1f}' for v in cells[last]):<27} {mid('links_per_agent'):8.2f}  {mid('agents'):10,.0f}    {mid('top_hub'):.3f}  {sum(x['ending'] == 'dead' for row in r.values() for x in row)}/{sum(map(len, r.values()))}   "
                   + " ".join(f"{statistics.median(x['readings'].get('distance', 0) for x in row):.0f}" for row in r.values())
+                  + "   " + " ".join(f"{statistics.median(x['readings'].get('links', 0) - x['readings']['agents'] + 1 for x in row):.0f}" for row in r.values())
                   # Counted only since A8: older worlds have none.
                   + "   " + " ".join(f"{statistics.median(c):.0f}" if None not in (c := [x["readings"].get("centres_64") for x in row]) else "-" for row in r.values()))
 
