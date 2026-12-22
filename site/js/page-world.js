@@ -19,7 +19,7 @@ export function show(page, [given]) {
   const speedText = el('span', { class: 'note' }, '8 steps a second');
   speed.addEventListener('input', () => { const s = SPEEDS[speed.value]; speedText.textContent = `${s} step${s > 1 ? 's' : ''} a second`; world.tell({ speed: s }); });
   const means = el('p', { class: 'note' });
-  const explain = () => { means.textContent = MEANS[world.colour] + (world.rings ? ` Now ${Math.floor(world.rings.share * 100)}% of the links are in a loop. Half of these are in ${number(world.rings.half)} short ones or fewer, and one is in ${number(world.rings.top)}.` : ''); };
+  const explain = () => { means.textContent = MEANS[world.colour] + (world.rings ? ` Now ${Math.floor(world.rings.share * 100)}% of the links are in a loop. Half of these are in ${number(world.rings.half)} short ones or fewer. The most for one link is ${number(world.rings.top)}.` : ''); };
   const run = on => { playing = on; play.textContent = on ? 'Pause' : 'Play'; world.tell({ playing: on }); };
 
   const rules = menus(go);

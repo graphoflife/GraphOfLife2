@@ -107,9 +107,9 @@ export async function show(page) {
       const f = w => state.log[w] ? Math.log10 : v => v, fx = f('x'), fy = f('y');
       const xs = spots.map(r => fx(value(r, state.x))), ys = spots.map(r => fy(value(r, state.y)));
       const span = v => { const a = Math.min(...v), b = Math.max(...v), room = (b - a || 1) * 0.02; return [a - room, b + room]; };
-      const [x0, x1] = span(xs), [y0, y1] = span(ys), X = v => 60 + (v - x0) / (x1 - x0) * 900, Y = v => 380 - (v - y0) / (y1 - y0) * 350;
-      map.insertAdjacentHTML('beforeend', `<svg class="chart map" viewBox="0 0 980 420" role="img" aria-label="Map of worlds">
-        ${ticks(y0, y1, state.log.y).map(([v, t]) => `<line class="grid" x1="60" x2="960" y1="${Y(v)}" y2="${Y(v)}"/><text x="52" y="${Y(v) + 4}" text-anchor="end">${t}</text>`).join('')}
+      const [x0, x1] = span(xs), [y0, y1] = span(ys), wide = innerWidth < 640 ? 440 : 980, X = v => 60 + (v - x0) / (x1 - x0) * (wide - 80), Y = v => 380 - (v - y0) / (y1 - y0) * 350;
+      map.insertAdjacentHTML('beforeend', `<svg class="chart map" viewBox="0 0 ${wide} 420" role="img" aria-label="Map of worlds">
+        ${ticks(y0, y1, state.log.y).map(([v, t]) => `<line class="grid" x1="60" x2="${wide - 20}" y1="${Y(v)}" y2="${Y(v)}"/><text x="52" y="${Y(v) + 4}" text-anchor="end">${t}</text>`).join('')}
         ${ticks(x0, x1, state.log.x).map(([v, t]) => `<line class="grid" x1="${X(v)}" x2="${X(v)}" y1="30" y2="380"/><text x="${X(v)}" y="402" text-anchor="middle">${t}</text>`).join('')}
         ${spots.map((r, i) => `<a href="#/world/${r.a}"><title>${r.a}, step ${r.n}\n${names(state.x)} ${short(value(r, state.x))}\n${names(state.y)} ${short(value(r, state.y))}</title><circle cx="${X(xs[i]).toFixed(1)}" cy="${Y(ys[i]).toFixed(1)}" r="${2.5 + Math.log2(r.t / 1024) * 0.7}" fill="var(${likes.has(r.a) ? '--gold' : r.e === 'asked' ? '--accent' : '--muted-2'})" fill-opacity=".6"/></a>`).join('')}</svg>`);
     } else map.append(el('p', { class: 'note' }, 'No world here has both readings.'));

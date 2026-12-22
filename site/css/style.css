@@ -91,7 +91,7 @@ th { color: var(--muted); font-weight: 500; white-space: nowrap; }
 .filters { margin: 0 0 14px; }
 .filters ~ .panel { margin-top: 8px; }
 .filters label { color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
-.map { height: 460px; }
+.map { max-height: 460px; }
 .map circle { cursor: pointer; }
 .map a:hover circle, .map a:focus circle { stroke: var(--text-strong); stroke-width: 2; }
 .atlas-table { width: 100%; margin-top: 16px; }
