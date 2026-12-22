@@ -6,9 +6,12 @@ const gol2 = process.env.GOL2 || `${root}engine/target/release/gol2`;
 const { instance } = await WebAssembly.instantiate(readFileSync(`${root}site/gol2.wasm`), {});
 const gol = instance.exports, words = n => Buffer.from(gol.memory.buffer, gol.text_at(), n).toString();
 const laws = execFileSync(gol2, ['laws'], { maxBuffer: 1e8 }).toString().trim().split('\n');
+// Laws in which food runs downhill come last in the list, so every sixth world has one.
+const flows = laws.filter(l => l[0] === '4');
 let same = 0;
 for (let k = 0; k < 60; k++) {
-  const address = `${laws[(k * 7919 + 13) % laws.length]}-g${k % 51}-m${k % 7}-u3-t${[600, 2000, 5000][k % 3]}-s${k}${k % 6 === 5 ? `-r${(k * 5 + 1) % 7}` : ''}`;
+  const from = k % 6 === 4 ? flows : laws;
+  const address = `${from[(k * 7919 + 13) % from.length]}-g${k % 51}-m${k % 7}-u3-t${[600, 2000, 5000][k % 3]}-s${k}${k % 6 === 5 ? `-r${(k * 5 + 1) % 7}` : ''}`;
   const given = Buffer.from(address);
   new Uint8Array(gol.memory.buffer, gol.inbox(), 256).set(given);
   if (gol.open(given.length, false) < 0) throw new Error(`${address} does not open`);

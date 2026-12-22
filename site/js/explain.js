@@ -5,7 +5,7 @@ const on = (law, k) => +law[k];
 /** The digits by name. */
 export function rules(law) {
   const [contest, decide, lost, pass, birth, child, death, move, cost] = [...law].map(Number);
-  return { contest, decide, lost, tokens: !!(pass & 1), signals: !!(pass & 2), birth, child, death, steps: !!(move & 1), cuts: !!(move & 2), buys: !!(move & 4), chooses: child === 4 || !!(move & 4), cost, stakes: contest >= 2 };
+  return { contest, decide, lost, tokens: !!(pass & 1), signals: !!(pass & 2), birth, child, death, steps: !!(move & 1), cuts: !!(move & 2), buys: !!(move & 4), chooses: child === 4 || !!(move & 4), cost, fights: contest > 0 && contest < 4, stakes: contest === 2 || contest === 3, flows: contest === 4 };
 }
 
 const WHO = ['the larger stake wins', 'a lottery decides: twice the stake, twice the chance', 'the larger stake wins, unless neighbours who join together have put down more. Then the strongest of them wins'];
@@ -19,8 +19,8 @@ export function parts(law, mind) {
 
   add('look', 'Look', [
     r.signals ? 'First everybody shows a signal, 0, 1 or 2. It costs nothing and means nothing by itself.' : '',
-    r.contest ? `Every agent looks at each neighbour and settles what to do to it${r.stakes ? ': stake nothing (0), a little (1) or a lot (2)' : ': one move of the game'}.` : 'Nothing is contested in this law, so there is nothing to decide about a neighbour.',
-    r.contest ? `Its mind knows ${knows}. All look at the same moment, before anything changes.` : '',
+    r.fights ? `Every agent looks at each neighbour and settles what to do to it${r.stakes ? ': stake nothing (0), a little (1) or a lot (2)' : ': one move of the game'}.` : `${r.flows ? 'Nobody fights' : 'Nothing is contested'} in this law, so there is nothing to decide about a neighbour.`,
+    r.fights ? `Its mind knows ${knows}. All look at the same moment, before anything changes.` : '',
   ], lookCode(r, mind));
 
   if (r.contest === 1) add('settle', 'Play the game', [
@@ -37,7 +37,12 @@ export function parts(law, mind) {
     `On each place the stakes are compared, and ${WHO[r.decide]}.`,
     'If a neighbour wins, a copy of its mind moves in. The place and its links stay. This is how minds that win spread.',
     ['Stakes that lost go back to who put them down.', 'All stakes stay on the place, so they belong to its new mind.', 'Stakes that lost fall to the ground there.', 'Stakes that lost are spread over the neighbours of the place.'][r.lost]], placeCode(r));
-  if (r.contest && r.lost === 2) add('gather', 'Gather', ['Whoever has tokens on the ground at its place picks up one.'], `
+  if (r.flows) {
+    add('gather', 'Eat, or dam', ['What lies on the ground is food. Everybody eats one token of the food at its own place.', 'Or it dams its place: then it eats nothing in this step, and no food runs away from there. Its mind decides this by how many tokens it has for its links.'], EAT);
+    add('flow', 'Food runs downhill', ['Each place with food and without a dam passes one token of it to the neighbour with the least food, if that one has less. All look at the same moment, before the first token moves.'], FLOW);
+    add('wear', 'Tokens wear off', ['Each token that an agent holds falls off with a chance of 1 in 32, and is food from then on.', r.lost === 3 ? 'It falls at a neighbour’s place: the first at the one with the least food, the next at the one with the second least, and so on. So nobody gets its own loss, and everybody lives on what the neighbours lose.' : 'It falls to the ground at the agent’s own place.'], wearCode(r));
+  }
+  if (r.fights && r.lost === 2) add('gather', 'Gather', ['Whoever has tokens on the ground at its place picks up one.'], `
 def gather():
     for a in near:
         if ground[a]:
@@ -56,15 +61,15 @@ def pass_on():
     ['An agent has a child as soon as it could put two tokens on each of its links and on its own place. The child gets half of its tokens.', 'The mind decides: no child, a child with one token, or a child with half of all tokens.', 'Who holds more than at the start of the step has a child, and gives it half of what it won.'][r.birth],
     `The child is linked to its parent${['.', ', and each of the parent’s other links is handed over to it with a chance of one half, as far as it has tokens for them.', ' and to one of the parent’s neighbours.', ' and to as many of the parent’s neighbours as it has tokens for.', '. The parent’s mind says yes or no to each of its neighbours, and the child is linked to those with a yes, as far as it has tokens for them.'][r.child]}`,
     'It gets a copy of the parent’s mind. Now and then a copy has one mistake in it. That is the only way something new comes in.'], breedCode(r) + (r.child === 4 ? wantsCode(r, mind) : ''));
-  if (r.steps) add('step', 'Move a link', [r.contest ? 'Who lost lets go of the neighbour it lost most to, and links to one of that neighbour’s neighbours instead.' : 'Everybody lets go of one neighbour, picked by chance, and links to one of that neighbour’s neighbours instead.'], stepCode(r));
+  if (r.steps) add('step', 'Move a link', [r.fights ? 'Who lost lets go of the neighbour it lost most to, and links to one of that neighbour’s neighbours instead.' : 'Everybody lets go of one neighbour, picked by chance, and links to one of that neighbour’s neighbours instead.'], stepCode(r));
   if (r.buys) add('buy', 'Buy a link', [`Everybody meets one neighbour of a neighbour, by chance, if it has a token to spare${r.cost === 2 ? '' : ' and room for one more link'}. Its mind sees ${['nothing about this stranger', 'whether the stranger is poorer, as rich or richer'][Math.min(mind, 1)]}${mind >= 3 && r.signals ? ', and its signal' : ''}${mind === 6 ? ', and the tokens and links of both' : ''}, and says yes or no.`,
     'After a yes it pays the stranger one token, and the two are linked. The token is the room the stranger needs for the link.'], buyCode(r) + (r.child === 4 ? '' : wantsCode(r, mind)));
-  if (r.cuts) add('cut', 'Cut unused links', [`Links that no token ${r.contest === 1 ? 'was owed over' : 'passed'} in this step are cut${r.death === 2 ? '. Pieces may break off.' : ', but only where the two ends stay joined through a common neighbour. So the network never falls apart.'}`], `
+  if (r.cuts) add('cut', 'Cut unused links', [`${r.flows ? 'A link that no token passed in this step is cut with a chance of 1 in 32' : `Links that no token ${r.contest === 1 ? 'was owed over' : 'passed'} in this step are cut`}${r.death === 2 ? '. Pieces may break off.' : ', but only where the two ends stay joined through a common neighbour. So the network never falls apart.'}`], `
 def cut_unused():
     for a, b in shuffled(links()):
-        if link(a, b) not in used${r.death === 2 ? '' : ' and near[a] & near[b]'}:
+        if link(a, b) not in used${r.death === 2 ? '' : ' and near[a] & near[b]'}${r.flows ? ' and random.random() < 1 / 32' : ''}:
             part(a, b)`);
-  add('bury', 'Bury the dead', ['Who has no token left dies.', ['Its neighbours join hands: each is linked to the next, so the network stays whole.', 'Its richest neighbour is the heir and takes over its links.', 'Its links vanish with it.', 'Its richest neighbour is the heir and takes over its links.'][r.death]], buryCode(r));
+  add('bury', 'Bury the dead', ['Who has no token left dies.', r.flows ? 'The food at its place goes to its richest neighbour.' : '', ['Its neighbours join hands: each is linked to the next, so the network stays whole.', 'Its richest neighbour is the heir and takes over its links.', 'Its links vanish with it.', 'Its richest neighbour is the heir and takes over its links.'][r.death]], buryCode(r));
   if (r.cost !== 2) add('room', 'Make room', [
     `Every link needs one token at each end${r.cost === 1 ? ', and that token is locked there: it cannot be staked' : ''}. Who has more links than tokens must lose some.`,
     r.death === 2 ? 'Chance picks which ones are cut. Pieces may break off.' : 'It cuts links whose two ends share a neighbour. If that is not enough, it hands links to the neighbour with the most room.'], roomCode(r));
@@ -102,7 +107,8 @@ def drop():
     for a in shuffled(a for a in near if len(near[a]) == 1):
         if len(near[a]) == 1:
             b, = near[a]
-            tokens[b] += tokens[a] + ground[a]
+            tokens[b] += tokens[a]
+            ground[b] += ground[a]
             remove(a)`);
   for (const p of out) { p.say = p.say.filter(Boolean); p.code = p.code.trim(); }
   return out;
@@ -116,10 +122,10 @@ function lookCode(r, mind) {
 def look():
     before = dict(did)${shows}
     did.clear()
-    used.clear()${r.contest ? `
+    used.clear()${r.fights ? `
     for a in near:
         for b in near[a]:
-            did[a, b] = ${mind === 6 ? 'answer(a, ' : 'mind[a]['}${mark(r, mind)}${mind === 6 ? ')' : ']'}` : ''}${mind === 6 && (r.contest || r.chooses) ? `
+            did[a, b] = ${mind === 6 ? 'answer(a, ' : 'mind[a]['}${mark(r, mind)}${mind === 6 ? ')' : ']'}` : ''}${mind === 6 && (r.fights || r.chooses) ? `
 
 def size(n):                                 # 0 or 1, then 2, 4, 8, and 16 or more
     return min(4, max(1, n).bit_length() - 1)
@@ -127,6 +133,42 @@ def size(n):                                 # 0 or 1, then 2, 4, 8, and 16 or m
 def answer(a, *situation):                   # far too many to list: drawn when first met
     return mind[a].setdefault(situation, random.randrange(ANSWERS[situation[0]]))` : ''}`;
 }
+const EAT = `
+dams = set()
+
+def gather():
+    dams.clear()
+    for a in near:
+        if mind[a]["home", means(a)] == 2:
+            dams.add(a)
+        elif ground[a]:
+            ground[a] -= 1
+            tokens[a] += 1`;
+const FLOW = `
+def flow():
+    runs = []
+    for a in near:
+        if ground[a] and a not in dams:
+            lowest = min(shuffled(near[a]), key=ground.get, default=a)
+            if ground[lowest] < ground[a]:
+                runs.append((a, lowest))
+    for a, b in runs:
+        ground[a] -= 1
+        ground[b] += 1
+        used.add(link(a, b))`;
+const wearCode = r => `
+def wear():
+    falls_at = []
+    for a in near:
+        fallen = sum(random.random() < 1 / 32 for _ in range(tokens[a]))
+        tokens[a] -= fallen
+        ${r.lost === 3 ? `around = sorted(shuffled(near[a]), key=ground.get) or [a]
+        for k in range(fallen):
+            b = around[k % len(around)]
+            falls_at.append(b)
+            used.add(link(a, b))` : 'falls_at += [a] * fallen'}
+    for a in falls_at:
+        ground[a] += 1`;
 const TO = {
   1: 'gain[b] += n', 2: 'ground[a] += n', 3: 'spread(a, n)',
 };
@@ -267,7 +309,7 @@ def buy():
 const stepCode = r => `
 def step():
     for a in shuffled(near):
-        ${r.contest ? `b = worst.get(a, (0, None))[1]
+        ${r.fights ? `b = worst.get(a, (0, None))[1]
         if b not in near[a]:
             continue` : `if not near[a]:
             continue
@@ -278,8 +320,13 @@ def step():
             join(a, c)`;
 const buryCode = r => `
 def bury():
-    for a in shuffled(a for a in near if tokens[a] == ground[a] == 0):
-        ${r.death === 2 ? 'remove(a)' : 'around = shuffled(near[a])\n        remove(a)'}${r.death === 0 ? `
+    for a in shuffled(a for a in near if tokens[a] == ${r.flows ? '0' : 'ground[a] == 0'}):
+        ${r.flows ? `if near[a] and ground[a]:
+            ground[max(shuffled(near[a]), key=tokens.get)] += ground[a]
+            ground[a] = 0
+        if ground[a]:                     # nobody is left to take the food
+            continue
+        ` : ''}${r.death === 2 ? 'remove(a)' : 'around = shuffled(near[a])\n        remove(a)'}${r.death === 0 ? `
         for b, c in zip(around, around[1:]):
             join(b, c)` : r.death === 2 ? '' : `
         if around:
@@ -304,25 +351,25 @@ def make_room():
 export function program(world, beats) {
   const r = rules(world.law), steps = parts(world.law, world.m), kinds = r.contest === 1 ? beats.length : 3;
   const questions = [];
-  if (r.contest && world.m < 6) questions.push([
+  if (r.fights && world.m < 6) questions.push([
     `    ("to",): ${kinds},`,
     `    **{("to", rich): ${kinds} for rich in range(3)},`,
     `    **{("to", rich, last): ${kinds} for rich in range(3) for last in range(${kinds})},`,
     r.signals ? `    **{("to", rich, last, shown): ${kinds} for rich in range(3) for last in range(${kinds}) for shown in range(3)},` : `    **{("to", rich, last): ${kinds} for rich in range(3) for last in range(${kinds})},`][Math.min(world.m, 3)]);
   // Yes or no to a link, from the same things a mind knows when it fights.
-  const asked = [r.child === 4 && 'friend', r.buys && 'buy'].filter(Boolean), last = r.contest ? kinds : 1;
+  const asked = [r.child === 4 && 'friend', r.buys && 'buy'].filter(Boolean), last = r.fights ? kinds : 1;
   if (world.m < 6) for (const name of asked) questions.push([
     `    ("${name}",): 2,`,
     `    **{("${name}", rich): 2 for rich in range(3)},`,
     `    **{("${name}", rich, last): 2 for rich in range(3) for last in range(${last})},`,
     r.signals ? `    **{("${name}", rich, last, shown): 2 for rich in range(3) for last in range(${last}) for shown in range(3)},` : `    **{("${name}", rich, last): 2 for rich in range(3) for last in range(${last})},`][Math.min(world.m, 3)]);
-  const wide = world.m === 6 && (r.contest || r.chooses);
+  const wide = world.m === 6 && (r.fights || r.chooses);
   const per = name => questions.push(`    **{("${name}", means): 3 for means in range(3)},`);
-  if (r.stakes) per('home');
+  if (r.stakes || r.flows) per('home');
   if (r.birth === 1) per('child');
   if (r.signals) per('show');
   if (r.contest === 3 && r.decide === 2) questions.push('    **{("join", rich): 3 for rich in range(3)},');
-  const names = { look: 'look', stake: 'stake', settle: 'settle', gather: 'gather', pass: 'pass_on', breed: 'breed', step: 'step', buy: 'buy', cut: 'cut_unused', bury: 'bury', room: 'make_room', drop: 'drop' };
+  const names = { look: 'look', stake: 'stake', settle: 'settle', gather: 'gather', flow: 'flow', wear: 'wear', pass: 'pass_on', breed: 'breed', step: 'step', buy: 'buy', cut: 'cut_unused', bury: 'bury', room: 'make_room', drop: 'drop' };
   const calls = [];
   for (const p of steps) {
     calls.push(`        ${names[p.part]}()`);

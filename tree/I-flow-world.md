@@ -1,0 +1,78 @@
+---
+id: I
+title: Flow world
+status: open
+choice: none
+recommendation: follow
+closest: S-E057, S-E062
+---
+## Question
+Does a world without fights, where food runs downhill through the network, build structure that grows with the size of the world?
+
+## Why
+In every law so far tokens move because somebody wins them, or because neighbours share them. In the flow world of an older project nobody takes anything. Food runs through the network, and an agent lives on what comes by. So the shape of the network decides who is fed, and who is fed changes the shape. If such laws grow too, fights are not what makes structure grow.
+
+**What speaks against it:** the older world grew hubs but not complexity. Only 2 of 100 links were in triangles, food was eaten where it fell, and one simple plan won (S-E057). New ways of living did not last longer there than by chance (S-E062). But it had few loops by its rules: a child was linked to its parent, and at most took over links. And nobody asked what happens when the world gets larger.
+
+## The new rule
+**C 4: nobody fights, food runs downhill.** What lies on the ground is food. In each step, before children are born:
+1. **Eat, or dam.** Everybody eats one token of the food at its own place. Or it dams its place: then it eats nothing, and no food runs away from there in this step. The mind decides this by how many tokens it has for its links. It uses the three answers that say in a Blotto game how to treat the own place. The answer 2 means dam.
+2. **Food runs.** Each place with food and without a dam passes one token to the neighbour with the least food, if that has less. All look before the first token moves. The link counts as used.
+3. **Tokens wear off.** Each token that an agent holds falls off with a chance of 1 in 32 and is food from then on. **F 2:** at its own place. **F 3:** at the neighbours’ places, one token each, beginning with the one that has the least food. These links count as used too.
+
+Then children are born, links move and the dead are buried as in all other laws, with two changes. Who has no token left dies even if food lies at its place, and its richest neighbour gets that food. And under L 2, 3, 6 and 7 an unused link is not cut at once, but with a chance of 1 in 32 in each step.
+
+**Digits without a meaning here:** D (nobody wins), F 0 and 1 (both become 2), B 2 (nobody wins, so it becomes 0), and K. Nothing is staked, so nothing can be locked. Links that cost nothing are not allowed, because unused links go too slowly to keep their number down. Signals count only where minds choose links, since they decide nothing else about a neighbour. That leaves 2,048 new laws. All old addresses mean what they meant.
+
+**What differs from the first plan for this rule:** food at the own place is F 2 and not F 0, because 2 already meant "to the ground". A dam costs a meal, as in the older world. If it were free, always damming would be best, and no food would run.
+
+**What differs from the older world (`flow.py`):**
+- Bodies there had a list of rules as their genome. With it they chose to eat, dam, divide, walk, and make or cut links. Here a mind only chooses between eating and damming. The digits B, H, X and L say the rest.
+- There bodies acted one after the other, and food ran place by place, in an order by chance. Here all do it at the same moment.
+- There a body’s genome could change while it wore off. Here a mind changes only when it is copied.
+- There a body could have as many links as tokens and food together. Here only its tokens count.
+- There a neighbour picked by chance took over the food and the links of the dead. Here the richest gets the food, and X says what happens to the links.
+- There each fallen token went to the neighbour with the least food at that moment. Here the order is settled once for all tokens an agent loses in a step.
+- There a new link was free. Here a bought link costs a token (L 4 to 7).
+- The chance was 0.03 there. Here it is 1 in 32, which is 0.031.
+
+The nearest laws to it are 403011160 (losses feed the neighbours, F2 in S-E057) and 402011160 (losses stay at the own place, F1).
+
+**A second fixed rate:** the charter allows only one, the chance of a mistake in a copy. How fast tokens wear off is another one. It was taken over and not tuned. A law that grows here must be played at two other rates before it counts as a finding. The engine cannot do that yet.
+
+## I1. Which laws with C 4 grow?
+**Played:** forty laws in four groups, drawn with `lab/flow.py draw`.
+- **The corner, 17 laws.** A child is born with enough for two (B 0) and is linked to many of its parent’s neighbours (H 3 or 4), only the largest piece lives on (X 2), and neighbours pass on tokens (P 1 or 3). The seven laws that grew in E2 and E3 had B 0, H 3 and X 2, and 5 of the 7 had P 1. 402103210, 402103220, 402103260, 402104240, 402104250, 402303240, 402304200, 402304230, 403103230, 403103270, 403104220, 403104230, 403303250, 403303270, 403304200, 403304210, 403304260.
+- **Evenly over all others, 17 laws.** 402003100, 402011370, 402110010, 402204220, 402214130, 402300360, 402304010, 402314240, 403002200, 403011030, 403100340, 403111260, 403113120, 403203050, 403212170, 403302350, 403313270.
+- **Four laws of the corner that rose with seed 99** while the rule was built: 402103200, 403103200, 403103240, 403104200.
+- **The two laws nearest to the older world:** 402011160 and 403011160.
+
+Each is played for 4,096 steps from the ring and from 32 founders (`-f32`), with one mistake in 16 copies. Minds remember, or listen where the law has signals. Seeds 1 to 3 at 4,096 and 16,384 tokens come first: 480 worlds. Laws that do not rise from both starts in this first step are not played larger. The others get 65,536 tokens. Laws that grow get seeds 4 to 6 at all three sizes, and then the median of all six decides.
+
+**A law grows** if from both starts the median clumping over the twin rises from 4,096 to 16,384 to 65,536 tokens and ends at 2 or more.
+
+**The corner is better than the rest** if more of its 17 laws grow than of the 17 others by more than luck gives in 1 of 20 cases (Fisher’s exact test, one-sided). With none of the others growing, 5 of 17 are enough. The four laws seen before are counted on their own.
+
+**Closest earlier experiments:** S-E057, one world size, and no twin to compare with. E3, the same test in laws with fights.
+
+**What had been seen before the prediction:** 20 laws with seed 99, from the ring, at 4,096 and 16,384 tokens for 4,096 steps. Four of them also from 32 founders:
+
+| law | ring, 4,096 | ring, 16,384 | small, 4,096 | small, 16,384 |
+|---|---|---|---|---|
+| 402103200 | 3.2 | 16.2 | 3.1 | 18.9 |
+| 403103200 | 9.6 | 12.2 | 4.2 | 14.4 |
+| 403103240 | 4.4 | 22.5 | 3.5 | 14.4 |
+| 403104200 | 11.6 | 25.7 | 6.3 | 28.5 |
+
+The two laws nearest to the older world stayed between 0.1 and 0.2. In the corner, a law with links that step on fell from 1.4 to 0.2 (403103210). Two laws were timed at 65,536 tokens, and only the seconds were read. In 15 of the 16 worlds of the table half of the agents were older than 300 steps, so little happens in them late. The laws drawn for the first two groups were not looked at.
+
+**Prediction, written on 22 December 2026 before the first of these runs:**
+1. At least 5 of the 17 laws of the corner grow, and at most 1 of the 17 others. With 5 against 1 the rule above is not met yet, since luck does that in 9 of 100 cases.
+2. At least 2 of the 4 laws seen before grow.
+3. Neither of the two laws nearest to the older world grows. Both have fewer than 1.1 links per agent.
+4. Where links step on (L 1, 3, 5 and 7), at most 2 of the 9 laws of the corner grow.
+5. In at least half of the laws that grow, half of the agents are older than 300 steps in the largest worlds.
+
+**It is worth going on** if a law grows from both starts with six seeds. Then it needs other rates of wearing off, a look at its picture, and a test whether its structure is still being made or only left over from the first steps.
+
+Queued with `lab/design.py flow`, called again after each stage. Read with `lab/flow.py`.

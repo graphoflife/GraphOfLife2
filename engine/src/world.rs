@@ -1,6 +1,6 @@
 //! A world: agents with tokens and minds, joined by links, under one law.
 //!
-//! One step is: look, contest, pay, pass on, breed, move links, cut links,
+//! One step is: look, contest (or eat, let food run, wear off), pay, pass on, breed, move links, cut links,
 //! bury the dead, make room, and (under one option) drop all but the largest
 //! piece. Each part visits every agent and link a constant number of times.
 //!
@@ -83,6 +83,7 @@ struct Stake {
 #[derive(Clone, Default)]
 struct Scratch {
     gain: Vec<u32>,
+    dams: Vec<bool>,
     start: Vec<u32>,
     top: Vec<Best>,
     lead: Vec<Best>,
@@ -140,6 +141,11 @@ fn means(tokens: u32, degree: usize) -> usize {
     let places = degree as u32 + 1;
     (tokens >= places) as usize + (tokens >= 2 * places) as usize
 }
+
+/// The chance at which tokens wear off and unused links wither where food runs:
+/// 1 in 32, close to the 0.03 of the older world it comes from (tree I).
+#[inline(always)]
+fn rare(luck: u64) -> bool { mix(luck) >> 59 == 0 }
 
 #[inline(always)]
 fn compare(mine: u32, theirs: u32) -> usize {
@@ -277,6 +283,14 @@ impl World {
         self.show("look");
         match self.law.contest {
             law::NOTHING => {}
+            law::FLOW => {
+                self.eat(&mut s);
+                self.show("gather");
+                self.run_downhill(&mut s);
+                self.show("flow");
+                self.wear_off(&mut s);
+                self.show("wear");
+            }
             law::LINK_MOVES => {
                 self.play_moves(&mut s);
                 self.show_gain(&s);
@@ -294,15 +308,17 @@ impl World {
                 self.show_gain(&s);
             }
         }
-        for &i in &self.live {
-            let i = i as usize;
-            self.tokens[i] += s.gain[i];
-            if self.ground[i] > 0 {
-                self.ground[i] -= 1;
-                self.tokens[i] += 1;
+        if !self.law.flows() {
+            for &i in &self.live {
+                let i = i as usize;
+                self.tokens[i] += s.gain[i];
+                if self.ground[i] > 0 {
+                    self.ground[i] -= 1;
+                    self.tokens[i] += 1;
+                }
             }
+            if self.law.lost == law::GROUND { self.show("gather"); }
         }
-        if self.law.lost == law::GROUND { self.show("gather"); }
         if self.law.gives() { self.pass_on(&mut s); self.show("pass"); }
         self.breed(&mut s);
         self.show("breed");
@@ -348,7 +364,7 @@ impl World {
             let u = i as usize;
             let t = &self.minds[u].table;
             let kind = self.usage.name(&self.minds[u], 7);
-            let home = if self.law.stakes() { t[mind::HOME + means(self.tokens[u], self.links[u].len())] } else { 0 };
+            let home = if self.usage.read[mind::HOME] { t[mind::HOME + means(self.tokens[u], self.links[u].len())] } else { 0 };
             (name(i), self.tokens[u] + gain.map_or(0, |g| g[u]), self.ground[u], self.signal[u], home, trace::short(kind))
         }).collect();
         let links = self.live.iter().flat_map(|&i| self.links[i as usize].iter().filter(move |l| i < l.to).map(move |l| (i, l)))
@@ -368,7 +384,7 @@ impl World {
             }
         }
         let rivals = self.spec.rival.is_some();
-        let contest = self.law.contest != law::NOTHING;
+        let contest = self.law.fights();
         for &i in &self.live {
             let i = i as usize;
             let mine = self.tokens[i];
@@ -669,6 +685,93 @@ impl World {
         }
     }
 
+    /// Everybody eats one token of the food at its place, or dams the place.
+    fn eat(&mut self, s: &mut Scratch) {
+        s.dams.clear();
+        s.dams.resize(self.id.len(), false);
+        for &i in &self.live {
+            let i = i as usize;
+            if self.minds[i].table[mind::HOME + means(self.tokens[i], self.links[i].len())] == mind::DAM {
+                s.dams[i] = true;
+            } else if self.ground[i] > 0 {
+                self.ground[i] -= 1;
+                self.tokens[i] += 1;
+            }
+        }
+    }
+
+    /// Each place without a dam passes one token of food to the neighbour with
+    /// the least food, if that has less. All look before the first token moves.
+    fn run_downhill(&mut self, s: &mut Scratch) {
+        s.pairs.clear();
+        for a in 0..self.live.len() {
+            let i = self.live[a];
+            let u = i as usize;
+            if self.ground[u] == 0 || s.dams[u] { continue; }
+            let Some(k) = self.lowest(i, &self.ground, self.ground[u] - 1, 0xF1) else { continue };
+            self.links[u][k].used = true;
+            s.pairs.push((0, i, self.links[u][k].to));
+        }
+        for at in 0..s.pairs.len() {
+            let (_, from, to) = s.pairs[at];
+            self.ground[from as usize] -= 1;
+            self.ground[to as usize] += 1;
+            self.moved(from, to, 1, trace::FOOD);
+        }
+        self.events.moved += s.pairs.len() as u32;
+    }
+
+    /// Each token an agent holds falls off with a small chance (`rare`) and is
+    /// food from then on: at its own place, or at its neighbours', one token
+    /// each, beginning with the one that has the least food.
+    fn wear_off(&mut self, s: &mut Scratch) {
+        s.gain.fill(0);
+        for a in 0..self.live.len() {
+            let i = self.live[a];
+            let u = i as usize;
+            let own = self.luck ^ self.id[u];
+            let luck = mix2(own, 0xEA);
+            let fallen = (0..self.tokens[u] as u64).filter(|&k| rare(luck.wrapping_add(k))).count() as u32;
+            if fallen == 0 { continue; }
+            self.tokens[u] -= fallen;
+            self.events.moved += fallen;
+            let degree = self.links[u].len();
+            if self.law.lost != law::AROUND || degree == 0 {
+                s.gain[u] += fallen;
+                self.moved(i, i, fallen, trace::TO_GROUND);
+                continue;
+            }
+            s.order.clear();
+            for (k, l) in self.links[u].iter().enumerate() {
+                let tie = mix2(own, self.id[l.to as usize] ^ 0xF3);
+                s.order.push(((self.ground[l.to as usize] as u64) << 32 | tie >> 32, k as u32));
+            }
+            s.order.sort_unstable();
+            for n in 0..fallen as usize {
+                let l = &mut self.links[u][s.order[n % degree].1 as usize];
+                l.used = true;
+                let to = l.to;
+                s.gain[to as usize] += 1;
+                self.moved(i, to, 1, trace::FOOD);
+            }
+        }
+        for &i in &self.live { self.ground[i as usize] += s.gain[i as usize]; }
+    }
+
+    /// Which link leads to the neighbour that has the least, if that is at most
+    /// `limit`. Between equals chance decides.
+    #[inline(always)]
+    fn lowest(&self, i: u32, has: &[u32], limit: u32, salt: u64) -> Option<usize> {
+        let mut best = (limit, 0u64, None);
+        for (k, l) in self.links[i as usize].iter().enumerate() {
+            let theirs = has[l.to as usize];
+            if theirs > best.0 { continue; }
+            let tie = mix2(self.luck ^ self.id[i as usize], self.id[l.to as usize] ^ salt);
+            if theirs < best.0 || best.2.is_none() || tie > best.1 { best = (theirs, tie, Some(k)); }
+        }
+        best.2
+    }
+
     /// Everyone passes one token to its poorest neighbour, if that makes the two more equal.
     fn pass_on(&mut self, s: &mut Scratch) {
         for &i in &self.live { s.gain[i as usize] = 0; }
@@ -678,15 +781,8 @@ impl World {
             let i = self.live[a] as usize;
             let mine = self.tokens[i];
             if mine < 2 { continue; }
-            let mut best = (mine - 1, 0u64, NONE);
-            for (k, l) in self.links[i].iter().enumerate() {
-                let theirs = self.tokens[l.to as usize];
-                if theirs > best.0 || theirs + 2 > mine { continue; }
-                let tie = mix2(self.luck ^ self.id[i], self.id[l.to as usize] ^ 0x9);
-                if theirs < best.0 || tie > best.1 { best = (theirs, tie, k as u32); }
-            }
-            if best.2 != NONE {
-                let l = &mut self.links[i][best.2 as usize];
+            if let Some(k) = self.lowest(i as u32, &self.tokens, mine - 2, 0x9) {
+                let l = &mut self.links[i][k];
                 l.used = true;
                 s.gain[l.to as usize] += 1;
                 s.count[i] = 1;
@@ -862,7 +958,7 @@ impl World {
             let u = i as usize;
             if u >= s.worst.len() { continue; }
             let key = mix2(self.luck ^ 0x57, self.id[u]);
-            if self.law.contest == law::NOTHING {
+            if !self.law.fights() {
                 let d = self.links[u].len() as u32;
                 if d > 0 { s.pairs.push((key, i, self.links[u][below(mix(key), d) as usize].to)); }
             } else if s.worst[u].who != NONE && !s.conquered[u] {
@@ -957,11 +1053,13 @@ impl World {
             }
         }
         let key = |w: &World, a: u32, b: u32| mix2(w.luck ^ 0xCC, w.id[a as usize].wrapping_add(w.id[b as usize]));
+        // Where food runs, links age like tokens: only some of the unused go in each step.
+        let stays = |w: &World, a: u32, b: u32| w.law.flows() && !rare(mix(key(w, a, b)));
         if matches!(self.law.death, law::LARGEST_PIECE | law::MERGE) {
             for &i in &self.live {
                 for l in &self.links[i as usize] {
                     if l.idle && self.id[i as usize] < self.id[l.to as usize] {
-                        s.pairs.push((key(self, i, l.to), i, l.to));
+                        if !stays(self, i, l.to) { s.pairs.push((key(self, i, l.to), i, l.to)); }
                     }
                 }
             }
@@ -990,7 +1088,7 @@ impl World {
                             && (!c.idle || key(self, l.to, c.to) < own)
                             && (!mine[s.place[c.to as usize] as usize].idle || key(self, i, c.to) < own)
                     });
-                    if safe { s.pairs.push((own, i, l.to)); }
+                    if safe && !stays(self, i, l.to) { s.pairs.push((own, i, l.to)); }
                 }
             }
         }
@@ -1063,8 +1161,10 @@ impl World {
 
     fn bury(&mut self, s: &mut Scratch) {
         s.order.clear();
+        // Where food runs, who has worn off is dead, whatever lies at its place.
+        let flows = self.law.flows();
         for &i in &self.live {
-            if self.tokens[i as usize] == 0 && self.ground[i as usize] == 0 {
+            if self.tokens[i as usize] == 0 && (flows || self.ground[i as usize] == 0) {
                 s.order.push((mix2(self.luck ^ 0xDE, self.id[i as usize]), i));
             }
         }
@@ -1074,8 +1174,20 @@ impl World {
         s.conquered.resize(self.id.len(), false);
         for at in 0..s.order.len() {
             let i = s.order[at].1;
-            s.conquered[i as usize] = true;
             let around: Vec<u32> = self.links[i as usize].iter().map(|l| l.to).collect();
+            let heir = |w: &World| around.iter().copied().max_by_key(|&x| {
+                (w.tokens[x as usize], mix2(w.luck ^ w.id[i as usize], w.id[x as usize]))
+            });
+            let food = self.ground[i as usize];
+            if food > 0 {
+                // The richest neighbour gets the food. With nobody around it stays, and so does the agent.
+                let Some(h) = heir(self) else { continue };
+                self.ground[i as usize] = 0;
+                self.ground[h as usize] += food;
+                self.events.moved += food;
+                self.moved(i, h, food, trace::FOOD);
+            }
+            s.conquered[i as usize] = true;
             self.remove(i);
             match self.law.death {
                 law::JOIN_HANDS | law::TRIANGLE_SHARED => {
@@ -1084,9 +1196,7 @@ impl World {
                     }
                 }
                 law::ONE_HEIR | law::MERGE | law::TWO_LINKS | law::TRIANGLE | law::NO_PASSAGE => {
-                    let heir = around.iter().copied().max_by_key(|&x| {
-                        (self.tokens[x as usize], mix2(self.luck ^ self.id[i as usize], self.id[x as usize]))
-                    });
+                    let heir = heir(self);
                     for &x in &around {
                         let h = heir.unwrap();
                         if x != h && self.find(x, h).is_none() { self.join(h, x); }
@@ -1368,16 +1478,130 @@ mod tests {
         Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % (mind::LAST as u64 + 1)) as u8, mu: 3, tokens: 600, seed: i, trial: 0, founders: if i % 4 == 3 { 3 } else { 0 }, rival: if i % 6 == 5 { Some((i / 6 % 7) as u8) } else { None } }.canonical()
     }
 
+    /// The laws in which food runs downhill are few beside all others, so they are tested on their own too.
+    fn flow_laws(every: usize) -> Vec<Law> {
+        all_laws().into_iter().filter(Law::flows).step_by(every).collect()
+    }
+
+    fn stays_whole(s: Spec) {
+        let mut w = World::new(s);
+        for _ in 0..40 {
+            w.step();
+            if let Err(e) = w.check() { panic!("{} at step {}: {e}", s.text(), w.step); }
+        }
+    }
+
     /// Four parts, so that four cores can share them.
     fn keeps_whole(part: usize) {
-        for (i, law) in some_laws(3000).into_iter().enumerate().skip(part).step_by(4) {
+        for (i, law) in some_laws(3000).into_iter().enumerate().skip(part).step_by(4) { stays_whole(spec(law, i as u64)); }
+    }
+
+    #[test]
+    fn laws_with_food_keep_their_tokens_and_stay_whole() {
+        for (i, law) in flow_laws(3).into_iter().enumerate() {
             let s = spec(law, i as u64);
-            let mut w = World::new(s);
+            stays_whole(s);
+            stays_whole(Spec { trial: 1 + (i % law::TRIALS as usize) as u8, ..s }.canonical());
+        }
+    }
+
+    /// A ring of five that hold `tokens`, on places with `food`. Nobody dams.
+    fn five(law: &str, tokens: [u32; 5], food: [u32; 5]) -> World {
+        let sum = tokens.iter().chain(&food).sum::<u32>();
+        let mut w = World::on_ring(Spec { tokens: sum, ..Spec::parse(&format!("{law}-m2-u63-s3")).unwrap() }, 5);
+        w.tokens = tokens.to_vec();
+        w.ground = food.to_vec();
+        for m in &mut w.minds { m.table[mind::HOME..mind::BREED].fill(0); }
+        for l in w.links.iter_mut().flatten() { l.used = false; }
+        w.luck = 1;
+        w.check().unwrap();
+        w
+    }
+
+    fn used(w: &World, a: u32, b: u32) -> bool {
+        let l = w.links[a as usize][w.find(a, b).unwrap()];
+        l.used || w.links[b as usize][l.rev as usize].used
+    }
+
+    /// Worked out by hand: everybody eats one, then one token runs from each
+    /// place to the lower neighbour, all at the same moment.
+    #[test]
+    fn food_runs_downhill() {
+        let mut s = Scratch::default();
+        let mut w = five("403100100", [4; 5], [6, 1, 3, 2, 0]);
+        w.eat(&mut s);
+        assert_eq!((&w.tokens[..], &w.ground[..]), (&[5, 5, 5, 5, 4][..], &[5, 0, 2, 1, 0][..]));
+        w.run_downhill(&mut s);
+        // 0 has the choice of 1 and 4, both empty. 2 goes to 1, and 3 to 4.
+        let one = w.ground[1] == 2;
+        assert_eq!(w.ground, if one { [4, 2, 1, 0, 1] } else { [4, 1, 1, 0, 2] });
+        assert_eq!([used(&w, 0, 1), used(&w, 1, 2), used(&w, 2, 3), used(&w, 3, 4), used(&w, 4, 0)], [one, true, false, true, !one]);
+        w.check().unwrap();
+        // Who dams neither eats nor lets go, but still gets.
+        let mut w = five("403100100", [4; 5], [6, 1, 3, 2, 0]);
+        w.minds[2].table[mind::HOME..mind::BREED].fill(mind::DAM);
+        w.eat(&mut s);
+        w.run_downhill(&mut s);
+        assert_eq!((w.tokens[2], w.ground[2]), (4, 3));
+        assert!(!used(&w, 1, 2) && !used(&w, 2, 3));
+        // Level ground: nothing runs.
+        let mut w = five("403100100", [4; 5], [2; 5]);
+        s.dams.fill(false);
+        w.run_downhill(&mut s);
+        assert_eq!(w.ground, [2; 5]);
+    }
+
+    /// Tokens wear off at the rate that was meant, and fall where the law says.
+    #[test]
+    fn tokens_wear_off() {
+        for (law, falls) in [("402100100", 0), ("403100100", 1)] {
+            let (mut s, mut fallen) = (Scratch::default(), 0);
+            for luck in 0..400 {
+                let mut w = five(law, [320, 0, 0, 0, 0], [0, 7, 1, 1, 3]);
+                w.luck = mix(luck);
+                s.gain.resize(5, 0);
+                w.wear_off(&mut s);
+                w.check().unwrap();
+                let n = 320 - w.tokens[0];
+                fallen += n;
+                // Two neighbours take turns, the one with less food first.
+                assert_eq!(w.ground, if falls == 0 { [n, 7, 1, 1, 3] } else { [0, 7 + n / 2, 1, 1, 3 + n.div_ceil(2)] });
+                assert_eq!((used(&w, 0, 1), used(&w, 0, 4)), (falls == 1 && n > 1, falls == 1 && n > 0));
+            }
+            assert!((fallen as f64 / (400.0 * 320.0) * 32.0 - 1.0).abs() < 0.05, "{fallen}");
+        }
+    }
+
+    /// Who has worn off dies, and the richest neighbour gets the food at its place.
+    #[test]
+    fn who_has_worn_off_leaves_its_food() {
+        for x in 0..4 {
+            let mut w = five(&format!("403100{x}00"), [0, 5, 3, 3, 4], [6, 1, 0, 0, 0]);
+            w.bury(&mut Scratch::default());
+            assert_eq!((w.agents(), &w.ground[1..]), (4, &[7, 0, 0, 0][..]));
+            w.check().unwrap();
+        }
+    }
+
+    /// Within whole worlds: food only ever runs to where there is less, and
+    /// never away from a dam.
+    #[test]
+    fn food_never_runs_uphill() {
+        let mut ran = 0;
+        for (i, law) in flow_laws(40).into_iter().enumerate() {
+            let mut w = World::new(Spec { trial: 0, rival: None, ..spec(law, i as u64) }.canonical());
             for _ in 0..40 {
-                w.step();
-                if let Err(e) = w.check() { panic!("{} at step {}: {e}", s.text(), w.step); }
+                let t = w.slow_step();
+                let at = |part: &str| t.frames.iter().position(|f| f.part == part).unwrap();
+                let (before, after) = (&t.frames[at("gather")], &t.frames[at("flow")]);
+                let food: std::collections::HashMap<u64, u32> = before.agents.iter().map(|a| (a.0, a.2)).collect();
+                for &(from, to, n, what) in &after.moves {
+                    assert!(n == 1 && what == trace::FOOD && food[&to] < food[&from], "{}", law.text());
+                    ran += 1;
+                }
             }
         }
+        assert!(ran > 1000, "{ran}");
     }
 
     #[test]
@@ -1421,7 +1645,7 @@ mod tests {
             out.sort_unstable();
             out
         };
-        for (i, law) in some_laws(1200).into_iter().enumerate() {
+        for (i, law) in some_laws(1200).into_iter().chain(flow_laws(13)).enumerate() {
             let i = i as u64;
             let old = |child: u8| Law { child, links: law.links & 3, ..law }.canonical();
             let new = Law { child: law::CHOSEN, ..old(0) }.canonical();
@@ -1446,7 +1670,7 @@ mod tests {
     #[test]
     fn news_travels_only_along_links() {
         let mut tried = 0;
-        for (i, law) in some_laws(900).into_iter().enumerate() {
+        for (i, law) in some_laws(900).into_iter().chain(flow_laws(13)).enumerate() {
             if law.death == law::LARGEST_PIECE { continue; }
             // Each local trial is asked as well, where its digit stands.
             let trial = [0, 3, 4, 5, 6, 8][i % 6];
