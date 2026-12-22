@@ -251,5 +251,27 @@ The charter asks for three rates. The three laws with X 3, at a change in one co
 
 **Prediction, written on 22 December 2026 before these runs:** at least four of the six cases keep growing by the rule of A2, and 101103301 and 321303321 do at both rates. Any exception is 212303300, whose growth is weak.
 
+**Result, 22 December 2026: half right.** Four of the six keep growing, as foreseen. But 321303321 fails at one change in 4 copies, which was ruled out. 101103301 is the only law that grows at all three rates.
+
+| law | rate | 4,096 | 16,384 | 65,536 | keeps growing |
+|---|---|---|---|---|---|
+| 101103301 | 1 in 4 | 2.6 | 3.7 | 13.2 | yes |
+| | 1 in 64 | 1.7 | 4.0 | 23.2 | yes |
+| 212303300 | 1 in 4 | 1.8 | 2.9 | 3.6 | yes |
+| | 1 in 64 | 2.8 | 3.8 | 3.4 | no |
+| 321303321 | 1 in 4 | 2.7 | 4.8 | 3.5 | no |
+| | 1 in 64 | 3.5 | 6.8 | 10.6 | yes |
+
+## A11. One size more
+The doubt that is left: do 212303300 and 321303321 level off? The three laws with X 3 at 262,144 tokens, one change in 16 copies, seeds 5, 6 and 7. They are compared with the medians of six seeds at 65,536 tokens (A9).
+
+**Closest earlier experiment:** A9.
+
+**Prediction, written on 22 December 2026 before these runs:**
+
+1. 101103301 goes on: its median is above 25.5.
+2. 321303321 goes on, but slowly: above 7.7 and below 15.
+3. 212303300 has levelled off: its median is below 5.
+
 ## Next
 Find a local rule that does what "only the largest piece lives on" does.

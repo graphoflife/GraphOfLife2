@@ -8,6 +8,7 @@
     python3.12 lab/design.py local 34 16384 branch A: local rules (trials 3, 4) in the three laws, up to so many tokens
     python3.12 lab/design.py fresh          branch A: the best local rule (X 3) with six new seeds
     python3.12 lab/design.py x3             branch A: X 3 at two other mutation rates; branch B: the original with X 3
+    python3.12 lab/design.py larger         branch A: X 3 at 262,144 tokens
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
@@ -104,6 +105,8 @@ if __name__ == "__main__":
         for u in (2, 6):
             ask_laws(db, [growth.put(law, "7") for law in LOOPS], (4096, 16384, 65536), "does growth under X 3 depend on the mutation rate?", 7000, u=u)
         ask_laws(db, ["321213322"], (4096, 16384, 65536), "does the original grow with the local rule X 3?", 7000, branch="B")
+    if sys.argv[1] == "larger":
+        ask_laws(db, [growth.put(law, "7") for law in LOOPS], (262144,), "does growth under X 3 go on at the next size?", 8000, (5, 6, 7))
     if sys.argv[1] == "trials":
         for trial in ("-d1", "-d2"):
             ask_laws(db, [law + trial for law in LOOPS], [t for t in (4096, 16384, 65536) if t <= int(sys.argv[2])], "why does the largest piece matter?", 4000)

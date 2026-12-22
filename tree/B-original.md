@@ -46,6 +46,10 @@ Law 321213322 is the original with X 3: one heir, and who hangs on one link or o
 
 **Prediction, written on 22 December 2026 before these runs:** it keeps growing by the rule of A2, now with loops: at least 1.3 links per agent at 65,536 tokens. None of the nine worlds dies.
 
+**Result, 22 December 2026: refuted.** All nine worlds died. X 3 does not fit the original.
+
+**Read afterwards, not foreseen:** at 16,384 tokens the two worlds that were looked at had about 4,000 agents after the first step and 7 after 39 and 45 steps. Agents came at 0.55 to 0.8 a step for each one living, and went at 0.57 to 1.02. Under X 1 far fewer go. The original contests places with everything an agent has, so many agents are poor at any moment, and X 3 takes the poor away before they have links that hold.
+
 ## Next
 Which rule makes it? The new engine plays the same rules with tiny minds (law 321213222), where each rule can be taken away by changing one digit.
 

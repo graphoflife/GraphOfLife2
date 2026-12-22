@@ -7,6 +7,7 @@
     python3.12 lab/growth.py local       local rules in its place: the three laws with each local trial
     python3.12 lab/growth.py fresh       the best local rule with six new seeds
     python3.12 lab/growth.py x3          X 3 at two other mutation rates, and the original with X 0 to 3
+    python3.12 lab/growth.py larger      X 3 up to 262,144 tokens
     python3.12 lab/growth.py trials      why the largest piece matters: each law with loops beside its two trials
 """
 import collections, statistics, sys
@@ -127,5 +128,6 @@ if __name__ == "__main__":
      "local": lambda db: beside(db, [[law] + [put(law, d) for d in "34567"] for law in LOOPS]),
      "fresh": lambda db: beside(db, [[put(law, "7")] for law in LOOPS], seeds=range(5, 11)),
      "x3": x3,
+     "larger": lambda db: beside(db, [[put(law, "7") for law in LOOPS]], (4096, 16384, 65536, 262144), (5, 6, 7)),
      "trials": lambda db: beside(db, [[law, law + "-d1", law + "-d2"] for law in LOOPS]),
      "original": lambda db: table(db, "B", ("321213222",), range(9))}[sys.argv[1]](atlas.connect())
