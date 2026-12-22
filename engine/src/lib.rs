@@ -1,3 +1,4 @@
+pub mod deal;
 pub mod games;
 pub mod law;
 pub mod mind;

@@ -226,7 +226,7 @@ impl World {
         }
     }
 
-    fn join(&mut self, a: u32, b: u32) {
+    pub(crate) fn join(&mut self, a: u32, b: u32) {
         let (ra, rb) = (self.links[a as usize].len() as u32, self.links[b as usize].len() as u32);
         let new = Link { to: b, rev: rb, stake: 0, did: 0, next: 0, used: true, idle: false };
         self.links[a as usize].push(new);
@@ -242,7 +242,7 @@ impl World {
         }
     }
 
-    fn part(&mut self, a: u32, k: usize) {
+    pub(crate) fn part(&mut self, a: u32, k: usize) {
         let l = self.links[a as usize][k];
         self.drop_end(a, k);
         self.drop_end(l.to, l.rev as usize);

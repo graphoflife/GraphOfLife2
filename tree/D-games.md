@@ -28,3 +28,18 @@ There are 51 games of who beats whom. Every world so far played rock, paper, sci
 2. With a circle the network clumps more. This counts.
 3. All three best games grow with the new seeds, and none of the three worst.
 4. Rock, paper, scissors is not among the three best.
+
+**Result, 22 December 2026: which game is played was not shown to matter, as long as somebody can lose.** Read with `lab/games.py` and `lab/games.py again`, 522 worlds.
+
+1. **Wrong.** With a circle not clearly more tokens change hands: 59 and 62 of 100 pairs of games lie that way at the two sizes, where 75 were asked for.
+2. **Wrong.** With a circle the network does not clump more: 55 and 47 of 100 pairs. The middle game has 10.9 with a circle and 11.0 without at 16,384 tokens.
+3. **Half wrong.** Two of the three best games grow from both starts with new seeds, 6 and 13. Game 12 does not grow from the small start (4.4, 3.6, 4.4). None of the three worst grows from both.
+4. Held, but it says nothing, because the games cannot be told apart.
+
+**The games do not differ by more than luck.** Leaving out six games that stand apart, the means of the other 45 spread by 0.62 at 16,384 tokens (log2 of 1 + clumping). Seeds alone would give 0.65. So the ranking of 51 games is a ranking of luck, and rock, paper, scissors was as good a choice as any.
+
+The six that stand apart:
+- In games 0, 2 and 9 nobody can lose. From the ring nothing ever happens.
+- In games 23, 32 and 36 one agent is linked to 30% or more of the world.
+
+**Read afterwards, not foreseen, and perhaps the most important line here:** from 32 founders the games in which nobody can lose do grow structure: 3.4, 7.1 and 10.6. There is no contest in these worlds and nobody dies. Agents only pass tokens on and have children until the tokens are spread out, and then all stands still. Together with E3, where most of the new laws come to a stop too, this raises a doubt about the whole search: **is the structure we measure left over from the time when the world filled up, and not something that agents keep making?** That needs its own experiment.

@@ -70,6 +70,23 @@ fn main() {
     match args.first().map(String::as_str) {
         Some("laws") => law::all_laws().iter().for_each(|l| say(l.text())),
         Some("run") => run(spec(1), number(&args, 2, 4096)),
+        // Plays a world, deals its links out again by chance (or leaves them), and plays on as long: does the structure come back?
+        Some(how @ ("deal" | "leave")) => {
+            let (spec, steps) = (spec(1), number(&args, 2, 4096));
+            let mut w = World::new(spec);
+            let mut tally = Tally::default();
+            let read = |w: &World, tally: &Tally, after: u64| say(format!("{{\"after\":{after},\"readings\":{}}}", json(&measure::all(w, tally, true))));
+            while w.step < steps && w.agents() >= 8 { let e = w.step(); tally.add(&e, w.agents()); }
+            read(&w, &tally, 0);
+            if how == "deal" && w.agents() >= 8 { w.deal_links(spec.seed); }
+            for after in 1..=steps {
+                if w.agents() < 8 { break; }
+                if after == 1 { tally = Tally::default(); }
+                let e = w.step();
+                tally.add(&e, w.agents());
+                if after == steps || (after >= 16 && after.is_power_of_two() && after.trailing_zeros() % 2 == 0) { read(&w, &tally, after); }
+            }
+        }
         Some("name") => say(spec(1).text()),
         Some("state") => {
             let mut w = World::new(spec(1));
@@ -166,6 +183,6 @@ fn main() {
                             1u32 << power, w.agents(), w.link_count, t / work.max(1) as f64, t / steps as f64 / (1u64 << power) as f64));
             }
         }
-        _ => fail("gol2 laws | run | name | state | links | minds | mistakes | pieces | read | known | speed".into()),
+        _ => fail("gol2 laws | run | deal | leave | name | state | links | minds | mistakes | pieces | read | known | speed".into()),
     }
 }

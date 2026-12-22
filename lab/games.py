@@ -3,7 +3,7 @@
     python3.12 lab/games.py             D1: all 51 games in one law, those with a circle beside those without
     python3.12 lab/games.py again       D1, second stage: the three best and three worst games with new seeds, larger, from both starts
 """
-import itertools, statistics, sys
+import itertools, math, statistics, sys
 import atlas
 from export import ratio
 
@@ -77,6 +77,13 @@ def first(seen):
             a, b = ([v for g in range(len(every)) if circle(every[g]) == want and (v := middle(seen, g, tokens, k)) is not None] for want in (True, False))
             if a and b:
                 print(f"  {k:<34}{statistics.median(a):>14,.4f}{statistics.median(b):>12,.4f}   {sum((p > q) + (p == q) / 2 for p in a for q in b) / len(a) / len(b):.2f}   ({len(a)} and {len(b)} games)")
+    # Stars and worlds in which nobody can lose stand apart at a glance. Do the others differ by more than their seeds?
+    some = [g for g in range(len(every)) if any(map(any, every[g])) and middle(seen, g, 16384, "top_hub") < 0.25]
+    for tokens in SIZES:
+        rows = [[math.log2(1 + seen[address(g, tokens, s)]["clumping"]) for s in SEEDS] for g in some]
+        between = statistics.variance(statistics.mean(r) for r in rows)
+        seeds = statistics.mean(statistics.variance(r) for r in rows) / len(SEEDS)
+        print(f"\n{tokens:,} tokens, the {len(some)} other games: their means spread by {between ** 0.5:.2f}, seeds alone would give {seeds ** 0.5:.2f} (log2 of 1 + clumping)")
 
 
 def again(seen):
