@@ -1,6 +1,6 @@
 //! The lab's side of the engine. Every command prints plain JSON lines.
 
-use gol2::{law::{self, Spec}, measure::{self, Tally}, mind::{self, Mind, Side}, rng::{below, mix2}, structure::{self, known, Net, Reading}, world::World};
+use gol2::{groups::{self, Follower, Look}, law::{self, Spec}, measure::{self, Tally}, mind::{self, Mind, Side}, rng::{below, mix2}, structure::{self, known, Net, Reading}, world::World};
 use std::io::{BufRead, Write};
 use std::time::Instant;
 
@@ -48,6 +48,39 @@ fn run(spec: Spec, steps: u64) {
     };
     say(format!("{{\"end\":\"{end}\",\"step\":{},\"seconds\":{:.3},\"state\":\"{:016x}\",\"address\":\"{}\"}}",
                 w.step, start.elapsed().as_secs_f64(), w.fingerprint(), spec.text()));
+}
+
+/// Plays a world and follows its dense groups from one step to another. First a
+/// line for each group whose members were all replaced, then all readings.
+fn follow(spec: Spec, from: u64, until: u64, every: u64, strong: u32) {
+    const TWINS: u64 = 8;
+    let start = Instant::now();
+    let mut w = World::new(spec);
+    while w.step < from && w.agents() >= 8 { w.step(); }
+    let mut f = Follower::new(strong);
+    while w.step < until && w.agents() >= 8 {
+        let mut changed = false;
+        for _ in 0..every {
+            let e = w.step();
+            changed |= e.births | e.deaths | e.made | e.cut != 0;
+        }
+        let twin = (w.step - from) / every % ((until - from) / every / TWINS).max(1) == 0;
+        if !changed && !twin && f.again(w.step) { continue; }
+        let net = w.net();
+        let of = |v: &[u64]| -> Vec<u64> { w.live.iter().map(|&i| v[i as usize]).collect() };
+        f.look(&Look { step: w.step, net: &net, name: &of(&w.id), parent: &of(&w.parent) });
+        if twin { f.twin(&net, w.step); }
+    }
+    for (kind, l) in f.renewed() {
+        say(format!("{{\"group\":\"{}\",\"first\":{},\"last\":{},\"renewed\":{},\"size\":[{},{}],\"gone\":{},\"dead\":{},\"new\":{},\"heirs\":{},\"beside\":{},\"touched\":{}}}",
+                    groups::KINDS.iter().find(|k| k.0 == kind).unwrap().1, l.first, l.last, l.renewed, l.start, l.members.len(), l.gone, l.dead, l.new, l.heirs, l.beside, l.touched));
+    }
+    let mut r = f.read();
+    let n = w.agents() as f64;
+    r.push(("agents".into(), n));
+    r.push(("replaced".into(), w.live.iter().filter(|&&i| w.born[i as usize] as u64 > from).count() as f64 / n.max(1.0)));
+    say(format!("{{\"address\":\"{}\",\"from\":{from},\"step\":{},\"triangles\":{strong},\"seconds\":{:.1},\"state\":\"{:016x}\",\"readings\":{}}}",
+                spec.text(), w.step, start.elapsed().as_secs_f64(), w.fingerprint(), json(&r)));
 }
 
 /// Reads a network from standard input: one link a line, as two whole numbers.
@@ -118,6 +151,8 @@ fn main() {
             }
             say(format!("{{\"mind\":{kind},\"mistakes_heard\":{:.3},\"answers_changed_when_heard\":{:.3}}}", heard as f64 / minds as f64, share / heard.max(1) as f64));
         },
+        // Follows every dense group between two steps. See `groups.rs`.
+        Some("groups") => follow(spec(1), number(&args, 2, 4096), number(&args, 3, 8192), number(&args, 4, 1).max(1), number(&args, 5, 2) as u32),
         // Every piece dropped by "only the largest piece lives on": how many of each size, and their tokens.
         Some("pieces") => {
             let mut w = World::new(spec(1));
@@ -166,6 +201,6 @@ fn main() {
                             1u32 << power, w.agents(), w.link_count, t / work.max(1) as f64, t / steps as f64 / (1u64 << power) as f64));
             }
         }
-        _ => fail("gol2 laws | run | name | state | links | minds | mistakes | pieces | read | known | speed".into()),
+        _ => fail("gol2 laws | run | name | state | links | minds | mistakes | groups | pieces | read | known | speed".into()),
     }
 }
