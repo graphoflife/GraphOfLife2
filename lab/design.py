@@ -18,10 +18,11 @@
     python3.12 lab/design.py pace           branch F: does the original die of large minds or of fast ones?
     python3.12 lab/design.py choice         branch C: links chosen by minds, by chance, and by minds that never change
     python3.12 lab/design.py choice-again   branch C: bought links with new seeds, and the original law with minds that never change
+    python3.12 lab/design.py forecast       branch E: forty laws nobody has played, at two sizes; again: the next size for those that rise; and again: three more seeds for those that grow
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
-import atlas, choice, growth, minds
+import atlas, choice, forecast, growth, minds
 
 
 def laws():
@@ -59,6 +60,25 @@ def again(db):
             for tokens in (4096, 16384, 65536):
                 atlas.ask(db, f"{law}-g{8 if law[0] == '1' else 0}-m3-u4-t{tokens}-s{seed}", 1024, "A",
                           "second look: does growth hold with new seeds and at the next size?", 1000 + tokens / 1000 + seed / 10)
+
+
+def forecasts(db):
+    """Each call asks for what is still needed. A law that does not rise from 4,096 to 16,384 tokens cannot pass, so it is not played larger."""
+    seen, why = forecast.cells(db), "does a law grow that was named from its digits alone?"
+    def ask(law, sizes, seeds):
+        for tokens in sizes:
+            for seed in seeds:
+                for start in forecast.STARTS:
+                    atlas.ask(db, forecast.address(law, tokens, seed, start), 4096, "E", why, 20000 + tokens / 1000)
+    for law in forecast.WINNER + forecast.ELSE + forecast.MISSES:
+        both = [forecast.medians(seen, law, start, (1, 2, 3)) for start in forecast.STARTS]
+        if any(len(m) < 2 for m in both):
+            ask(law, (4096, 16384), (1, 2, 3))
+        elif all(map(forecast.rises, both)):
+            if any(len(m) < 3 for m in both):
+                ask(law, (65536,), (1, 2, 3))
+            else:
+                ask(law, forecast.SIZES, (4, 5, 6))
 
 
 def changed(law, places):
@@ -143,6 +163,8 @@ if __name__ == "__main__":
         for tokens in minds.SIZES:
             for address in minds.paces(tokens):
                 atlas.ask(db, address, 4096, "F", "do worlds die of small minds or of fast ones?", 14000 + tokens / 1000)
+    if sys.argv[1] == "forecast":
+        forecasts(db)
     if sys.argv[1] == "choice":
         for tokens in choice.SIZES:
             for law in choice.LAWS:

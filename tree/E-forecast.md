@@ -30,3 +30,38 @@ It is compared with three others: "no law makes loops", "every law that can", an
 1. No law that cannot add loops has more than one.
 2. The worked-out numbers reach an order of at least 0.85, and are right for more laws than "no law makes loops".
 3. They are not better than the bare digits by more than 0.05.
+
+**Result, 22 December 2026: all three held.** Read with `lab/forecast.py test`: 199 laws, 18 make loops.
+
+| forecast | right | loops found | order |
+|---|---|---|---|
+| no law makes loops | 181 | 0 of 18 | 0.50 |
+| every law that can | 117 | 18 of 18 | 0.77 |
+| worked-out numbers | 183 | 10 of 18 | 0.92 |
+| bare digits | 184 | 11 of 18 | 0.92 |
+
+1. The 99 laws that cannot add loops have at most one loop. This needs no fitting: it follows from the rules.
+2. The numbers rank the laws well (0.92). But cut into yes and no they are right for only 2 laws more than "no law makes loops".
+3. Thinking did not beat the bare digits.
+
+Loops stay mainly where a birth adds many and where links vanish with the dead.
+
+## E2. Which laws grow?
+All worlds played so far may be used now. Nine laws with H 3, B 0 and X 2 and the old rules for links were played. At the sizes and seeds of their first look six of them clump more at 16,384 tokens than at 4,096, by a factor of 1.4 or more. 101103201 and 212303200, the only laws that keep growing in every test, are among them.
+
+**The forecast:** a network grows if three rules come together. A child is born when there is enough for two (B 0). It is linked to all neighbours of its parent it has room for (H 3), so a place is copied with its surroundings. And links vanish with the dead, only the largest piece lives on (X 2). A second guess: it helps if the winner gets the loser's tokens (F 1), as in five of the six.
+
+**The test:** forty laws nobody has played, drawn by `lab/forecast.py draw` so that all digits show evenly. Something is contested in all of them, and none buys links.
+- 20 with all three rules: 10 with F 1, 10 with another F.
+- 20 that can make loops too, but have exactly one of the three rules different. This is harder than 20 laws drawn from all, most of which are near-trees.
+
+Each is played for 4,096 steps from the ring and from 32 founders. **A law grows** if from both starts the median clumping over the twin rises from 4,096 to 16,384 to 65,536 tokens and ends at 2 or more. Seeds 1 to 3 come first. Laws that do not rise in the first step cannot pass and are not played larger. Laws that grow get seeds 4 to 6, and then the median of all six decides.
+
+**The forecast works** if the named laws grow more often than the others by more than luck gives in 1 of 20 cases (Fisher's exact test, one-sided). With none of the others growing, 5 of 20 are enough.
+
+**Closest earlier experiments:** A3, where each of the three rules was changed in three laws that were known to grow. Here the laws are new, and the forecast comes first.
+
+**Prediction, written on 22 December 2026 before the first of these runs:**
+1. At least 5 of the 20 named laws grow, and at most 1 of the 20 others.
+2. More of the 10 with F 1 grow than of the 10 with another F.
+3. Not even half of the named laws grow. So the three rules are needed more than they are enough.

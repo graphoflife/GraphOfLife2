@@ -2,8 +2,10 @@
 
     python3.12 lab/forecast.py learn     E1: fits the forecast of loops on one half of the first screen, and tries it there
     python3.12 lab/forecast.py test      E1: the same forecast on the other half
+    python3.12 lab/forecast.py draw      E2: draws laws nobody has played, 20 that should grow and 20 that should not
+    python3.12 lab/forecast.py grow      E2: did they?
 """
-import sys, zlib
+import math, statistics, sys, zlib
 import numpy as np
 import atlas, growth
 
@@ -107,5 +109,86 @@ def loops(db, last):
     print("\nwrong with the worked-out numbers: " + ", ".join(f"{law} ({c:.2f}, {seen[law][1]:.2f} loops per agent)" for law, c, h in zip(test, chances["worked-out numbers"], hits) if (c > 0.5) != h))
 
 
+# E2. Every place and its neighbours are copied at birth, and what hangs loose is lost.
+def named(law):
+    return law[4] == "0" and law[5] == "3" and law[6] == "2"
+
+
+def misses_one(law):
+    """Can make loops, but one of the three digits is another."""
+    return law[5] in "23" and (law[4] == "0") + (law[5] == "3") + (law[6] == "2") == 2
+
+
+def draw(db):
+    from design import laws, spread
+    played = {row[0][:9] for row in db.execute("select distinct law from runs")}
+    pool = [law for law in laws() if law[0] != "0" and law[7] < "4" and law not in played]
+    for name, group, n, luck in (("WINNER", lambda l: named(l) and l[2] == "1", 10, 2), ("ELSE", lambda l: named(l) and l[2] != "1", 10, 3), ("MISSES", misses_one, 20, 4)):
+        some = [law for law in pool if group(law)]
+        print(f"# {len(some)} laws to draw from\n{name} = {tuple(sorted(spread(some, n, luck)))}")
+
+
+# Drawn on 22 December 2026, before any of them was played.
+WINNER = ("101003210", "101203201", "101303200", "211003200", "211103222", "211303231", "301003232", "311203222", "321103220", "321203211")
+ELSE = ("102103210", "103003232", "103203211", "212003221", "212303222", "213203200", "303303201", "310303211", "320103220", "320203232")
+MISSES = ("101003332", "102202222", "102203110", "103313221", "200103101", "200302222", "203023210", "211013201", "211223220", "212303032",
+    "213102231", "300002210", "311103322", "313203001", "313303310", "320003122", "320323200", "321302211", "322113232", "322123230")
+
+SIZES, STARTS = (4096, 16384, 65536), ("", "-f32")
+
+
+def address(law, tokens, seed, start):
+    # Listening is remembering where a law has no signals.
+    return f"{law}-g{8 if law[0] == '1' else 0}-m{3 if law[3] in '23' else 2}-u4-t{tokens}-s{seed}{start}"
+
+
+def cells(db):
+    """Clumping over the twin by law, start, tokens and seed, after 4,096 steps. A world that died counts as 0."""
+    from export import ratio
+    out = {}
+    for r in atlas.finished(db, "E"):
+        start = "-f32" if "-f32" in r["address"] else ""
+        out[r["law"][:9], start, r["tokens"], r["seed"]] = (0 if r["ending"] == "dead" else ratio(r["readings"]) or 0, r["readings"])
+    return out
+
+
+def medians(seen, law, start, seeds):
+    """One median for every size that is complete, from the smallest on."""
+    out = []
+    for t in SIZES:
+        row = [seen.get((law, start, t, s)) for s in seeds]
+        if None in row:
+            break
+        out.append(statistics.median(v for v, _ in row))
+    return out
+
+
+def rises(m):
+    return all(a < b for a, b in zip(m, m[1:])) and (len(m) < 3 or m[2] >= 2)
+
+
+def by_luck(a, n, b, m):
+    """How often chance alone would give the first group so many of all the hits, or more."""
+    return sum(math.comb(n, k) * math.comb(m, a + b - k) for k in range(a, min(n, a + b) + 1)) / math.comb(n + m, a + b)
+
+
+def grow(db):
+    seen, won = cells(db), {}
+    for title, group in (("named, tokens to the winner", WINNER), ("named, tokens elsewhere", ELSE), ("one digit missing", MISSES)):
+        print(f"\n{title}\nlaw         from the ring              from 32 founders           links/agent   agents")
+        for law in group:
+            seeds = range(1, 7) if all((law, start, t, s) in seen for start in STARTS for t in SIZES for s in range(4, 7)) else range(1, 4)
+            both = [medians(seen, law, start, seeds) for start in STARTS]
+            last = [v[1] for start in STARTS for s in seeds if (v := seen.get((law, start, SIZES[max(len(both[0]), 1) - 1], s)))]
+            grows = all(len(m) == 3 and rises(m) for m in both)
+            won[law] = grows
+            mid = lambda key: statistics.median(r.get(key, 0) for r in last) if last else 0
+            print(f"{law}  " + "  ".join(f"{' '.join(f'{v:7.1f}' for v in m):<25}" for m in both) + f"  {mid('links_per_agent'):6.2f}  {mid('agents'):9,.0f}   " + ("grows" if grows else "not finished" if any(len(m) < 2 for m in both) else "") + ("  (six seeds)" if len(seeds) == 6 else ""))
+    count = lambda group: sum(won[law] for law in group)
+    a, b = count(WINNER + ELSE), count(MISSES)
+    print(f"\ngrow from both starts: {a} of {len(WINNER + ELSE)} named, {b} of {len(MISSES)} with one digit missing. By luck alone: {by_luck(a, 20, b, 20):.4f}")
+    print(f"of the named: {count(WINNER)} of 10 with tokens to the winner, {count(ELSE)} of 10 others")
+
+
 if __name__ == "__main__":
-    {"learn": lambda db: loops(db, False), "test": lambda db: loops(db, True)}[sys.argv[1]](atlas.connect())
+    {"draw": draw, "grow": grow, "learn": lambda db: loops(db, False), "test": lambda db: loops(db, True)}[sys.argv[1]](atlas.connect())
