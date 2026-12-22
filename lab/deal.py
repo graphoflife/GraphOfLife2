@@ -4,6 +4,8 @@
     python3.12 lab/deal.py             J1: how much of the clumping comes back after the links were dealt out again
     python3.12 lab/deal.py play 4 flow and
     python3.12 lab/deal.py read flow   J2: the same for the eight laws that grow where food runs downhill
+    python3.12 lab/deal.py play 4 crowd and
+    python3.12 lab/deal.py read crowd  I9: the same for the two local laws of the flow world
 """
 import json, math, os, statistics, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -12,7 +14,8 @@ import atlas, growth
 FILE = f"{atlas.ROOT}/notebook/data/deal.jsonl"
 LASTING = ("321303221", "200103231")  # Here children are born as long as the world lives.
 FLOW = ("402103220", "402314240", "402303240", "403103240", "402104240", "403104200", "402103200", "403103200")  # From young agents to old.
-LAWS, STARTS, SEEDS, TOKENS, STEPS = FLOW if sys.argv[-1] == "flow" else growth.GROWING + LASTING, ("", "-f32"), range(7, 13), 16384, 4096
+CROWD = ("403002340", "403002360")  # The two local laws of the flow world that grow and live.
+LAWS, STARTS, SEEDS, TOKENS, STEPS = {"flow": FLOW, "crowd": CROWD}.get(sys.argv[-1], growth.GROWING + LASTING), ("", "-f32"), range(7, 13), 16384, 4096
 KEPT = ("agents", "links_per_agent", "clustering", "births", "deaths", "moved", "top_hub")
 
 

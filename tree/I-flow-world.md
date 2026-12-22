@@ -421,3 +421,30 @@ Queued with `lab/design.py flow-followed`. Read with `lab/busy.py local`.
 **The lead is gone.** The close relatives 403112360, 403114360, 403312360, 403313360, 403314340 and 403314360 looked best with one seed. None grows. At 65,536 tokens from 32 founders five of the six have a clumping below 4. From the ring 403112360 and 403114360 reach 17, so one start alone would have fooled us again.
 
 **What this means:** together with 403002340 from I6 there are two local laws in which agents come and go and the clumping grows. They are neighbours: only the last way of moving links differs (L 4 or 6). When the seeds are drawn again by chance, 403002340 still grows in 100 of 100 cases and 403002360 in 95. But both have one crowded centre at every size. **So a local rule can make a crowd that grows. That it makes more and more places, as “only the largest piece lives on” does, is not shown.** 403002340 was not among the 12 here: by clumping it was 18th of 81. So there can be more like it.
+
+## I9. Do the two local laws stand every test?
+**Picked by the author.** In I6 and I8 two laws with rules that agents can follow grow while agents come and go: 403002340 and 403002360. The laws with X 2 had to stand more tests than that: other rates (I2), a larger world (I3, I4), and their structure destroyed (J2). Here the two local laws take the same tests, by the same rules.
+
+**Played:**
+1. **Other rates.** Tokens wear off twice as fast or half as fast, or copies change twice as often or half as often. 4,096, 16,384 and 65,536 tokens, both starts, new seeds 13 to 18, 16,384 steps: 288 worlds. A law grows by the rule of I8: the median clumping over the twin rises with both steps of the size from both starts, and is at least 2 at the largest, with a largest hub below a tenth.
+2. **Four times larger.** 65,536 and 262,144 tokens at the usual rates, both starts, the same new seeds: 48 worlds. A law goes on if from both starts the median at 262,144 tokens is at least 1.2 times that at 65,536. The new ruler counts.
+3. **Dealt out again,** as in J2: 16,384 tokens, seeds 7 to 12, both starts, 4,096 steps before and after, 48 worlds. The structure is made again if at least half of it comes back from both starts, counted in doublings.
+4. **Centres** in the largest worlds, with `lab/knots.py`, both starts, seeds 13 to 15.
+
+**A law stands every test** if it grows at all four other rates, goes on, and makes its structure again.
+
+**Closest earlier experiments:** I2, I4 and J2, the same tests for laws with X 2.
+
+**Seen before the prediction:** all worlds of I6 and I8 with these two laws, seeds 1 to 3 and 7 to 12, at the usual rates and up to 65,536 tokens. None at another rate, none larger, none dealt out again.
+
+**Prediction, written on 22 December 2026 before these runs:**
+1. 403002340 grows at all four other rates.
+2. 403002360 grows at two or three of them, not at all four.
+3. 403002340 goes on. Its clumping at 262,144 tokens is between 12 and 15 from both starts. So far each step of the size added a bit more than 3.
+4. 403002360 does not go on.
+5. In both laws the structure is made again. In 403002340 at least half of it is back after 256 steps.
+6. In 403002340 there is still one crowded centre in at least 5 of the 6 worlds with 262,144 tokens.
+
+So 403002340 stands every test, and 403002360 does not.
+
+Queued with `lab/design.py flow-crowd`. Read with `lab/crowd.py`, `lab/crowd.py centres` and `lab/deal.py read crowd`.
