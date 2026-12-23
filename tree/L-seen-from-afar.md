@@ -1,0 +1,47 @@
+---
+id: L
+title: Seen from afar
+status: open
+choice: none
+recommendation: follow
+closest: K1, B1
+---
+## Question
+Does a network look the same after neighbours are merged into one agent, again and again?
+
+## Why
+**The author asked for a branch nobody had explored.** This question stands in `KNOWN.md` as asked before and never answered. It belongs to the one about critical points: at a critical point a picture looks the same from near and from afar. In K1 we looked at what is spread over a network. Here we look at the network itself.
+
+If a law builds the same kind of network at every level, that says more than growth alone. Then we know what the next larger world will look like.
+
+## A mistake this question brought to light
+The page Structure has merged neighbours since the first day, and each world in the atlas was read that way too. Nobody had checked it. **It fails on a plain grid.** Seen from afar a grid is a grid. With our merging it turned into stars, from 2.6 links for each agent down to 1.3. Agents whose neighbours were all taken stayed alone, so a star stayed a star for ever. No result was built on these numbers.
+
+**The new merging:** agents are asked in the order of chance. Who is still free takes in its free neighbours. Who is alone after that joins the group of a neighbour. Checked on networks with 16,384 agents, links for each agent, level by level (`lab/merge.py known`):
+
+| network | links for each agent | drift |
+|---|---|---|
+| a grid | 2.00, 2.78, 2.94, 2.99 | 0.02 |
+| a tree grown by chance | 1.00, 1.00, 1.00, 1.00 | 0.00 |
+| a grid with a few far links | 2.02, 2.88, 3.57, 6.06 | 0.24 |
+| links by chance | 2.04, 5.01, 19.58, 16.50 | 0.31 |
+| hubs by chance | 2.00, 4.88, 16.49, 18.23 | 0.39 |
+
+**Drift** is the power by which the links of an agent grow while agents are merged. At 0 the network looks the same at every level. The first network is left out, because it has details that no later one has. In a small network links by chance soon run out of agents to go to, so their drift is read too low, not too high.
+
+## L1. The laws that grow
+**Read:** the 14 laws of K1 with 65,536 tokens, both starts, seeds 13 to 15: 84 worlds that were played before and are played again to get their links. Beside each stands its random twin, in its largest piece.
+
+- **Looks the same:** the middle drift is between -0.1 and 0.1 from both starts.
+- **Not like chance:** it is at least 0.1 below that of the twin, from both starts.
+
+**Closest earlier experiments:** K1, the same worlds. B1, which cut networks into halves and failed.
+
+**Seen before the prediction:** all of K1 and K4, but no merged world.
+
+**Prediction, written on 23 December 2026 before these worlds were merged:**
+1. At most 2 of the 14 laws look the same. Two agents are only some five steps apart in these worlds, so after few levels everybody is near everybody.
+2. At least 10 of the 14 are not like chance.
+3. The four laws without a scale in K1 (403103240, 402104240, 402103200, 403103200) drift less than the other ten: the middle of the four is below the middle of the ten.
+
+Read with `lab/merge.py`.

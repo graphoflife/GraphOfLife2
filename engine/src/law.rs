@@ -193,6 +193,9 @@ pub struct Spec {
     /// Where pieces live on, every agent meets a stranger with a chance of so
     /// many in 65,536 in a step. At 0 the address does not name it (tree K2).
     pub meet: u32,
+    /// Where pieces live on, one that breaks off dies if it has at most so many
+    /// agents. At 0 none does, and the address does not name it (tree I10).
+    pub crumb: u32,
 }
 
 /// 1 in 32, close to the 0.03 of the older world this comes from (tree I).
@@ -205,7 +208,7 @@ impl Spec {
         let digits: Vec<u8> = parts.next().unwrap_or("").bytes().map(|b| b.wrapping_sub(b'0')).collect();
         let digits: [u8; DIGITS] = digits.try_into().map_err(|_| format!("a law has {DIGITS} digits"))?;
         let law = Law::from_digits(digits).ok_or("a digit of the law is too large")?;
-        let mut spec = Spec { law, game: games::ROCK_PAPER_SCISSORS, mind: 2, mu: 4, tokens: 4096, seed: 1, trial: 0, founders: 0, rival: None, wear: WEAR, meet: 0 };
+        let mut spec = Spec { law, game: games::ROCK_PAPER_SCISSORS, mind: 2, mu: 4, tokens: 4096, seed: 1, trial: 0, founders: 0, rival: None, wear: WEAR, meet: 0, crumb: 0 };
         for part in parts {
             let (key, value) = part.split_at(part.chars().next().map_or(0, char::len_utf8));
             let number: u64 = value.parse().map_err(|_| format!("not a number: {part}"))?;
@@ -219,6 +222,7 @@ impl Spec {
                 "f" => spec.founders = number as u32,
                 "w" => spec.wear = number.min(255) as u8,
                 "j" => spec.meet = number.min(u32::MAX as u64) as u32,
+                "k" => spec.crumb = number.min(u32::MAX as u64) as u32,
                 "r" => spec.rival = Some(number.min(255) as u8),
                 _ => return Err(format!("unknown part: {part}")),
             }
@@ -250,7 +254,7 @@ impl Spec {
         if self.law.death != meant_for && !(self.trial == BLIND && self.law.chooses()) { self.trial = 0; }
         if self.founders == (self.tokens / 4).max(3) { self.founders = 0; }
         if !self.law.flows() { self.wear = WEAR; }
-        if self.trial != PIECES { self.meet = 0; }
+        if self.trial != PIECES { (self.meet, self.crumb) = (0, 0); }
         self
     }
 
@@ -260,7 +264,8 @@ impl Spec {
         let start = if self.founders > 0 { format!("-f{}", self.founders) } else { String::new() };
         let wear = if self.wear != WEAR { format!("-w{}", self.wear) } else { String::new() };
         let meet = if self.meet > 0 { format!("-j{}", self.meet) } else { String::new() };
-        format!("{}-g{}-m{}-u{}-t{}-s{}{trial}{start}{rival}{wear}{meet}", self.law.text(), self.game, self.mind, self.mu, self.tokens, self.seed)
+        let crumb = if self.crumb > 0 { format!("-k{}", self.crumb) } else { String::new() };
+        format!("{}-g{}-m{}-u{}-t{}-s{}{trial}{start}{rival}{wear}{meet}{crumb}", self.law.text(), self.game, self.mind, self.mu, self.tokens, self.seed)
     }
 }
 
@@ -301,6 +306,10 @@ mod tests {
         assert!(Spec::parse("402103220-w0").is_err());
         // How often agents meet is only named where pieces live on.
         for (from, to) in [("402103220-d9-f32-w4-j64", "402103220-g0-m2-u4-t4096-s1-d9-f32-w4-j64"), ("402103220-d9-j0", "402103220-g0-m2-u4-t4096-s1-d9"), ("402103220-j64", "402103220-g0-m2-u4-t4096-s1"), ("402103220-d10-j64", "402103220-g0-m2-u4-t4096-s1-d10")] {
+            assert_eq!(Spec::parse(from).unwrap().text(), to);
+        }
+        // So is the size up to which a piece that breaks off dies.
+        for (from, to) in [("402103220-d9-k8-j64", "402103220-g0-m2-u4-t4096-s1-d9-j64-k8"), ("402103220-d9-k0", "402103220-g0-m2-u4-t4096-s1-d9"), ("402103220-k8", "402103220-g0-m2-u4-t4096-s1"), ("402103120-d9-k8", "402103120-g0-m2-u4-t4096-s1")] {
             assert_eq!(Spec::parse(from).unwrap().text(), to);
         }
         assert!(Spec::parse("402103220-d9-j65537").is_err());

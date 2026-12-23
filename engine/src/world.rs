@@ -151,6 +151,15 @@ fn compare(mine: u32, theirs: u32) -> usize {
     (theirs >= mine) as usize + (theirs > mine) as usize
 }
 
+/// In a forest where `of` names what is above each, the top above this one.
+fn root(of: &mut [u32], mut i: u32) -> u32 {
+    while of[i as usize] != i {
+        of[i as usize] = of[of[i as usize] as usize];
+        i = of[i as usize];
+    }
+    i
+}
+
 impl World {
     /// Founders stand on a ring with four tokens each and minds drawn at
     /// random: one token for each place around them, and one to spare. If the
@@ -328,7 +337,10 @@ impl World {
         self.show("bury");
         if self.law.cost != law::FREE { self.make_room(&mut s); self.show("room"); }
         match self.law.death {
-            law::LARGEST_PIECE if self.spec.trial == law::PIECES => self.meet(),
+            law::LARGEST_PIECE if self.spec.trial == law::PIECES => {
+                self.crumbs_die(&mut s);
+                self.meet();
+            }
             law::LARGEST_PIECE if self.spec.trial == law::STRANGERS => self.meet_strangers(),
             law::LARGEST_PIECE => self.keep_largest(&mut s),
             law::TWO_LINKS => self.take_in(&mut s),
@@ -1309,14 +1321,11 @@ impl World {
         }
     }
 
-    /// The original rule, and the one that is not local: only the largest
-    /// piece lives on. The tokens of the others fall to survivors at random.
-    fn keep_largest(&mut self, s: &mut Scratch) {
-        if self.events.cut == 0 && self.events.deaths == 0 || self.live.is_empty() { return; }
-        let slots = self.id.len();
+    /// Says in `place` which piece every agent is in, by one of its agents, and
+    /// tells of each piece: that agent, its size and its lowest name.
+    fn mark_pieces(&self, s: &mut Scratch, mut tell: impl FnMut(u32, usize, u64)) {
         s.place.clear();
-        s.place.resize(slots, NONE);
-        let mut best = (0usize, 0u64, NONE);
+        s.place.resize(self.id.len(), NONE);
         let mut stack: Vec<u32> = vec![];
         for &root in &self.live {
             if s.place[root as usize] != NONE { continue; }
@@ -1333,11 +1342,65 @@ impl World {
                     }
                 }
             }
-            if size > best.0 || (size == best.0 && least < best.1) { best = (size, least, root); }
+            tell(root, size, least);
         }
+    }
+
+    /// Trial: small pieces that break off die (tree I10). Of what was one
+    /// network at the start of a step, the largest piece lives on, and so does
+    /// every other with more than `crumb` agents. The tokens of a piece that
+    /// dies go to those it broke off from. If `crumb` is small, its members can
+    /// see all of it, so this rule needs no view of the whole network.
+    fn crumbs_die(&mut self, s: &mut Scratch) {
+        if self.spec.crumb == 0 || self.cuts.is_empty() || self.live.is_empty() { return; }
+        let mut size = vec![(0usize, 0u64); self.id.len()];
+        let mut count = 0;
+        self.mark_pieces(s, |root, n, least| { size[root as usize] = (n, least); count += 1; });
+        if count == 1 { return; }
+        // What hung together before the cuts of this step; the dead count too.
+        let mut of: Vec<u32> = (0..self.id.len() as u32).map(|i| if s.place[i as usize] == NONE { i } else { s.place[i as usize] }).collect();
+        for &(a, b) in &self.cuts {
+            let (a, b) = (root(&mut of, a), root(&mut of, b));
+            of[a as usize] = b;
+        }
+        let mut best = vec![NONE; self.id.len()];
+        for &i in self.live.iter().filter(|&&i| s.place[i as usize] == i) {
+            let b = &mut best[root(&mut of, i) as usize];
+            let ((n, least), old) = (size[i as usize], if *b == NONE { (0, 0) } else { size[*b as usize] });
+            if n > old.0 || (n == old.0 && least < old.1) { *b = i; }
+        }
+        let stays: Vec<bool> = (0..self.id.len() as u32).map(|i| {
+            s.place[i as usize] == i && (size[i as usize].0 > self.spec.crumb as usize || best[root(&mut of, i) as usize] == i)
+        }).collect();
+        let falls_to = self.beside(s, |piece| stays[piece as usize]);
+        let live = std::mem::take(&mut self.live);
+        let mut lost = std::collections::BTreeMap::new();
+        for &i in &live {
+            let piece = s.place[i as usize];
+            if stays[piece as usize] { continue; }
+            let has = self.tokens[i as usize] + self.ground[i as usize];
+            let all: &mut (u32, u32) = lost.entry(piece).or_default();
+            *all = (all.0 + 1, all.1 + has);
+            self.events.culled += has;
+            self.tokens[i as usize] = 0;
+            self.ground[i as usize] = 0;
+            self.remove(i);
+        }
+        self.live = live;
+        self.live.retain(|&i| stays[s.place[i as usize] as usize]);
+        self.dropped.extend(lost.values());
+        for (piece, (_, tokens)) in lost { self.tokens[falls_to[piece as usize] as usize] += tokens; }
+    }
+
+    /// The original rule, and the one that is not local: only the largest
+    /// piece lives on. The tokens of the others fall to survivors at random.
+    fn keep_largest(&mut self, s: &mut Scratch) {
+        if self.events.cut == 0 && self.events.deaths == 0 || self.live.is_empty() { return; }
+        let mut best = (0usize, 0u64, NONE);
+        self.mark_pieces(s, |root, size, least| if size > best.0 || (size == best.0 && least < best.1) { best = (size, least, root); });
         if best.0 == self.live.len() { return; }
         if self.spec.trial == law::SEWN { return self.sew(s); }
-        let falls_to = if self.spec.trial == law::IN_PLACE { self.beside(s, best.2) } else { vec![] };
+        let falls_to = if self.spec.trial == law::IN_PLACE { self.beside(s, |piece| piece == best.2) } else { vec![] };
         let mut pool = 0;
         let live = std::mem::take(&mut self.live);
         let mut sizes = std::collections::BTreeMap::new();
@@ -1373,13 +1436,6 @@ impl World {
     /// the piece of every agent. A dead agent is stood in for by a link
     /// between those who were around it.
     fn sew(&mut self, s: &mut Scratch) {
-        fn root(of: &mut [u32], mut i: u32) -> u32 {
-            while of[i as usize] != i {
-                of[i as usize] = of[of[i as usize] as usize];
-                i = of[i as usize];
-            }
-            i
-        }
         let mut of: Vec<u32> = (0..self.id.len() as u32).map(|i| if s.place[i as usize] == NONE { i } else { s.place[i as usize] }).collect();
         let alive = |i: u32| s.place[i as usize] != NONE;
         let cuts = std::mem::take(&mut self.cuts);
@@ -1414,9 +1470,9 @@ impl World {
         self.cuts = cuts;
     }
 
-    /// Trial: for every piece, the agent of the largest one it broke off from.
+    /// Trial: for every piece that goes, the agent of one that stays which it broke off from.
     /// A piece that hung on another one is handed on with it.
-    fn beside(&self, s: &Scratch, largest: u32) -> Vec<u32> {
+    fn beside(&self, s: &Scratch, stays: impl Fn(u32) -> bool) -> Vec<u32> {
         let piece = |i: u32| if s.place[i as usize] == NONE { i } else { s.place[i as usize] };
         let mut cuts: Vec<(u32, u32)> = self.cuts.iter().flat_map(|&(a, b)| [(a, b), (b, a)]).collect();
         cuts.sort_by_cached_key(|&(a, b)| mix2(self.luck ^ 0xFA ^ self.id[a as usize], self.id[b as usize]));
@@ -1424,9 +1480,9 @@ impl World {
         loop {
             let mut more = false;
             for &(a, b) in &cuts {
-                let from = if piece(a) == largest { a } else { to[piece(a) as usize] };
+                let from = if stays(piece(a)) { a } else { to[piece(a) as usize] };
                 let b = piece(b);
-                if from != NONE && b != largest && to[b as usize] == NONE {
+                if from != NONE && !stays(b) && to[b as usize] == NONE {
                     to[b as usize] = from;
                     more = true;
                 }
@@ -1504,7 +1560,7 @@ mod tests {
     }
 
     fn spec(law: Law, i: u64) -> Spec {
-        Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % (mind::LAST as u64 + 1)) as u8, mu: 3, tokens: 600, seed: i, trial: 0, founders: if i % 4 == 3 { 3 } else { 0 }, rival: if i % 6 == 5 { Some((i / 6 % 7) as u8) } else { None }, wear: 4 + (i % 3) as u8, meet: 0 }.canonical()
+        Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % (mind::LAST as u64 + 1)) as u8, mu: 3, tokens: 600, seed: i, trial: 0, founders: if i % 4 == 3 { 3 } else { 0 }, rival: if i % 6 == 5 { Some((i / 6 % 7) as u8) } else { None }, wear: 4 + (i % 3) as u8, meet: 0, crumb: 0 }.canonical()
     }
 
     /// The laws in which food runs downhill are few beside all others, so they are tested on their own too.
@@ -1698,6 +1754,53 @@ mod tests {
                 }
                 w.check().unwrap();
                 assert!(most > 1, "{law} never fell apart");
+            }
+        }
+    }
+
+    /// By hand, on a ring of five cut into 0-1, 2 and 3-4. Up to one agent only
+    /// 2 dies. Up to two, one pair is left: the one with the lowest name, as all
+    /// hung together before. Its tokens go where it broke off.
+    #[test]
+    fn small_pieces_die() {
+        let cut = |crumb: u32| {
+            let mut w = five("403103200", [4, 5, 6, 7, 8], [1; 5]);
+            w.spec.trial = law::PIECES;
+            w.spec.crumb = crumb;
+            for (a, b) in [(4, 0), (1, 2), (2, 3)] {
+                let k = w.find(a, b).unwrap();
+                w.part(a, k);
+            }
+            w.crumbs_die(&mut Scratch::default());
+            w.check().unwrap();
+            (w.agents(), w.pieces(), w.tokens, w.dropped)
+        };
+        assert_eq!(cut(0).0, 5);
+        let (agents, pieces, tokens, dropped) = cut(1);
+        assert_eq!((agents, pieces, dropped), (4, 2, vec![(1, 7)]));
+        // The seven go to 1 or to 3, the two it hung on.
+        assert!(tokens == [4, 12, 0, 7, 8] || tokens == [4, 5, 0, 14, 8], "{tokens:?}");
+        let (agents, pieces, _, dropped) = cut(2);
+        assert_eq!((agents, pieces, dropped.iter().map(|d| d.0).sum::<u32>()), (2, 1, 3));
+        assert_eq!(cut(5), cut(2));
+    }
+
+    /// If every piece counts as small, only the largest lives on, and this is
+    /// the older trial 2 to the last token. If not, no piece that is left alone
+    /// by others ever shrinks for nothing: only small ones are dropped.
+    #[test]
+    fn worlds_whose_small_pieces_die() {
+        for law in ["402103220", "403103240", "402303240", "101103201", "321303221"] {
+            let world = |end: &str| World::new(Spec::parse(&format!("{law}-g8-m2-t2048-s5{end}")).unwrap());
+            let (mut a, mut b, mut c) = (world("-d2"), world("-d9-k2048"), world("-d9-k8-j64"));
+            for _ in 0..300 {
+                a.step();
+                b.step();
+                c.step();
+                assert_eq!(a.fingerprint(), b.fingerprint(), "{law} at step {}", a.step);
+                assert_eq!(a.dropped, b.dropped);
+                assert!(c.dropped.iter().all(|&(size, _)| size <= 8));
+                c.check().unwrap();
             }
         }
     }

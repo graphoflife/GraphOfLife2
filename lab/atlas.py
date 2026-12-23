@@ -42,6 +42,8 @@ def ask(db, address, steps, branch, why, rank=0.0):
     law += f"-w{parts['w']}" if "w" in parts else ""
     # And how often agents of different pieces meet.
     law += f"-j{parts['j']}" if "j" in parts else ""
+    # And up to how many agents a piece dies that breaks off.
+    law += f"-k{parts['k']}" if "k" in parts else ""
     db.execute("insert or ignore into runs(address,law,tokens,seed,steps,branch,why,rank,added) values(?,?,?,?,?,?,?,?,?)",
                (address, law, int(parts["t"]), int(parts["s"]), steps, branch, why, rank, time.time()))
 

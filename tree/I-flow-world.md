@@ -475,3 +475,8 @@ And four times larger, 65,536 and 262,144 tokens:
 6. **Right.** All worlds with 262,144 tokens still have one crowded centre, in both laws.
 
 **What this means:** a rule that agents can follow can build structure and repair it. But it makes one crowd in the middle, and that crowd does not go on growing in both kinds of start. The laws where only the largest piece lives on make many centres, and four of them go on (K1). So the question for a local rule stays open.
+
+## I10. Small pieces that break off die
+**Picked by the author, built, and set aside for branch L. Not played, so there is no result and no prediction yet.** `-k8` behind `-d9`: a piece that breaks off dies if it has at most 8 agents. Its tokens go to those it broke off from. Its members can see all of such a piece, so nobody needs to know the whole network. Larger pieces live on by themselves. If the number is larger than the world, the rule plays the same world as the trial `-d2` of A5, to the last token. That is tested.
+
+**A doubt to start from:** in K1 pieces of every size broke off, large ones too. With this rule alone those would never come back. So it should be tried with pieces that meet (`-j`, K2) as well.
