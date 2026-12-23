@@ -5,7 +5,7 @@
 
 Agents are asked in the order of chance. Who is still free takes in its free neighbours.
 Who is then alone in its group goes into the group of a neighbour, picked by chance. Each group is one agent of the next level.
-(The older merging, on the page Structure, leaves such agents alone. Then a star stays a star for ever, and even a grid turns into stars.)
+(The older merging, which the page Structure used until this branch, left such agents alone. Then a star stays a star for ever, and even a grid turns into stars.)
 """
 import random, statistics, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor

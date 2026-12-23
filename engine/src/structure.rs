@@ -171,19 +171,33 @@ impl Net {
     }
 
     /// Merges every agent with its neighbours: agents are asked in the order of
-    /// chance, and each that is still free takes in its free neighbours.
+    /// chance, and each that is still free takes in its free neighbours. Who is
+    /// alone then joins the group of a neighbour. Without that a star stays a
+    /// star for ever, and even a grid turns into stars (tree L).
     pub fn coarse(&self, seed: u64) -> Net {
         let n = self.len();
         let mut order: Vec<u32> = (0..n as u32).collect();
         order.sort_unstable_by_key(|&i| mix2(seed, i as u64));
         let mut block = vec![u32::MAX; n];
-        let mut blocks = 0;
+        let mut size: Vec<u32> = vec![];
         for &i in &order {
             if block[i as usize] != u32::MAX { continue; }
-            block[i as usize] = blocks;
-            for &j in self.of(i) { if block[j as usize] == u32::MAX { block[j as usize] = blocks; } }
-            blocks += 1;
+            let new = size.len() as u32;
+            block[i as usize] = new;
+            size.push(1);
+            for &j in self.of(i) { if block[j as usize] == u32::MAX { block[j as usize] = new; size[new as usize] += 1; } }
         }
+        // All neighbours of who is alone were taken in by others, so they stay where they are.
+        for &i in &order {
+            let (alone, near) = (block[i as usize], self.of(i));
+            if size[alone as usize] > 1 || near.is_empty() { continue; }
+            block[i as usize] = block[near[below(mix2(seed ^ 0xA1, i as u64), near.len() as u32) as usize] as usize];
+            size[alone as usize] = 0;
+        }
+        // The groups that are left, counted without gaps.
+        let mut blocks = 0;
+        let name: Vec<u32> = size.iter().map(|&s| if s > 0 { blocks += 1; blocks - 1 } else { u32::MAX }).collect();
+        for b in &mut block { *b = name[*b as usize]; }
         let mut edges: Vec<(u32, u32)> = self.edges().iter()
             .map(|&(a, b)| (block[a as usize], block[b as usize]))
             .filter(|(a, b)| a != b).map(|(a, b)| (a.min(b), a.max(b))).collect();
@@ -684,6 +698,25 @@ pub mod known {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A grid seen from afar is a grid, a tree is a tree, and a star is one agent.
+    #[test]
+    fn merging_keeps_the_shape() {
+        let mut net = known::grid(128);
+        for k in 0..3 {
+            net = net.coarse(k);
+            let links = net.links() as f64 / net.len() as f64;
+            assert!((2.6..3.1).contains(&links), "level {}: {links}", k + 1);
+        }
+        assert!(net.len() < 300);
+        let mut tree = Net::from_edges(4096, &(1..4096u32).map(|i| (i, below(mix2(5, i as u64), i))).collect::<Vec<_>>());
+        while tree.len() > 1 {
+            let next = tree.coarse(7);
+            assert!(next.links() == next.len() - 1 && next.len() * 2 <= tree.len() + 1);
+            tree = next;
+        }
+        for seed in 0..9 { assert_eq!(Net::from_edges(50, &(1..50).map(|i| (0, i)).collect::<Vec<_>>()).coarse(seed).len(), 1); }
+    }
 
     /// The ruler without an end gives the same as the short one where that was long enough, and goes on where it was not.
     #[test]

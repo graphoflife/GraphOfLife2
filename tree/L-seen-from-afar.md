@@ -15,7 +15,7 @@ Does a network look the same after neighbours are merged into one agent, again a
 If a law builds the same kind of network at every level, that says more than growth alone. Then we know what the next larger world will look like.
 
 ## A mistake this question brought to light
-The page Structure has merged neighbours since the first day, and each world in the atlas was read that way too. Nobody had checked it. **It fails on a plain grid.** Seen from afar a grid is a grid. With our merging it turned into stars, from 2.6 links for each agent down to 1.3. Agents whose neighbours were all taken stayed alone, so a star stayed a star for ever. No result was built on these numbers.
+The page Structure has merged neighbours since the first day, and each world in the atlas was read that way too. Nobody had checked it. **It fails on a plain grid.** Seen from afar a grid is a grid. With our merging it turned into stars, from 2.6 links for each agent down to 1.3. Agents whose neighbours were all taken stayed alone, so a star stayed a star for ever. No result was built on these numbers. The engine and the page now use the new merging below. Worlds read before 23 December 2026 keep the older level numbers in the atlas.
 
 **The new merging:** agents are asked in the order of chance. Who is still free takes in its free neighbours. Who is alone after that joins the group of a neighbour. Checked on networks with 16,384 agents, links for each agent, level by level (`lab/merge.py known`):
 
