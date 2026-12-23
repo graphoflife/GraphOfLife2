@@ -17,6 +17,6 @@ for (const f of ['index.html', 'css/style.css', 'css/fonts.css', 'css/home.css',
     else if (!existsSync(site + base + to)) say(`${f}: no ${to}`);
   }
 }
-for (const f of ['atlas', 'tree', 'notebook', 'lab']) JSON.parse(readFileSync(`${site}data/${f}.json`));
+for (const f of ['atlas', 'tree', 'notebook', 'lab', 'compare']) JSON.parse(readFileSync(`${site}data/${f}.json`));
 if (wrong) process.exit(1);
 console.log('the site is whole');

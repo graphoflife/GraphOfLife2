@@ -323,7 +323,7 @@ export class Graph {
 
   /** The camera eases to where it should be. Says whether anything still moves. */
   move(clock) {
-    const dt = Math.min(0.1, (clock - (this.drawn ?? clock)) / 1000), k = 1 - Math.exp(-dt * 3), quick = 1 - Math.exp(-dt * 14);
+    const gone = Math.min(1, (clock - (this.drawn ?? clock)) / 1000), dt = Math.min(0.1, gone), k = 1 - Math.exp(-gone * 3), quick = 1 - Math.exp(-gone * 14);
     this.drawn = clock;
     let left = 0;
     for (let c = 0; c < 3; c++) { const d = this.goal[c] - this.centre[c]; this.centre[c] += d * k; left = Math.max(left, Math.abs(d) / this.reach); }
