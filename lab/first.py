@@ -51,7 +51,7 @@ def read(db):
         return None if None in found else [{**json.loads(r["readings"]), "lived": r["step"], "dead": r["ending"] == "dead" or json.loads(r["readings"]).get("agents", 0) < DEAD} for r in found]
     mid = lambda v, key: statistics.median(r.get(key, 0) for r in v)
 
-    print("N1. Shape and size, after 600 steps\n tokens   agents  agents/token  links/agent   Gini   in loops  clustering  died")
+    print("N1. Shape and size, after 600 steps\n tokens   agents  agents/token  links/agent   Gini   in loops  clustering  died    agents: fewest, most    without a loop")
     x, agents, links = [], [], []
     for t, a in SHAPE.items():
         if not (v := rows(a, 600)):
@@ -60,9 +60,15 @@ def read(db):
         live = [r for r in v if not r["dead"]]
         x += [t] * len(live); agents += [r["agents"] for r in live]; links += [r["links"] for r in live]
         if live:
-            print(f"{t:>7,}  {mid(live, 'agents'):7,.0f}  {mid(live, 'agents_per_token'):8.2f}     {mid(live, 'links_per_agent'):7.2f}      {mid(live, 'gini'):.2f}   {mid(live, 'in_core'):5.2f}     {mid(live, 'clustering'):5.3f}      {len(v) - len(live)} of {len(v)}")
+            print(f"{t:>7,}  {mid(live, 'agents'):7,.0f}  {mid(live, 'agents_per_token'):8.2f}     {mid(live, 'links_per_agent'):7.2f}      {mid(live, 'gini'):.2f}   {mid(live, 'in_core'):5.2f}     {mid(live, 'clustering'):5.3f}      {len(v) - len(live)} of {len(v)}   {min(r['agents'] for r in live):6,.0f}  {max(r['agents'] for r in live):7,.0f}         {sum(r['links'] < r['agents'] for r in live)}")
     if len(set(x)) > 1:
-        print(f"agents grow with exponent {power(x, agents):.2f}, links with {power(x, links):.2f}")
+        x, agents, links = map(np.array, (x, agents, links))
+        chance, drawn = np.random.default_rng(1), []
+        for _ in range(2000):  # the same number of worlds of each size, drawn again
+            i = np.concatenate([chance.choice(w := np.flatnonzero(x == t), len(w)) for t in np.unique(x)])
+            drawn.append((power(x[i], agents[i]), power(x[i], links[i])))
+        low, high = np.percentile(drawn, [2.5, 97.5], axis=0)
+        print(f"agents grow with exponent {power(x, agents):.2f} ({low[0]:.2f} to {high[0]:.2f}), links with {power(x, links):.2f} ({low[1]:.2f} to {high[1]:.2f})")
 
     print("\nN2. Do minds matter? 16,384 tokens\n                     died   agents   spread of agents   births   spread of births   Gini    without births")
     for name, a in MINDS.items():

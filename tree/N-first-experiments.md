@@ -1,7 +1,7 @@
 ---
 id: N
 title: The first experiments again
-status: open
+status: answered
 choice: author
 recommendation: follow
 closest: G-E04, G-E05, G-E07, G-E08, G-E46, G-E79, G-E82, G-E85
@@ -52,3 +52,31 @@ The law is 321213222, the original. The mind is the large net (5) where nothing 
 **N6. Do larger worlds live longer?** Mind 3, whose worlds nearly all die, 1,024 to 65,536 tokens, seeds 91 to 102, up to 4,096 steps.
 *Found then:* more agents meant a longer life (rank correlation 0.93, where 1 is perfect order).
 *Prediction:* the same again, weaker: the rank correlation of tokens and steps lived is at least 0.6.
+
+## What came out
+Played on 23 December 2026, numbers from `lab/first.py`. "Died" means fewer than 8 agents are left.
+
+**N1. Not the same.** Middle values of six worlds of each size, after 600 steps:
+
+| tokens | agents | fewest and most agents | agents for each token | links for each agent | inequality | agents in loops |
+|---|---|---|---|---|---|---|
+| 4,096 | 832 | 108 to 1,932 | 0.20 | 1.52 | 0.36 | 56% |
+| 16,384 | 5,776 | 2,585 to 8,340 | 0.35 | 1.26 | 0.30 | 41% |
+| 65,536 | 16,290 | 5,260 to 32,808 | 0.25 | 1.67 | 0.37 | 63% |
+| 262,144 | 53,078 | 238 to 132,272 | 0.20 | 1.00 | 0.62 | 0% |
+
+Agents grow with exponent 0.86 and links with 0.95. We had said 0.95 to 1.06 for agents, so that failed. But worlds of one size differ so much that the true exponent may lie anywhere from 0.37 to 1.21. Links may grow faster than agents, as we had said, but this is not shown either. The inequality failed too: it lies outside 0.45 to 0.55 at every size. Only one part held: at least 0.2 agents for each token.
+
+*Not foreseen:* five of the six largest worlds are trees, or all but trees, with one link for each agent. In the first project more than half of the agents sat in loops, at every size. The sixth world shrank to 238 agents with 44 links each. So the first project's steady growth law belonged to its program, not to the rules alone.
+
+Two of the largest worlds had been cut off by the lab's time limit, because the computer was busy. The limit now counts processor time, and both were played again.
+
+**N2. Refuted.** 11 of 12 worlds lived in each group. Where minds change, the number of agents spreads by 0.95 of its mean. Where they never change, by 0.46. So here the worlds whose minds never change are *more* alike, the opposite of what the first project saw. The reason is easy to see: of the 11 living worlds with changing minds, four had shrunk to 10 to 150 agents. With minds that never change, none had fewer than 900. With 11 worlds each this is a hint, not a rule.
+
+**N3. The number failed, the direction is the same, and it is not shown.** With both sizes together, 8 of 24 worlds of the highest bidder died (we had said at least 12), 2 of 24 with a raffle (as we had said, at most 3) and 7 of 24 with coalitions. F3 asked for at least 9 worlds between two such groups before it called them different. Here there are 6.
+
+**N4. Held, in all 12 worlds.** Without the cull the original falls to dust. The largest piece holds 0.05% of the agents or less, and 90% of the agents have no link at all.
+
+**N5. Not shown.** Memory holds 0.58 of the agents, give or take 0.30. That lies inside our prediction, but it says little: 36 of the 48 worlds died. In each of the 12 living ones a single kind has taken nearly everything, 7 times the one that remembers and 5 times the one that does not.
+
+**N6. Just missed, but the direction is clear.** The rank correlation is 0.55, and we had said at least 0.6. Alive after 4,096 steps: 0 of 12 worlds with 1,024 tokens, 0 of 12 with 4,096, 3 of 12 with 16,384 and 9 of 12 with 65,536. Larger worlds do live longer.
