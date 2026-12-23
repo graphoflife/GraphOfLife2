@@ -18,6 +18,6 @@ Four earlier searches looked for open-ended evolution in worlds like these. Thei
 
 ## Asked before and never answered
 
-- Does the network look the same after neighbours are merged into one agent?
-- Does shared structure between far regions grow with the size of the world? Nobody measured it.
+- Does the network look the same after neighbours are merged into one agent? *Answered here on 23 December 2026 (tree L): in 5 of 14 laws yes, and in 13 of 14 it is unlike chance.*
+- Does shared structure between far regions grow with the size of the world? Nobody measured it before this project. Tree B1 tried, and its ruler failed.
 - Can the network be predicted from the rules?

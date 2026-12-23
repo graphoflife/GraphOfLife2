@@ -3,7 +3,7 @@ id: L
 title: Seen from afar
 status: open
 choice: none
-recommendation: follow
+recommendation: stop
 closest: K1, B1
 ---
 ## Question
@@ -44,4 +44,12 @@ The page Structure has merged neighbours since the first day, and each world in 
 2. At least 10 of the 14 are not like chance.
 3. The four laws without a scale in K1 (403103240, 402104240, 402103200, 403103200) drift less than the other ten: the middle of the four is below the middle of the ten.
 
-Read with `lab/merge.py`.
+**Result, 23 December 2026. Shown: 13 of the 14 laws are not like chance, and 5 look the same at every level.** Read with `lab/merge.py`, the numbers are in `notebook/data/merge.jsonl`. Four worlds of the 84 were too small to be merged twice and are left out.
+
+1. *At most 2 look the same: wrong.* Five do, from both starts: 402314240, 402104240, 403104200, 101103201 and 211103211.
+2. *At least 10 are not like chance: right.* 13 are. Only 213203200 fails, from 32 founders.
+3. *The four laws without a scale drift less: too small to matter.* Their middle is 0.100, that of the others 0.108. So having no scale in K1 does not go with looking the same here.
+
+**The world and its twin go opposite ways.** At the last level, with some hundred groups left, an agent of a random twin has 11 to 31 links, because everybody is near everybody. In 13 of the 14 worlds it has 1.1 to 2.3, not far from a tree, which has 1. So the loops of these worlds are small and local. Seen from afar, the dense places hang together by few links, like beads on branching strings. This fits K4, where one broken link takes off whole regions.
+
+**What this does not say:** only three to four levels fit into worlds of this size. A slow change over many levels would not be seen.
