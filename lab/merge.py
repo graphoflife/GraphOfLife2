@@ -14,7 +14,7 @@ import atlas, critical, forecast, knots
 
 TOKENS, SEEDS, LEAST, SAME, OTHER = 65536, (13, 14, 15), 100, 0.1, 0.1
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STORE = f"{HERE}/notebook/data/merge.json"
+STORE = f"{HERE}/notebook/data/merge.jsonl"
 
 
 def merged(near, luck, older=False):
@@ -107,11 +107,16 @@ def world(job):
 
 
 def play():
-    jobs = [(law, s, start) for law in critical.LAWS for start in forecast.STARTS for s in SEEDS]
-    with ProcessPoolExecutor(4, initializer=os.nice, initargs=(19,)) as pool:
-        rows = {critical.address(law, TOKENS, s, start): {"world": own, "twin": twin} for (law, s, start), (own, twin) in zip(jobs, pool.map(world, jobs))}
-    with open(STORE, "w") as f:
-        f.write("{" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in rows.items()) + "}\n")
+    """Each world is written down as soon as it is merged, so a run that was cut off goes on where it stopped."""
+    have = stored() if os.path.exists(STORE) else {}
+    jobs = [(law, s, start) for law in critical.LAWS for start in forecast.STARTS for s in SEEDS if critical.address(law, TOKENS, s, start) not in have]
+    with ProcessPoolExecutor(4, initializer=os.nice, initargs=(19,)) as pool, open(STORE, "a") as f:
+        for (law, s, start), (own, twin) in zip(jobs, pool.map(world, jobs)):
+            print(json.dumps({"address": critical.address(law, TOKENS, s, start), "world": own, "twin": twin}), file=f, flush=True)
+
+
+def stored():
+    return {r["address"]: r for r in map(json.loads, open(STORE))}
 
 
 def middle(values):
@@ -121,7 +126,7 @@ def middle(values):
 
 
 def read():
-    rows, same, other, small = json.load(open(STORE)), [], [], 0
+    rows, same, other, small, size = stored(), [], [], 0, {}
     for law in critical.LAWS:
         d = {}
         for start in forecast.STARTS:
@@ -134,8 +139,13 @@ def read():
                 print(f"   {k:<6}", line("", pairs[0][k])[42:])
         same += [law] * all(abs(a) <= SAME for a, _ in d.values())
         other += [law] * all(b - a >= OTHER for a, b in d.values())
-        print(f"   both starts together: {middle([d[s][0] for s in d]):.3f}")
-    print(f"\nleft out, too small: {small}\nlooks the same, both starts: {len(same)} of {len(critical.LAWS)}: {' '.join(same)}\nchanges less than its twin, both starts: {len(other)} of {len(critical.LAWS)}: {' '.join(other)}")
+        # How far a law drifts, up or down: the middle of its worlds from both starts.
+        size[law] = middle([abs(d[s][0]) for s in d])
+        ends = [rows[critical.address(law, TOKENS, s, start)] for s in SEEDS for start in forecast.STARTS]
+        print(f"   from both starts: drift {size[law]:.3f} up or down; links for each agent at the last level: world {middle([p['world'][-1][1] for p in ends]):.2f}, twin {middle([p['twin'][-1][1] for p in ends]):.2f}")
+    four = ("403103240", "402104240", "402103200", "403103200")
+    print(f"\ndrift up or down: the four laws without a scale {middle([size[law] for law in four]):.3f}, the other ten {middle([size[law] for law in size if law not in four]):.3f}")
+    print(f"left out, too small: {small}\nlooks the same, both starts: {len(same)} of {len(critical.LAWS)}: {' '.join(same)}\nchanges less than its twin, both starts: {len(other)} of {len(critical.LAWS)}: {' '.join(other)}")
 
 
 if __name__ == "__main__":

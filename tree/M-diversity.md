@@ -54,3 +54,42 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 4. At least 7 of the 10 laws with the most kinds of lives let agents fight over places (C 3).
 
 **What follows:** one seed finds candidates, no more. The best twelve are then played with six new seeds, four times larger and four times longer.
+
+**Result, 23 December 2026. None of the 276 laws is healthy, not even from one start.** Three of the four predictions were wrong. Read with `lab/variety.py`.
+
+| group | laws | live from both starts | healthy | kinds of lives, the middle law | the best |
+|---|---|---|---|---|---|
+| drawn by chance | 200 | 168 | 0 | 3.8 | 37.1 |
+| closest in the atlas | 60 | 59 | 0 | 30.9 | 37.0 |
+| growing | 14 | 14 | 0 | 8.8 | 15.1 |
+| old | 2 | 1 | 0 | 32.2 | 32.2 |
+
+1. *Few healthy laws: right.* There are none.
+2. *Inequality is missed most often: wrong* in two groups of three. The drawn laws mostly miss "no centre" (87%). Those closest in the atlas mostly miss "has room" (71%). Only the growing laws mostly miss "uneven" (93%).
+3. *The growing laws hold fewer kinds than the drawn ones: wrong.* They hold 8.8, the drawn laws that live only 3.8. Most laws drawn by chance are dull. But the growing laws are far behind the best, which hold about 37.
+4. *Fights over places give the most kinds: wrong.* Two of the ten best let agents fight over places. The other eight are flow laws, where nobody fights.
+
+**What we learned.** Many laws with a rich mix of lives have the shape of a random network: two agents are no farther apart than in the random twin. They are mixed because everything is stirred. Laws with room are mostly even. The lines do not forbid each other, but nothing brings them together either.
+
+**Three laws miss a single line, the same one from both starts:** 403004300 and 403204300 are only too even, and 323222332 only has no room.
+
+## M2. Next door to healthy
+**Played:** the three laws that miss one line, and every local law that differs from one of them in a single digit. For the two flow laws also three other rates at which tokens wear off (`-w4`, `-w6`, `-w7`). Both starts, seed 71, 16,384 tokens, 4,096 steps. 106 worlds, 20 of them known from M1.
+
+**Closest earlier experiments:** M1, and I2 for the rates.
+
+**Prediction, written on 23 December 2026 before the other 86 worlds were played:**
+1. At most two of these laws are healthy from both starts.
+2. When tokens wear off more slowly (`-w6`), both flow laws become less even, but stay below the line of 0.46.
+
+**What follows:** a law that is healthy here has been picked out of many, so it may be luck. It counts only if at least 8 of 12 worlds with new seeds are healthy too.
+
+## M3. Does the variety last?
+**Played:** the twelve laws with the most kinds of lives in M1. Many of the best are almost the same law, so a law is left out if it differs from a better one in two digits or fewer. Each with six new seeds (72 to 77) from both starts: with 16,384 tokens for 4,096 steps, four times longer, and four times larger. 432 worlds.
+
+**Closest earlier experiments:** `G-E17`, where rich mixed worlds did not last, and `S-E029`, where variety grew more slowly than the world.
+
+**Prediction, written on 23 December 2026 before these worlds were played:**
+1. At least 9 of the 12 keep at least 90% of their kinds of lives when played four times longer, from both starts.
+2. At most 3 of the 12 hold a quarter more kinds in the world that is four times larger, from both starts.
+3. Of the 144 worlds of the first stage, at most 3 are healthy.

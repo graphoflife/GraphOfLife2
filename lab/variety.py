@@ -3,6 +3,10 @@
     python3.12 lab/variety.py choose      chooses the laws of M1 and writes them to notebook/data/variety.json. Done once
     python3.12 lab/design.py variety      asks for the worlds of M1
     python3.12 lab/variety.py             M1: reads them
+    python3.12 lab/design.py variety-near  asks for the worlds of M2, one digit away from the three laws that miss a single line
+    python3.12 lab/variety.py near        M2: reads them
+    python3.12 lab/design.py variety-lasts asks for the worlds of M3: the twelve best, larger and longer
+    python3.12 lab/variety.py lasts       M3: does the variety last, and does it grow with the world?
 """
 import collections, json, os, statistics, sys
 import atlas, flow, forecast, growth
@@ -68,12 +72,12 @@ def wanted():
             yield TOKENS, forecast.address(law, TOKENS, SEED, start), STEPS
 
 
+def stored(tokens=TOKENS, steps=STEPS):
+    return {r["address"]: r["readings"] for r in atlas.finished(atlas.connect(), "M") if r["tokens"] == tokens and r["steps"] == steps}
+
+
 def read():
-    seen = {}
-    for r in atlas.finished(atlas.connect(), "M"):
-        if r["seed"] == SEED and r["tokens"] == TOKENS and r["steps"] == STEPS:
-            seen[r["address"]] = r["readings"]
-    both = {}
+    seen, both = stored(), {}
     for law in dict.fromkeys(law for laws in groups().values() for law in laws):
         rows = [seen.get(forecast.address(law, TOKENS, SEED, start)) for start in forecast.STARTS]
         if None not in rows:
@@ -99,5 +103,92 @@ def read():
               f"{statistics.mean(r['distance'] / (r.get('twin.distance') or 1e9) for r in both[law]):8.2f}  {mid('agent_cut'):9.2f}   {' | '.join(', '.join(missed(r)) or 'HEALTHY' for r in both[law])}")
 
 
+# M2: the three laws of M1 that miss one line only, the same one from both starts.
+ALMOST = ("403004300", "403204300", "323222332")
+RATES = ("-w4", "-w6", "-w7")
+
+
+def near():
+    """Each of them, every local law that differs in one digit, and for the flow laws three other rates at which tokens wear off."""
+    import design
+    for base in ALMOST:
+        for law in design.changed(base, range(9)):
+            if law[6] != "2":
+                yield base, law, ""
+        if base[0] == "4":
+            yield from ((base, base, rate) for rate in RATES)
+
+
+def near_wanted():
+    for law, rate in dict.fromkeys((law, rate) for _, law, rate in near()):
+        for start in forecast.STARTS:
+            yield TOKENS, forecast.address(law, TOKENS, SEED, start) + rate, STEPS
+
+
+def read_near():
+    seen, healthy, once = stored(), set(), set()
+    for base in ALMOST:
+        print(f"\none digit away from {base}\nlaw          lives         gini        hub          room/twin    missed (ring | 32 founders)")
+        for _, law, rate in (x for x in near() if x[0] == base):
+            rows = [seen.get(forecast.address(law, TOKENS, SEED, start) + rate) for start in forecast.STARTS]
+            if None in rows:
+                continue
+            miss = [missed(r) for r in rows]
+            if not all(miss): once.add(law + rate)
+            if not any(miss): healthy.add(law + rate)
+            if all(map(alive, rows)):
+                of = lambda f: " ".join(f"{f(r):5.2f}" for r in rows)
+                print(f"{law + rate:<12} {' '.join(f'{r['life_kinds']:5.1f}' for r in rows)}   {of(lambda r: r['gini'])}   {of(lambda r: r['top_hub'])}   {of(lambda r: r['distance'] / (r.get('twin.distance') or 1e9))}   {' | '.join(', '.join(m) or 'HEALTHY' for m in miss)}")
+            else:
+                print(f"{law + rate:<12} died out, or nearly")
+    print(f"\n{len(set(near_wanted()))} worlds; healthy from both starts: {len(healthy)} {' '.join(sorted(healthy))}\nfrom one start at least: {len(once)} {' '.join(sorted(once))}")
+
+
+# M3: the best laws of M1 by the kinds of lives in their poorer start, without laws that differ from a better one in two digits or fewer.
+BEST = ("310003132", "402014320", "403002340", "403003170", "300303032", "403013300",
+        "403004050", "403204300", "311203222", "211001310", "101201360", "320003372")
+SEEDS, STAGES = range(72, 78), ((16384, 4096), (16384, 16384), (65536, 4096))
+KEPT, RISEN = 0.9, 1.25
+
+
+def best(number=12):
+    seen = stored()
+    laws = dict.fromkeys(law for laws in groups().values() for law in laws)
+    poorer = lambda law: min(r["life_kinds"] if alive(r) else 0 for r in (seen[forecast.address(law, TOKENS, SEED, start)] for start in forecast.STARTS))
+    out = []
+    for law in sorted(laws, key=poorer, reverse=True):
+        if all(sum(a != b for a, b in zip(law, other)) > 2 for other in out):
+            out.append(law)
+    return out[:number]
+
+
+def lasts_wanted():
+    for tokens, steps in STAGES:
+        for law in BEST:
+            for start in forecast.STARTS:
+                for seed in SEEDS:
+                    yield tokens, forecast.address(law, tokens, seed, start), steps
+
+
+def read_lasts():
+    seen = {stage: stored(*stage) for stage in STAGES}
+    kept, risen, whole = [], [], []
+    print("the kinds of lives, the middle of six worlds, from the ring and from 32 founders\nlaw          16,384 tokens   4 times longer   4 times larger   lines met by all six, at 16,384 tokens")
+    for law in BEST:
+        cells = {}
+        for stage in STAGES:
+            for start in forecast.STARTS:
+                cells[stage, start] = [seen[stage].get(forecast.address(law, stage[0], seed, start), {}) for seed in SEEDS]
+        mid = {k: statistics.median(r.get("life_kinds", 0) if alive(r) else 0 for r in v) for k, v in cells.items()}
+        first, longer, larger = ([mid[stage, start] for start in forecast.STARTS] for stage in STAGES)
+        kept += [law] * all(b >= KEPT * a > 0 for a, b in zip(first, longer))
+        risen += [law] * all(b >= RISEN * a > 0 for a, b in zip(first, larger))
+        worlds = [r for start in forecast.STARTS for r in cells[STAGES[0], start]]
+        whole += [r for r in worlds if not missed(r)]
+        lost = collections.Counter(x for r in worlds for x in missed(r))
+        print(f"{law}   " + "   ".join(f"{a:6.1f} {b:6.1f}" for a, b in (first, longer, larger)) + "   missed: " + ", ".join(f"{k} {v} of 12" for k, v in lost.most_common()))
+    print(f"\nkeep it when played four times longer: {len(kept)} of {len(BEST)}: {' '.join(kept)}\nhold at least a quarter more kinds in the larger world: {len(risen)} of {len(BEST)}: {' '.join(risen)}\nhealthy worlds among them at 16,384 tokens: {len(whole)} of {12 * len(BEST)}")
+
+
 if __name__ == "__main__":
-    choose() if "choose" in sys.argv else read()
+    {"choose": choose, "near": read_near, "lasts": read_lasts, "best": lambda: print(best())}.get(sys.argv[-1], read)()

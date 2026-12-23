@@ -34,6 +34,8 @@
     python3.12 lab/design.py flow-crowd     branch I: the two living local laws at four other rates and four times larger
     python3.12 lab/design.py flow-busy      branch I: all laws of the flow world, in three stages
     python3.12 lab/design.py variety        branch M: which laws are healthy, and which hold the most kinds of lives?
+    python3.12 lab/design.py variety-near   branch M: one digit away from the three laws that miss a single line
+    python3.12 lab/design.py variety-lasts  branch M: the twelve best, larger and longer
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
@@ -222,6 +224,12 @@ if __name__ == "__main__":
     if sys.argv[1] == "variety":
         for tokens, address, steps in variety.wanted():
             atlas.ask(db, address, steps, "M", "which laws are healthy, and which hold the most kinds of lives?", 10)
+    if sys.argv[1] == "variety-near":
+        for tokens, address, steps in variety.near_wanted():
+            atlas.ask(db, address, steps, "M", "is a healthy law next door to those that miss one line?", 11)
+    if sys.argv[1] == "variety-lasts":
+        for tokens, address, steps in variety.lasts_wanted():
+            atlas.ask(db, address, steps, "M", "does a variety of lives last, and does it grow with the world?", 12 + tokens / 1e6 + steps / 1e6)
     if sys.argv[1] == "flow-followed":
         for tokens, address, steps in busy.wanted(db, "local"):
             atlas.ask(db, address, steps, "I", "which laws of the flow world grow with rules that agents can follow?", 26000 + tokens / 1000)
