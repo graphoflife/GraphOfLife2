@@ -3,7 +3,7 @@
     python3.12 lab/server.py            http://127.0.0.1:8020
 """
 import functools, http.server, json, time, urllib.parse
-import atlas, export
+import atlas, beauty, export
 
 PORT = 8020
 
@@ -50,7 +50,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
             atlas.set_switch(db, "paused", int(said["paused"]))
         elif self.path == "/api/choice" and said.get("choice") in ("follow", "pause", "close", "none") and said.get("id") in [b["id"] for b in export.tree(db)["branches"]]:
             atlas.set_switch(db, "choice " + said["id"], said["choice"])
-        elif self.path == "/api/vote" and said.get("said") in ("left", "right", "equal", "neither") and {said.get("left"), said.get("right")} <= set(export.compare(db)["worlds"]):
+        elif self.path == "/api/vote" and said.get("said") in (*beauty.WIN, "neither") and {said.get("left"), said.get("right")} <= set(export.compare(db)["worlds"]):
             db.execute("insert into votes(at, said) values(?, ?)", (time.time(), json.dumps(said)))
         else:
             return self.say("not understood", 400)

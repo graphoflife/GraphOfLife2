@@ -8,7 +8,7 @@ Read `CHARTER.md` first: it holds the goal and what counts as a finding. `KNOWN.
 - `lab/` (Python 3.12, numpy): chooses, plays and judges runs. `variety.py` says which worlds are healthy and how many kinds of lives they hold (tree M). `forecast.py` says from the digits which laws make loops (tree E). `atlas/` holds its database, which is not committed.
 - `build.sh` builds the engine for the browser into `site/`. `lab/export.py` writes what the site shows, `lab/server.py` serves it on this computer (port 8020).
 - `site/js/page-compare.js` shows two worlds side by side and asks which one is liked more (tree O). The choices made on this computer go to the table `votes` of the database and are never published. `lab/beauty.py` chooses the worlds and reads the choices.
-- `site/js/graph.js` draws a network on the graphics card, `site/js/looks.js` holds its colour presets.
+- `site/js/graph.js` draws a network on the graphics card, `site/js/looks.js` holds its colour presets. `site/js/views.js` has the buttons for both, for the pages World and Compare.
 - `site/js/explain.js` says in words and as a Python program what a law does, for the page Learn. A rule changed in `world.rs` must be changed there too; `node tests/program.mjs 60 /usr/bin/python3.12` compares them.
 - `tree/`: one file per research branch. `notebook/`: findings. `site/`: the website. `known/`: earlier experiments, one row each.
 

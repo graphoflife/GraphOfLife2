@@ -1,11 +1,11 @@
 // Two worlds side by side. Which one do you like more? The choices rank the worlds.
-import { LiveWorld, COLOURS } from './world.js';
-import { LOOKS } from './looks.js';
+import { LiveWorld } from './world.js';
+import { views } from './views.js';
 import { DIGITS, parse } from './law.js';
 import { program, parts } from './explain.js';
 import { data, el, local, number } from './dom.js';
 
-const SPEEDS = [2, 4, 8, 16, 32, 64], KEY = 'gol.votes', ROUNDS = 3;
+const SPEEDS = [2, 4, 8, 16, 32, 64], KEY = 'gol.votes', ROUNDS = 3, SKIP = 1000;
 const RPS = [[0, 1, -1], [-1, 0, 1], [1, -1, 0]];
 // What stands beside the pictures: name of the reading, label, digits, and what it means.
 const NUMBERS = [
@@ -16,7 +16,8 @@ const NUMBERS = [
   ['gini', 'Inequality', 2, '0: all have the same number of tokens. 1: one has everything.'],
   ['links_each', 'Links per agent', 2, 'All links, shared out over all agents.'],
 ];
-const SAID = { left: 'The left one', equal: 'Equally good', neither: 'Neither', right: 'The right one' };
+// The answers: the button, and how much of a win it is for the left world. Neither is no comparison. The same numbers as in lab/beauty.py.
+const SAID = { left: ['Left is better', 1], 'slight-left': ['Left slightly better', 0.75], equal: ['Equally good', 0.5], 'slight-right': ['Right slightly better', 0.25], right: ['Right is better', 0], neither: ['Neither'] };
 
 /** How simple a world is: the lines of the program that plays the same rules, without empty lines and notes. */
 export function lines(address) {
@@ -28,7 +29,7 @@ export function ladder(votes) {
   const points = {}, shown = {};
   for (const { left, right, said } of votes) {
     for (const x of [left, right]) { points[x] ??= 1000; shown[x] = (shown[x] || 0) + 1; }
-    const got = { left: 1, right: 0, equal: 0.5 }[said];
+    const got = SAID[said]?.[1];
     if (got === undefined) continue;
     const gain = 48 * (got - 1 / (1 + 10 ** ((points[right] - points[left]) / 400)));
     points[left] += gain; points[right] -= gain;
@@ -55,20 +56,29 @@ export async function show(page) {
   const stored = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
   let votes = home ? await fetch('api/votes').then(r => r.json()) : stored();
   let playing = true, speed = 2, frame = 0, busy = false, since = performance.now();
-  let taste = {}; try { taste = JSON.parse(localStorage.getItem('gol.look') || '{}'); } catch { /* the page's own colours */ }
+  let goal = 0;
 
   const told = el('p', { class: 'note', role: 'status' }), wrong = el('p', { class: 'wrong', role: 'alert' }), ranks = el('div', { class: 'scroll' });
   const sides = ['Left', 'Right'].map(name => {
     const canvas = el('canvas', { 'aria-label': `The network of the ${name.toLowerCase()} world` }), count = el('div', { class: 'count' }), note = el('div', { class: 'told' });
-    const s = { address: '', now: {}, step: 0, count, note, stage: el('div', { class: 'stage' }, canvas, count, note), cells: {} };
+    const s = { address: '', now: {}, step: 0, skips: 0, state: '', count, note, stage: el('div', { class: 'stage' }, canvas, count, note), cells: {} };
     s.world = new LiveWorld(canvas, { on: {
       wrong: w => { wrong.textContent = w; },
-      draw: d => { s.step = d.step; count.replaceChildren('step ', el('b', {}, d.step.toLocaleString('en-US'))); note.textContent = d.n < 2 ? 'This world died.' : d.still >= 64 ? 'This world stands still.' : ''; },
+      draw: d => { s.step = d.step; count.replaceChildren('step ', el('b', {}, d.step.toLocaleString('en-US'))); s.state = d.n < 2 ? 'This world died.' : d.still >= 64 ? 'This world stands still.' : ''; tell(s); if (s.world.rings) view.explain(); },
+      jumped: () => { s.skips = Math.max(0, s.skips - 1); tell(s); if (!skipping()) for (const x of sides) x.world.tell({ playing }); },
       lives: r => { s.now = { ...r, links_each: r.links / Math.max(1, r.agents) }; numbers(); },
     } });
     return s;
   });
-  const [left, right] = sides;
+  const [left, right] = sides, skipping = () => sides.some(s => s.skips);
+  const view = views(sides.map(s => s.world), sides.map(s => s.stage));
+  view.trades(false);
+  const tell = s => { s.note.textContent = s.skips ? `Skipping to step ${goal.toLocaleString('en-US')} …` : s.state; };
+  /** Both worlds skip to the same step, and play on together when both are there. */
+  function skip() {
+    goal = Math.max(goal, ...sides.map(s => s.step)) + SKIP;
+    for (const s of sides) { s.skips++; s.world.tell({ playing: false }); s.world.tell({ jump: goal }); tell(s); }
+  }
   const all = [...NUMBERS, ['lines', 'Lines of rules', 0, 'How long the program is that plays the same rules, on the page Learn. Fewer: simpler.']];
   for (const s of sides) s.box = el('div', {}, s.stage, el('dl', { class: 'facts' }, all.map(([k, label, , about]) => el('div', { title: about }, el('dt', {}, label), s.cells[k] = el('dd')))), s.cells.law = el('p', { class: 'note' }));
   const meant = el('details', {}, el('summary', {}, 'What the numbers mean'), el('ul', {}, all.map(([, label, , about]) => el('li', {}, el('b', {}, `${label}: `), about))));
@@ -87,19 +97,17 @@ export async function show(page) {
     });
   }
 
-  const play = el('button', { onclick: () => { playing = !playing; play.textContent = playing ? 'Pause' : 'Play'; for (const s of sides) s.world.tell({ playing }); } }, 'Pause');
+  const play = el('button', { onclick: () => { playing = !playing; play.textContent = playing ? 'Pause' : 'Play'; if (!skipping()) for (const s of sides) s.world.tell({ playing }); } }, 'Pause');
   const speedText = el('span', { class: 'note' });
   const pace = el('input', { type: 'range', min: '0', max: String(SPEEDS.length - 1), value: String(speed), 'aria-label': 'Steps a second' });
   const paced = () => { speed = +pace.value; speedText.textContent = `${SPEEDS[speed]} steps a second`; for (const s of sides) s.world.tell({ speed: SPEEDS[speed] }); };
   pace.addEventListener('input', paced);
-  const pick = (label, options, now, on) => { const s = el('select', { 'aria-label': label, onchange: () => on(s.value) }, options.map(([v, t]) => el('option', { value: v, selected: v === now }, t))); return s; };
-  const looks = pick('Colours', Object.entries(LOOKS).map(([k, l]) => [k, l.name]), taste.look, v => { for (const s of sides) s.world.retheme(v); });
-  const colour = pick('What the colours show', Object.entries(COLOURS).filter(([k]) => k !== 'trades'), 'wealth', v => { for (const s of sides) { s.world.colour = v; if (s.world.last) s.world.paint(); } });
-  const buttons = Object.entries(SAID).map(([k, t]) => el('button', { class: k === 'left' || k === 'right' ? 'main' : '', onclick: () => say(k) }, t));
+  const buttons = Object.entries(SAID).map(([k, [t]]) => el('button', { class: k === 'left' || k === 'right' ? 'main' : '', title: k === 'neither' ? 'You like none of the two' : undefined, onclick: () => say(k) }, t));
 
   function open([a, b]) {
     [left.address, right.address] = [a, b];
-    for (const s of sides) { s.now = {}; s.world.open(s.address); s.world.tell({ speed: SPEEDS[speed], playing }); }
+    goal = 0;
+    for (const s of sides) { s.now = {}; s.step = 0; s.skips = 0; s.state = ''; tell(s); s.world.open(s.address); s.world.tell({ speed: SPEEDS[speed], playing }); }
     rules(); numbers();
     since = performance.now();
   }
@@ -129,18 +137,20 @@ export async function show(page) {
 
   page.append(
     el('div', { class: 'head' }, el('h1', {}, 'Compare'), el('p', { class: 'lead' }, 'Watch both for a while. Which world do you like more?')),
+    el('div', { class: 'row controls' }, view.colours, view.styles),
     el('div', { class: 'pair' }, left.box, right.box),
     el('div', { class: 'row votes', role: 'group', 'aria-label': 'Your choice' }, buttons), wrong,
-    el('div', { class: 'row controls' }, el('div', { class: 'row' }, play, pace, speedText, el('button', { onclick: () => { for (const s of sides) s.world.graph.home(); } }, 'Fit')), el('div', { class: 'row' }, looks, colour)),
+    el('div', { class: 'row controls' }, el('div', { class: 'row' }, play, el('button', { title: 'Both worlds go on by 1,000 steps at once', onclick: skip }, 'Skip 1,000 steps'), pace, speedText, el('button', { onclick: () => { for (const s of sides) s.world.graph.home(); } }, 'Fit')), view.legend),
+    el('div', { class: 'row controls' }, view.looks),
+    view.means,
     meant,
     el('h2', {}, 'Your ranking'), told, ranks,
-    el('p', { class: 'note' }, `Beauty and simplicity count together: a very simple world that is a little less beautiful is worth as much. Points work as in chess. ${home ? 'Your choices go to the lab, which will look for more worlds like those you prefer.' : 'Your choices stay in this browser.'}`));
-  for (const s of sides) { s.world.retheme(LOOKS[taste.look] ? taste.look : 'page'); s.world.graph.style = taste.style || 'solid'; }
-  const theme = () => { for (const s of sides) s.world.retheme(); };
-  addEventListener('themechange', theme);
+    el('p', { class: 'note' }, `Beauty and simplicity count together: a very simple world that is a little less beautiful is worth as much. Points work as in chess. “Slightly better” lies halfway between a win and a draw. ${home ? 'Your choices go to the lab, which will look for more worlds like those you prefer.' : 'Your choices stay in this browser.'}`));
+  view.wear();
+  addEventListener('themechange', view.wear);
   list(); paced();
   open(pair(worlds, votes));
   const draw = () => { for (const s of sides) s.world.graph.draw(); frame = requestAnimationFrame(draw); };
   frame = requestAnimationFrame(draw);
-  return () => { cancelAnimationFrame(frame); removeEventListener('themechange', theme); for (const s of sides) s.world.close(); };
+  return () => { cancelAnimationFrame(frame); removeEventListener('themechange', view.wear); for (const s of sides) s.world.close(); };
 }

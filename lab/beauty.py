@@ -81,15 +81,19 @@ def keep():
     print(len(chosen["worlds"]), "worlds in the tournament")
 
 
+# How much of a win each answer is for the left world. "neither" is no comparison. The same numbers as in site/js/page-compare.js.
+WIN = {"left": 1, "slight-left": 0.75, "equal": 0.5, "slight-right": 0.25, "right": 0}
+
+
 def ladder(votes):
     """Points as in chess: a win against a strong world counts for more."""
     points = collections.defaultdict(lambda: 1000.0)
     for v in votes:
         a, b, said = v["left"], v["right"], v["said"]
-        if said not in ("left", "right", "equal"):
+        if said not in WIN:
             continue
         hoped = 1 / (1 + 10 ** ((points[b] - points[a]) / 400))
-        gain = 48 * ({"left": 1, "right": 0, "equal": 0.5}[said] - hoped)
+        gain = 48 * (WIN[said] - hoped)
         points[a] += gain
         points[b] -= gain
     return dict(points)
@@ -101,13 +105,17 @@ def read():
     print(len(votes), "choices:", dict(collections.Counter(v["said"] for v in votes)))
     for a, p in sorted(ladder(votes).items(), key=lambda x: -x[1])[:12]:
         print(f"{p:6.0f}  {a}")
-    print("\nHow often the preferred world had more of it, of the choices where one was preferred")
-    clear = [v for v in votes if v["said"] in ("left", "right")]
+    print("\nHow often the preferred world had more of it, of the choices where one was preferred: all of them, and the clear ones")
+    preferred = [v for v in votes if WIN.get(v["said"], 0.5) != 0.5]
     for key, name in {**SAY, "lines": "lines of program"}.items():
-        pairs = [(v["seen"][v["said"]].get(key), v["seen"]["right" if v["said"] == "left" else "left"].get(key)) for v in clear if v.get("seen")]
-        pairs = [(a, b) for a, b in pairs if a is not None and b is not None and a != b]
+        pairs = []
+        for v in preferred:
+            left, right = (v.get("seen", {}).get(side, {}).get(key) for side in ("left", "right"))
+            if left is not None and right is not None and left != right:
+                pairs.append(((left > right) == (WIN[v["said"]] > 0.5), v["said"] in ("left", "right")))
         if pairs:
-            print(f"  {name:<18} {sum(a > b for a, b in pairs):>3} of {len(pairs)}")
+            clear = [more for more, sure in pairs if sure]
+            print(f"  {name:<18} {sum(more for more, _ in pairs):>3} of {len(pairs):<4} {sum(clear):>3} of {len(clear)}")
 
 
 if __name__ == "__main__":
