@@ -38,10 +38,12 @@
     python3.12 lab/design.py variety-lasts  branch M: the twelve best, larger and longer
     python3.12 lab/design.py variety-fair   branch M: the four laws that came closest to healthy, new seeds, two sizes
     python3.12 lab/design.py variety-stands branch M: the two healthy flow laws from other starts, longer and larger
+    python3.12 lab/design.py trades         branch H: two trades that feed each other, in four laws of the flow world
+    python3.12 lab/design.py first          branch N: six experiments of the first Graph of Life, played again
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
-import amount, apart, atlas, busy, choice, critical, crowd, flow, forecast, games, growth, local, meet, minds, states, variety
+import amount, apart, atlas, busy, choice, critical, crowd, first, flow, forecast, games, growth, local, meet, minds, states, trades, variety
 
 
 def laws():
@@ -238,6 +240,12 @@ if __name__ == "__main__":
     if sys.argv[1] == "variety-stands":
         for tokens, address, steps in variety.stands_wanted():
             atlas.ask(db, address, steps, "M", "do the healthy flow laws stay healthy from other starts, longer and larger?", 11.7 + tokens / 1e7)
+    if sys.argv[1] == "trades":
+        for tokens, address, steps in trades.wanted():
+            atlas.ask(db, address, steps, "H", "what do two trades that feed each other do to a world?", 8 + tokens / 1e6)
+    if sys.argv[1] == "first":
+        for tokens, address, steps, why in first.wanted():
+            atlas.ask(db, address, steps, "N", why, 9 + tokens / 1e6)
     if sys.argv[1] == "flow-followed":
         for tokens, address, steps in busy.wanted(db, "local"):
             atlas.ask(db, address, steps, "I", "which laws of the flow world grow with rules that agents can follow?", 26000 + tokens / 1000)
