@@ -77,6 +77,25 @@ Queued with `lab/design.py critical`. Read with `lab/critical.py`.
 
 **This does not yet show a critical point.** In these laws the broken-off pieces grow nearly as fast as the world itself, 2.3 to 4.2 times with each step by four, and the largest holds 31 to 48 of 100 agents. That can also mean that a world now and then breaks nearly in two, while all else that breaks off is small. At a critical point there must be pieces of every size between. So the sizes of all pieces have to be counted next.
 
+## K4. Would any network break like this?
+In K1 pieces of every size break off (`lab/broken.py`). That alone says little. In a tree every link holds a part of it on, so any tree breaks into pieces of many sizes. Do our worlds do more than a network by chance would, with as many agents and as many links for each?
+
+**Played again:** the eight laws of the flow world from K1, 16,384 and 65,536 tokens, both starts, seeds 13 to 15, 16,384 steps: 96 worlds. In the last network we look for every link that holds a piece on, and count the agents that would fall off with it. The same is done in the random twin, in its largest piece.
+
+- **More than chance:** at 65,536 tokens an agent that falls off is on average in a piece at least 5 times larger than in the twin, from both starts.
+- **Grows:** that piece is at least 1.5 times larger than at 16,384 tokens, from both starts.
+
+**Closest earlier experiment:** K1, which counted what broke off while a world was played, with no twin beside it.
+
+**Seen before the prediction:** all of K1. The worlds have 1.9 to 2.8 links for each agent. A tree has 1.
+
+**Prediction, written on 23 December 2026 before this count:**
+1. In the twins that piece stays below 10 agents, in all laws and at both sizes.
+2. At least 6 of the 8 laws break into larger pieces than chance.
+3. In at least 4 of the 8 laws the pieces grow.
+
+Counted and read with `lab/broken.py cut`.
+
 ## K2. Pieces meet again
 **Picked by the author.** In I7 pieces that broke off lived on by themselves, and every world crumbled, because nothing joined the pieces again. Here they meet. Links break as before and nobody is dropped (`-d9`). Besides, in each step every agent meets one other out of all with a fixed chance. If both have room for one more link, the two are linked. Neither knows whether the other belongs to the same piece. The chance stands at the end of the address: `-j16384` is 16,384 in 65,536, so 25 of 100.
 

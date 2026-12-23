@@ -4,7 +4,7 @@
     python3.12 lab/design.py critical     asks for the worlds of K1
     python3.12 lab/critical.py            K1: the zoom without an end, and the sizes of the pieces that break off
 """
-import random, statistics, sys
+import json, random, statistics, subprocess, sys
 import atlas, flow, forecast, growth
 
 SIZES, SEEDS = (16384, 65536, 262144), range(13, 19)
@@ -57,8 +57,18 @@ def ratio(r, end="far"):
     return (r.get(f"clump_{end}") or 0) / (r.get(f"twin.clump_{end}") or 1e9)
 
 
+def finished(db):
+    """The readings of all worlds of K1. Twelve small ones had been played for branch C, before the long ruler was built. They are played again here."""
+    seen = {(r["address"], r["steps"]): r["readings"] for r in atlas.finished(db, "K")}
+    for _, address, steps in wanted():
+        if (address, steps) not in seen and "-t16384-" in address and steps == 4096:
+            out = subprocess.run(["nice", "-n", "19", atlas.GOL2, "run", address, str(steps)], capture_output=True, text=True, check=True).stdout
+            seen[address, steps] = json.loads(out.splitlines()[-2])["readings"]
+    return seen
+
+
 def read(db):
-    seen = {(r["address"], r["steps"]): r["readings"] for branch in "KI" for r in atlas.finished(db, branch) if "clump_far" in r["readings"]}
+    seen = finished(db)
     mid = lambda rows, of: statistics.median(map(of, rows))
     on, wider = [], []
     print("Clumping over the twin with the long ruler, middle of six seeds at 16,384, 65,536 and 262,144 tokens. In brackets: with the old ruler of 512 steps.")
@@ -79,7 +89,7 @@ def read(db):
             last = rows[2]
             print(f"{law}  {start or 'ring':<5}  " + "".join(f"{a:7.1f} ({mid(row, lambda r: ratio(r, 'links')):5.1f})" for a, row in zip(m, rows))
                   + f"   {m[2] / max(m[1], 1e-9):5.2f}   {mid(last, lambda r: r['around_far']):12,.0f}   {mid(last, lambda r: r.get('order_far', 0)):5.2f} ({mid(last, lambda r: r.get('twin.order_far', 0)):4.2f})"
-                  + f"   {' '.join(f'{mid(row, lambda r: r['clump_far'] / (r.get('twin_piece.clump_far') or 1e9)):8.1f}' for row in rows)}       {' '.join(f'{x:7.1f}' for x in off)}   {mid(last, lambda r: r.get('piece_most', 0) / r['agents']):6.3f}")
+                  + f"   {' '.join(f'{mid(row, lambda r: (r.get('clump_far') or 0) / (r.get('twin_piece.clump_far') or 1e9)):8.1f}' for row in rows)}       {' '.join(f'{x:7.1f}' for x in off)}   {mid(last, lambda r: r.get('piece_most', 0) / r['agents']):6.3f}")
         if all(goes):
             on.append(law)
         if len(grows) == 2 and all(grows):
