@@ -162,3 +162,26 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 1. At least 9 of the 12 keep at least 90% of their kinds of lives when played four times longer, from both starts.
 2. At most 3 of the 12 hold a quarter more kinds in the world that is four times larger, from both starts.
 3. Of the 144 worlds of the first stage, at most 3 are healthy.
+
+**Result, 23 December 2026: variety lasts, but does not grow.** All 432 worlds were played. Kinds of lives, the middle of six worlds, from the ring and from 32 founders (`lab/variety.py lasts`):
+
+| law | 16,384 tokens, 4,096 steps | four times longer | four times larger |
+|---|---|---|---|
+| 311203222 | 45, 41 | 56, 48 | 51, 47 |
+| 403002340 | 40, 36 | 43, 43 | 36, 24 |
+| 310003132 | 38, 38 | 38, 40 | 35, 35 |
+| 402014320 | 37, 30 | 38, 29 | 37, 31 |
+| 300303032 | 37, 36 | 43, 43 | 35, 33 |
+| 403003170 | 36, 35 | 36, 35 | 42, 40 |
+| 403013300 | 34, 36 | 33, 33 | 34, 35 |
+| 403004050 | 33, 35 | 34, 34 | 41, 38 |
+| 403204300 | 32, 34 | 32, 32 | 32, 33 |
+| 101201360 | 31, 29 | 31, 29 | 31, 32 |
+| 211001310 | 27, 35 | **10, 11** | 30, 37 |
+| 320003372 | 27, 26 | 27, 27 | 27, 26 |
+
+1. **Held.** 11 of 12 laws keep their variety. The one that does not is 211001310: more than half of its agents stop dying. Their middle age goes from under 10 steps to more than 10,000, and all twelve worlds end with 10 or 11 kinds of lives.
+2. **Held.** No law holds a quarter more kinds in the larger world, 0 of 12.
+3. **Held.** None of the 144 worlds is healthy. Most miss "has room" and "uneven": they are rich inside, but shaped like a random network, or everybody owns about the same.
+
+**What we learn.** `G-E17` saw rich worlds fade. Here they do not, as long as agents keep dying and being born. But variety stays below 60 kinds, however long or large the world is. In 311203222, the law with the most kinds, the single worlds differ widely, from 4 to 64.
