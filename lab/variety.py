@@ -209,7 +209,7 @@ def read_fair():
     found = []
     for tokens in FAIR:
         seen = stored(tokens)
-        print(f"\n{tokens:,} tokens, twelve worlds each, half from the ring and half from 32 founders\nlaw           healthy   kinds of lives   gini   hub    room/twin   missed")
+        print(f"\n{tokens:,} tokens, twelve worlds each, half from the ring and half from 32 founders\nlaw           healthy   kinds of lives   gini   hub    richest   room/twin   missed")
         for law, rate in CLOSE:
             rows = [[seen.get(forecast.address(law, tokens, seed, start) + rate, {}) for seed in SEEDS] for start in forecast.STARTS]
             living = [r for x in rows for r in x if alive(r)]
@@ -217,7 +217,7 @@ def read_fair():
             found += [f"{law}{rate} at {tokens:,}"] * (sum(whole) >= ENOUGH)
             lost = collections.Counter(line for x in rows for r in x for line in missed(r))
             mid = lambda f: statistics.median(map(f, living)) if living else 0
-            print(f"{law + rate:<12}   {whole[0]} + {whole[1]}   {mid(lambda r: r['life_kinds']):8.1f}         {mid(lambda r: r['gini']):.2f}   {mid(lambda r: r['top_hub']):.3f}   {mid(lambda r: r['distance'] / (r.get('twin.distance') or 1e9)):6.2f}     " + ", ".join(f"{k} {v}" for k, v in lost.most_common()))
+            print(f"{law + rate:<12}   {whole[0]} + {whole[1]}   {mid(lambda r: r['life_kinds']):8.1f}         {mid(lambda r: r['gini']):.2f}   {mid(lambda r: r['top_hub']):.3f}   {mid(lambda r: r['richest']):.3f}   {mid(lambda r: r['distance'] / (r.get('twin.distance') or 1e9)):6.2f}     " + ", ".join(f"{k} {v}" for k, v in lost.most_common()))
     print(f"\nhealthy as a law, at least {ENOUGH} of 12 worlds: {len(found)} {', '.join(found)}")
 
 

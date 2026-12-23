@@ -7,7 +7,7 @@ export const COLOURS = { wealth: 'Wealth', age: 'Age', mind: 'Mind', links: 'Lin
 /** What stands at the two ends of the colours. Colours without an order have none. */
 export const ENDS = { wealth: ['fewest tokens', 'the most'], age: ['the youngest', 'the oldest'], links: ['fewest links', 'the most'], loops: ['in no loop', 'in many'] };
 export const MEANS = {
-  wealth: 'A ball’s size shows its tokens too.',
+  wealth: 'The room a ball takes up shows its tokens too.',
   age: 'Counted in steps since birth.',
   mind: 'The same colour means the same answers.',
   links: 'How many neighbours an agent has.',
@@ -112,7 +112,7 @@ export class LiveWorld {
     for (let i = 0; i < n; i++) {
       const o = i * 9, q = i * 4;
       at[q] = spots[o]; at[q + 1] = spots[o + 1]; at[q + 2] = spots[o + 2];
-      at[q + 3] = (0.55 + 0.42 * Math.sqrt(spots[o + 3])) * this.sizeBy * (near ? [1, 1.15, 1.4, 2.4][near[i]] : 1);
+      at[q + 3] = (0.55 + 0.56 * Math.cbrt(spots[o + 3])) * this.sizeBy * (near ? [1, 1.15, 1.4, 2.4][near[i]] : 1);
       ids[i] = spots[o + 8];
       fresh[i] = spots[o + 4] < since ? 1 : 0;
       // The golden ratio spreads names over the wheel.

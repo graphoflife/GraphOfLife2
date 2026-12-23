@@ -91,6 +91,8 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 
 **What we learned.** 323122332 holds about 42 kinds of lives, more in its poorer start than all but one of the laws beside it (313222332, with about 55, whose shape is like chance). In 7 of the 18 other laws next to 323222332 everybody dies, or nearly. So these laws live close to an edge.
 
+**Then we looked at the healthy world of 323122332, and it is no place to live.** 441 agents are left, and the richest of them holds 13% of all tokens. A few giants own nearly everything. Our lines let this pass: they ask that nobody has too many links, not that nobody has too many tokens. The first Graph of Life gave worlds a lower score for it, but drew no line. We leave the lines as they are, because moving them after a look would be cheating. From now on the share of the richest stands beside the result.
+
 ## M4. Law or luck?
 **Played:** the two laws with a healthy world, 323122332 and 323223332, and the two flow laws that missed one line by little, 403004300-w7 and 403204300-w7. Six new seeds (72 to 77) from both starts, with 16,384 and with 65,536 tokens, 4,096 steps. 96 worlds.
 
