@@ -33,10 +33,11 @@
     python3.12 lab/design.py flow-followed  branch I: the laws of the flow world that agents can follow, in two more stages
     python3.12 lab/design.py flow-crowd     branch I: the two living local laws at four other rates and four times larger
     python3.12 lab/design.py flow-busy      branch I: all laws of the flow world, in three stages
+    python3.12 lab/design.py variety        branch M: which laws are healthy, and which hold the most kinds of lives?
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
-import amount, apart, atlas, busy, choice, critical, crowd, flow, forecast, games, growth, local, meet, minds, states
+import amount, apart, atlas, busy, choice, critical, crowd, flow, forecast, games, growth, local, meet, minds, states, variety
 
 
 def laws():
@@ -218,6 +219,9 @@ if __name__ == "__main__":
     if sys.argv[1] == "meet-states":
         for tokens, address, steps in states.wanted():
             atlas.ask(db, address, steps, "K", "is there a critical rate for pieces that meet, and are there two states?", 25000 + tokens / 1000)
+    if sys.argv[1] == "variety":
+        for tokens, address, steps in variety.wanted():
+            atlas.ask(db, address, steps, "M", "which laws are healthy, and which hold the most kinds of lives?", 10)
     if sys.argv[1] == "flow-followed":
         for tokens, address, steps in busy.wanted(db, "local"):
             atlas.ask(db, address, steps, "I", "which laws of the flow world grow with rules that agents can follow?", 26000 + tokens / 1000)

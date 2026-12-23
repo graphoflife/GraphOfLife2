@@ -10,6 +10,7 @@ DATA = f"{atlas.ROOT}/site/data"
 KEEP = ("agents", "links", "agents_per_token", "links_per_agent", "top_hub", "degree_tail", "degree_spread", "loops_per_agent", "in_core", "clustering",
         "distance", "width", "dimension", "ratio", "order", "centres_64", "levels", "kinds_2", "shared",
         "births", "conquests", "links_made", "links_cut", "moved", "culled", "median_age", "gini", "richest",
+        "life_kinds", "wealth_kinds", "links_kinds", "age_kinds", "agent_cut", "link_cut",
         "strategies", "strategy_bits", "kept_changes", "median_mind_age")
 
 

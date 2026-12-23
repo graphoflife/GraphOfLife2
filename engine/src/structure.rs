@@ -214,6 +214,52 @@ impl Net {
     }
 }
 
+/// The largest share of a network in one piece that the loss of one agent cuts
+/// off, and that the loss of one link does. What is cut off is all but the
+/// largest piece that is left; the lost agent itself does not count.
+pub fn weakest(net: &Net) -> (f64, f64) {
+    let n = net.len();
+    if n < 3 { return (0.0, 0.0); }
+    // One walk through the network: when an agent was met, the earliest agent
+    // its branch still reaches, and how many agents its branch has.
+    let (mut met, mut low, mut size, mut from) = (vec![0u32; n], vec![0u32; n], vec![1u32; n], vec![u32::MAX; n]);
+    let mut next: Vec<u32> = net.at[..n].to_vec();
+    let (mut hang, mut most) = (vec![0u32; n], vec![0u32; n]);
+    let (mut clock, mut path, mut link) = (1u32, vec![0u32], 0u32);
+    met[0] = 1;
+    low[0] = 1;
+    while let Some(&v) = path.last() {
+        let i = v as usize;
+        if next[i] < net.at[i + 1] {
+            let j = net.to[next[i] as usize] as usize;
+            next[i] += 1;
+            if met[j] == 0 {
+                clock += 1;
+                met[j] = clock;
+                low[j] = clock;
+                from[j] = v;
+                path.push(j as u32);
+            } else if j as u32 != from[i] {
+                low[i] = low[i].min(met[j]);
+            }
+        } else {
+            path.pop();
+            let Some(&up) = path.last() else { break };
+            let u = up as usize;
+            size[u] += size[i];
+            low[u] = low[u].min(low[i]);
+            if low[i] > met[u] { link = link.max(size[i].min(n as u32 - size[i])); }
+            if low[i] >= met[u] {
+                hang[u] += size[i];
+                most[u] = most[u].max(size[i]);
+            }
+        }
+    }
+    let n32 = n as u32;
+    let agent = (0..n).map(|i| n32 - 1 - most[i].max(n32 - 1 - hang[i])).max().unwrap_or(0);
+    (agent as f64 / n as f64, link as f64 / n as f64)
+}
+
 /// Bits in the answer to "which kind?", and how many kinds there are.
 pub fn kinds_and_bits(names: &[u64]) -> (usize, f64) {
     let mut count: HashMap<u64, u32> = HashMap::new();
@@ -716,6 +762,28 @@ mod tests {
             tree = next;
         }
         for seed in 0..9 { assert_eq!(Net::from_edges(50, &(1..50).map(|i| (0, i)).collect::<Vec<_>>()).coarse(seed).len(), 1); }
+    }
+
+    /// The weakest agent and link are those that taking out each in turn finds.
+    #[test]
+    fn the_weakest_place_is_found() {
+        let largest = |n: usize, links: &[(u32, u32)]| Net::from_edges(n, links).largest().0.len();
+        for seed in 0..40u64 {
+            // A tree with a few links more, so that loops and bridges mix.
+            let n = 30;
+            let mut links: Vec<(u32, u32)> = (1..n as u32).map(|i| (below(mix2(seed, i as u64), i), i)).collect();
+            for k in 0..seed % 12 {
+                let (a, b) = (below(mix2(seed, 100 + k), n as u32), below(mix2(seed, 200 + k), n as u32));
+                if a != b && !links.contains(&(a.min(b), a.max(b))) { links.push((a.min(b), a.max(b))); }
+            }
+            let (agent, link) = weakest(&Net::from_edges(n, &links));
+            // Who is taken out stays as a piece of one, which is never the largest here unless all are.
+            let by_agent = (0..n as u32).map(|x| n - 1 - largest(n, &links.iter().copied().filter(|&(a, b)| a != x && b != x).collect::<Vec<_>>())).max().unwrap();
+            let by_link = (0..links.len()).map(|x| n - largest(n, &links.iter().enumerate().filter(|&(k, _)| k != x).map(|(_, &l)| l).collect::<Vec<_>>())).max().unwrap();
+            assert_eq!((agent, link), (by_agent as f64 / n as f64, by_link as f64 / n as f64), "seed {seed}");
+        }
+        let ring: Vec<(u32, u32)> = (0..50).map(|i| (i, (i + 1) % 50)).collect();
+        assert_eq!(weakest(&Net::from_edges(50, &ring)), (0.0, 0.0));
     }
 
     /// The ruler without an end gives the same as the short one where that was long enough, and goes on where it was not.

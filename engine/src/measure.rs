@@ -114,6 +114,22 @@ pub fn lives(w: &World, tally: &Tally) -> Reading {
     held.sort_unstable();
     put("median_mind_age", held.get(held.len() / 2).copied().unwrap_or(0) as f64);
 
+    // Kinds of lives: agents are alike when their tokens, links and age lie in
+    // the same doubling (1, 2 to 3, 4 to 7 and so on). A number of kinds is
+    // counted as if all were equally common, so rare kinds add little. Beside
+    // it stands the share of agents with the commonest value.
+    let double = |x: u64| (x + 1).ilog2() as u64;
+    let facts: Vec<[u64; 3]> = w.live.iter().map(|&i| [w.tokens[i as usize] as u64, w.degree(i) as u64, w.step - w.born[i as usize] as u64]).collect();
+    for (k, name) in ["wealth", "links", "age"].iter().enumerate() {
+        let classes: Vec<u64> = facts.iter().map(|f| double(f[k])).collect();
+        put(&format!("{name}_kinds"), kinds_and_bits(&classes).1.exp2());
+        let mut exact: Vec<u64> = facts.iter().map(|f| f[k]).collect();
+        exact.sort_unstable();
+        put(&format!("{name}_alike"), exact.chunk_by(|a, b| a == b).map(<[u64]>::len).max().unwrap_or(0) as f64 / n);
+    }
+    let lives: Vec<u64> = facts.iter().map(|f| double(f[0]) << 16 | double(f[1]) << 8 | double(f[2])).collect();
+    put("life_kinds", kinds_and_bits(&lives).1.exp2());
+
     // Strategies: only the entries that are read count.
     let read = &w.usage.read;
     let names: Vec<u64> = w.live.iter().map(|&i| w.usage.name(&w.minds[i as usize], 1)).collect();
@@ -171,6 +187,8 @@ pub fn all(w: &World, tally: &Tally, twin: bool) -> Reading {
         net = piece;
     }
     out.extend(structure::read(&net, luck));
+    let (agent, link) = structure::weakest(&net);
+    out.extend([("agent_cut".into(), agent), ("link_cut".into(), link)]);
     out.extend(lives(w, tally));
     if twin && net.len() >= 8 {
         let by_chance = net.twin(luck);

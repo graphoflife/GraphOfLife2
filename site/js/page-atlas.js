@@ -19,6 +19,8 @@ const GROUPS = {
     loops_per_agent: ['Loops per agent', 1, 'How many links are more than a tree would need, for each agent. 0: a tree, without any loop.'],
     in_core: ['Agents in loops', 0, 'The share of agents that are in a loop or between two loops. The others hang on branches.'],
     clustering: ['Clustering', 0, 'How often two neighbours of the same agent are neighbours too.'],
+    agent_cut: ['Weakest agent', 0, 'The largest share of agents that is cut off when one single agent goes. Read only since 23 December 2026.'],
+    link_cut: ['Weakest link', 0, 'The largest share of agents that is cut off when one single link goes. Read only since 23 December 2026.'],
   },
   'Shape and order': {
     distance: ['Typical distance', 1, 'How many links lie between two agents, on average.'],
@@ -41,6 +43,10 @@ const GROUPS = {
     median_age: ['Age of agents', 1, 'In steps. Half of the agents are older.'],
     gini: ['Inequality', 0, 'The Gini index of the tokens. 0: all have the same. 1: one has everything.'],
     richest: ['Share of the richest', 1, 'The share of all tokens that the richest agent holds.'],
+    life_kinds: ['Kinds of lives', 1, 'Agents lead the same kind of life when their tokens, links and age are about the same: within the same doubling. Counted as if all kinds were equally common. Read only since 23 December 2026.'],
+    wealth_kinds: ['Kinds of wealth', 0, 'As kinds of lives, by tokens alone. Read only since 23 December 2026.'],
+    links_kinds: ['Kinds of links', 0, 'As kinds of lives, by the number of links alone. Read only since 23 December 2026.'],
+    age_kinds: ['Kinds of age', 0, 'As kinds of lives, by age alone. Read only since 23 December 2026.'],
   },
   Minds: {
     strategies: ['Kinds of mind', 1, 'How many minds give different answers.'],
