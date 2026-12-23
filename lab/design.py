@@ -44,7 +44,7 @@
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
-import amount, apart, atlas, beauty, busy, choice, critical, crowd, first, flow, forecast, games, growth, local, meet, minds, states, trades, variety
+import amount, apart, atlas, beauty, busy, choice, critical, crowd, first, flow, forecast, games, growth, local, meet, minds, states, taste, trades, variety
 
 
 def laws():
@@ -241,6 +241,9 @@ if __name__ == "__main__":
     if sys.argv[1] == "variety-stands":
         for tokens, address, steps in variety.stands_wanted():
             atlas.ask(db, address, steps, "M", "do the healthy flow laws stay healthy from other starts, longer and larger?", 11.7 + tokens / 1e7)
+    if sys.argv[1] == "taste":
+        for tokens, address, steps in taste.wanted():
+            atlas.ask(db, address, steps, "O", "does a world with a few loops please again?", 7 + tokens / 1e6)
     if sys.argv[1] == "beauty":
         for tokens, address, steps in beauty.wanted():
             atlas.ask(db, address, steps, "O", "does this world live and stay busy, so that it can be shown on the page Compare?", 7)

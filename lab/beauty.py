@@ -81,7 +81,7 @@ def keep():
     print(len(chosen["worlds"]), "worlds in the tournament")
 
 
-# How much of a win each answer is for the left world. "neither" is no comparison. The same numbers as in site/js/page-compare.js.
+# How much of a win each answer is for the left world. With "neither" both lose against a world with 1,000 points. The same numbers as in site/js/page-compare.js.
 WIN = {"left": 1, "slight-left": 0.75, "equal": 0.5, "slight-right": 0.25, "right": 0}
 
 
@@ -91,6 +91,8 @@ def ladder(votes):
     for v in votes:
         a, b, said = v["left"], v["right"], v["said"]
         if said not in WIN:
+            for w in (a, b):
+                points[w] -= 48 / (1 + 10 ** ((1000 - points[w]) / 400))
             continue
         hoped = 1 / (1 + 10 ** ((points[b] - points[a]) / 400))
         gain = 48 * (WIN[said] - hoped)

@@ -16,7 +16,7 @@ const NUMBERS = [
   ['gini', 'Inequality', 2, '0: all have the same number of tokens. 1: one has everything.'],
   ['links_each', 'Links per agent', 2, 'All links, shared out over all agents.'],
 ];
-// The answers: the button, and how much of a win it is for the left world. Neither is no comparison. The same numbers as in lab/beauty.py.
+// The answers: the button, and how much of a win it is for the left world. With neither, both lose against a world with 1,000 points. The same numbers as in lab/beauty.py.
 const SAID = { left: ['Left is better', 1], 'slight-left': ['Left slightly better', 0.75], equal: ['Equally good', 0.5], 'slight-right': ['Right slightly better', 0.25], right: ['Right is better', 0], neither: ['Neither'] };
 
 /** How simple a world is: the lines of the program that plays the same rules, without empty lines and notes. */
@@ -30,7 +30,7 @@ export function ladder(votes) {
   for (const { left, right, said } of votes) {
     for (const x of [left, right]) { points[x] ??= 1000; shown[x] = (shown[x] || 0) + 1; }
     const got = SAID[said]?.[1];
-    if (got === undefined) continue;
+    if (got === undefined) { for (const x of [left, right]) points[x] -= 48 / (1 + 10 ** ((1000 - points[x]) / 400)); continue; }
     const gain = 48 * (got - 1 / (1 + 10 ** ((points[right] - points[left]) / 400)));
     points[left] += gain; points[right] -= gain;
   }
@@ -130,7 +130,7 @@ export async function show(page) {
   }
   function list() {
     const { points, shown } = ladder(votes), best = Object.keys(points).sort((a, b) => points[b] - points[a]).slice(0, 10);
-    told.textContent = votes.length ? `${votes.length} choice${votes.length > 1 ? 's' : ''} so far. ${Object.keys(shown).length} of ${worlds.length} worlds were shown.` : `${worlds.length} worlds take part. Nothing is chosen yet.`;
+    told.textContent = votes.length ? `${votes.length} choice${votes.length > 1 ? 's' : ''} so far. ${worlds.filter(w => shown[w]).length} of the ${worlds.length} worlds in this round were shown.` : `${worlds.length} worlds take part. Nothing is chosen yet.`;
     ranks.replaceChildren(...(best.length ? [el('table', {}, el('thead', {}, el('tr', {}, ['', 'World', 'Points', 'Shown', 'Lines of program', 'Parts of a step'].map(t => el('th', {}, t)))),
       el('tbody', {}, best.map((a, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', {}, el('a', { href: `#/world/${a}` }, el('code', {}, a))), el('td', {}, String(Math.round(points[a]))), el('td', {}, String(shown[a])), el('td', {}, String(lines(a))), el('td', {}, String(parts(a.split('-')[0], parse(a).m, parse(a).w, parse(a).y).length))))))] : []));
   }
@@ -145,7 +145,7 @@ export async function show(page) {
     view.means,
     meant,
     el('h2', {}, 'Your ranking'), told, ranks,
-    el('p', { class: 'note' }, `Beauty and simplicity count together: a very simple world that is a little less beautiful is worth as much. Points work as in chess. “Slightly better” lies halfway between a win and a draw. ${home ? 'Your choices go to the lab, which will look for more worlds like those you prefer.' : 'Your choices stay in this browser.'}`));
+    el('p', { class: 'note' }, `Beauty and simplicity count together: a very simple world that is a little less beautiful is worth as much. Points work as in chess. “Slightly better” lies halfway between a win and a draw. With “Neither” both lose points. ${home ? 'Your choices go to the lab, which will look for more worlds like those you prefer.' : 'Your choices stay in this browser.'}`));
   view.wear();
   addEventListener('themechange', view.wear);
   list(); paced();
