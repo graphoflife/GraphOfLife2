@@ -69,6 +69,14 @@ At the critical point the pieces grow with the grid. Beside it they do not. The 
 
 Queued with `lab/design.py critical`. Read with `lab/critical.py`.
 
+**Read so far, 23 December 2026. Not finished:** some of the largest worlds took too long and are played again. In five laws one start is still missing, and in 403104200 both. The numbers are from `lab/critical.py`.
+
+- **Zoom:** 403103240, 402103200 and 403103200 go on, and of the older laws 211103211, 213203200 and 322103210. 402103220, 402314240, 212303200 and 322103200 do not. Open are 402303240, 402104240, 403104200 and 101103201. So predictions 1, 2 and 3 are **open**.
+- **Pieces:** they grow with the world in 402103220, 403103240, 402103200 and 403103200, and in none of the older laws read so far. Prediction 4 allowed two laws beside 402103220 and there are three, so it is **wrong**.
+- **Both:** 403103240, 402103200 and 403103200 pass both rules. Prediction 5 allowed two laws, so it is **wrong**.
+
+**This does not yet show a critical point.** In these laws the broken-off pieces grow nearly as fast as the world itself, 2.3 to 4.2 times with each step by four, and the largest holds 31 to 48 of 100 agents. That can also mean that a world now and then breaks nearly in two, while all else that breaks off is small. At a critical point there must be pieces of every size between. So the sizes of all pieces have to be counted next.
+
 ## K2. Pieces meet again
 **Picked by the author.** In I7 pieces that broke off lived on by themselves, and every world crumbled, because nothing joined the pieces again. Here they meet. Links break as before and nobody is dropped (`-d9`). Besides, in each step every agent meets one other out of all with a fixed chance. If both have room for one more link, the two are linked. Neither knows whether the other belongs to the same piece. The chance stands at the end of the address: `-j16384` is 16,384 in 65,536, so 25 of 100.
 
