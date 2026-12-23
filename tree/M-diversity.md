@@ -133,6 +133,26 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 3. From the ring it is healthy in none of the six, even four times longer. A thin ring of this size does not close in that time.
 4. The kinds of lives in the larger world are fewer than a quarter more. Variety grows more slowly than the world.
 
+**Result, 23 December 2026. From 32 founders the flow worlds are healthy again and again. From other starts they are not, and with age it fades.** Read with `lab/variety.py stands`. Healthy worlds of six:
+
+| beginning | 403004300-w7 | 403204300-w7 |
+|---|---|---|
+| 32 founders | 3 | 5 |
+| 32 founders, four times larger | **6** | **6** |
+| 32 founders, four times longer | 2 | 3 |
+| 4 founders | 1, and 5 died | 1, and 4 died |
+| 256 founders | 0 | 0 |
+| the ring, four times longer | 0 | 0 |
+
+1. *Healthy from 4, 32 and 256 founders: wrong.* Only from 32. With 4 founders most worlds die at once. With 256 they are still thin rings, with a dimension of 1.6.
+2. *Healthy when longer and when larger: wrong for longer, right for larger.* After 16,384 steps only 3 of 6 are healthy. The others became too even: the inequality fell from 0.51 to 0.46, which is the line.
+3. *Never from the ring: right.*
+4. *Few new kinds of lives in the larger world: right.* 42 kinds with 65,536 tokens, 41 with 262,144.
+
+**So no law is shown to be healthy by itself.** Counting M4, 403204300-w7 gave 17 healthy worlds of 18 from 32 founders with 65,536 tokens or more, after 4,096 steps. In the picture one such world (403204300-g0-m3-u4-t65536-s72-f32-w7) is a necklace of about seven dense towns. The founders began on a ring, and we think the necklace is what is left of it. So the room in these worlds comes from the beginning. The rules keep it for a while, but do not make it.
+
+**The variety does not grow with the world.** Four times the tokens and four times the agents bring no new kinds of lives. That is what `S-E029` found, even more sharply.
+
 ## M3. Does the variety last?
 **Played:** the twelve laws with the most kinds of lives in M1. Many of the best are almost the same law, so a law is left out if it differs from a better one in two digits or fewer. Each with six new seeds (72 to 77) from both starts: with 16,384 tokens for 4,096 steps, four times longer, and four times larger. 432 worlds.
 
