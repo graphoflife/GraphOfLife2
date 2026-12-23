@@ -89,7 +89,7 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 1. *At most two laws healthy from both starts: right.* There is none.
 2. *Slower wearing off makes flow laws less even, but not enough: right for `-w6`.* The inequality rises from about 0.30 to 0.40 at most. With `-w7` it goes on to 0.49 and 0.50 from 32 founders, which is over the line. But then one agent is linked with 6 or 7% of the others, and the line for "no centre" is 5%.
 
-**What we learned.** 323122332 holds about 42 kinds of lives, more than all but one of the laws beside it (313222332, with about 55, whose shape is like chance). In 8 of the 18 other laws next to 323222332 everybody dies, or nearly. So these laws live close to an edge.
+**What we learned.** 323122332 holds about 42 kinds of lives, more in its poorer start than all but one of the laws beside it (313222332, with about 55, whose shape is like chance). In 7 of the 18 other laws next to 323222332 everybody dies, or nearly. So these laws live close to an edge.
 
 ## M4. Law or luck?
 **Played:** the two laws with a healthy world, 323122332 and 323223332, and the two flow laws that missed one line by little, 403004300-w7 and 403204300-w7. Six new seeds (72 to 77) from both starts, with 16,384 and with 65,536 tokens, 4,096 steps. 96 worlds.
