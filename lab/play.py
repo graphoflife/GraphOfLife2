@@ -3,11 +3,12 @@
     python3.12 lab/play.py            until the queue is empty, then waits for more
     python3.12 lab/play.py once       until the queue is empty
 """
-import json, subprocess, sys, threading, time
+import json, signal, subprocess, sys, threading, time
 import atlas
 
 WORKERS = 4
-LONGEST = 600  # seconds; a world that needs longer is marked, never played on
+LONGEST = 600  # seconds of processor time, so that a busy computer does not decide which worlds count. A world that needs longer is marked, never played on
+PATIENCE = 6 * LONGEST  # seconds on the clock, whatever else the computer does
 
 
 def take(db):
@@ -21,9 +22,12 @@ def take(db):
 
 def play(db, row):
     try:
-        out = subprocess.run(["nice", "-n", "19", atlas.GOL2, "run", row["address"], str(row["steps"])],
-                             capture_output=True, text=True, timeout=LONGEST)
+        out = subprocess.run(["nice", "-n", "19", "prlimit", f"--cpu={LONGEST}:{LONGEST + 5}", atlas.GOL2, "run", row["address"], str(row["steps"])],
+                             capture_output=True, text=True, timeout=PATIENCE)
+        late = out.returncode == -signal.SIGXCPU
     except subprocess.TimeoutExpired:
+        late = True
+    if late:
         db.execute("update runs set state='too long', ended=? where id=?", (time.time(), row["id"]))
         return
     lines = [json.loads(line) for line in out.stdout.splitlines()]
