@@ -1,7 +1,7 @@
 ---
 id: H
 title: Two trades
-status: open
+status: answered
 choice: author
 recommendation: follow
 closest: A-24, A-25, A-26
@@ -41,3 +41,30 @@ Nothing in it needs a view of the whole world, and the number of tokens still ne
 3. No new structure: in at most one law the clumping (over its random twin, seen from afar) differs upwards.
 4. No new variety: in no law are there more kinds of lives.
 5. Fewer agents: with two trades more food lies on the ground in all four laws, because some of it lies where nobody can eat it.
+
+**Result: two trades last and mix, but they build nothing new.** All 192 worlds were played. The numbers below are middle values of six worlds with 65,536 tokens (`lab/trades.py`).
+
+| law | start | links between trades, names only → two trades | food on the ground | agents | kinds of lives |
+|---|---|---|---|---|---|
+| 403204300-w7 | ring | 0.38 → **1.27** | 0.8% → **1.6%** | 10,611 → 9,033 | 34 → 38 |
+| 403204300-w7 | 32 founders | 0.38 → **1.35** | 1.8% → 4.0% | 7,369 → **5,995** | 42 → 48 |
+| 403002340 | ring | 0.86 → **1.05** | 4.0% → **7.4%** | 5,783 → **3,659** | 36 → **24** |
+| 403002340 | 32 founders | 0.89 → **1.08** | 4.0% → **7.4%** | 4,537 → 3,772 | 21 → 19 |
+| 403002360 | ring | 0.99 → 1.03 | 4.1% → **7.8%** | 3,636 → **2,961** | 16 → **11** |
+| 403002360 | 32 founders | 0.95 → 1.04 | 4.1% → **7.6%** | 3,460 → 3,026 | 7 → 6 |
+| 403202340 | ring | 0.96 → 1.02 | 4.1% → **8.1%** | 3,895 → **2,908** | 23 → **11** |
+| 403202340 | 32 founders | 0.98 → 1.04 | 4.2% → **7.6%** | 3,546 → 3,025 | 11 → 6 |
+
+Links between trades: 1 is what blind mixing gives. **Bold:** the two kinds of world differ by the rule above.
+
+1. **Held.** No world with two trades died or lost one, 0 of 96. The rarer trade had 0.41 to 0.50 of the agents in every middle world.
+2. **Failed.** By the rule it is shown in two laws of four, 403204300-w7 and 403002340. In the other two the middle values point the same way, but the gap is too small to count. There the names alone are already mixed nearly as blind chance would (0.95 to 0.99, and we had said below 0.9), so little room was left.
+3. **Held.** The clumping differs upwards in no law.
+4. **Held.** There are more kinds of lives in no law. From the ring, the three laws with bought links even have fewer.
+5. **Just missed.** About twice as much food lies on the ground in the middle worlds of all four laws. By the rule it counts for three. The middle worlds also have fewer agents everywhere, but in no law does this differ from both starts.
+
+**What we learn.** The clear case is 403204300-w7. In the pictures (seed 84, 16,384 tokens) many towns have one trade when it is a name only, because children stay near their parents. With two trades the towns hold both. No mind can see a trade, so nobody chooses this: who has no neighbour of the other trade finds less food. **The need for each other changes who lives beside whom, but not the shape of the network.** A-26 found the same about groups, with fights and paid links.
+
+The large worlds of 403204300-w7 from 32 founders were healthy (tree M) in 6 of 6 cases, with two trades and without.
+
+**Not tried:** minds that see the trade of a neighbour, more than two trades, and a world that starts with one trade and has to find the second.
