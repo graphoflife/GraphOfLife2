@@ -68,7 +68,7 @@ pub extern "C" fn now() -> u32 { page().world.step as u32 }
 pub extern "C" fn still() -> u32 { page().tally.still as u32 }
 
 /// Fills the drawing: for every agent x, y, z, tokens, age, age of its mind,
-/// links, a name for its mind (0 to 1) and the slot it lives in; and for every
+/// links, a name for its mind (0 to 1), the slot it lives in and its trade; and for every
 /// link its two ends, numbered in the same order.
 #[no_mangle]
 pub extern "C" fn draw() -> u32 {
@@ -84,7 +84,7 @@ pub extern "C" fn draw() -> u32 {
         let mind = w.usage.name(&w.minds[u], 7);
         s.extend_from_slice(&p.layout.at[u]);
         s.extend([w.tokens[u] as f32, (w.step as u32 - w.born[u]) as f32, (w.step as u32 - w.since[u]) as f32,
-                  w.links[u].len() as f32, (mind >> 40) as f32 / (1u64 << 24) as f32, i as f32]);
+                  w.links[u].len() as f32, (mind >> 40) as f32 / (1u64 << 24) as f32, i as f32, w.trade[u] as f32]);
         for x in &w.links[u] { if i < x.to { l.extend([name[u], name[x.to as usize]]); } }
     }
     w.live.len() as u32

@@ -1,5 +1,5 @@
 // Type or build a number, and watch that world live.
-import { LiveWorld, COLOURS, ENDS, MEANS } from './world.js';
+import { LiveWorld, COLOURS, ENDS, MEANS, TRADE } from './world.js';
 import { LOOKS, look, hues, gradient } from './looks.js';
 import { DIGITS, BASELINE, parse, text } from './law.js';
 import { menus } from './rules.js';
@@ -32,7 +32,8 @@ export function show(page, [given]) {
   const explain = () => {
     const ends = ENDS[world.colour];
     low.textContent = ends?.[0] || ''; high.textContent = ends?.[1] || '';
-    bar.style.background = ends ? gradient(world.look) : wheel(world.look);
+    const tone = k => `rgb(${world.look.ramp.slice(3 * TRADE[k], 3 * TRADE[k] + 3).join(', ')})`;
+    bar.style.background = world.colour === 'trades' ? `linear-gradient(90deg, ${tone(0)} 50%, ${tone(1)} 50%)` : ends ? gradient(world.look) : wheel(world.look);
     means.textContent = MEANS[world.colour] + (world.rings ? ` Now ${Math.floor(world.rings.share * 100)}% of the links are in a loop. Half of these are in ${number(world.rings.half)} short ones or fewer. The most for one link is ${number(world.rings.top)}.` : '');
   };
   const run = on => { playing = on; play.textContent = on ? 'Pause' : 'Play'; world.tell({ playing: on }); };
@@ -42,6 +43,7 @@ export function show(page, [given]) {
   const sparks = CHARTS.map(([key, label]) => { const b = el('b', {}, '–'), box = el('div'); return { key, b, box, all: el('div', { class: 'spark' }, el('span', {}, label), b, box) }; });
   const seg = (options, now, pick) => { const box = el('div', { class: 'seg', role: 'group' }); for (const [k, v] of options) box.append(el('button', { 'aria-pressed': String(k === now), onclick: e => { for (const b of box.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); pick(k); } }, v)); return box; };
 
+  const colours = seg(Object.entries(COLOURS), 'wealth', c => { world.colour = c; if (world.last) world.paint(); explain(); });
   const looks = el('div', { class: 'looks', role: 'group', 'aria-label': 'Colours' }, Object.entries(LOOKS).map(([key, l]) => {
     const dot = el('i');
     const b = el('button', { type: 'button', 'data-look': key, onclick: () => { taste.look = key; like(taste); wear(); } }, dot, l.name);
@@ -75,7 +77,7 @@ export function show(page, [given]) {
             turn, el('button', { onclick: () => world.graph.home() }, 'Fit'), el('button', { onclick: () => stage.requestFullscreen?.() }, 'Full screen'),
             el('a', { id: 'toLearn', href: '#' }, 'How it works'), el('a', { id: 'toStructure', href: '#' }, 'See its structure'))),
         el('div', { class: 'row controls' },
-          seg(Object.entries(COLOURS), 'wealth', c => { world.colour = c; if (world.last) world.paint(); explain(); }),
+          colours,
           seg([['solid', 'Balls'], ['glow', 'Glow'], ['rings', 'Rings']], taste.style, s => { world.graph.style = taste.style = s; like(taste); })),
         el('div', { class: 'row controls' }, looks, legend),
         means),
@@ -109,10 +111,14 @@ export function show(page, [given]) {
       }
     },
   } });
-  world.graph.steer(i => { const a = world.pickAt(i); told.textContent = a ? `${number(a.tokens)} tokens, ${a.links} links, born ${number(a.age)} steps ago, this mind for ${number(a.mindAge)}` : ''; });
+  world.graph.steer(i => { const a = world.pickAt(i); told.textContent = a ? `${number(a.tokens)} tokens, ${a.links} links, born ${number(a.age)} steps ago, this mind for ${number(a.mindAge)}${parse(address).y ? `, ${ENDS.trades[a.trade]}` : ''}` : ''; });
 
   function fill() {
     rules.fill(address);
+    // Trades are a colour only where there are two.
+    const last = colours.lastChild, two = parse(address).y > 0;
+    last.hidden = !two;
+    if (!two && world.colour === 'trades') colours.firstChild.click();
     document.getElementById('toStructure').href = `#/structure/${address}`;
     document.getElementById('toLearn').href = `#/learn/${address}`;
   }

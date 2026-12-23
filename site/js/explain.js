@@ -11,8 +11,8 @@ export function rules(law) {
 const WHO = ['the larger stake wins', 'a lottery decides: twice the stake, twice the chance', 'the larger stake wins, unless neighbours who join together have put down more. Then the strongest of them wins'];
 
 /** The parts of a step, in the order they happen. Each: name in the engine, title, words, code, and what to say it did. */
-export function parts(law, mind, wear = 5) {
-  const r = rules(law), rare = 2 ** wear, out = [], add = (part, title, say, code) => out.push({ part, title, say, code });
+export function parts(law, mind, wear = 5, trades = 0) {
+  const r = { ...rules(law), trades: law[0] === '4' ? trades : 0 }, rare = 2 ** wear, out = [], add = (part, title, say, code) => out.push({ part, title, say, code });
   const knows = ['nothing: it always does the same', 'whether that neighbour is poorer, as rich or richer', 'whether that neighbour is poorer, as rich or richer, and what it did last time',
     'whether that neighbour is poorer, as rich or richer, what it did last time, and the signal it shows', 'the same things as a listener, but a small neural net makes the answers', 'the same things as a listener, but a large neural net makes the answers',
     'the same things as a listener, and also how many tokens and links both of them have and what it did itself last time. A large neural net makes the answers'][mind];
@@ -38,9 +38,9 @@ export function parts(law, mind, wear = 5) {
     'If a neighbour wins, a copy of its mind moves in. The place and its links stay. This is how minds that win spread.',
     ['Stakes that lost go back to who put them down.', 'All stakes stay on the place, so they belong to its new mind.', 'Stakes that lost fall to the ground there.', 'Stakes that lost are spread over the neighbours of the place.'][r.lost]], placeCode(r));
   if (r.flows) {
-    add('gather', 'Eat, or dam', ['What lies on the ground is food. Everybody eats one token of the food at its own place.', 'Or it dams its place: then it eats nothing in this step, and no food runs away from there. Its mind decides this by how many tokens it has for its links.'], EAT);
-    add('flow', 'Food runs downhill', ['Each place with food and without a dam passes one token of it to the neighbour with the least food, if that one has less. All look at the same moment, before the first token moves.'], FLOW);
-    add('wear', 'Tokens wear off', [`Each token that an agent holds falls off with a chance of 1 in ${rare}, and is food from then on.`, r.lost === 3 ? 'It falls at a neighbour’s place: the first at the one with the least food, the next at the one with the second least, and so on. So nobody gets its own loss, and everybody lives on what the neighbours lose.' : 'It falls to the ground at the agent’s own place.'], wearCode(r, rare));
+    add('gather', 'Eat, or dam', ['What lies on the ground is food. Everybody eats one token of the food at its own place.', r.trades ? 'There are two trades and two kinds of food, and each trade can eat only one kind.' : '', 'Or it dams its place: then it eats nothing in this step, and no food runs away from there. Its mind decides this by how many tokens it has for its links.'], eatCode(r));
+    add('flow', 'Food runs downhill', ['Each place with food and without a dam passes one token of it to the neighbour with the least food, if that one has less. All look at the same moment, before the first token moves.', r.trades ? 'Each kind of food runs by itself.' : ''], flowCode(r));
+    add('wear', 'Tokens wear off', [`Each token that an agent holds falls off with a chance of 1 in ${rare}, and is food from then on.`, r.trades ? 'It is food only for the other trade. So each trade lives on what the other one loses, and neither can live alone.' : '', r.lost === 3 ? 'It falls at a neighbour’s place: the first at the one with the least food, the next at the one with the second least, and so on. So nobody gets its own loss, and everybody lives on what the neighbours lose.' : 'It falls to the ground at the agent’s own place.'], wearCode(r, rare));
   }
   if (r.fights && r.lost === 2) add('gather', 'Gather', ['Whoever has tokens on the ground at its place picks up one.'], `
 def gather():
@@ -60,7 +60,7 @@ def pass_on():
   add('breed', 'Have a child', [
     ['An agent has a child as soon as it could put two tokens on each of its links and on its own place. The child gets half of its tokens.', 'The mind decides: no child, a child with one token, or a child with half of all tokens.', 'Who holds more than at the start of the step has a child, and gives it half of what it won.'][r.birth],
     `The child is linked to its parent${['.', ', and each of the parent’s other links is handed over to it with a chance of one half, as far as it has tokens for them.', ' and to one of the parent’s neighbours.', ' and to as many of the parent’s neighbours as it has tokens for.', '. The parent’s mind says yes or no to each of its neighbours, and the child is linked to those with a yes, as far as it has tokens for them.'][r.child]}`,
-    'It gets a copy of the parent’s mind. Now and then a copy has one mistake in it. That is the only way something new comes in.'], breedCode(r) + (r.child === 4 ? wantsCode(r, mind) : ''));
+    'It gets a copy of the parent’s mind. Now and then a copy has one mistake in it. That is the only way something new comes in.', !r.trades ? '' : r.trades > 62 ? 'It has the trade of its parent.' : `It has the trade of its parent, but once in ${2 ** r.trades} births the other one.`], breedCode(r) + (r.child === 4 ? wantsCode(r, mind) : ''));
   if (r.steps) add('step', 'Move a link', [r.fights ? 'Who lost lets go of the neighbour it lost most to, and links to one of that neighbour’s neighbours instead.' : 'Everybody lets go of one neighbour, picked by chance, and links to one of that neighbour’s neighbours instead.'], stepCode(r));
   if (r.buys) add('buy', 'Buy a link', [`Everybody meets one neighbour of a neighbour, by chance, if it has a token to spare${r.cost === 2 ? '' : ' and room for one more link'}. Its mind sees ${['nothing about this stranger', 'whether the stranger is poorer, as rich or richer'][Math.min(mind, 1)]}${mind >= 3 && r.signals ? ', and its signal' : ''}${mind === 6 ? ', and the tokens and links of both' : ''}, and says yes or no.`,
     'After a yes it pays the stranger one token, and the two are linked. The token is the room the stranger needs for the link.'], buyCode(r) + (r.child === 4 ? '' : wantsCode(r, mind)));
@@ -87,7 +87,7 @@ def drop():
         pieces.append(piece)
     pieces.sort(key=len, reverse=True)
     for a in [a for piece in pieces[1:] for a in piece]:
-        fallen = tokens[a] + ground[a]
+        fallen = tokens[a] + ${r.trades ? 'food[0][a] + food[1][a]' : 'ground[a]'}
         remove(a)
         for _ in range(fallen):
             tokens[random.choice(sorted(pieces[0]))] += 1`);
@@ -99,7 +99,7 @@ def drop():
         if len(near[a]) == 2:
             b, c = shuffled(near[a])
             if c not in near[b]:
-                everything = tokens[a] + ground[a]
+                everything = tokens[a] + ${r.trades ? 'food[0][a] + food[1][a]' : 'ground[a]'}
                 remove(a)
                 join(b, c)
                 tokens[b] += everything // 2
@@ -108,7 +108,7 @@ def drop():
         if len(near[a]) == 1:
             b, = near[a]
             tokens[b] += tokens[a]
-            ground[b] += ground[a]
+            ${r.trades ? 'for ground in food:\n                ' : ''}ground[b] += ground[a]
             remove(a)`);
   for (const p of out) { p.say = p.say.filter(Boolean); p.code = p.code.trim(); }
   return out;
@@ -133,7 +133,7 @@ def size(n):                                 # 0 or 1, then 2, 4, 8, and 16 or m
 def answer(a, *situation):                   # far too many to list: drawn when first met
     return mind[a].setdefault(situation, random.randrange(ANSWERS[situation[0]]))` : ''}`;
 }
-const EAT = `
+const eatCode = r => `
 dams = set()
 
 def gather():
@@ -141,11 +141,11 @@ def gather():
     for a in near:
         if mind[a]["home", means(a)] == 2:
             dams.add(a)
-        elif ground[a]:
-            ground[a] -= 1
+        elif ${r.trades ? 'food[trade[a]]' : 'ground'}[a]:
+            ${r.trades ? 'food[trade[a]]' : 'ground'}[a] -= 1
             tokens[a] += 1`;
-const FLOW = `
-def flow():
+const flowCode = r => `
+def flow():${r.trades ? '\n    for ground in food:                   # each kind by itself\n        run(ground)\n\ndef run(ground):' : ''}
     runs = []
     for a in near:
         if ground[a] and a not in dams:
@@ -161,13 +161,13 @@ def wear():
     falls_at = []
     for a in near:
         fallen = sum(random.random() < 1 / ${rare} for _ in range(tokens[a]))
-        tokens[a] -= fallen
+        tokens[a] -= fallen${r.trades ? '\n        ground = food[1 - trade[a]]       # only the other trade can eat it' : ''}
         ${r.lost === 3 ? `around = sorted(shuffled(near[a]), key=ground.get) or [a]
         for k in range(fallen):
             b = around[k % len(around)]
-            falls_at.append(b)
-            used.add(link(a, b))` : 'falls_at += [a] * fallen'}
-    for a in falls_at:
+            falls_at.append(${r.trades ? '(ground, b)' : 'b'})
+            used.add(link(a, b))` : `falls_at += [${r.trades ? '(ground, a)' : 'a'}] * fallen`}
+    for ${r.trades ? 'ground, a' : 'a'} in falls_at:
         ground[a] += 1`;
 const TO = {
   1: 'gain[b] += n', 2: 'ground[a] += n', 3: 'spread(a, n)',
@@ -274,7 +274,8 @@ def breed():
     for a, half in plans:
         others = shuffled(near[a])
         ${r.child === 4 ? 'friends = [b for b in others if has_room(b) and wants(a, "friend", b)]\n        ' : ''}child = new_agent(half, copy(mind[a]))
-        tokens[a] -= half
+        ${r.trades ? `trade[child] = ${r.trades > 62 ? 'trade[a]' : `trade[a] ^ (random.random() < 1 / ${2 ** r.trades})`}
+        ` : ''}tokens[a] -= half
         join(a, child)${['', `
         handed = [b for b in others if random.random() < 0.5]
         for b in handed[:half - 1]:
@@ -321,7 +322,13 @@ def step():
 const buryCode = r => `
 def bury():
     for a in shuffled(a for a in near if tokens[a] == ${r.flows ? '0' : 'ground[a] == 0'}):
-        ${r.flows ? `if near[a] and ground[a]:
+        ${r.trades ? `for ground in food:
+            if near[a]:
+                ground[max(shuffled(near[a]), key=tokens.get)] += ground[a]
+                ground[a] = 0
+        if food[0][a] or food[1][a]:      # nobody is left to take the food
+            continue
+        ` : r.flows ? `if near[a] and ground[a]:
             ground[max(shuffled(near[a]), key=tokens.get)] += ground[a]
             ground[a] = 0
         if ground[a]:                     # nobody is left to take the food
@@ -349,7 +356,7 @@ def make_room():
 
 /** The whole program for one world. */
 export function program(world, beats) {
-  const r = rules(world.law), steps = parts(world.law, world.m, world.w), kinds = r.contest === 1 ? beats.length : 3;
+  const r = { ...rules(world.law), trades: world.law[0] === '4' ? world.y || 0 : 0 }, steps = parts(world.law, world.m, world.w, r.trades), kinds = r.contest === 1 ? beats.length : 3;
   const questions = [];
   if (r.fights && world.m < 6) questions.push([
     `    ("to",): ${kinds},`,
@@ -388,7 +395,7 @@ ${wide ? `ANSWERS = {"to": ${kinds}, "friend": 2, "buy": 2}\n` : ''}QUESTIONS = 
 ${questions.join('\n')}
 }
 near, tokens, ground, mind = {}, {}, {}, {}
-${r.chooses && r.signals ? 'signal = {}\n' : ''}did, stakes, used, worst, gain, start, rank = {}, {}, set(), {}, {}, {}, {}
+${r.trades ? 'food, trade = ({}, {}), {}                # what each of the two trades eats, and who has which\n' : ''}${r.chooses && r.signals ? 'signal = {}\n' : ''}did, stakes, used, worst, gain, start, rank = {}, {}, set(), {}, {}, {}, {}
 
 def shuffled(things):
     things = list(things)
@@ -416,12 +423,12 @@ def part(a, b):
 def new_agent(amount, its_mind):
     a = new_agent.next = getattr(new_agent, "next", 0) + 1
     near[a], tokens[a], ground[a], mind[a], gain[a] = set(), amount, 0, its_mind, 0
-    return a
+${r.trades ? '    food[0][a], food[1][a], trade[a] = 0, 0, a % 2\n' : ''}    return a
 
 def remove(a):
     for b in list(near[a]):
         part(a, b)
-    del near[a], tokens[a], ground[a], mind[a]
+    del near[a], tokens[a], ground[a], mind[a]${r.trades ? ', food[0][a], food[1][a], trade[a]' : ''}
 
 def copy(m):
     m = dict(m)
@@ -461,7 +468,7 @@ def play():
             gain[a] = 0${r.contest === 3 && r.decide === 2 ? `
         rank.clear(); rank.update({(b, a): richer(b, a) for a in near for b in near[a]})` : ''}
 ${calls.join('\n')}
-        assert sum(tokens.values()) + sum(ground.values()) == TOKENS
+        assert sum(tokens.values()) + ${r.trades ? 'sum(sum(kind.values()) for kind in food)' : 'sum(ground.values())'} == TOKENS
         if len(near) < 3:
             break
     print("step", now, " agents", len(near), " links", len(links()))

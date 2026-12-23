@@ -111,6 +111,10 @@ pub struct World {
     pub id: Vec<u64>,
     pub tokens: Vec<u32>,
     pub ground: Vec<u32>,
+    /// With two trades: which one, 0 or 1, and how much of the food on the
+    /// ground is of the second kind. Trade 0 eats the first kind, trade 1 the second.
+    pub trade: Vec<u8>,
+    pub second: Vec<u32>,
     pub minds: Vec<Mind>,
     pub signal: Vec<u8>,
     /// The step at which this place got its agent, and its mind.
@@ -176,7 +180,7 @@ impl World {
         if (law::IN_PLACE + 1..law::BLIND).contains(&spec.trial) { law.death = 10 + spec.trial; }
         let mut w = World {
             spec, law, usage, game, step: 0,
-            id: vec![], tokens: vec![], ground: vec![], minds: vec![], signal: vec![], born: vec![],
+            id: vec![], tokens: vec![], ground: vec![], trade: vec![], second: vec![], minds: vec![], signal: vec![], born: vec![],
             since: vec![], parent: vec![], links: vec![], live: vec![], free: vec![], link_count: 0,
             events: Events::default(), dropped: vec![], merged: vec![], cuts: vec![], luck: mix(spec.seed), trace: None, s: Scratch::default(),
         };
@@ -185,7 +189,8 @@ impl World {
             let share = spec.tokens / founders + (i < spec.tokens % founders) as u32;
             let kind = if i % 2 == 1 { spec.rival.unwrap_or(spec.mind) } else { spec.mind };
             let mind = Mind::founder(kind, mix2(id, 1), &w.usage);
-            w.settle(id, share, mind, 0);
+            let a = w.settle(id, share, mind, 0);
+            if spec.trades > 0 { w.trade[a as usize] = (i % 2) as u8; }
         }
         for i in 0..founders {
             w.join(i, (i + 1) % founders);
@@ -207,6 +212,7 @@ impl World {
                 self.id[i] = id;
                 self.tokens[i] = tokens;
                 self.ground[i] = 0;
+                (self.trade[i], self.second[i]) = (0, 0);
                 self.minds[i] = mind;
                 self.signal[i] = 0;
                 self.born[i] = step;
@@ -218,6 +224,8 @@ impl World {
                 self.id.push(id);
                 self.tokens.push(tokens);
                 self.ground.push(0);
+                self.trade.push(0);
+                self.second.push(0);
                 self.minds.push(mind);
                 self.signal.push(0);
                 self.born.push(step);
@@ -702,43 +710,75 @@ impl World {
     fn eat(&mut self, s: &mut Scratch) {
         s.dams.clear();
         s.dams.resize(self.id.len(), false);
-        for &i in &self.live {
-            let i = i as usize;
+        for a in 0..self.live.len() {
+            let i = self.live[a] as usize;
             if self.minds[i].table[mind::HOME + means(self.tokens[i], self.links[i].len())] == mind::DAM {
                 s.dams[i] = true;
-            } else if self.ground[i] > 0 {
-                self.ground[i] -= 1;
+            } else if self.food(i, self.trade[i]) > 0 {
+                self.add_food(i, self.trade[i], -1);
                 self.tokens[i] += 1;
             }
         }
     }
 
+    /// The food of one kind at a place. Where there is only one, it is kind 0, and everybody asks for that.
+    #[inline(always)]
+    fn food(&self, i: usize, kind: u8) -> u32 {
+        if !self.spec.two_foods() { self.ground[i] } else if kind == 0 { self.ground[i] - self.second[i] } else { self.second[i] }
+    }
+
+    #[inline(always)]
+    fn add_food(&mut self, i: usize, kind: u8, n: i32) {
+        self.ground[i] = self.ground[i].wrapping_add_signed(n);
+        if kind == 1 && self.spec.two_foods() { self.second[i] = self.second[i].wrapping_add_signed(n); }
+    }
+
+    /// Takes everything from a place, and leaves no food there.
+    fn empty(&mut self, i: u32) -> u32 {
+        self.second[i as usize] = 0;
+        std::mem::take(&mut self.tokens[i as usize]) + std::mem::take(&mut self.ground[i as usize])
+    }
+
     /// Each place without a dam passes one token of food to the neighbour with
     /// the least food, if that has less. All look before the first token moves.
+    /// Two kinds of food run each by itself.
     fn run_downhill(&mut self, s: &mut Scratch) {
+        if !self.spec.two_foods() { return self.run_kind(s, 0); }
+        for kind in 0..2 { self.run_kind(s, kind); }
+    }
+
+    fn run_kind(&mut self, s: &mut Scratch, kind: u8) {
+        let mut has = std::mem::take(&mut s.count);
+        has.clear();
+        has.extend((0..self.id.len()).map(|i| self.food(i, kind)));
         s.pairs.clear();
         for a in 0..self.live.len() {
             let i = self.live[a];
             let u = i as usize;
-            if self.ground[u] == 0 || s.dams[u] { continue; }
-            let Some(k) = self.lowest(i, &self.ground, self.ground[u] - 1, 0xF1) else { continue };
+            if has[u] == 0 || s.dams[u] { continue; }
+            let Some(k) = self.lowest(i, &has, has[u] - 1, 0xF1 ^ kind as u64) else { continue };
             self.links[u][k].used = true;
             s.pairs.push((0, i, self.links[u][k].to));
         }
         for at in 0..s.pairs.len() {
             let (_, from, to) = s.pairs[at];
-            self.ground[from as usize] -= 1;
-            self.ground[to as usize] += 1;
+            self.add_food(from as usize, kind, -1);
+            self.add_food(to as usize, kind, 1);
             self.moved(from, to, 1, trace::FOOD);
         }
         self.events.moved += s.pairs.len() as u32;
+        s.count = has;
     }
 
     /// Each token an agent holds falls off with a small chance (`rare`) and is
     /// food from then on: at its own place, or at its neighbours', one token
     /// each, beginning with the one that has the least food.
+    /// With two trades it is food for the other one.
     fn wear_off(&mut self, s: &mut Scratch) {
         s.gain.fill(0);
+        // What falls of the second kind; `gain` holds all of it.
+        s.count.clear();
+        s.count.resize(self.id.len(), 0);
         for a in 0..self.live.len() {
             let i = self.live[a];
             let u = i as usize;
@@ -749,15 +789,18 @@ impl World {
             self.tokens[u] -= fallen;
             self.events.moved += fallen;
             let degree = self.links[u].len();
+            let kind = 1 - self.trade[u].min(1);
+            let second = (self.spec.two_foods() && kind == 1) as u32;
             if self.law.lost != law::AROUND || degree == 0 {
                 s.gain[u] += fallen;
+                s.count[u] += fallen * second;
                 self.moved(i, i, fallen, trace::TO_GROUND);
                 continue;
             }
             s.order.clear();
             for (k, l) in self.links[u].iter().enumerate() {
                 let tie = mix2(own, self.id[l.to as usize] ^ 0xF3);
-                s.order.push(((self.ground[l.to as usize] as u64) << 32 | tie >> 32, k as u32));
+                s.order.push(((self.food(l.to as usize, kind) as u64) << 32 | tie >> 32, k as u32));
             }
             s.order.sort_unstable();
             for n in 0..fallen as usize {
@@ -765,10 +808,14 @@ impl World {
                 l.used = true;
                 let to = l.to;
                 s.gain[to as usize] += 1;
+                s.count[to as usize] += second;
                 self.moved(i, to, 1, trace::FOOD);
             }
         }
-        for &i in &self.live { self.ground[i as usize] += s.gain[i as usize]; }
+        for &i in &self.live {
+            self.ground[i as usize] += s.gain[i as usize];
+            self.second[i as usize] += s.count[i as usize];
+        }
     }
 
     /// Which link leads to the neighbour that has the least, if that is at most
@@ -843,6 +890,10 @@ impl World {
             self.tokens[u] -= given;
             let before = self.links[u].len();
             let child = self.settle(id, given, mind, self.id[u]);
+            if self.spec.trades > 0 {
+                let other = self.spec.trades < 63 && rare(mix2(id, 8), self.spec.trades);
+                self.trade[child as usize] = self.trade[u] ^ other as u8;
+            }
             self.join(i, child);
             self.events.births += 1;
             self.moved(i, child, given, trace::BIRTH);
@@ -1005,7 +1056,7 @@ impl World {
             let (key, i, a) = s.pairs[at];
             let b = self.links[i as usize].iter().map(|l| l.to).find(|&x| x != a).unwrap();
             if self.find(a, b).is_some() { continue; }
-            let all = std::mem::take(&mut self.tokens[i as usize]) + std::mem::take(&mut self.ground[i as usize]);
+            let all = self.empty(i);
             let (more, less) = if (mix(key) & 1 == 1) == (self.id[a as usize] < self.id[b as usize]) { (a, b) } else { (b, a) };
             self.moved(i, more, all.div_ceil(2), trace::TAKEN_IN);
             self.moved(i, less, all / 2, trace::TAKEN_IN);
@@ -1041,7 +1092,7 @@ impl World {
             }
             // The tokens go round, one by one, in an order that is chance; what lay on the ground too.
             around.sort_by_cached_key(|&x| mix2(self.luck ^ 0x74 ^ self.id[i as usize], self.id[x as usize]));
-            let all = std::mem::take(&mut self.tokens[i as usize]) + std::mem::take(&mut self.ground[i as usize]);
+            let all = self.empty(i);
             let n = around.len() as u32;
             for (k, &x) in around.iter().enumerate() {
                 self.tokens[x as usize] += all / n + ((k as u32) < all % n) as u32;
@@ -1138,6 +1189,7 @@ impl World {
         self.events.moved += self.tokens[g];
         self.tokens[i] += std::mem::take(&mut self.tokens[g]);
         self.ground[i] += std::mem::take(&mut self.ground[g]);
+        self.second[i] += std::mem::take(&mut self.second[g]);
         self.remove(gone);
         self.merged.push(gone);
         for x in around {
@@ -1197,6 +1249,7 @@ impl World {
                 let Some(h) = heir(self) else { continue };
                 self.ground[i as usize] = 0;
                 self.ground[h as usize] += food;
+                self.second[h as usize] += std::mem::take(&mut self.second[i as usize]);
                 self.events.moved += food;
                 self.moved(i, h, food, trace::FOOD);
             }
@@ -1382,8 +1435,7 @@ impl World {
             let all: &mut (u32, u32) = lost.entry(piece).or_default();
             *all = (all.0 + 1, all.1 + has);
             self.events.culled += has;
-            self.tokens[i as usize] = 0;
-            self.ground[i as usize] = 0;
+            self.empty(i);
             self.remove(i);
         }
         self.live = live;
@@ -1412,9 +1464,7 @@ impl World {
         self.dropped.extend(sizes.values());
         for &i in &live {
             if s.place[i as usize] == best.2 { continue; }
-            pool += self.tokens[i as usize] + self.ground[i as usize];
-            self.tokens[i as usize] = 0;
-            self.ground[i as usize] = 0;
+            pool += self.empty(i);
             self.remove(i);
         }
         self.live = live;
@@ -1503,6 +1553,7 @@ impl World {
             if self.law.chooses() { h = mix2(h, mix2(self.minds[u].yes[0], self.minds[u].yes[1])); }
             // The table of a wide net is not the whole of it.
             if self.minds[u].kind == mind::WIDE { h = mix2(h, self.minds[u].name); }
+            if self.spec.trades > 0 { h = mix2(h, (self.second[u] as u64) << 1 | self.trade[u] as u64); }
             sum = sum.wrapping_add(h);
             for l in &self.links[u] {
                 sum = sum.wrapping_add(mix2(mix(self.id[u]), self.id[l.to as usize] ^ l.did as u64));
@@ -1518,6 +1569,7 @@ impl World {
         let mut ends = 0;
         for &i in &self.live {
             if self.tokens[i as usize] + self.ground[i as usize] == 0 { return Err(format!("{i} has nothing and lives")); }
+            if self.second[i as usize] > self.ground[i as usize] || (!self.spec.two_foods() && self.second[i as usize] > 0) { return Err(format!("{i} has more of one food than of all")); }
             let mut seen = std::collections::HashSet::new();
             for (k, l) in self.links[i as usize].iter().enumerate() {
                 ends += 1;
@@ -1560,7 +1612,7 @@ mod tests {
     }
 
     fn spec(law: Law, i: u64) -> Spec {
-        Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % (mind::LAST as u64 + 1)) as u8, mu: 3, tokens: 600, seed: i, trial: 0, founders: if i % 4 == 3 { 3 } else { 0 }, rival: if i % 6 == 5 { Some((i / 6 % 7) as u8) } else { None }, wear: 4 + (i % 3) as u8, meet: 0, crumb: 0 }.canonical()
+        Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % (mind::LAST as u64 + 1)) as u8, mu: 3, tokens: 600, seed: i, trial: 0, founders: if i % 4 == 3 { 3 } else { 0 }, rival: if i % 6 == 5 { Some((i / 6 % 7) as u8) } else { None }, wear: 4 + (i % 3) as u8, meet: 0, crumb: 0, trades: 0 }.canonical()
     }
 
     /// The laws in which food runs downhill are few beside all others, so they are tested on their own too.
@@ -1713,6 +1765,66 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// By hand: 0, 2 and 4 have the first trade. Everybody eats only its own
+    /// kind, each kind runs by itself, and what wears off feeds the other trade.
+    #[test]
+    fn two_trades_feed_each_other() {
+        let mut s = Scratch::default();
+        let mut w = five("403100100-y63", [4; 5], [3, 2, 4, 1, 0]);
+        assert_eq!(w.trade, [0, 1, 0, 1, 0]);
+        w.second = vec![3, 1, 0, 0, 0];
+        w.check().unwrap();
+        w.eat(&mut s);
+        // 0 stands on food it cannot eat, and so does 3.
+        assert_eq!((&w.tokens[..], &w.ground[..], &w.second[..]), (&[4, 5, 5, 4, 4][..], &[3, 1, 3, 1, 0][..], &[3, 0, 0, 0, 0][..]));
+        w.run_downhill(&mut s);
+        // The first kind lies 0 1 3 1 0: 1 gives to 0, 2 to 1 or 3, 3 to 4. The second lies 3 0 0 0 0.
+        let (a, b) = (w.second[1] == 1, w.ground[3] - w.second[3] == 1);
+        assert_eq!(w.second, if a { [2, 1, 0, 0, 0] } else { [2, 0, 0, 0, 1] });
+        let first: Vec<u32> = (0..5).map(|i| w.ground[i] - w.second[i]).collect();
+        assert_eq!(first, if b { [1, 0, 2, 1, 1] } else { [1, 1, 2, 0, 1] });
+        w.check().unwrap();
+        // Half the tokens of 0 fall off, as food for 1 and 4. What 1 lets go is for 0 and 2.
+        for (who, kind) in [(0, 1), (1, 0)] {
+            let mut tokens = [0; 5];
+            tokens[who] = 64;
+            let mut w = five("403100100-y63-w1", tokens, [1; 5]);
+            s.gain.resize(5, 0);
+            w.wear_off(&mut s);
+            let fallen = 64 - w.tokens[who];
+            assert!(fallen > 10);
+            assert_eq!(w.second.iter().sum::<u32>(), fallen * kind);
+            w.check().unwrap();
+        }
+        // The food of the dead goes on as what it is.
+        let mut w = five("403100100-y63", [0, 5, 3, 3, 4], [6, 1, 0, 0, 0]);
+        w.second = vec![4, 1, 0, 0, 0];
+        w.bury(&mut s);
+        assert_eq!((w.ground[1], w.second[1]), (7, 5));
+        w.check().unwrap();
+    }
+
+    /// Whole worlds with trades keep every token. Where trades are only names,
+    /// the world is the one without them, to the last token.
+    #[test]
+    fn worlds_with_two_trades() {
+        let mut both = 0;
+        for (i, law) in flow_laws(12).into_iter().enumerate() {
+            let s = Spec { trial: 0, rival: None, ..spec(law, i as u64) };
+            let trade = |trial, trades| World::new(Spec { trial, trades, ..s }.canonical());
+            let (mut plain, mut names, mut two) = (trade(0, 0), trade(law::NAMES, 4), trade(0, 4));
+            for _ in 0..60 {
+                plain.step();
+                names.step();
+                two.step();
+                for w in [&names, &two] { if let Err(e) = w.check() { panic!("{} at step {}: {e}", w.spec.text(), w.step); } }
+                assert_eq!((&plain.id, &plain.tokens, &plain.ground, &plain.live), (&names.id, &names.tokens, &names.ground, &names.live), "{}", s.text());
+            }
+            both += (0..2).all(|t| two.live.iter().any(|&i| two.trade[i as usize] == t)) as u32;
+        }
+        assert!(both > 3, "{both}");
     }
 
     /// By hand: two pairs and one alone. Under trial 9 they stay apart and all

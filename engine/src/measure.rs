@@ -159,6 +159,20 @@ pub fn lives(w: &World, tally: &Tally) -> Reading {
             put(&format!("{name}_would_{who}"), yes as f64 / asked.count_ones() as f64 / n);
         }
     }
+    // Two trades: how many have the rarer one; how many links join both, beside
+    // what blind mixing would give (1: as if by chance, below 1: each to its own);
+    // and how much food lies where the agent on it cannot eat it.
+    if w.spec.trades > 0 {
+        let second = w.live.iter().filter(|&&i| w.trade[i as usize] == 1).count() as f64;
+        put("trade_rarer", second.min(n - second) / n);
+        let across = w.live.iter().map(|&i| w.links[i as usize].iter().filter(|l| i < l.to && w.trade[l.to as usize] != w.trade[i as usize]).count()).sum::<usize>() as f64;
+        put("trade_across", across / w.link_count as f64);
+        put("trade_mixed", across / w.link_count as f64 / (2.0 * second * (n - second) / (n * (n - 1.0))));
+        if w.spec.two_foods() {
+            let wrong: u32 = w.live.iter().map(|&i| { let i = i as usize; if w.trade[i] == 0 { w.second[i] } else { w.ground[i] - w.second[i] } }).sum();
+            put("trade_waste", wrong as f64 / total);
+        }
+    }
     // How far the second kind of mind has spread, where two kinds began.
     if let Some(rival) = w.spec.rival {
         let theirs = || w.live.iter().filter(|&&i| w.minds[i as usize].kind == rival);

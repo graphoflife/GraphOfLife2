@@ -9,7 +9,7 @@ let open = false, playing = false, speed = 8, owed = 0, last = 0, timer = null, 
 
 function draw() {
   const n = gol.draw(), m = gol.links_count();
-  const spots = new Float32Array(memory.buffer, gol.spots_at(), n * 9).slice();
+  const spots = new Float32Array(memory.buffer, gol.spots_at(), n * 10).slice();
   const links = new Uint32Array(memory.buffer, gol.links_at(), m * 2).slice();
   postMessage({ draw: { n, step: gol.now(), still: gol.still(), spots, links } }, [spots.buffer, links.buffer]);
 }

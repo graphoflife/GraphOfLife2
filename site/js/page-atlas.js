@@ -46,6 +46,8 @@ const GROUPS = {
     life_kinds: ['Kinds of lives', 1, 'Agents lead the same kind of life when their tokens, links and age are about the same: within the same doubling. Counted as if all kinds were equally common. Read only since 23 December 2026.'],
     wealth_kinds: ['Kinds of wealth', 0, 'As kinds of lives, by tokens alone. Read only since 23 December 2026.'],
     links_kinds: ['Kinds of links', 0, 'As kinds of lives, by the number of links alone. Read only since 23 December 2026.'],
+    trade_rarer: ['The rarer trade', 0, 'The share of agents with the rarer of two trades. At most 0.5. Only in worlds with two trades.'],
+    trade_mixed: ['Links between trades', 1, 'How many links join the two trades, over what blind mixing would give. Over 1: they seek each other. Under 1: each trade keeps to itself.'],
     age_kinds: ['Kinds of age', 0, 'As kinds of lives, by age alone. Read only since 23 December 2026.'],
   },
   Minds: {

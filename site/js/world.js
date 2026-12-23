@@ -3,17 +3,23 @@ import { Graph } from './graph.js';
 import { look, hues } from './looks.js';
 import { loops } from './loops.js';
 
-export const COLOURS = { wealth: 'Wealth', age: 'Age', mind: 'Mind', links: 'Links', loops: 'Loops', pieces: 'Neighbourhoods' };
+export const COLOURS = { wealth: 'Wealth', age: 'Age', mind: 'Mind', links: 'Links', loops: 'Loops', pieces: 'Neighbourhoods', trades: 'Trades' };
+/** Numbers the engine gives for each agent: where it is (3), tokens, age, age of its mind, links, mind, place, trade. */
+const EACH = 10;
 /** What stands at the two ends of the colours. Colours without an order have none. */
-export const ENDS = { wealth: ['fewest tokens', 'the most'], age: ['the youngest', 'the oldest'], links: ['fewest links', 'the most'], loops: ['in no loop', 'in many'] };
+export const ENDS = { wealth: ['fewest tokens', 'the most'], age: ['the youngest', 'the oldest'], links: ['fewest links', 'the most'], trades: ['one trade', 'the other'], loops: ['in no loop', 'in many'] };
 export const MEANS = {
   wealth: 'The room a ball takes up shows its tokens too.',
   age: 'Counted in steps since birth.',
   mind: 'The same colour means the same answers.',
   links: 'How many neighbours an agent has.',
   loops: 'A link’s colour says in how many loops of three or four links it is, beside the other links. The first colour means it is in no loop at all, so cutting it would split the network. An agent has the average colour of its links.',
+  trades: 'What one trade loses is food only for the other one, so neither can live alone.',
   pieces: 'Agents with the same colour are more linked with each other than with the rest.',
 };
+
+/** Where on the colours of a look the two trades stand. */
+export const TRADE = [70, 250];
 
 export class LiveWorld {
   constructor(canvas, options = {}) {
@@ -64,7 +70,7 @@ export class LiveWorld {
     for (let k = 0; k < links.length; k += 2) { to[next[links[k]]++] = links[k + 1]; to[next[links[k + 1]]++] = links[k]; }
     for (let round = 0; round < 6; round++) for (let i = 0; i < n; i++) {
       let best = name[i], most = 0;
-      for (let x = at[i]; x < at[i + 1]; x++) { const j = name[to[x]], v = ++votes[j]; if (v > most || (v === most && spots[j * 9 + 8] < spots[best * 9 + 8])) { most = v; best = j; } }
+      for (let x = at[i]; x < at[i + 1]; x++) { const j = name[to[x]], v = ++votes[j]; if (v > most || (v === most && spots[j * EACH + 8] < spots[best * EACH + 8])) { most = v; best = j; } }
       for (let x = at[i]; x < at[i + 1]; x++) votes[name[to[x]]] = 0;
       name[i] = best;
     }
@@ -93,16 +99,16 @@ export class LiveWorld {
     const by = { wealth: 3, age: 4, links: 6 }[this.colour];
     // From the least to the most there is, by doublings.
     let least = Infinity, top = 0;
-    if (by) for (let i = 0; i < n; i++) { const v = spots[i * 9 + by]; if (v > top) top = v; if (v < least) least = v; }
+    if (by) for (let i = 0; i < n; i++) { const v = spots[i * EACH + by]; if (v > top) top = v; if (v < least) least = v; }
     const from0 = Math.log1p(by ? least : 0), share = 255 / Math.max(0.7, Math.log1p(top) - from0);
     const rings = this.rings = this.colour === 'loops' ? this.loops(n, links) : null;
-    const names = this.colour === 'pieces' ? this.pieces(n, links, spots) : null;
+    const trades = this.colour === 'trades', names = this.colour === 'pieces' ? this.pieces(n, links, spots) : null;
     const wheel = names || this.colour === 'mind', from = wheel ? this.hues : ramp;
     let near = null;
     if (this.focus !== null) {
       near = new Uint8Array(n);
       let who = -1;
-      for (let i = 0; i < n; i++) if (spots[i * 9 + 8] === this.focus) { near[i] = 3; who = i; }
+      for (let i = 0; i < n; i++) if (spots[i * EACH + 8] === this.focus) { near[i] = 3; who = i; }
       if (who < 0) { this.focus = null; near = null; } else for (const v of [2, 1]) {
         const add = [];
         for (let k = 0; k < links.length; k += 2) { const a = links[k], b = links[k + 1]; if (near[a] > v && !near[b]) add.push(b); if (near[b] > v && !near[a]) add.push(a); }
@@ -110,13 +116,13 @@ export class LiveWorld {
       }
     }
     for (let i = 0; i < n; i++) {
-      const o = i * 9, q = i * 4;
+      const o = i * EACH, q = i * 4;
       at[q] = spots[o]; at[q + 1] = spots[o + 1]; at[q + 2] = spots[o + 2];
       at[q + 3] = (0.55 + 0.56 * Math.cbrt(spots[o + 3])) * this.sizeBy * (near ? [1, 1.15, 1.4, 2.4][near[i]] : 1);
       ids[i] = spots[o + 8];
       fresh[i] = spots[o + 4] < since ? 1 : 0;
       // The golden ratio spreads names over the wheel.
-      const c = 3 * (names ? (spots[names[i] * 9 + 8] * 0.61803398875 % 1) * 256 | 0 : wheel ? Math.min(255, spots[o + 7] * 256 | 0) : Math.round(rings ? rings.agent[i] * 255 : (Math.log1p(spots[o + by]) - from0) * share));
+      const c = 3 * (names ? (spots[names[i] * EACH + 8] * 0.61803398875 % 1) * 256 | 0 : wheel ? Math.min(255, spots[o + 7] * 256 | 0) : Math.round(trades ? TRADE[spots[o + 9]] : rings ? rings.agent[i] * 255 : (Math.log1p(spots[o + by]) - from0) * share));
       const it = near?.[i] === 3;
       inks[q] = it ? hot[0] : from[c]; inks[q + 1] = it ? hot[1] : from[c + 1]; inks[q + 2] = it ? hot[2] : from[c + 2];
       inks[q + 3] = near && !near[i] ? 34 : 255;
@@ -137,6 +143,6 @@ export class LiveWorld {
     this.graph.set({ spots: at, inks, links, linkInks: tints, ids, fresh });
   }
 
-  pickAt(i) { this.focus = i < 0 ? null : this.last.spots[i * 9 + 8]; this.paint(); return i < 0 ? null : this.about(i); }
-  about(i) { const o = i * 9, s = this.last.spots; return { tokens: s[o + 3], age: s[o + 4], mindAge: s[o + 5], links: s[o + 6] }; }
+  pickAt(i) { this.focus = i < 0 ? null : this.last.spots[i * EACH + 8]; this.paint(); return i < 0 ? null : this.about(i); }
+  about(i) { const o = i * EACH, s = this.last.spots; return { tokens: s[o + 3], age: s[o + 4], mindAge: s[o + 5], links: s[o + 6], trade: s[o + 9] }; }
 }
