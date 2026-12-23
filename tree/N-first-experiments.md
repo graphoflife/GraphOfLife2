@@ -67,7 +67,7 @@ Played on 23 December 2026, numbers from `lab/first.py`. "Died" means fewer than
 
 Agents grow with exponent 0.86 and links with 0.95. We had said 0.95 to 1.06 for agents, so that failed. But worlds of one size differ so much that the true exponent may lie anywhere from 0.37 to 1.21. Links may grow faster than agents, as we had said, but this is not shown either. The inequality failed too: it lies outside 0.45 to 0.55 at every size. Only one part held: at least 0.2 agents for each token.
 
-*Not foreseen:* five of the six largest worlds are trees, or all but trees, with one link for each agent. In the first project more than half of the agents sat in loops, at every size. The sixth world shrank to 238 agents with 44 links each. So the first project's steady growth law belonged to its program, not to the rules alone.
+*Not foreseen:* five of the six largest worlds are trees, or all but trees, with one link for each agent. In the first project more than half of the agents sat in loops, with 10,000 tokens and with 100,000. The sixth world shrank to 238 agents with 44 links each. So the first project's steady growth seems to belong to its program, not to the rules alone.
 
 Two of the largest worlds had been cut off by the lab's time limit, because the computer was busy. The limit now counts processor time, and both were played again.
 
