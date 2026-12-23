@@ -1,15 +1,17 @@
 // A living world: the worker plays it, this draws it and says what it holds.
-import { Graph, rgb } from './graph.js';
+import { Graph } from './graph.js';
+import { look, hues } from './looks.js';
 import { loops } from './loops.js';
 
-const mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
 export const COLOURS = { wealth: 'Wealth', age: 'Age', mind: 'Mind', links: 'Links', loops: 'Loops', pieces: 'Neighbourhoods' };
+/** What stands at the two ends of the colours. Colours without an order have none. */
+export const ENDS = { wealth: ['fewest tokens', 'the most'], age: ['the youngest', 'the oldest'], links: ['fewest links', 'the most'], loops: ['in no loop', 'in many'] };
 export const MEANS = {
-  wealth: 'Grey: few tokens. Gold: the most.',
-  age: 'Grey: just born. Gold: the oldest.',
+  wealth: 'A ball’s size shows its tokens too.',
+  age: 'Counted in steps since birth.',
   mind: 'The same colour means the same answers.',
-  links: 'Grey: few links. Gold: the most.',
-  loops: 'A link’s colour says in how many loops of three or four links it is. Grey: in no loop at all, so cutting it would split the network. Gold: in more than almost all others. An agent has the average colour of its links.',
+  links: 'How many neighbours an agent has.',
+  loops: 'A link’s colour says in how many loops of three or four links it is, beside the other links. The first colour means it is in no loop at all, so cutting it would split the network. An agent has the average colour of its links.',
   pieces: 'Agents with the same colour are more linked with each other than with the rest.',
 };
 
@@ -20,13 +22,17 @@ export class LiveWorld {
     this.colour = 'wealth';
     this.linkStrength = options.linkStrength ?? 1;
     this.sizeBy = options.size ?? 1;
+    this.wearing = 'page';
     this.focus = null;
     this.retheme();
   }
 
-  retheme() {
-    this.inks = { low: rgb('--border-strong'), mid: rgb('--accent'), high: rgb('--gold'), link: rgb('--muted'), stage: rgb('--stage'), hot: rgb('--danger') };
-    this.graph.stage = this.inks.stage;
+  /** Puts on a look from looks.js, or the colours of the page. */
+  retheme(key = this.wearing) {
+    this.wearing = key;
+    this.look = look(key);
+    this.hues = hues(this.look.light);
+    this.graph.dress(this.look);
     if (this.last) this.paint();
   }
 
@@ -34,8 +40,9 @@ export class LiveWorld {
     this.close();
     this.graph.flat = flat;
     this.graph.fitted = false;
-    if (flat) this.graph.turn = [0, 0];
-    this.focus = null;
+    this.graph.turn = flat ? [0, 0] : this.graph.turn[0] || this.graph.turn[1] ? this.graph.turn : [0.5, 0.35];
+    this.graph.slide = [0, 0];
+    this.focus = null; this.last = null; this.drawn = undefined;
     this.worker = new Worker(new URL('./engine-worker.js', import.meta.url), { type: 'module' });
     this.worker.onmessage = ({ data }) => {
       if (data.draw) { this.last = data.draw; this.paint(); this.on.draw?.(data.draw); }
@@ -48,14 +55,17 @@ export class LiveWorld {
   tell(message) { this.worker?.postMessage(message); }
   close() { this.worker?.terminate(); this.worker = null; }
 
-  /** Neighbourhoods: agents take the name most of their neighbours have, a few times over. */
-  pieces(n, links) {
-    const name = Array.from({ length: n }, (_, i) => i), near = Array.from({ length: n }, () => []);
-    for (let k = 0; k < links.length; k += 2) { near[links[k]].push(links[k + 1]); near[links[k + 1]].push(links[k]); }
+  /** Neighbourhoods: agents take the name most of their neighbours have, a few times over. A name is the place of an agent, so it stays while that agent lives. */
+  pieces(n, links, spots) {
+    const at = new Uint32Array(n + 1), to = new Uint32Array(links.length), name = new Uint32Array(n), votes = new Uint32Array(n);
+    for (const i of links) at[i + 1]++;
+    for (let i = 0; i < n; i++) { at[i + 1] += at[i]; name[i] = i; }
+    const next = at.slice();
+    for (let k = 0; k < links.length; k += 2) { to[next[links[k]]++] = links[k + 1]; to[next[links[k + 1]]++] = links[k]; }
     for (let round = 0; round < 6; round++) for (let i = 0; i < n; i++) {
-      const votes = new Map();
       let best = name[i], most = 0;
-      for (const j of near[i]) { const v = (votes.get(name[j]) || 0) + 1; votes.set(name[j], v); if (v > most || (v === most && name[j] < best)) { most = v; best = name[j]; } }
+      for (let x = at[i]; x < at[i + 1]; x++) { const j = name[to[x]], v = ++votes[j]; if (v > most || (v === most && spots[j * 9 + 8] < spots[best * 9 + 8])) { most = v; best = j; } }
+      for (let x = at[i]; x < at[i + 1]; x++) votes[name[to[x]]] = 0;
       name[i] = best;
     }
     return name;
@@ -75,44 +85,56 @@ export class LiveWorld {
   }
 
   paint() {
-    const { n, spots, links } = this.last, { low, mid, high, link, hot } = this.inks;
-    const at = new Float32Array(n * 3), sizes = new Float32Array(n), inks = new Float32Array(n * 4);
+    const { n, spots, links, step } = this.last, { ramp, hot } = this.look, m = links.length / 2;
+    const at = new Float32Array(n * 4), inks = new Uint8Array(n * 4), ids = new Uint32Array(n), fresh = new Uint8Array(n);
+    // Who is younger than the last picture was born since. Colours alone may change too, and then nobody is new.
+    const since = this.drawn === undefined ? 0 : step - this.drawn;
+    this.drawn = step;
     const by = { wealth: 3, age: 4, links: 6 }[this.colour];
-    let top = 1;
-    if (by) for (let i = 0; i < n; i++) top = Math.max(top, spots[i * 9 + by]);
-    const scale = t => t < 0.5 ? mix(low, mid, t * 2) : mix(mid, high, t * 2 - 1);
+    // From the least to the most there is, by doublings.
+    let least = Infinity, top = 0;
+    if (by) for (let i = 0; i < n; i++) { const v = spots[i * 9 + by]; if (v > top) top = v; if (v < least) least = v; }
+    const from0 = Math.log1p(by ? least : 0), share = 255 / Math.max(0.7, Math.log1p(top) - from0);
     const rings = this.rings = this.colour === 'loops' ? this.loops(n, links) : null;
-    const names = this.colour === 'pieces' ? this.pieces(n, links) : null;
-    const hue = h => { const f = k => { const x = (k + h * 12) % 12; return 0.6 - 0.32 * Math.max(-1, Math.min(x - 3, 9 - x, 1)); }; return [f(0), f(8), f(4)]; };
+    const names = this.colour === 'pieces' ? this.pieces(n, links, spots) : null;
+    const wheel = names || this.colour === 'mind', from = wheel ? this.hues : ramp;
     let near = null;
     if (this.focus !== null) {
-      near = new Float32Array(n);
+      near = new Uint8Array(n);
       let who = -1;
-      for (let i = 0; i < n; i++) if (spots[i * 9 + 8] === this.focus) { near[i] = 1; who = i; }
-      if (who < 0) { this.focus = null; near = null; } else for (const v of [0.8, 0.5]) {
+      for (let i = 0; i < n; i++) if (spots[i * 9 + 8] === this.focus) { near[i] = 3; who = i; }
+      if (who < 0) { this.focus = null; near = null; } else for (const v of [2, 1]) {
         const add = [];
-        for (let k = 0; k < links.length; k += 2) { const [a, b] = [links[k], links[k + 1]]; if (near[a] > v && !near[b]) add.push(b); if (near[b] > v && !near[a]) add.push(a); }
+        for (let k = 0; k < links.length; k += 2) { const a = links[k], b = links[k + 1]; if (near[a] > v && !near[b]) add.push(b); if (near[b] > v && !near[a]) add.push(a); }
         for (const i of add) near[i] = v;
       }
     }
     for (let i = 0; i < n; i++) {
-      const o = i * 9;
-      at.set([spots[o], spots[o + 1], spots[o + 2]], i * 3);
-      sizes[i] = (0.55 + 0.42 * Math.sqrt(spots[o + 3])) * this.sizeBy;
-      let c;
-      if (names) c = hue((names[i] * 0.61803398875) % 1);
-      else if (this.colour === 'mind') c = hue(spots[o + 7]);
-      else c = scale(rings ? rings.agent[i] : Math.log1p(spots[o + by]) / Math.log1p(top));
-      const a = near ? (near[i] ? 1 : 0.07) : 1;
-      inks.set([...(near?.[i] === 1 ? hot : c), a], i * 4);
+      const o = i * 9, q = i * 4;
+      at[q] = spots[o]; at[q + 1] = spots[o + 1]; at[q + 2] = spots[o + 2];
+      at[q + 3] = (0.55 + 0.42 * Math.sqrt(spots[o + 3])) * this.sizeBy * (near ? [1, 1.15, 1.4, 2.4][near[i]] : 1);
+      ids[i] = spots[o + 8];
+      fresh[i] = spots[o + 4] < since ? 1 : 0;
+      // The golden ratio spreads names over the wheel.
+      const c = 3 * (names ? (spots[names[i] * 9 + 8] * 0.61803398875 % 1) * 256 | 0 : wheel ? Math.min(255, spots[o + 7] * 256 | 0) : Math.round(rings ? rings.agent[i] * 255 : (Math.log1p(spots[o + by]) - from0) * share));
+      const it = near?.[i] === 3;
+      inks[q] = it ? hot[0] : from[c]; inks[q + 1] = it ? hot[1] : from[c + 1]; inks[q + 2] = it ? hot[2] : from[c + 2];
+      inks[q + 3] = near && !near[i] ? 34 : 255;
     }
-    const m = links.length / 2, tints = new Float32Array(m * 4);
-    const strength = Math.min(0.55, 0.9 / Math.log10(m + 10)) * this.linkStrength;
-    for (let k = 0; k < m; k++) {
-      const lit = near && near[links[2 * k]] && near[links[2 * k + 1]];
-      tints.set([...(rings ? scale(rings.link[k]) : link), near ? (lit ? 0.7 : 0.03) : rings ? Math.min(0.9, strength * 2) : strength], k * 4);
+    const strength = Math.min(0.75, 1.75 / Math.log10(m + 10)) * this.linkStrength;
+    this.graph.strength = Math.min(1, strength);
+    let tints = null;
+    if (rings || near) {
+      tints = new Uint8Array(m * 4);
+      const alpha = Math.min(230, strength * (rings ? 1.8 : 1) * 255);
+      for (let k = 0; k < m; k++) {
+        const a = links[2 * k], b = links[2 * k + 1], lit = near && near[a] && near[b];
+        if (rings) { const c = 3 * Math.round(rings.link[k] * 255); tints[k * 4] = ramp[c]; tints[k * 4 + 1] = ramp[c + 1]; tints[k * 4 + 2] = ramp[c + 2]; }
+        else for (let c = 0; c < 3; c++) tints[k * 4 + c] = (inks[a * 4 + c] + inks[b * 4 + c]) >> 1;
+        tints[k * 4 + 3] = near ? (lit ? 235 : 14) : alpha;
+      }
     }
-    this.graph.set(at, sizes, inks, links, tints);
+    this.graph.set({ spots: at, inks, links, linkInks: tints, ids, fresh });
   }
 
   pickAt(i) { this.focus = i < 0 ? null : this.last.spots[i * 9 + 8]; this.paint(); return i < 0 ? null : this.about(i); }

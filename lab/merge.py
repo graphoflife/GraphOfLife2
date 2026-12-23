@@ -1,17 +1,20 @@
 """Branch L: does a network look the same after neighbours are merged into one agent, again and again?
 
     python3.12 lab/merge.py known     does the ruler know the answer where we know it?
-    python3.12 lab/merge.py           L1: the worlds, and the same worlds with their links dealt out again
+    python3.12 lab/merge.py play      L1: plays the worlds, merges them and the same worlds with their links dealt out again
+    python3.12 lab/merge.py           L1: reads what was merged
 
 Agents are asked in the order of chance. Who is still free takes in its free neighbours.
 Who is then alone in its group goes into the group of a neighbour, picked by chance. Each group is one agent of the next level.
 (The older merging, which the page Structure used until this branch, left such agents alone. Then a star stays a star for ever, and even a grid turns into stars.)
 """
-import random, statistics, subprocess, sys
+import json, os, random, statistics, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
 import atlas, critical, forecast, knots
 
 TOKENS, SEEDS, LEAST, SAME, OTHER = 65536, (13, 14, 15), 100, 0.1, 0.1
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STORE = f"{HERE}/notebook/data/merge.json"
 
 
 def merged(near, luck, older=False):
@@ -103,24 +106,37 @@ def world(job):
     return levels(knots.net(edges), seed), levels({i: twin[i] for i in max(knots.parts(twin, twin), key=len)}, seed)
 
 
-def read():
+def play():
     jobs = [(law, s, start) for law in critical.LAWS for start in forecast.STARTS for s in SEEDS]
-    with ProcessPoolExecutor(4) as pool:
-        rows = dict(zip(jobs, pool.map(world, jobs)))
-    same, other = [], []
+    with ProcessPoolExecutor(4, initializer=os.nice, initargs=(19,)) as pool:
+        rows = {critical.address(law, TOKENS, s, start): {"world": own, "twin": twin} for (law, s, start), (own, twin) in zip(jobs, pool.map(world, jobs))}
+    with open(STORE, "w") as f:
+        f.write("{" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in rows.items()) + "}\n")
+
+
+def middle(values):
+    """A world that has shrunk to so few agents that it cannot be merged twice is left out."""
+    left = [v for v in values if v == v]
+    return statistics.median(left) if left else float("nan")
+
+
+def read():
+    rows, same, other, small = json.load(open(STORE)), [], [], 0
     for law in critical.LAWS:
         d = {}
         for start in forecast.STARTS:
-            pairs = [rows[law, s, start] for s in SEEDS]
-            own, twin = ([drift(p[k]) for p in pairs] for k in (0, 1))
-            d[start] = statistics.median(own), statistics.median(twin)
+            pairs = [rows[critical.address(law, TOKENS, s, start)] for s in SEEDS]
+            own, twin = ([drift(p[k]) for p in pairs] for k in ("world", "twin"))
+            small += sum(x != x for x in own)
+            d[start] = middle(own), middle(twin)
             print(f"{law}  {start or 'ring':<5} drift {d[start][0]:5.2f} ({' '.join(f'{x:.2f}' for x in own)})   twin {d[start][1]:5.2f}")
-            print("   world ", line("", pairs[0][0])[42:])
-            print("   twin  ", line("", pairs[0][1])[42:])
+            for k in ("world", "twin"):
+                print(f"   {k:<6}", line("", pairs[0][k])[42:])
         same += [law] * all(abs(a) <= SAME for a, _ in d.values())
         other += [law] * all(b - a >= OTHER for a, b in d.values())
-    print(f"\nlooks the same, both starts: {len(same)} of {len(critical.LAWS)}: {' '.join(same)}\nchanges less than its twin, both starts: {len(other)} of {len(critical.LAWS)}: {' '.join(other)}")
+        print(f"   both starts together: {middle([d[s][0] for s in d]):.3f}")
+    print(f"\nleft out, too small: {small}\nlooks the same, both starts: {len(same)} of {len(critical.LAWS)}: {' '.join(same)}\nchanges less than its twin, both starts: {len(other)} of {len(critical.LAWS)}: {' '.join(other)}")
 
 
 if __name__ == "__main__":
-    known() if "known" in sys.argv else read()
+    known() if "known" in sys.argv else play() if "play" in sys.argv else read()

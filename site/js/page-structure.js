@@ -1,5 +1,6 @@
 // Zoom out: merge neighbours again and again, beside the random twin.
-import { Graph, rgb } from './graph.js';
+import { Graph } from './graph.js';
+import { look } from './looks.js';
 import { BASELINE } from './law.js';
 import { el, number } from './dom.js';
 
@@ -45,13 +46,16 @@ export function show(page, [given]) {
     side.count.replaceChildren(el('b', {}, number(n)), ' agents   ', el('b', {}, number(links.length / 2)), ' links');
     const degree = new Float32Array(n);
     for (const a of links) degree[a]++;
-    const top = Math.max(...degree, 1), a = rgb('--accent'), b = rgb('--gold'), l = rgb('--muted');
-    const sizes = degree.map(d => 1.6 + 0.9 * Math.sqrt(d)), inks = new Float32Array(n * 4), tints = new Float32Array(links.length * 2);
-    for (let i = 0; i < n; i++) { const t = Math.log1p(degree[i]) / Math.log1p(top); inks.set([0, 1, 2].map(c => a[c] + (b[c] - a[c]) * t).concat(1), i * 4); }
-    for (let k = 0; k < links.length / 2; k++) tints.set([...l, 0.4], k * 4);
-    side.graph.stage = rgb('--stage');
+    const top = degree.reduce((a, b) => Math.max(a, b), 1), l = look('page'), at = new Float32Array(n * 4), inks = new Uint8Array(n * 4).fill(255);
+    for (let i = 0; i < n; i++) {
+      at.set(spots.subarray(i * 3, i * 3 + 3), i * 4);
+      at[i * 4 + 3] = 1.6 + 0.9 * Math.sqrt(degree[i]);
+      const c = 3 * Math.round(Math.log1p(degree[i]) / Math.log1p(top) * 255);
+      inks.set(l.ramp.subarray(c, c + 3), i * 4);
+    }
+    side.graph.dress(l);
     side.graph.fitted = false;
-    side.graph.set(spots, sizes, inks, links, tints);
+    side.graph.set({ spots: at, inks, links });
   }
 
   function chart(r) {
