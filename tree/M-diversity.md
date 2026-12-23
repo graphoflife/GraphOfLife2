@@ -184,4 +184,4 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 2. **Held.** No law holds a quarter more kinds in the larger world, 0 of 12.
 3. **Held.** None of the 144 worlds is healthy. Most miss "has room" and "uneven": they are rich inside, but shaped like a random network, or everybody owns about the same.
 
-**What we learn.** `G-E17` saw rich worlds fade. Here they do not, as long as agents keep dying and being born. But variety stays below 60 kinds, however long or large the world is. In 311203222, the law with the most kinds, the single worlds differ widely, from 4 to 64.
+**What we learn.** `G-E17` saw rich worlds fade. Here they do not, except where agents stopped dying. But the middle worlds stay below 60 kinds, also when they are longer or larger. In 311203222, the law with the most kinds, the single worlds differ widely, from 4 to 64.
