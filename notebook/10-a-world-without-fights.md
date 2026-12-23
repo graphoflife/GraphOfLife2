@@ -1,6 +1,6 @@
 # A world without fights builds structure too, and repairs it
 
-In all worlds so far agents took tokens from each other, or shared them. In the flow world nobody fights. **Even so, seven of its laws build structure that grows up to worlds of 65,536 tokens. And when we destroy the structure, it comes back.** Whether it goes on in still larger worlds is being measured again.
+In all worlds so far agents took tokens from each other, or shared them. In the flow world nobody fights. **Even so, seven of its laws build structure that grows up to worlds of 65,536 tokens. And when we destroy the structure, it comes back.** In four of them it goes on growing at 262,144 tokens.
 
 ## The new rule
 
@@ -28,6 +28,19 @@ We played forty of these laws, and eight grew. Then we played the eight four tim
 
 The eighth, 403104200, fell back when it was played longer.
 
+And four times larger, with new seeds and a longer ruler. A law goes on if clumping is at least 1.2 times larger at 262,144 tokens than at 65,536, from both starts:
+
+| law | from the ring: 65,536 and 262,144 tokens | from 32 agents | goes on |
+|---|---|---|---|
+| 402103220 | 4.8, 8.8 | 6.7, 6.9 | no |
+| 402314240 | 17.2, 16.0 | 17.6, 19.1 | no |
+| 402303240 | 20.0, 39.0 | 26.7, 32.0 | no, by a hair |
+| 403103240 | 26.0, 63.3 | 30.3, 57.5 | yes |
+| 402104240 | 22.1, 42.5 | 19.6, 43.6 | yes |
+| 403104200 | 42.4, 36.6 | 26.0, 39.2 | no |
+| 402103200 | 27.7, 36.2 | 33.0, 68.9 | yes |
+| 403103200 | 22.3, 44.5 | 33.5, 41.0 | yes |
+
 This does not hang on the two rates that had to be chosen. When tokens wear off twice as fast or half as fast, or when copies change twice or half as often, 7 or 8 of the 8 laws grow each time.
 
 ## Coming back after being destroyed
@@ -49,11 +62,11 @@ In 402103220 half of the agents are younger than ten steps. Its structure is bac
 - That at least 5 of the 17 most promising laws grow: wrong, 3 did.
 - That the finding holds at other rates, and in worlds played four times longer: foreseen, and right.
 - That structure comes back in only two of the eight laws for sure: wrong, it came back in all.
-- That at least 5 laws go on in worlds four times larger still: wrong, 1 did. Then we said at most 2 when those worlds are finished, and 2 did. But the ruler was too short, so neither counts.
+- That at least 5 laws go on in worlds four times larger still: wrong, 1 did, but the ruler was too short. With the longer ruler we said again at least 5: wrong, 4 did.
 
 ## How sure is this?
 
-- **Up to 65,536 tokens. Beyond that we do not know yet.** This page said for some hours that most laws level off at 262,144 tokens. That was a mistake: our ruler ended too early in worlds of that size. It could not have seen more structure if there was any. Now it is longer, and these worlds are being played again. In two laws, 402303240 and 402104240, even the short ruler saw growth.
+- **Beyond 65,536 tokens four laws go on, and four are not shown to.** The four that go on are marked in the table below. This page once said that most laws level off there. That was a mistake: our ruler ended too early in worlds of that size. It is longer now, and all these worlds were played again with new seeds.
 - Clumping goes up and down over time, so single worlds of one law differ a lot. When we draw the six worlds of a law again by chance, each of the seven laws still grows in 78 to 100 of 100 cases.
-- In all eight laws only the largest piece of the network lives on. That rule is not local: no agent could know it. We put six rules in its place that agents can follow. With none of them a law grows. In the search through all laws two were found that grow with a rule agents can follow, and in which agents come and go: 403002340 and 403002360. But both have one crowded centre that only gets larger, where other laws get more and more centres. Three more local laws pass our test for growth, but they are at rest: hardly anyone is born in them. We also let pieces break off and live on by themselves. Then the world falls into thousands of tiny pieces.
+- In all eight laws only the largest piece of the network lives on. That rule is not local: no agent could know it. We put six rules in its place that agents can follow. With none of them a law grows. In the search through all laws two were found that grow with a rule agents can follow, and in which agents come and go: 403002340 and 403002360. But both have one crowded centre, where other laws get more and more centres. And neither stood every test: when tokens wear off twice as fast they build little, and at 262,144 tokens neither goes on from both starts. Their structure does come back after it was destroyed. Three more local laws pass our test for growth, but they are at rest: hardly anyone is born in them. We also let pieces break off and live on by themselves. Then the world falls into thousands of tiny pieces.
 - Four of the eight laws had been picked after a first look with another seed. The other four came out of 34 laws nobody had looked at.

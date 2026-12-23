@@ -69,13 +69,45 @@ At the critical point the pieces grow with the grid. Beside it they do not. The 
 
 Queued with `lab/design.py critical`. Read with `lab/critical.py`.
 
-**Read so far, 23 December 2026. Not finished:** some of the largest worlds took too long and are played again. In five laws one start is still missing, and in 403104200 both. The numbers are from `lab/critical.py`.
+**Result, 23 December 2026.** All 504 worlds are read. An earlier note here covered the worlds that were finished then. Clumping over the twin, the middle of six seeds, with the new ruler:
 
-- **Zoom:** 403103240, 402103200 and 403103200 go on, and of the older laws 211103211, 213203200 and 322103210. 402103220, 402314240, 212303200 and 322103200 do not. Open are 402303240, 402104240, 403104200 and 101103201. So predictions 1, 2 and 3 are **open**.
-- **Pieces:** they grow with the world in 402103220, 403103240, 402103200 and 403103200, and in none of the older laws read so far. Prediction 4 allowed two laws beside 402103220 and there are three, so it is **wrong**.
-- **Both:** 403103240, 402103200 and 403103200 pass both rules. Prediction 5 allowed two laws, so it is **wrong**.
+| law | from the ring: 16,384, 65,536 and 262,144 tokens | from 32 founders | goes on |
+|---|---|---|---|
+| 402103220 | 3.8, 4.8, 8.8 | 4.2, 6.7, 6.9 | no |
+| 402314240 | 13.6, 17.2, 16.0 | 12.2, 17.6, 19.1 | no |
+| 402303240 | 9.5, 20.0, 39.0 | 12.2, 26.7, 32.0 | no, by a hair |
+| 403103240 | 13.2, 26.0, 63.3 | 13.5, 30.3, 57.5 | **yes** |
+| 402104240 | 17.8, 22.1, 42.5 | 11.9, 19.6, 43.6 | **yes** |
+| 403104200 | 12.6, 42.4, 36.6 | 21.7, 26.0, 39.2 | no |
+| 402103200 | 11.3, 27.7, 36.2 | 11.6, 33.0, 68.9 | **yes** |
+| 403103200 | 9.4, 22.3, 44.5 | 14.3, 33.5, 41.0 | **yes** |
+| 101103201 | 13.8, 19.4, 93.3 | 5.7, 17.4, 40.4 | **yes** |
+| 212303200 | 15.3, 23.2, 39.8 | 21.9, 62.1, 46.3 | no |
+| 211103211 | 7.2, 40.9, 85.8 | 8.2, 18.5, 108.1 | **yes** |
+| 213203200 | 4.7, 9.7, 28.2 | 1.4, 4.1, 6.9 | **yes** |
+| 322103200 | 16.1, 70.6, 75.1 | 14.6, 55.2, 82.3 | no |
+| 322103210 | 15.6, 36.3, 90.3 | 14.4, 55.9, 83.4 | **yes** |
 
-**This does not yet show a critical point.** In these laws the broken-off pieces grow nearly as fast as the world itself, 2.3 to 4.2 times with each step by four, and the largest holds 31 to 48 of 100 agents. That can also mean that a world now and then breaks nearly in two, while all else that breaks off is small. At a critical point there must be pieces of every size between. So the sizes of all pieces have to be counted next.
+1. **Wrong.** 4 of the 8 laws of the flow world go on, and 5 were foreseen. The short ruler had seen 2.
+2. **Half right.** 402104240 goes on. 402303240 misses the rule by a hair: 1.198 times from 32 founders, where 1.2 was asked for.
+3. **Right.** 4 of the 6 older laws go on.
+4. **Wrong.** The broken-off pieces grow with the world in all 8 laws of the flow world, not in 3 at most. Of the older laws they do so in one, 212303200.
+5. **Wrong.** Four laws have no scale in both ways, and 2 were foreseen: 403103240, 402104240, 402103200 and 403103200.
+
+**Pieces of every size break off.** We feared that these worlds only break nearly in two now and then, with nothing between a crumb and half a world. That is not so. The pieces that broke off in 403103240 from the ring, six seeds together (`lab/broken.py`):
+
+| agents in the piece | 16,384 tokens | 65,536 | 262,144 |
+|---|---|---|---|
+| 8 to 15 | 497 | 901 | 2,206 |
+| 32 to 63 | 201 | 401 | 1,132 |
+| 128 to 255 | 73 | 163 | 482 |
+| 512 to 1,023 | 51 | 78 | 185 |
+| 2,048 to 4,095 | | 43 | 88 |
+| 8,192 to 16,383 | | | 62 |
+
+Each time the size doubles, about two thirds of the pieces are left: 0.68, 0.67 and 0.66 in the three sizes of the world. The rule is the same at every size, and it ends only where the world ends. In 402103220, 402103200 and 403103200 it is 0.53 to 0.74. In the other four laws the large pieces are rarer, 0.38 to 0.54 in the largest worlds. In the first Graph of Life half were left (G-S03).
+
+**So four laws of the flow world have no scale of their own in both ways, and nobody turned a knob.** One doubt is left: would any network break like this? That is K4.
 
 ## K4. Would any network break like this?
 In K1 pieces of every size break off (`lab/broken.py`). That alone says little. In a tree every link holds a part of it on, so any tree breaks into pieces of many sizes. Do our worlds do more than a network by chance would, with as many agents and as many links for each?
@@ -95,6 +127,27 @@ In K1 pieces of every size break off (`lab/broken.py`). That alone says little. 
 3. In at least 4 of the 8 laws the pieces grow.
 
 Counted and read with `lab/broken.py cut`.
+
+**Result, 23 December 2026.** 96 worlds. In how large a piece is an agent that falls off, on average? The middle of three seeds:
+
+| law | ring: 16,384 and 65,536 tokens | twin | 32 founders | twin |
+|---|---|---|---|---|
+| 402103220 | 437, 2,089 | 1.1, 1.0 | 125, 2,106 | 1.1, 1.0 |
+| 402314240 | 39, 15 | 1.1, 1.1 | 72, 22 | 1.1, 1.1 |
+| 402303240 | 331, 24 | 0, 1.0 | 340, 822 | 0, 0 |
+| 403103240 | 193, 2,018 | 0, 0 | 447, 877 | 0, 0 |
+| 402104240 | 20, 29 | 1.0, 1.0 | 7, 13 | 1.0, 1.0 |
+| 403104200 | 411, 1,037 | 1.1, 1.1 | 225, 1,332 | 1.0, 1.1 |
+| 402103200 | 629, 1,989 | 0, 1.0 | 435, 1,240 | 0, 1.0 |
+| 403103200 | 328, 1,510 | 0, 0 | 504, 611 | 0, 0 |
+
+1. **Right.** In the twins it is 1.1 agents at most. Where it is 0, no single link holds anything on.
+2. **Right.** All 8 laws break into larger pieces than chance.
+3. **Right, but only just.** In 4 laws the pieces grow from both starts: 402103220, 403103240, 403104200 and 402103200. With three seeds and one moment of each world these numbers jump a lot.
+
+**So no, not any network breaks like this.** These worlds have about as many links as a network by chance that hardly any cut can tear. Yet up to thousands of agents hang on one single link. Few links are like that, 10 of 100 at most and in most laws about one.
+
+**What is shown and what is not:** two laws pass everything asked in K1 and K4, 403103240 and 402103200. They have no scale in two ways, they break unlike chance, and nobody tuned them. That fits a critical point the worlds go to by themselves. But a critical point is a border: on one side of it things must be different than on the other. We have not seen the two sides. So we say **no scale of their own: shown for these two. A critical point: not shown.** Also, in all these laws only the largest piece lives on, and this rule itself cuts off whatever hangs loose.
 
 ## K2. Pieces meet again
 **Picked by the author.** In I7 pieces that broke off lived on by themselves, and every world crumbled, because nothing joined the pieces again. Here they meet. Links break as before and nobody is dropped (`-d9`). Besides, in each step every agent meets one other out of all with a fixed chance. If both have room for one more link, the two are linked. Neither knows whether the other belongs to the same piece. The chance stands at the end of the address: `-j16384` is 16,384 in 65,536, so 25 of 100.

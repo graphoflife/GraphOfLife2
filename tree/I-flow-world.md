@@ -448,3 +448,30 @@ Queued with `lab/design.py flow-followed`. Read with `lab/busy.py local`.
 So 403002340 stands every test, and 403002360 does not.
 
 Queued with `lab/design.py flow-crowd`. Read with `lab/crowd.py`, `lab/crowd.py centres` and `lab/deal.py read crowd`.
+
+**Result, 23 December 2026.** 384 worlds, none died. **No local law stands every test.**
+
+Clumping over the twin at 4,096, 16,384 and 65,536 tokens, the middle of six seeds:
+
+| rate | 403002340: ring | 32 founders | 403002360: ring | 32 founders |
+|---|---|---|---|---|
+| tokens wear off twice as fast | 2.0, 1.6, 2.8 | 2.4, 1.8, 2.6 | 2.7, 5.9, 3.2 | 2.8, 6.4, 2.8 |
+| half as fast | 2.9, 5.1, 11.9 | 3.0, 5.3, 11.5 | 2.7, 5.9, 12.2 | 2.5, 5.7, 12.8 |
+| copies change twice as often | 3.5, 8.9, 11.5 | 3.6, 7.8, 12.3 | 2.9, 5.2, 5.8 | 2.8, 5.5, 8.2 |
+| half as often | 3.5, 6.9, 9.6 | 3.6, 7.2, 10.3 | 3.3, 5.2, 8.1 | 3.3, 5.2, 10.6 |
+
+And four times larger, 65,536 and 262,144 tokens:
+
+| law | ring | 32 founders |
+|---|---|---|
+| 403002340 | 10.3, 23.7 | 10.2, 10.7 |
+| 403002360 | 6.8, 2.4 | 9.0, 3.0 |
+
+1. **Wrong.** 403002340 grows at three of the four other rates. When tokens wear off twice as fast, almost nothing is built.
+2. **Right.** 403002360 grows at three too, and fails at the same one.
+3. **Wrong.** 403002340 does not go on. From the ring its clumping more than doubles. From 32 founders it stays, and the six worlds differ widely, from 3 to 27.
+4. **Right.** 403002360 does not go on. At 262,144 tokens it comes to rest: hardly anyone is born, and its structure is gone but for a trace.
+5. **Right.** Both make their structure again after it was dealt out, 88 to 111 of 100 of it. In 403002340 more than half is back after 256 steps.
+6. **Right.** All worlds with 262,144 tokens still have one crowded centre, in both laws.
+
+**What this means:** a rule that agents can follow can build structure and repair it. But it makes one crowd in the middle, and that crowd does not go on growing in both kinds of start. The laws where only the largest piece lives on make many centres, and four of them go on (K1). So the question for a local rule stays open.
