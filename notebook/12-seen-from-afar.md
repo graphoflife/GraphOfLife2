@@ -1,6 +1,6 @@
 # Seen from afar
 
-Take a network and join neighbours into groups. Each group becomes one agent. Do it again, and again. **Our worlds then look more and more like a tree, and five of 14 laws look the same at every level. A random network does the opposite: it turns into a ball in which everybody is linked with everybody.**
+Take a network and join neighbours into groups. Each group becomes one agent. Do it again, and again. **Our worlds then look more and more like a tree, and five of 14 laws look the same at every level. A random network does the opposite: it turns into a dense ball in which everybody is near everybody.**
 
 ## Why look like this?
 

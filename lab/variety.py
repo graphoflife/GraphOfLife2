@@ -7,6 +7,8 @@
     python3.12 lab/variety.py near        M2: reads them
     python3.12 lab/design.py variety-lasts asks for the worlds of M3: the twelve best, larger and longer
     python3.12 lab/variety.py lasts       M3: does the variety last, and does it grow with the world?
+    python3.12 lab/design.py variety-fair  asks for the worlds of M4: the four laws of M2 that came closest, with new seeds at two sizes
+    python3.12 lab/variety.py fair        M4: is one of them healthy as a law, and not by luck?
 """
 import collections, json, os, statistics, sys
 import atlas, flow, forecast, growth
@@ -190,5 +192,34 @@ def read_lasts():
     print(f"\nkeep it when played four times longer: {len(kept)} of {len(BEST)}: {' '.join(kept)}\nhold at least a quarter more kinds in the larger world: {len(risen)} of {len(BEST)}: {' '.join(risen)}\nhealthy worlds among them at 16,384 tokens: {len(whole)} of {12 * len(BEST)}")
 
 
+# M4: the two laws of M2 with a healthy world, and the two that miss only "no centre", by little, from 32 founders.
+CLOSE = (("323122332", ""), ("323223332", ""), ("403004300", "-w7"), ("403204300", "-w7"))
+FAIR, ENOUGH = (16384, 65536), 8
+
+
+def fair_wanted():
+    for tokens in FAIR:
+        for law, rate in CLOSE:
+            for start in forecast.STARTS:
+                for seed in SEEDS:
+                    yield tokens, forecast.address(law, tokens, seed, start) + rate, STEPS
+
+
+def read_fair():
+    found = []
+    for tokens in FAIR:
+        seen = stored(tokens)
+        print(f"\n{tokens:,} tokens, twelve worlds each, half from the ring and half from 32 founders\nlaw           healthy   kinds of lives   gini   hub    room/twin   missed")
+        for law, rate in CLOSE:
+            rows = [[seen.get(forecast.address(law, tokens, seed, start) + rate, {}) for seed in SEEDS] for start in forecast.STARTS]
+            living = [r for x in rows for r in x if alive(r)]
+            whole = [sum(not missed(r) for r in x) for x in rows]
+            found += [f"{law}{rate} at {tokens:,}"] * (sum(whole) >= ENOUGH)
+            lost = collections.Counter(line for x in rows for r in x for line in missed(r))
+            mid = lambda f: statistics.median(map(f, living)) if living else 0
+            print(f"{law + rate:<12}   {whole[0]} + {whole[1]}   {mid(lambda r: r['life_kinds']):8.1f}         {mid(lambda r: r['gini']):.2f}   {mid(lambda r: r['top_hub']):.3f}   {mid(lambda r: r['distance'] / (r.get('twin.distance') or 1e9)):6.2f}     " + ", ".join(f"{k} {v}" for k, v in lost.most_common()))
+    print(f"\nhealthy as a law, at least {ENOUGH} of 12 worlds: {len(found)} {', '.join(found)}")
+
+
 if __name__ == "__main__":
-    {"choose": choose, "near": read_near, "lasts": read_lasts, "best": lambda: print(best())}.get(sys.argv[-1], read)()
+    {"choose": choose, "near": read_near, "lasts": read_lasts, "fair": read_fair, "best": lambda: print(best())}.get(sys.argv[-1], read)()

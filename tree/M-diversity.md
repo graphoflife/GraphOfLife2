@@ -84,6 +84,25 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 
 **What follows:** a law that is healthy here has been picked out of many, so it may be luck. It counts only if at least 8 of 12 worlds with new seeds are healthy too.
 
+**Result, 23 December 2026. No law is healthy from both starts, but two are from one start: 323122332 and 323223332.** They are the first healthy worlds of this branch. Read with `lab/variety.py near`.
+
+1. *At most two laws healthy from both starts: right.* There is none.
+2. *Slower wearing off makes flow laws less even, but not enough: right for `-w6`.* The inequality rises from about 0.30 to 0.40 at most. With `-w7` it goes on to 0.49 and 0.50 from 32 founders, which is over the line. But then one agent is linked with 6 or 7% of the others, and the line for "no centre" is 5%.
+
+**What we learned.** 323122332 holds about 42 kinds of lives, more than all but one of the laws beside it (313222332, with about 55, whose shape is like chance). In 8 of the 18 other laws next to 323222332 everybody dies, or nearly. So these laws live close to an edge.
+
+## M4. Law or luck?
+**Played:** the two laws with a healthy world, 323122332 and 323223332, and the two flow laws that missed one line by little, 403004300-w7 and 403204300-w7. Six new seeds (72 to 77) from both starts, with 16,384 and with 65,536 tokens, 4,096 steps. 96 worlds.
+
+**Closest earlier experiment:** M2, the same laws with one seed and one size.
+
+**The bar, set before:** a law is healthy when at least 8 of its 12 worlds are.
+
+**Prediction, written on 23 December 2026 before these worlds were played:**
+1. No law reaches the bar with 16,384 tokens.
+2. In the larger worlds the largest hub is a smaller share of all agents, in all four laws.
+3. Because of this, each of the four has at least as many healthy worlds with 65,536 tokens as with 16,384.
+
 ## M3. Does the variety last?
 **Played:** the twelve laws with the most kinds of lives in M1. Many of the best are almost the same law, so a law is left out if it differs from a better one in two digits or fewer. Each with six new seeds (72 to 77) from both starts: with 16,384 tokens for 4,096 steps, four times longer, and four times larger. 432 worlds.
 

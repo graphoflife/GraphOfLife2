@@ -36,6 +36,7 @@
     python3.12 lab/design.py variety        branch M: which laws are healthy, and which hold the most kinds of lives?
     python3.12 lab/design.py variety-near   branch M: one digit away from the three laws that miss a single line
     python3.12 lab/design.py variety-lasts  branch M: the twelve best, larger and longer
+    python3.12 lab/design.py variety-fair   branch M: the four laws that came closest to healthy, new seeds, two sizes
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
@@ -230,6 +231,9 @@ if __name__ == "__main__":
     if sys.argv[1] == "variety-lasts":
         for tokens, address, steps in variety.lasts_wanted():
             atlas.ask(db, address, steps, "M", "does a variety of lives last, and does it grow with the world?", 12 + tokens / 1e6 + steps / 1e6)
+    if sys.argv[1] == "variety-fair":
+        for tokens, address, steps in variety.fair_wanted():
+            atlas.ask(db, address, steps, "M", "is one of the four closest laws healthy, and not by luck?", 11.5 + tokens / 1e6)
     if sys.argv[1] == "flow-followed":
         for tokens, address, steps in busy.wanted(db, "local"):
             atlas.ask(db, address, steps, "I", "which laws of the flow world grow with rules that agents can follow?", 26000 + tokens / 1000)
