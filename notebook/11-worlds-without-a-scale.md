@@ -9,7 +9,7 @@ Zoom into a coastline and it still looks like a coastline. Nothing in the pictur
 - **Zoom out.** Every agent averages the number of its links over larger and larger surroundings. With a scale, the averages become alike at some size. Without one, regions go on differing at every size.
 - **Watch what breaks off.** With a scale, broken-off pieces have a typical size. Without one, there are pieces of every size, and the largest are as large as the world allows.
 
-We played 14 laws with 16,384, 65,536 and 262,144 tokens, six worlds from each of two starts. Four laws have no scale in both ways, all from the [world without fights](#/notebook/10-a-world-without-fights): 403103240, 402104240, 402103200 and 403103200.
+We played 14 laws with 16,384, 65,536 and 262,144 tokens, six worlds from each of two starts. Four laws have no scale in both ways, all from the [world without fights](#/notebook/a-world-without-fights): 403103240, 402104240, 402103200 and 403103200.
 
 These are the pieces that broke off in `403103240-g0-m2-u4-t16384-s13`, in larger worlds of this law, and with five more seeds:
 
@@ -40,5 +40,5 @@ But the network there is no more structured than a random one. **So a critical p
 
 - **No scale** is shown up to 262,144 tokens, which makes 33,000 to 41,000 agents. Nobody can play an endless world.
 - **A critical point is a border between two states.** We have not seen the two sides in the laws that go there by themselves. That would need a knob.
-- In all four laws only the largest piece lives on. That rule itself cuts off whatever hangs loose, and no agent could know it. The two best laws with a rule that agents can follow [do not go on growing](#/notebook/10-a-world-without-fights).
+- In all four laws only the largest piece lives on. That rule itself cuts off whatever hangs loose, and no agent could know it. The two best laws with a rule that agents can follow [do not go on growing](#/notebook/a-world-without-fights).
 - Of the five predictions for the 14 laws one was right, one half right and three wrong. We had foreseen fewer laws without a scale than there are. The three predictions for the test with single links were right.
