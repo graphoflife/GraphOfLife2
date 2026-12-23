@@ -105,6 +105,34 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 2. In the larger worlds the largest hub is a smaller share of all agents, in all four laws.
 3. Because of this, each of the four has at least as many healthy worlds with 65,536 tokens as with 16,384.
 
+**Result, 23 December 2026. One law clears the bar, and another one is the better find.** Read with `lab/variety.py fair`. Healthy worlds, from the ring + from 32 founders, of six each:
+
+| law | 16,384 tokens | 65,536 tokens | kinds of lives, larger | the richest holds | inequality |
+|---|---|---|---|---|---|
+| 323122332 | 0 + 0 | **6 + 6** | 49 | 6.2% | 0.88 |
+| 323223332 | 2 + 0 | 4 + 0 | 14 | 1.3% | 0.57 |
+| 403004300-w7 | 0 + 0 | 0 + 3 | 37 | 0.2% | 0.44 |
+| 403204300-w7 | 0 + 0 | 0 + **6** | 38 | 0.2% | 0.41 |
+
+1. *No law reaches the bar in the small worlds: right.*
+2. *The largest hub becomes a smaller share in larger worlds: right* in all four.
+3. *At least as many healthy worlds in the larger size: right* in all four.
+
+**323122332 is healthy by the letter: 12 of 12 larger worlds, with new seeds, from both starts.** But it is a world of a few giants. In the world we followed, 10,824 agents lived after 128 steps and 939 after 4,096. In the twelve larger worlds the richest agent holds 4 to 10% of all tokens. Our lines do not ask about this. In small worlds it misses "has room", mostly because the dimension stays just below 2.
+
+**403204300-w7 is what we were looking for, when it begins small.** From 32 founders all six larger worlds are healthy. Some 7,000 agents live there, the richest holds 0.2 to 0.5% of the tokens, the dimension is 2.7 to 3.0, and there are about 42 kinds of lives. Nobody fights in this world, and all its rules are local. From the ring it fails, and we think we know why: it is still the thin ring it began as, with a dimension of 1.1. So it does not clear the bar, which asked for both starts.
+
+## M5. Does the healthy flow world stand?
+**Played:** 403204300-w7 and its neighbour 403004300-w7, with six new seeds (78 to 83) and 65,536 tokens: from 4, 32 and 256 founders, from 32 founders four times longer, from the ring four times longer, and from 32 founders with 262,144 tokens. 72 worlds.
+
+**Closest earlier experiment:** M4. The seeds are new, because the six healthy worlds there were what drew our eye.
+
+**Prediction, written on 23 December 2026 before these worlds were played:**
+1. 403204300-w7 is healthy in at least 5 of 6 worlds from 4, from 32 and from 256 founders.
+2. It stays so in at least 5 of 6 when played four times longer, and in the larger world.
+3. From the ring it is healthy in none of the six, even four times longer. A thin ring of this size does not close in that time.
+4. The kinds of lives in the larger world are fewer than a quarter more. Variety grows more slowly than the world.
+
 ## M3. Does the variety last?
 **Played:** the twelve laws with the most kinds of lives in M1. Many of the best are almost the same law, so a law is left out if it differs from a better one in two digits or fewer. Each with six new seeds (72 to 77) from both starts: with 16,384 tokens for 4,096 steps, four times longer, and four times larger. 432 worlds.
 

@@ -9,6 +9,8 @@
     python3.12 lab/variety.py lasts       M3: does the variety last, and does it grow with the world?
     python3.12 lab/design.py variety-fair  asks for the worlds of M4: the four laws of M2 that came closest, with new seeds at two sizes
     python3.12 lab/variety.py fair        M4: is one of them healthy as a law, and not by luck?
+    python3.12 lab/design.py variety-stands asks for the worlds of M5: the two flow laws from other starts, longer and larger
+    python3.12 lab/variety.py stands      M5: do they stay healthy?
 """
 import collections, json, os, statistics, sys
 import atlas, flow, forecast, growth
@@ -221,5 +223,33 @@ def read_fair():
     print(f"\nhealthy as a law, at least {ENOUGH} of 12 worlds: {len(found)} {', '.join(found)}")
 
 
+# M5: the two flow laws with new seeds. Each case: how it begins, tokens, steps.
+FLOWS, NEW = ("403004300", "403204300"), range(78, 84)
+CASES = (("4 founders", "-f4", 65536, 4096), ("256 founders", "-f256", 65536, 4096), ("32 founders", "-f32", 65536, 4096),
+         ("32, four times longer", "-f32", 65536, 16384), ("32, four times larger", "-f32", 262144, 4096), ("the ring, longer", "", 65536, 16384))
+
+
+def stands_wanted():
+    for law in FLOWS:
+        for _, start, tokens, steps in CASES:
+            for seed in NEW:
+                yield tokens, forecast.address(law, tokens, seed, start) + "-w7", steps
+
+
+def read_stands():
+    for law in FLOWS:
+        print(f"\n{law}-w7, six worlds each\nbeginning                healthy   agents  kinds of lives   gini   hub    richest   room/twin  dimension   missed")
+        for name, start, tokens, steps in CASES:
+            seen = stored(tokens, steps)
+            rows = [seen.get(forecast.address(law, tokens, seed, start) + "-w7", {}) for seed in NEW]
+            living = [r for r in rows if alive(r)]
+            if not living:
+                print(f"{name:<24} not played, or dead")
+                continue
+            mid = lambda f: statistics.median(map(f, living))
+            lost = collections.Counter(line for r in rows for line in missed(r))
+            print(f"{name:<24}  {sum(not missed(r) for r in rows)} of 6  {mid(lambda r: r['agents']):7,.0f}  {mid(lambda r: r['life_kinds']):8.1f}         {mid(lambda r: r['gini']):.2f}   {mid(lambda r: r['top_hub']):.3f}   {mid(lambda r: r['richest']):.4f}   {mid(lambda r: r['distance'] / (r.get('twin.distance') or 1e9)):6.2f}   {mid(lambda r: r['dimension']):6.2f}       " + ", ".join(f"{k} {v}" for k, v in lost.most_common()))
+
+
 if __name__ == "__main__":
-    {"choose": choose, "near": read_near, "lasts": read_lasts, "fair": read_fair, "best": lambda: print(best())}.get(sys.argv[-1], read)()
+    {"choose": choose, "near": read_near, "lasts": read_lasts, "fair": read_fair, "stands": read_stands, "best": lambda: print(best())}.get(sys.argv[-1], read)()
