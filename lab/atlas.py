@@ -16,6 +16,7 @@ create index if not exists by_state on runs(state, rank);
 create index if not exists by_branch on runs(branch, law);
 create table if not exists looks(run integer, step integer, readings text, primary key(run, step));
 create table if not exists switches(name text primary key, value text);
+create table if not exists votes(id integer primary key, at real not null, said text not null);
 """
 
 
@@ -57,6 +58,11 @@ def switch(db, name, default=""):
 
 def set_switch(db, name, value):
     db.execute("insert into switches values(?,?) on conflict(name) do update set value=excluded.value", (name, str(value)))
+
+
+def votes(db):
+    """What the author preferred on the page Compare, in order."""
+    return [json.loads(r["said"]) for r in db.execute("select said from votes order by id")]
 
 
 def finished(db, branch):

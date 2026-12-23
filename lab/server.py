@@ -2,7 +2,7 @@
 
     python3.12 lab/server.py            http://127.0.0.1:8020
 """
-import functools, http.server, json, urllib.parse
+import functools, http.server, json, time, urllib.parse
 import atlas, export
 
 PORT = 8020
@@ -32,7 +32,8 @@ class Page(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = urllib.parse.urlsplit(self.path).path
-        live = {"/api/lab": export.lab, "/data/lab.json": export.lab, "/data/atlas.json": export.worlds, "/data/tree.json": export.tree, "/data/notebook.json": lambda db: export.notebook()}
+        live = {"/api/lab": export.lab, "/data/lab.json": export.lab, "/data/atlas.json": export.worlds, "/data/tree.json": export.tree, "/data/notebook.json": lambda db: export.notebook(),
+                "/data/compare.json": export.compare, "/api/votes": atlas.votes}
         if not self.at_home():
             return self.say("only on this computer", 403)
         if path in live:
@@ -49,6 +50,8 @@ class Page(http.server.SimpleHTTPRequestHandler):
             atlas.set_switch(db, "paused", int(said["paused"]))
         elif self.path == "/api/choice" and said.get("choice") in ("follow", "pause", "close", "none") and said.get("id") in [b["id"] for b in export.tree(db)["branches"]]:
             atlas.set_switch(db, "choice " + said["id"], said["choice"])
+        elif self.path == "/api/vote" and said.get("said") in ("left", "right", "equal", "neither") and {said.get("left"), said.get("right")} <= set(export.compare(db)["worlds"]):
+            db.execute("insert into votes(at, said) values(?, ?)", (time.time(), json.dumps(said)))
         else:
             return self.say("not understood", 400)
         self.say("done")

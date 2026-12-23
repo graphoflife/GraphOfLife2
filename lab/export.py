@@ -42,6 +42,11 @@ def lab(db):
             "ledger": ledger(db)}
 
 
+def compare(db):
+    """The worlds of the tournament, and what was preferred. The choices stay on this computer."""
+    return {"worlds": json.load(open(f"{atlas.ROOT}/notebook/data/beauty.json"))["worlds"]}
+
+
 def tree(db):
     spent = {l["branch"]: l for l in ledger(db)}
     out = []
@@ -81,7 +86,7 @@ def shorter(value):
 if __name__ == "__main__":
     os.makedirs(DATA, exist_ok=True)
     db = atlas.connect()
-    for name, what in (("atlas", worlds(db)), ("tree", tree(db)), ("notebook", notebook()), ("lab", lab(db))):
+    for name, what in (("atlas", worlds(db)), ("tree", tree(db)), ("notebook", notebook()), ("lab", lab(db)), ("compare", compare(db))):
         with open(f"{DATA}/{name}.json", "w") as f:
             json.dump(what, f, separators=(",", ":"))
         print(name, os.path.getsize(f"{DATA}/{name}.json"), "bytes")

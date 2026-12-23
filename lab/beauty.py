@@ -1,0 +1,113 @@
+"""Branch O: which simple worlds look alive and beautiful? The author says, two at a time, on the page Compare.
+
+    python3.12 lab/beauty.py choose   draws laws whose worlds stay busy, of every kind of contest, and writes them to notebook/data/beauty.json. Done once
+    python3.12 lab/design.py beauty   asks for one small world of each, from 32 founders, to see that it lives
+    python3.12 lab/beauty.py keep     keeps those that live and are busy: the worlds of the tournament
+    python3.12 lab/beauty.py          reads the choices: who leads, and what the preferred worlds have more of
+"""
+import collections, json, math, os, sys
+import atlas, forecast
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CHOSEN = f"{HERE}/notebook/data/beauty.json"
+TOKENS, STEPS, SEED, EACH, KEPT = 4096, 2048, 1, 18, 10
+# For comparison: the original law, whose rule for broken pieces no agent could follow, and the healthy law with and without two trades.
+GUESTS = ("321213222-g0-m4-u4-t4096-s1-f32", "403204300-g0-m3-u4-t4096-s1-f32-w7", "403204300-g0-m3-u4-t4096-s1-f32-w7-y6")
+# What makes two worlds look different.
+LOOKS = {"agents": 1, "links_per_agent": 1, "births": 1, "distance": 1, "clustering": 0, "dimension": 0, "gini": 0, "in_core": 0}
+SAY = {"life_kinds": "kinds of lives", "strategies": "kinds of mind", "births": "births", "gini": "inequality", "agents": "agents", "links_per_agent": "links per agent",
+       "clustering": "clustering", "distance": "distance", "dimension": "dimension"}
+
+
+def busy(r):
+    """It lives, agents come and go, and nobody is linked with everybody."""
+    return r.get("agents", 0) >= 100 and r["births"] >= 0.003 and r["top_hub"] <= 0.15
+
+
+def spread(pool, n):
+    """n of them, each as unlike the ones before as possible. `pool`: name to readings."""
+    names = sorted(pool)
+    rows = [[math.log(max(pool[k].get(x) or 0, 1e-4)) if log else pool[k].get(x) or 0 for x, log in LOOKS.items()] for k in names]
+    for i in range(len(LOOKS)):
+        v = [r[i] for r in rows]
+        mid, wide = sum(v) / len(v), (sum((a - sum(v) / len(v)) ** 2 for a in v) / len(v)) ** 0.5 or 1
+        for r in rows:
+            # Nobody is chosen only for being far off in a single reading.
+            r[i] = max(-2, min(2, (r[i] - mid) / wide))
+    far = [sum(a * a for a in r) for r in rows]
+    out = []
+    while len(out) < min(n, len(names)):
+        k = min(range(len(names)), key=far.__getitem__) if not out else max(range(len(names)), key=far.__getitem__)
+        if not out:
+            far = [math.inf] * len(names)
+        out.append(names[k])
+        far = [min(f, sum((a - b) ** 2 for a, b in zip(r, rows[k]))) for f, r in zip(far, rows)]
+        far[k] = -1
+    return out
+
+
+def choose():
+    kinds = collections.defaultdict(dict)
+    for row in atlas.connect().execute("select address, readings from runs where state='done' and ending!='dead' and steps>=1024 and tokens in (4096,16384) order by steps"):
+        law, *behind = row["address"].split("-")
+        r = json.loads(row["readings"])
+        # Only rules that agents can follow, and no trials.
+        if law[6] != "2" and not any(p[0] in "drjkyw" for p in behind) and busy(r):
+            kinds[law[0]][law] = r
+    drawn = {c: spread(pool, EACH) for c, pool in sorted(kinds.items())}
+    json.dump({"drawn": drawn}, open(CHOSEN, "w"), indent=0)
+    print({c: f"{len(drawn[c])} of {len(pool)}" for c, pool in kinds.items()})
+
+
+def wanted():
+    for laws in json.load(open(CHOSEN))["drawn"].values():
+        for law in laws:
+            yield TOKENS, forecast.address(law, TOKENS, SEED, "-f32"), STEPS
+    for address in GUESTS:
+        yield TOKENS, address, STEPS
+
+
+def keep():
+    chosen, db = json.load(open(CHOSEN)), atlas.connect()
+    seen = {r["address"]: json.loads(r["readings"]) for r in db.execute("select address, readings from runs where state='done' and steps=? and tokens=?", (STEPS, TOKENS))}
+    worlds = []
+    for c, laws in chosen["drawn"].items():
+        pool = {a: seen[a] for a in (forecast.address(law, TOKENS, SEED, "-f32") for law in laws) if a in seen and busy(seen[a])}
+        worlds += spread(pool, KEPT)
+        print(f"contest {c}: {len(pool)} of {len(laws)} live and are busy")
+    chosen["worlds"] = worlds + list(GUESTS)
+    json.dump(chosen, open(CHOSEN, "w"), indent=0)
+    print(len(chosen["worlds"]), "worlds in the tournament")
+
+
+def ladder(votes):
+    """Points as in chess: a win against a strong world counts for more."""
+    points = collections.defaultdict(lambda: 1000.0)
+    for v in votes:
+        a, b, said = v["left"], v["right"], v["said"]
+        if said not in ("left", "right", "equal"):
+            continue
+        hoped = 1 / (1 + 10 ** ((points[b] - points[a]) / 400))
+        gain = 48 * ({"left": 1, "right": 0, "equal": 0.5}[said] - hoped)
+        points[a] += gain
+        points[b] -= gain
+    return dict(points)
+
+
+def read():
+    db = atlas.connect()
+    votes = atlas.votes(db)
+    print(len(votes), "choices:", dict(collections.Counter(v["said"] for v in votes)))
+    for a, p in sorted(ladder(votes).items(), key=lambda x: -x[1])[:12]:
+        print(f"{p:6.0f}  {a}")
+    print("\nHow often the preferred world had more of it, of the choices where one was preferred")
+    clear = [v for v in votes if v["said"] in ("left", "right")]
+    for key, name in {**SAY, "lines": "lines of program"}.items():
+        pairs = [(v["seen"][v["said"]].get(key), v["seen"]["right" if v["said"] == "left" else "left"].get(key)) for v in clear if v.get("seen")]
+        pairs = [(a, b) for a, b in pairs if a is not None and b is not None and a != b]
+        if pairs:
+            print(f"  {name:<18} {sum(a > b for a, b in pairs):>3} of {len(pairs)}")
+
+
+if __name__ == "__main__":
+    {"choose": choose, "keep": keep}.get(sys.argv[-1], read)()
