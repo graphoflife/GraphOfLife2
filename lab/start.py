@@ -38,9 +38,9 @@ def grown(law, tokens, seed):
 # S4. The original's law, closer and closer to the first program.
 ORIGINAL = {
     "our start, copies change": ("u4", lambda t: ""),
-    "our start, every mind changes": ("u4", lambda t: "-l1"),
+    "our start, every mind changes": ("u4", lambda t: "-l2"),
     "old start, copies change": ("u4", lambda t: old_start(t)),
-    "old start, every mind changes": ("u4", lambda t: f"-f{t // 100}-l1-q4-p20"),
+    "old start, every mind changes": ("u4", lambda t: f"-f{t // 100}-l2-q4-p20"),
     "our start, minds never change": ("u63", lambda t: ""),
     "old start, minds never change": ("u63", lambda t: old_start(t)),
 }

@@ -16,7 +16,7 @@ OLD = os.path.join(os.path.dirname(MAIN), "GraphOfLife")
 GOL2 = f"{HERE}/engine/target/release/gol2"
 STORE = f"{HERE}/notebook/data/original.jsonl"
 TOKENS, SEEDS, LOOKS = 3200, range(1, 7), (50, 100, 150, 200)
-# What is changed in the old program's settings. Nothing: 32 founders with 100 tokens and 4 links, every fifth link moved.
+# What is changed in the settings of the old baseline B1, as its book names them. Nothing: 32 founders with 100 tokens and 4 links, every fifth link moved.
 KINDS = {
     "as it was": {},
     "no link moved": {"rewire_p": 0.0},
@@ -29,7 +29,7 @@ import json, subprocess, sys
 import GraphOfLife
 from gol_config import SimConfig
 job = json.loads(sys.argv[1])
-world = GraphOfLife.new_world(SimConfig(total_tokens=job["tokens"], seed=job["seed"], **job["change"]))
+world = GraphOfLife.new_world(SimConfig(**{**job["settings"], "total_tokens": job["tokens"], "seed": job["seed"], **job["change"]}))
 born = 0
 for now in range(1, max(job["looks"]) + 1):
     if world.is_extinct():
@@ -51,6 +51,7 @@ print(json.dumps({"kind": job["kind"], "tokens": job["tokens"], "seed": job["see
 
 
 def play(jobs, workers=4):
+    settings = json.load(open(f"{OLD}/book/experiments/B1.json"))["settings"]
     with tempfile.TemporaryDirectory() as folder:
         for path in glob.glob(f"{OLD}/*.py"):
             shutil.copy(path, folder)
@@ -59,7 +60,7 @@ def play(jobs, workers=4):
         quiet = {**os.environ, "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "PYTHONDONTWRITEBYTECODE": "1"}
 
         def one(job):
-            out = subprocess.run(["nice", "-n", "19", sys.executable, "one.py", json.dumps({**job, "gol2": GOL2})], cwd=folder, env=quiet, capture_output=True, text=True)
+            out = subprocess.run(["nice", "-n", "19", sys.executable, "one.py", json.dumps({**job, "gol2": GOL2, "settings": settings})], cwd=folder, env=quiet, capture_output=True, text=True)
             if out.returncode:
                 print(job, out.stderr[-800:])
             return [json.loads(line) for line in out.stdout.splitlines()]

@@ -36,7 +36,7 @@ The ring has fooled us before: of ten laws that seemed to grow, two were left (A
 | everybody acts at the same moment | taking turns can change such worlds a lot | open |
 | tokens are few, 2 to 10 for each agent | richer worlds may be other worlds | open |
 
-**Where our law differs from the first program,** read from its code: there every living brain changes with a chance of one half after every game, not only copies. Its brains are 50 times larger and take in messages of five numbers. The tokens of the dead go to everybody by chance. In the game each agent spreads all its tokens by shares, not by three plain choices. Links live only if a stake passed over them. The last two are alike here in spirit, not in detail.
+**Where our law differs from the first program,** read from its code: there every living brain changes with a chance of one in five after every game, not only copies. Its brains are 50 times larger and take in messages of 30 numbers. The tokens of the dead go to everybody by chance. In the game each agent spreads all its tokens by shares, not by three plain choices. Links live only if a stake passed over them. The last two are alike here in spirit, not in detail.
 
 ## The new rule
 `-q4` links each founder to its four nearest on the ring, and `-p20` moves 20 of 100 links to a founder drawn by chance. With `-f40` at 4,096 tokens this is the start of the first Graph of Life.
@@ -48,7 +48,7 @@ The ring has fooled us before: of ten laws that seemed to grow, two were left (A
 
 **S3. Do the growing laws grow from the old start too?** The six older laws and the eight of the flow world, at 4,096, 16,384 and 65,536 tokens, seeds 1 to 6. A law grows if the middle rises at both steps and is at least 2 at the end, as in E2. It ends *as before* if the middle at 65,536 tokens is at most 1.5 times larger or smaller than from one of the two other starts.
 
-**S4. Closer to the first program.** The original's law with large nets, from both starts, with minds that change only in copies, all the time (`-l1`), or never. As in N2: 16,384 tokens, 4,096 steps, seeds 1 to 12. As in N1: 600 steps, seeds 1 to 6.
+**S4. Closer to the first program.** The original's law with large nets, from both starts, with minds that change only in copies, all the time (`-l2`, one in four, the closest we have), or never. As in N2: 16,384 tokens, 4,096 steps, seeds 1 to 12. As in N1: 600 steps, seeds 1 to 6.
 
 **S5. More links at the start.** Founders with 4, 16 and 40 links, 16,384 tokens, after 600 and 4,096 steps, seeds 1 to 6, in the original's law and in the two laws of A14 that last.
 
@@ -64,6 +64,10 @@ The ring has fooled us before: of ten laws that seemed to grow, two were left (A
 | clumping of triangles | 0 |
 
 So growth does not hang on the twin, and it is more than one ruler's fancy: the ways get longer against chance too. But "more structure" is too large a word. **Far regions differ more and lie farther apart. The network does not get more tangled.** The ruler closest to the goal in the charter, how much one half tells about the other, rises in 8 laws only, and we know that it can be fooled by hubs (B1).
+
+**Corrected before any world of S1 or S4 was played:** the first plan took the old program's default settings (a change of one in two, messages of five numbers). The old experiments used a fixed set of settings called B1. S1 and S4 follow B1 now. The predictions are unchanged.
+
+**A mistake in prediction 5, found before S4 was played:** the "2.7 and more" of the first project counts the ends of links. As we count, it had 1.4 to 1.85 links for each agent. So fewer than 2 is what the first project had too.
 
 ## Predictions
 Written on 25 December 2026, before any of these worlds was played. Only two worlds had been run for 8 steps, to see that they start.
