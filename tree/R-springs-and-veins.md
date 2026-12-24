@@ -29,7 +29,7 @@ Four laws in which unused links are cut: 402003020, 402013030, 402204320, 402002
 - *A river:* there the widest tenth of the links holds at least a quarter of all width, in at least 3 of 4 laws.
 - *Kinds of lives:* more than in the world as it is, in at least 3 of 4 laws.
 
-**Result, 24 December 2026** (`lab/missing.py springs`, 140 worlds, middle values of six):
+**Result, 24 December 2026** (`lab/missing.py springs`, 144 worlds, middle values of six):
 
 | law | | agents | births for 1,000 agents in a step | kinds of lives | tokens on the ground | widest tenth of the links holds |
 |---|---|---|---|---|---|---|
@@ -93,3 +93,18 @@ The four laws that nearly stood still and had the most kinds of lives after waki
 1. After 16,384 steps at least 5 of 6 worlds are still busy, in at least 3 of 4 laws.
 2. They keep at least 90% of their kinds of lives, in at least 3 of 4 laws.
 3. The land that is four times larger holds a quarter more kinds of lives in at most 1 of 4 laws. More springs of the same sort are more of the same places.
+
+**Result, 24 December 2026** (`lab/missing.py last`, 72 worlds): all three predictions held. **They stay awake.** Middle values of six:
+
+| law | kinds of lives | four times longer | four times larger | worlds that are busy, in the three cases |
+|---|---|---|---|---|
+| 402002340 | 32.6 | 30.3 | 10.0 | 5, 6, 3 |
+| 402002050 | 32.2 | 31.3 | 33.3 | 6, 6, 3 |
+| 402003020 | 24.6 | 24.9 | 27.0 | 6, 6, 6 |
+| 402204000 | 22.3 | 22.6 | 23.3 | 6, 6, 6 |
+
+1. **Held.** After 16,384 steps all 24 worlds are busy.
+2. **Held.** All four laws keep more than 90% of their kinds of lives.
+3. **Held.** In no law does the larger land hold a quarter more kinds. As in M3, variety lasts but does not grow.
+
+**Not foreseen:** in the two laws with many links, half of the large worlds come to rest. 402002340 loses two thirds of its variety there. The two laws with few links do the same at every size and age that we tried. So for a world that is meant to live for long, 402003020 and 402204000 are the safe choice. *(Shown for these two laws, up to 65,536 tokens and 16,384 steps.)*

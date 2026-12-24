@@ -6,14 +6,14 @@ import { parts, program, rules } from './explain.js';
 import { Slow, happened } from './slow.js';
 
 const SMALL = { t: 96, f: 12, d: 0 }, STEPS = 24;
-const PICKS = [[BASELINE, 'The original Graph of Life'], ['101103201-g8-m2-u4-t4096-s2', 'Rock, paper, scissors on links'], ['212303300-g0-m3-u4-t4096-s2', 'Blotto on links, a lottery'], ['321303221-g0-m3-u4-t4096-s2', 'Blotto on places'], ['301303101-g0-m1-u4-t4096-s1', 'The simplest minds'], ['000303010-g0-m2-u4-t4096-s1', 'No contest at all'], ['403103220-g0-m2-u4-t4096-s1', 'Food that runs downhill'], ['403204300-g0-m3-u4-t4096-s1-w7-y6', 'Two trades that feed each other']];
+const PICKS = [[BASELINE, 'The original Graph of Life'], ['402313050-g0-m3-u4-t4096-s2-e8-v1', 'Springs and veins: food in rivers'], ['323102000-g0-m2-u4-t4096-s1-n1', 'Heads count: two together beat the richest'], ['101103201-g8-m2-u4-t4096-s2', 'Rock, paper, scissors on links'], ['212303300-g0-m3-u4-t4096-s2', 'Blotto on links, a lottery'], ['321303221-g0-m3-u4-t4096-s2', 'Blotto on places'], ['301303101-g0-m1-u4-t4096-s1', 'The simplest minds'], ['000303010-g0-m2-u4-t4096-s1', 'No contest at all'], ['403103220-g0-m2-u4-t4096-s1', 'Food that runs downhill'], ['403204300-g0-m3-u4-t4096-s1-w7-y6', 'Two trades that feed each other']];
 const IDEA = [
   ['A network', 'Every point is an agent. It knows only the agents it is linked to.'],
   ['Tokens', 'Agents hold tokens. Tokens are food, money and power in one, and their number never changes.'],
   ['One step after the other', 'In every step agents look, contest, have children, die, and move their links.'],
   ['Minds that are copied', 'A mind is a list of answers. A child gets a copy, now and then with a mistake. Nobody trains it. What survives, survives.'],
 ];
-const KEEPS = ['The number of tokens never changes.', 'Agents see and change only what is around them. One rule breaks this: only the largest piece lives on.', 'There is no goal and no score. Nothing is rewarded but staying alive.', 'The same number gives the same world, to the last token, on every computer.'];
+const KEEPS = ['The number of tokens never changes.', 'Agents see and change only what is around them. Two rules break this: only the largest piece lives on, and what wears off comes up at the springs.', 'There is no goal and no score. Nothing is rewarded but staying alive.', 'The same number gives the same world, to the last token, on every computer.'];
 
 export function show(page, [given]) {
   let address = given || BASELINE, slow = null, step = 0, at = 0, list = [], playing = false, worker = null, timer = 0, shut = false;

@@ -3,7 +3,7 @@ id: P
 title: Rules that were missing
 status: open
 choice: author
-recommendation: follow
+recommendation: stop
 closest: G-E14, G-E15, G-E17, S-E032, S-E039
 ---
 ## Question
@@ -35,7 +35,7 @@ Six laws: three that were liked in the first round of the tournament (300123110,
 - *Infection* lowers the kinds of mind (in bits) in both laws where it can act.
 - *Living minds that change* raise the kinds of mind in at least 4 of 6 laws, and change nothing else in more than 1.
 
-**Result, 24 December 2026** (`lab/missing.py rules`, 210 worlds): three of the four predictions held.
+**Result, 24 December 2026** (`lab/missing.py rules`, 192 worlds): three of the four predictions held.
 - *Old age, as predicted:* more births in 4 of 6 laws, and more kinds of lives in 1. One surprise: in 323222332 all six worlds died with it. As it is that law has only about 77 agents, and it lives.
 - *Two parents, as predicted:* no law has more or fewer agents or kinds of lives. Only the kinds of mind rise, in 4 of 6 laws.
 - *Infection, wrong:* it does not make minds more alike. In 101103001 the kinds of mind even rise a little (3.5 to 4.4 bits), in 212303300 they do not differ. A mind that is taken over can carry a mistake too, and that brings in new ones.
@@ -106,3 +106,23 @@ The six laws of P3 were picked because somebody gets rich in them. Here are 24 o
 2. At least 4 laws become busy, and at most 1 stops being busy.
 3. More kinds of lives in at least 14 of 24 laws.
 4. At most 2 laws that live by tokens die by heads.
+
+**Result, 24 December 2026** (`lab/missing.py any`, 144 worlds): the head count stops the rich, and does nothing more.
+
+1. **Half wrong.** The richest agent holds less in 12 laws, not in 16. Less than half in 7, as predicted fewer than 8.
+2. **Half wrong.** No law stops being busy, but none becomes busy either. I had said at least 4.
+3. **Wrong.** More kinds of lives in 7 laws, not in 14.
+4. **Held.** No law dies of it.
+
+**Read afterwards:** in six of the 24 laws the richest agent held more than 5% of all tokens. In all six it holds less than half as much by heads:
+
+| law | the richest holds, by tokens | by heads |
+|---|---|---|
+| 321024060 | 36% | 0.6% |
+| 321300110 | 22% | 10% |
+| 323024150 | 15% | 0.6% |
+| 320012172 | 11% | 0.1% |
+| 321203372 | 9% | 2% |
+| 322010000 | 9% | 3% |
+
+**So P3 has to be read with care.** Heads against wealth works in 11 of the 12 laws where somebody got rich. That worlds become busy as well holds for the six laws of P3, but not for laws drawn by chance.
