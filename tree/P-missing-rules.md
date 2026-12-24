@@ -19,6 +19,7 @@ Which rules of the two older projects are not here yet, and what do they do to a
 | `-c10` | **A smallest child:** born with at least 10 tokens. | first Graph of Life (B2) |
 | `-h1` | **Home counts more.** Three tenths of the stakes stay at home, and there each token counts one and a half times. | first Graph of Life (B2) |
 | `-i3` | **Infection.** Who loses takes over the mind of the winner, with a chance of 1 in 2^3. | OEE-Sandbox (E032) |
+| `-n1` | **Heads count.** In a coalition everybody counts one, however little they stake, and so does the largest stake. Two who join take a place from anybody. (Built later on the same day, for P3.) | first Graph of Life (E66) |
 | `-l8` | **Living minds change,** with a chance of 1 in 2^8 in each step, not only when they are copied. | both (B1, S-E039) |
 
 Minds that grow are in branch Q, springs and veins in branch R.
@@ -34,6 +35,14 @@ Six laws: three that were liked in the first round of the tournament (300123110,
 - *Infection* lowers the kinds of mind (in bits) in both laws where it can act.
 - *Living minds that change* raise the kinds of mind in at least 4 of 6 laws, and change nothing else in more than 1.
 
+**Result, 24 December 2026** (`lab/missing.py rules`, 210 worlds): three of the four predictions held.
+- *Old age, as predicted:* more births in 4 of 6 laws, and more kinds of lives in 1. One surprise: in 323222332 all six worlds died with it. As it is that law has only about 77 agents, and it lives.
+- *Two parents, as predicted:* no law has more or fewer agents or kinds of lives. Only the kinds of mind rise, in 4 of 6 laws.
+- *Infection, wrong:* it does not make minds more alike. In 101103001 the kinds of mind even rise a little (3.5 to 4.4 bits), in 212303300 they do not differ. A mind that is taken over can carry a mistake too, and that brings in new ones.
+- *Living minds that change, as predicted:* more kinds of mind in 5 of 6 laws, and nothing else in more than one.
+
+**In short:** these rules change who thinks what, and how often somebody is born. They do not change what a world looks like. The three liked laws stay of the liked kind in 76 of 78 worlds with a rule more. *(Too small to matter for the shape.)*
+
 ## P2. The second set of rules of the first Graph of Life
 Its author improved the first rules (B1) to a second set, B2, whose network cannot break. It can be played here now: 321212020 with small nets, `-a7 -c10 -h1` and one founder for 100 tokens. 16,384 tokens, 1,024 steps, ten worlds, and the same with each of the three rules taken out, and with all three taken out.
 
@@ -42,3 +51,30 @@ Its author improved the first rules (B1) to a second set, B2, whose network cann
 *Found then (G-E14, G-E15):* 52% of the agents held a single token. Without old age 84%, with children of any size 97%, and without tokens kept at home all ten worlds died within 47 steps.
 
 **Prediction:** at least 9 of 10 whole worlds live. Fewer than half of their agents hold a single token. Without a smallest child, more than half do. Without home at most 3 of 10 die: here a stake can stay at home because the mind says so.
+
+**Result, 24 December 2026** (`lab/missing.py second`, 50 worlds, middle values): the old findings come back, all three in the same direction.
+
+| | worlds that live | agents with a single token | then |
+|---|---|---|---|
+| all three rules | 10 of 10 | 12% | 52% |
+| without old age | 10 of 10 | 57% | 84% |
+| without a smallest child | 10 of 10 | 50% | 97% |
+| without home | 1 of 10 | | all ten died |
+| none of the three | 10 of 10 | 54% | not played |
+
+- *At least 9 of 10 live, and fewer than half hold a single token:* held.
+- *Without a smallest child more than half do:* wrong by a hair, it is 49.8%.
+- *Without home at most 3 of 10 die:* wrong, nine died. I thought that a mind would learn to keep tokens at home. It does not learn it in time.
+- **Home is only needed because of the other two rules.** With none of the three all ten worlds live. *(Shown.)*
+
+## P3. Does a head count stop the rich?
+In the first Graph of Life a single agent that hoards could end a world of equals. Only one of three rules stopped it for good: a coalition counted by heads (G-E66 to G-E68). It is built here now, as `-n1`.
+
+Nobody here is made to hoard. But in some laws one agent ends up with much of all there is. So these are the six laws with coalitions in the atlas where the richest agent held most, in worlds of 4,096 tokens after at least 2,048 steps: 321012110, 321312062, 323102000, 321111122, 321312022 and 323222332. There it held 11% to 75% of all tokens. Each is played with coalitions counted by tokens and by heads: 32 founders, 4,096 steps, seeds 1 to 6, 72 worlds (some have been played before).
+
+**Closest earlier experiment:** G-E66, with a hoarder put in by hand and one world design.
+
+**Prediction, written on 24 December 2026 before these worlds were played.** No world with this rule had been seen, apart from small tests of 100 steps.
+- *The richest holds less than half as much* in at least 4 of 6 laws, by the middle of six worlds.
+- *At least one and a half times as many agents* in at least 4 of 6 laws, because what one held feeds many.
+- *Nothing dies of it:* in every law at least 5 of 6 worlds live by heads.

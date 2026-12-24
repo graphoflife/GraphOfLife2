@@ -24,7 +24,7 @@
 | a cap on links (8) | left out: a hand-made number. Tokens limit links here |
 | locks and keys | in part: minds of rules read looks (mind 7). The older rule started no arms race (G-E87) |
 | stakes pooled by family, agents that are islands of many places | left out: one family or one island took nearly the whole world (G-E78, G-E80) |
-| a coalition counted by heads | left out so far. It stopped hoarders (G-E68), so it is worth a try |
+| a coalition counted by heads | `-n1`, built on 24 December 2026 for P3 |
 | each brain inherits its own rate of mistakes | left out: it fell and worlds died, in both projects (G-E58, S-E058) |
 | tokens of the dead to the poorest, to newborns, to everybody | left out: not local. Here neighbours or heirs get them |
 
@@ -55,4 +55,4 @@
 The old projects differ in size, and most of their rules changed little. These came up again and again:
 1. **Rules about rules.** Reading looks, and genes that spread, brought the most new kinds in OEE-Sandbox. Now in branch Q and P.
 2. **Turnover.** A world where nobody has to die stands still sooner or later. Now `-a7`.
-3. **Heads against wealth.** Only the head count stopped a single rich agent for good. Not built yet.
+3. **Heads against wealth.** Only the head count stopped a single rich agent for good. Built since: `-n1`, played in P3 (branch P).

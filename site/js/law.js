@@ -42,6 +42,7 @@ export const MORE = {
   h: ['Home counts more', 'Only where places are contested. Three tenths of the stakes always stay at home, and a token at home counts one and a half times. In an address this is the part -h1.'],
   i: ['Infection', 'Only where links are contested. Who loses takes over the mind of the one it lost most to, with this chance. So a mind can spread and nobody has to die. In an address this is the part -i3.'],
   l: ['Living minds change', 'The mind of a living agent changes in one point with this chance in each step. Without this rule only copies change. In an address this is the part -l8.'],
+  n: ['Heads count', 'Only where places are contested and coalitions may form. In a coalition everybody counts one, whatever they stake, and so does the largest stake. So two who join take a place from anybody, however rich. In an address this is the part -n1.'],
   e: ['Springs', 'Only where food runs downhill. All that wears off, anywhere, comes up again at a few places, as rain feeds springs. In an address this is the part -e8.'],
   v: ['Veins', 'Only where food runs downhill. A link carries as many tokens as it is wide. One that is full grows wider, one that is not grows narrower. The picture shows wide links thicker. Slime moulds find short ways like this. In an address this is the part -v1.'],
   t: ['Tokens', 'How many tokens there are. This number never changes. More tokens make a larger world: some two to ten for each agent.'],
@@ -49,7 +50,7 @@ export const MORE = {
 export const GAMES = { 0: 'the simplest', 8: 'rock, paper, scissors' };
 
 /** Rules named by a letter, in the order of engine/src/law.rs. */
-export const LETTERS = [...'abcehilv'];
+export const LETTERS = [...'abcehilnv'];
 
 export function parse(address) {
   const [law, ...rest] = address.trim().split('-');

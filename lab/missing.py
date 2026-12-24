@@ -5,6 +5,9 @@
     python3.12 lab/missing.py second    P2: the second set of rules of the first Graph of Life, whole and with one rule taken out
     python3.12 lab/missing.py grow      Q1: do minds made of rules grow, and do they read looks?
     python3.12 lab/missing.py springs   R1: what do springs and veins do where food runs downhill?
+    python3.12 lab/missing.py heads     P3: does a coalition counted by heads stop the rich?
+    python3.12 lab/missing.py wake      R2: do springs and veins wake up worlds that stand still?
+    python3.12 lab/missing.py draw      prints the laws of R2. Done once
 """
 import statistics, sys
 import atlas, beauty, taste
@@ -157,12 +160,77 @@ def read_springs():
         marks[law] = table(law, {name: [seen.get((address(law, TOKENS4, s, more=more), STEPS)) for s in SEEDS] for name, more in WATER.items()}, read)
 
 
+# P3. The six laws with coalitions in the atlas where one agent held most in a world of 4,096 tokens after at least 2,048 steps.
+RICH = ("321012110", "321312062", "323102000", "321111122", "321312022", "323222332")
+HEADS = {"tokens count": "", "heads count": "-n1"}
+
+
+def heads_wanted():
+    for law in RICH:
+        for more in HEADS.values():
+            for seed in SEEDS:
+                yield TOKENS, address(law, TOKENS, seed, more=more), STEPS
+
+
+def read_heads():
+    seen = stored("P")
+    read = {"agents": "agents", "the richest": "richest", "Gini": "gini", "links/agent": "links_per_agent", "largest hub": "top_hub", "births": "births", "kinds of lives": "life_kinds"}
+    for law in RICH:
+        table(law, {name: [seen.get((address(law, TOKENS, s, more=more), STEPS)) for s in SEEDS] for name, more in HEADS.items()}, read)
+
+
+# R2. Drawn on 24 December 2026 from all laws of the flow world with rules that agents can follow (X is not 2) that drop what wears off
+# at its own place, without the four of R1.
+DRAWN = ("402001030", "402002050", "402011130", "402011300", "402012340", "402013010", "402100130", "402102170", "402103010", "402110100", "402111340", "402114320",
+    "402200360", "402203370", "402204000", "402211150", "402212160", "402214020", "402300150", "402302060", "402304120", "402304340", "402310370", "402313050")
+STEPS5, SEEDS5 = 2048, (1, 2, 3)
+BOTH = {"as it is": "", "8 springs and veins": "-e8-v1"}
+
+
+def draw():
+    from design import laws, spread
+    print(tuple(sorted(spread([law for law in laws() if law[0] == "4" and law[2] == "2" and law[6] != "2" and law not in FLOWS], 24, 24))))
+
+
+def wake_wanted():
+    for law in DRAWN:
+        for more in BOTH.values():
+            for seed in SEEDS5:
+                yield TOKENS, address(law, TOKENS, seed, more=more), STEPS5
+
+
+def read_wake():
+    seen, total = stored("R"), {}
+    print("law         case                 alive  busy  liked kind   agents   births  kinds of lives  largest hub")
+    for law in DRAWN:
+        for name, more in BOTH.items():
+            rows = [seen.get((address(law, TOKENS, s, more=more), STEPS5)) for s in SEEDS5]
+            if None in rows:
+                print(f"{law}   {name:<20} not finished")
+                continue
+            lives = [r for r in rows if r]
+            mid = {k: median(r.get(k) or 0 for r in rows) for k in ("agents", "births", "life_kinds", "top_hub")}
+            busy, liked = sum(beauty.busy(r, STEPS5) for r in lives), sum(taste.kind(r) == "a few loops" for r in lives)
+            total[law, name] = (len(lives) >= 2, busy >= 2, liked >= 2, mid["births"], mid["life_kinds"])
+            print(f"{law}   {name:<20} {len(lives)}      {busy}     {liked}          {mid['agents']:7.0f}  {mid['births']:7.4f}  {mid['life_kinds']:7.1f}         {mid['top_hub']:.3f}")
+    done = [law for law in DRAWN if all((law, name) in total for name in BOTH)]
+    print(f"\nlaws, of {len(done)}, by at least two of three worlds")
+    for name in BOTH:
+        rows = [total[law, name] for law in done]
+        print(f"{name:<20} alive {sum(r[0] for r in rows)}, busy {sum(r[1] for r in rows)}, busy and of the liked kind {sum(r[1] and r[2] for r in rows)}")
+    old, new = ([total[law, name] for law in done] for name in BOTH)
+    still = [(a, b) for a, b in zip(old, new) if a[0] and a[3] < 0.002]
+    print(f"nearly nobody born as it is (fewer than 2 in a step for 1,000 agents): {len(still)} laws, busy with springs and veins: {sum(b[1] for _, b in still)}")
+    print(f"more kinds of lives with springs and veins: {sum(b[4] > a[4] for a, b in zip(old, new))} laws")
+
+
 def wanted():
     for branch, why, runs in (("P", "what do the missing rules of the older projects do?", rules_wanted), ("P", "the second rules of the first Graph of Life", second_wanted),
-                              ("R", "food that comes up at springs and runs through veins", springs_wanted), ("Q", "do minds made of rules grow?", grow_wanted)):
+                              ("R", "food that comes up at springs and runs through veins", springs_wanted), ("Q", "do minds made of rules grow?", grow_wanted),
+                              ("R", "do springs and veins wake up worlds that stand still?", wake_wanted), ("P", "does a coalition counted by heads stop the rich?", heads_wanted)):
         for tokens, address, steps in runs():
             yield branch, why, address, steps
 
 
 if __name__ == "__main__":
-    {"rules": read_rules, "second": read_second, "grow": read_grow, "springs": read_springs}[sys.argv[1]]()
+    {"rules": read_rules, "second": read_second, "grow": read_grow, "springs": read_springs, "heads": read_heads, "wake": read_wake, "draw": draw}[sys.argv[1]]()

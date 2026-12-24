@@ -13,7 +13,7 @@ const WHO = ['the larger stake wins', 'a lottery decides: twice the stake, twice
 /** Everything a world follows: its law, and the rules named by letters behind it. Rules that mean nothing here are off. */
 function all(w) {
   const r = rules(w.law), grows = w.m === 7 && r.fights, mind = w.m === 7 ? 2 : w.m;
-  return [{ ...r, signals: r.signals && w.m !== 7, grows, trades: r.flows ? w.y || 0 : 0, age: w.a || 0, mix: w.b || 0, least: w.c || 0, springs: r.flows ? w.e || 0 : 0, home: r.contest === 3 ? w.h || 0 : 0,
+  return [{ ...r, signals: r.signals && w.m !== 7, grows, trades: r.flows ? w.y || 0 : 0, age: w.a || 0, mix: w.b || 0, least: w.c || 0, springs: r.flows ? w.e || 0 : 0, home: r.contest === 3 ? w.h || 0 : 0, heads: r.contest === 3 && r.decide === 2 ? w.n || 0 : 0,
     caught: r.contest === 1 || r.contest === 2 ? w.i || 0 : 0, living: w.l || 0, veins: r.flows ? w.v || 0 : 0, rare: 2 ** (w.w ?? 5) }, mind];
 }
 
@@ -44,7 +44,7 @@ export function parts(world) {
     `On each link the two stakes meet, and ${WHO[r.decide]}. Equal stakes: ${r.decide === 1 ? 'chance decides' : 'nothing happens'}.`,
     ['All stakes go back. The loser then pays the winner one token.', 'The loser’s stake goes to the winner.', 'The loser’s stake falls to the ground at its place.', 'The loser’s stake is spread over the loser’s neighbours.'][r.lost]], linkCode(r));
   if (r.contest === 3) add('settle', 'Settle the places', [
-    `On each place the stakes are compared, and ${WHO[r.decide]}.${r.home ? ' A token at home counts one and a half times.' : ''}`,
+    `On each place the stakes are compared, and ${r.heads ? 'the largest stake wins, unless two or more others have joined. Then the largest of those who joined wins, however little they stake: heads count, not tokens' : WHO[r.decide]}.${r.home ? ' A token at home counts one and a half times.' : ''}`,
     'If a neighbour wins, a copy of its mind moves in. The place and its links stay. This is how minds that win spread.',
     ['Stakes that lost go back to who put them down.', 'All stakes stay on the place, so they belong to its new mind.', 'Stakes that lost fall to the ground there.', 'Stakes that lost are spread over the neighbours of the place.'][r.lost]], placeCode(r));
   if (r.flows) {
@@ -324,7 +324,7 @@ def winner_of(place, bids):${r.decide === 1 ? `
     return random.choices(list(bids), bids.values())[0]` : `
     best = max(shuffled(bids), key=bids.get)${r.decide === 2 ? `
     joined = [b for b in shuffled(bids) if b != place and mind[b]["join", rank[b, place]] == 1]
-    if sum(bids[b] for b in joined) > bids[best]:
+    if ${r.heads ? 'len(joined) > 1' : 'sum(bids[b] for b in joined) > bids[best]'}:
         best = max(joined, key=bids.get)` : ''}
     return best`}
 

@@ -50,6 +50,7 @@ export function menus(change, { sizes = true } = {}) {
       if (key === 'g') r.hidden = a.law[0] !== '1';
       if ('yev'.includes(key)) r.hidden = a.law[0] !== '4';
       if (key === 'h') r.hidden = a.law[0] !== '3';
+      if (key === 'n') r.hidden = !a.law.startsWith('32');
       if (key === 'i') r.hidden = !'12'.includes(a.law[0]);
     } };
   };
@@ -63,6 +64,7 @@ export function menus(change, { sizes = true } = {}) {
     other('l', 'Living minds change', [[0, 'no, only copies do'], [6, '1 in 64 in a step'], [8, '1 in 256 in a step'], [10, '1 in 1,024 in a step']]),
     other('c', 'The smallest child', [[0, 'one token'], [5, '5 tokens'], [10, '10 tokens'], [20, '20 tokens']]),
     other('h', 'Home counts more', [[0, 'no'], [1, 'yes']]),
+    other('n', 'A coalition counts heads', [[0, 'no, tokens'], [1, 'yes']]),
     other('i', 'Losers catch the winner’s mind', [[0, 'no'], [1, '1 time in 2'], [3, '1 time in 8'], [6, '1 time in 64']]),
     other('e', 'Springs', [[0, 'none'], [1, 'one'], [8, '8'], [64, '64']]),
     other('v', 'Links grow with use, like veins', [[0, 'no'], [1, 'yes']]),

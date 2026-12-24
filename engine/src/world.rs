@@ -654,6 +654,7 @@ impl World {
         s.top.resize(slots, NOBODY);
         let lottery = self.law.decide == law::LOTTERY;
         let coalition = self.law.decide == law::COALITION;
+        let heads = self.spec.has(law::HEADS);
         if lottery {
             s.ticket.clear();
             s.ticket.resize(slots, f64::INFINITY);
@@ -680,7 +681,7 @@ impl World {
                 if coalition && k.on != k.from {
                     let c = compare(s.start[k.from as usize], s.start[on]);
                     if self.minds[k.from as usize].table[mind::JOIN + c] == 1 {
-                        s.joined[on] += amount;
+                        s.joined[on] += if heads { 1 } else { amount };
                         s.lead[on].offer(amount, k.from, tie);
                     }
                 }
@@ -689,7 +690,7 @@ impl World {
         if coalition {
             for &i in &self.live {
                 let i = i as usize;
-                if s.joined[i] > s.top[i].amount { s.top[i] = s.lead[i]; }
+                if s.joined[i] > if heads { 1 } else { s.top[i].amount } { s.top[i] = s.lead[i]; }
             }
         }
         let stakes = std::mem::take(&mut s.stakes);
@@ -2066,6 +2067,27 @@ mod tests {
             w.settle_places(&mut s);
             // 7 from outside count 14; 5 at home would count 15.
             assert_eq!(s.conquered[0], !holds);
+        }
+    }
+
+    /// By hand: 1 and 4 stake one token each on the place of 0, who holds 9 there.
+    /// By tokens the place is safe. By heads two who join take it, but one alone does not.
+    #[test]
+    fn heads_count() {
+        for (more, joining, taken) in [("", 2, false), ("-n1", 2, true), ("-n1", 1, false), ("-n1", 0, false)] {
+            let mut w = five(&format!("320100000{more}"), [9, 10, 10, 10, 10], [0, 0, 0, 0, 0]);
+            let mut s = Scratch::default();
+            (s.gain, s.worst, s.conquered) = (vec![0; 5], vec![NOBODY; 5], vec![false; 5]);
+            s.start = w.tokens.clone();
+            for (k, i) in [1usize, 4].into_iter().enumerate() {
+                for c in 0..3 { w.minds[i].table[mind::JOIN + c] = (k < joining) as u8; }
+                w.tokens[i] -= 1;
+                s.stakes.push(Stake { from: i as u32, on: 0, amount: 1 });
+            }
+            w.tokens[0] = 0;
+            s.stakes.push(Stake { from: 0, on: 0, amount: 9 });
+            w.settle_places(&mut s);
+            assert_eq!(s.conquered[0], taken, "{more} {joining}");
         }
     }
 

@@ -213,7 +213,7 @@ pub struct Spec {
 
 /// Rules of the older projects, and one new one. Each has a letter in the
 /// address and a number behind it; 0 is without the rule, and is not named (tree P to R).
-pub const MORE: [(&str, u8); 8] = [("a", 16), ("b", 2), ("c", 64), ("e", 255), ("h", 1), ("i", 16), ("l", 16), ("v", 1)];
+pub const MORE: [(&str, u8); 9] = [("a", 16), ("b", 2), ("c", 64), ("e", 255), ("h", 1), ("i", 16), ("l", 16), ("n", 1), ("v", 1)];
 /// Old age: an agent dies with a chance of 1 in 2^a in each step, and its neighbours share its tokens.
 pub const AGE: usize = 0;
 /// Two parents: a child's mind is mixed from its parent's and that of one of
@@ -229,9 +229,11 @@ pub const HOMELY: usize = 4;
 pub const CATCH: usize = 5;
 /// A living mind changes, with a chance of 1 in 2^l in each step.
 pub const LIVING: usize = 6;
+/// Heads count: in a coalition everybody counts one, whatever they stake, and so does the largest stake. Two who join take a place from anybody.
+pub const HEADS: usize = 7;
 /// Veins: where food runs downhill, a link carries as many tokens as it is
 /// wide. It grows wider when it is full, and narrower when nothing passes.
-pub const VEINS: usize = 7;
+pub const VEINS: usize = 8;
 
 /// 1 in 32, close to the 0.03 of the older world this comes from (tree I).
 pub const WEAR: u8 = 5;
@@ -300,6 +302,7 @@ impl Spec {
         // What comes up at the springs falls nowhere else.
         if self.more[SPRINGS] > 0 { self.law.lost = GROUND; }
         if self.law.contest != PLACE_STAKES { self.more[HOMELY] = 0; }
+        if self.law.contest != PLACE_STAKES || self.law.decide != COALITION { self.more[HEADS] = 0; }
         if !matches!(self.law.contest, LINK_MOVES | LINK_STAKES) { self.more[CATCH] = 0; }
         if self.more[LEAST] == 1 { self.more[LEAST] = 0; }
         // Rules are about what to do to a neighbour.
