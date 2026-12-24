@@ -91,7 +91,7 @@ export class LiveWorld {
   }
 
   paint() {
-    const { n, spots, links, step } = this.last, { ramp, hot } = this.look, m = links.length / 2;
+    const { n, spots, links, widths, step } = this.last, { ramp, hot } = this.look, m = links.length / 2;
     const at = new Float32Array(n * 4), inks = new Uint8Array(n * 4), ids = new Uint32Array(n), fresh = new Uint8Array(n);
     // Who is younger than the last picture was born since. Colours alone may change too, and then nobody is new.
     const since = this.drawn === undefined ? 0 : step - this.drawn;
@@ -140,7 +140,9 @@ export class LiveWorld {
         tints[k * 4 + 3] = near ? (lit ? 235 : 14) : alpha;
       }
     }
-    this.graph.set({ spots: at, inks, links, linkInks: tints, ids, fresh });
+    // A vein four times as wide is drawn twice as thick.
+    const thick = widths && Float32Array.from(widths, w => 1.4 * Math.sqrt(w));
+    this.graph.set({ spots: at, inks, links, linkInks: tints, thick, ids, fresh });
   }
 
   pickAt(i) { this.focus = i < 0 ? null : this.last.spots[i * EACH + 8]; this.paint(); return i < 0 ? null : this.about(i); }

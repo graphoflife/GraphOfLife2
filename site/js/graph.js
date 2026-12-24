@@ -54,7 +54,7 @@ void main() {
 }`;
 const LINK = `#version 300 es
 precision highp float;${SPOTS}
-in uvec2 pair; in vec4 tint;
+in uvec2 pair; in vec4 tint; in float fat;
 uniform vec2 screen; uniform vec4 tone; uniform float own, thick, least, trim;
 out vec4 colour; out float side; flat out float wide;
 void main() {
@@ -71,7 +71,7 @@ void main() {
   vec2 along = (B.xy / B.w - A.xy / A.w) * screen; float run = length(along);
   along = run > 1e-3 ? along / run : vec2(1.0, 0.0);
   vec4 P = mix(A, B, t);
-  float real = thick * swell * scale / P.w;
+  float real = thick * fat * swell * scale / P.w;
   wide = max(real, least);
   float half_ = wide * 0.5 + 0.75;
   P.xy += vec2(-along.y, along.x) * s * half_ / screen * P.w;
@@ -176,12 +176,13 @@ export class Graph {
     this.programs = { agents: program(gl, AGENT, BALL), links: program(gl, LINK, TUBE), back: program(gl, WHOLE, BACK), bright: program(gl, WHOLE, BRIGHT), blur: program(gl, WHOLE, BLUR), last: program(gl, WHOLE, LAST) };
     this.pictures = {}; this.targets = null; this.size = '';
     this.empty = gl.createVertexArray();
-    this.pairs = gl.createBuffer(); this.tints = gl.createBuffer();
+    this.pairs = gl.createBuffer(); this.tints = gl.createBuffer(); this.fats = gl.createBuffer();
     this.wires = gl.createVertexArray();
     gl.bindVertexArray(this.wires);
-    const pair = gl.getAttribLocation(this.programs.links.p, 'pair'), tint = this.tintAt = gl.getAttribLocation(this.programs.links.p, 'tint');
+    const pair = gl.getAttribLocation(this.programs.links.p, 'pair'), tint = this.tintAt = gl.getAttribLocation(this.programs.links.p, 'tint'), fat = this.fatAt = gl.getAttribLocation(this.programs.links.p, 'fat');
     gl.bindBuffer(gl.ARRAY_BUFFER, this.pairs); gl.enableVertexAttribArray(pair); gl.vertexAttribIPointer(pair, 2, gl.UNSIGNED_INT, 0, 0); gl.vertexAttribDivisor(pair, 1);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.tints); gl.vertexAttribPointer(tint, 4, gl.UNSIGNED_BYTE, true, 0, 0); gl.vertexAttribDivisor(tint, 1);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.fats); gl.vertexAttribPointer(fat, 1, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(fat, 1);
     gl.bindVertexArray(null);
   }
 
@@ -201,10 +202,10 @@ export class Graph {
   rows(n) { if (!this.room || this.room < n) this.room = Math.ceil(n * 1.25 / WIDTH) * WIDTH; return this.room * 4; }
 
   /**
-   * spots: x y z and size of each; inks: r g b a of each up to 255; links: pairs; linkInks: r g b a for each link, or none, and then a link takes after its two agents.
+   * spots: x y z and size of each; inks: r g b a of each up to 255; links: pairs; linkInks: r g b a for each link, or none, and then a link takes after its two agents; thick: how thick each link is, or none if all are 1.
    * ids: a small whole number that stays with an agent, and fresh: 1 for who is new. With these, agents glide from where they were, and newcomers grow out of a neighbour.
    */
-  set({ spots, inks, links, linkInks = null, ids = null, fresh = null }) {
+  set({ spots, inks, links, linkInks = null, thick = null, ids = null, fresh = null }) {
     const n = spots.length / 4, m = links.length / 2, clock = performance.now(), size = this.rows(n);
     const was = this.now, before = this.old, part = this.part(clock), where = this.where;
     const now = was?.length === size && this.spare ? this.spare : new Float32Array(size), old = new Float32Array(size);
@@ -228,7 +229,7 @@ export class Graph {
     if (this.came) this.every += (Math.min(120, Math.max(16, clock - this.came)) - this.every) * 0.2; else this.every = 33;
     this.came = clock;
     this.spare = was?.length === size ? was : null;
-    this.now = now; this.old = old; this.inks = inks; this.links = links; this.linkInks = linkInks;
+    this.now = now; this.old = old; this.inks = inks; this.links = links; this.linkInks = linkInks; this.thick = thick;
     this.spots = spots; this.count = n; this.linkCount = m;
     this.faded = false;
     for (let i = 3; i < inks.length; i += 4) if (inks[i] < 255) { this.faded = true; break; }
@@ -245,6 +246,7 @@ export class Graph {
     this.picture('now', gl.RGBA32F, gl.FLOAT, this.now); this.picture('old', gl.RGBA32F, gl.FLOAT, this.old); this.picture('ink', gl.RGBA8, gl.UNSIGNED_BYTE, this.paint);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.pairs); gl.bufferData(gl.ARRAY_BUFFER, this.links, gl.STREAM_DRAW);
     if (this.linkInks) { gl.bindBuffer(gl.ARRAY_BUFFER, this.tints); gl.bufferData(gl.ARRAY_BUFFER, this.linkInks, gl.STREAM_DRAW); }
+    if (this.thick) { gl.bindBuffer(gl.ARRAY_BUFFER, this.fats); gl.bufferData(gl.ARRAY_BUFFER, this.thick, gl.STREAM_DRAW); }
   }
 
   /** How far the agents have glided from where they were to where they are. */
@@ -410,6 +412,7 @@ export class Graph {
       if (this.linkCount) {
         gl.bindVertexArray(this.wires);
         if (this.linkInks) gl.enableVertexAttribArray(this.tintAt); else gl.disableVertexAttribArray(this.tintAt);
+        if (this.thick) gl.enableVertexAttribArray(this.fatAt); else { gl.disableVertexAttribArray(this.fatAt); gl.vertexAttrib1f(this.fatAt, 1); }
         use('links', { ...common, screen: [w / 2, h / 2], tone: [...link, this.strength], own: this.linkInks ? 1 : 0, thick: 0.16, least: Math.max(1, 0.9 * px), trim: hides ? 0.46 : 0 });
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.linkCount);
       }

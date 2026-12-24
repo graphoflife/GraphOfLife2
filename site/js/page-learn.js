@@ -74,7 +74,7 @@ export function show(page, [given]) {
       rows.fill(address);
       pick.replaceChildren(el('option', { value: '' }, 'Worlds to start with'), ...PICKS.map(([v, t]) => el('option', { value: v, selected: v === address }, t)));
       live.href = `#/world/${address}`;
-      list = parts(plain.law, plain.m, plain.w, plain.y);
+      list = parts(plain);
       whole.textContent = program(plain, slow.beats);
       about(plain);
       list_.replaceChildren(...list.map((p, k) => el('li', {}, el('button', { onclick: () => { run(false); go(k); } }, el('b', {}, String(k + 1)), ` ${p.title}`))));
@@ -92,7 +92,7 @@ export function show(page, [given]) {
     const seen = !r.fights ? 0 : [1, 3, 3 * kinds, 3 * kinds * (r.signals ? 3 : 1)][Math.min(a.m, 3)];
     const more = [r.stakes && 'how to treat its own place', r.flows && 'whether to dam its place', r.birth === 1 && 'whether to have a child', r.signals && a.m >= 3 && 'which signal to show', r.contest === 3 && r.decide === 2 && 'whether to join others against a place', r.child === 4 && 'which neighbours to link its child with', r.buys && 'whether to buy a link'].filter(Boolean);
     const join = l => l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l.at(-1)}` : l[0];
-    mind.textContent = `Kind: ${MINDS[a.m]}. ${seen && a.m === 6 ? 'It can tell thousands of situations with a neighbour, by the holdings and links of both.' : seen ? `It can tell ${seen === 1 ? 'only one situation' : `${seen} situations`} with a neighbour, and has one answer for each.` : 'There is nothing to decide about a neighbour here.'}${more.length ? ` It also decides ${join(more)}.` : ''} ${a.u >= 63 ? 'Copies are always exact, so nothing new ever comes in.' : `One copy in ${(2 ** a.u).toLocaleString('en-US')} has a mistake.`}`;
+    mind.textContent = `Kind: ${MINDS[a.m]}. ${seen && a.m === 7 ? 'What to do to a neighbour stands in a list of rules. All begin with two, and a mistake can add one or take one away.' : seen && a.m === 6 ? 'It can tell thousands of situations with a neighbour, by the holdings and links of both.' : seen ? `It can tell ${seen === 1 ? 'only one situation' : `${seen} situations`} with a neighbour, and has one answer for each.` : 'There is nothing to decide about a neighbour here.'}${more.length ? ` It also decides ${join(more)}.` : ''} ${a.u >= 63 ? 'Copies are always exact, so nothing new ever comes in.' : `One copy in ${(2 ** a.u).toLocaleString('en-US')} has a mistake.`}`;
   }
 
   const frames = () => slow.steps[step].frames;

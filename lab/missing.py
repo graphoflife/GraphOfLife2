@@ -41,7 +41,13 @@ READ = {"agents": "agents", "kinds of lives": "life_kinds", "births": "births", 
 
 
 def stored(branch):
-    return {(r["address"], r["steps"]): {} if r["ending"] == "dead" or r["readings"].get("agents", 0) < 8 else r["readings"] for r in atlas.finished(atlas.connect(), branch)}
+    """By address and steps. A few of these worlds had been played for another branch already, and nothing is played twice."""
+    asked, out = {(a, steps) for b, _, a, steps in wanted() if b == branch}, {}
+    for r in atlas.connect().execute("select address, steps, ending, readings from runs where state='done'"):
+        if (r["address"], r["steps"]) in asked:
+            readings = atlas.json.loads(r["readings"])
+            out[r["address"], r["steps"]] = {} if r["ending"] == "dead" or readings.get("agents", 0) < 8 else readings
+    return out
 
 
 def table(title, cells, read=READ):

@@ -229,6 +229,8 @@ export function happened(was, now, r) {
     }
     case 'flow': return sum(FOOD) ? `${many(sum(FOOD), 'token')} of food ran downhill.` : null;
     case 'wear': { const n = sum(FOOD) + sum(TO_GROUND); return n ? `${many(n, 'token')} wore off.` : null; }
+    case 'catch': return count(MIND) ? `${many(count(MIND), 'mind')} taken over.` : null;
+    case 'age': return sum(PAID) ? `${many(sum(PAID), 'token')} inherited.` : null;
     case 'pass': return count(PAID) ? `${many(count(PAID), 'token')} passed on.` : null;
     case 'breed': return count(BIRTH) ? `${many(count(BIRTH), 'child', 'children')} born, ${many(made, 'new link')}.` : null;
     case 'step': return made ? `${many(made, 'link')} moved.` : null;

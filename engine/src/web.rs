@@ -15,10 +15,12 @@ static mut INBOX: [u8; 256] = [0; 256];
 static mut TEXT: String = String::new();
 static mut SPOTS: Vec<f32> = Vec::new();
 static mut LINKS: Vec<u32> = Vec::new();
+static mut WIDTHS: Vec<u8> = Vec::new();
 
 fn page() -> &'static mut Page { unsafe { (*addr_of_mut!(PAGE)).as_mut().expect("no world is open") } }
 fn text() -> &'static mut String { unsafe { &mut *addr_of_mut!(TEXT) } }
 fn spots() -> &'static mut Vec<f32> { unsafe { &mut *addr_of_mut!(SPOTS) } }
+fn widths() -> &'static mut Vec<u8> { unsafe { &mut *addr_of_mut!(WIDTHS) } }
 fn links() -> &'static mut Vec<u32> { unsafe { &mut *addr_of_mut!(LINKS) } }
 
 #[no_mangle]
@@ -69,7 +71,7 @@ pub extern "C" fn still() -> u32 { page().tally.still as u32 }
 
 /// Fills the drawing: for every agent x, y, z, tokens, age, age of its mind,
 /// links, a name for its mind (0 to 1), the slot it lives in and its trade; and for every
-/// link its two ends, numbered in the same order.
+/// link its two ends, numbered in the same order. With veins also how wide each link is.
 #[no_mangle]
 pub extern "C" fn draw() -> u32 {
     let p = page();
@@ -77,6 +79,8 @@ pub extern "C" fn draw() -> u32 {
     let (s, l) = (spots(), links());
     s.clear();
     l.clear();
+    widths().clear();
+    let veins = w.spec.has(crate::law::VEINS);
     let mut name = vec![0u32; w.id.len()];
     for (k, &i) in w.live.iter().enumerate() { name[i as usize] = k as u32; }
     for &i in &w.live {
@@ -85,12 +89,20 @@ pub extern "C" fn draw() -> u32 {
         s.extend_from_slice(&p.layout.at[u]);
         s.extend([w.tokens[u] as f32, (w.step as u32 - w.born[u]) as f32, (w.step as u32 - w.since[u]) as f32,
                   w.links[u].len() as f32, (mind >> 40) as f32 / (1u64 << 24) as f32, i as f32, w.trade[u] as f32]);
-        for x in &w.links[u] { if i < x.to { l.extend([name[u], name[x.to as usize]]); } }
+        for x in &w.links[u] { if i < x.to {
+            l.extend([name[u], name[x.to as usize]]);
+            if veins { widths().push(x.width); }
+        } }
     }
     w.live.len() as u32
 }
 #[no_mangle]
 pub extern "C" fn spots_at() -> *const f32 { spots().as_ptr() }
+#[no_mangle]
+pub extern "C" fn widths_at() -> *const u8 { widths().as_ptr() }
+/// None where all links are alike.
+#[no_mangle]
+pub extern "C" fn widths_count() -> u32 { widths().len() as u32 }
 #[no_mangle]
 pub extern "C" fn links_at() -> *const u32 { links().as_ptr() }
 #[no_mangle]

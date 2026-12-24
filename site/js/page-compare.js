@@ -132,7 +132,7 @@ export async function show(page) {
     const { points, shown } = ladder(votes), best = Object.keys(points).sort((a, b) => points[b] - points[a]).slice(0, 10);
     told.textContent = votes.length ? `${votes.length} choice${votes.length > 1 ? 's' : ''} so far. ${worlds.filter(w => shown[w]).length} of the ${worlds.length} worlds in this round were shown.` : `${worlds.length} worlds take part. Nothing is chosen yet.`;
     ranks.replaceChildren(...(best.length ? [el('table', {}, el('thead', {}, el('tr', {}, ['', 'World', 'Points', 'Shown', 'Lines of program', 'Parts of a step'].map(t => el('th', {}, t)))),
-      el('tbody', {}, best.map((a, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', {}, el('a', { href: `#/world/${a}` }, el('code', {}, a))), el('td', {}, String(Math.round(points[a]))), el('td', {}, String(shown[a])), el('td', {}, String(lines(a))), el('td', {}, String(parts(a.split('-')[0], parse(a).m, parse(a).w, parse(a).y).length))))))] : []));
+      el('tbody', {}, best.map((a, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', {}, el('a', { href: `#/world/${a}` }, el('code', {}, a))), el('td', {}, String(Math.round(points[a]))), el('td', {}, String(shown[a])), el('td', {}, String(lines(a))), el('td', {}, String(parts(parse(a)).length))))))] : []));
   }
 
   page.append(

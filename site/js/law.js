@@ -29,21 +29,32 @@ export const DIGITS = [
     'Links must cost something, or everybody would be linked to everybody.',
     ['An agent can have no more links than tokens. The tokens stay free to use.', 'The same, and one token for each link is locked and cannot be staked.', 'Links are free. This is allowed only where unused links are cut, because then every link needs a token to pass it in each step.']],
 ];
-export const MINDS = ['one fixed move', 'compares wealth', 'remembers', 'listens', 'small neural net', 'large neural net', 'large net that sees more'];
+export const MINDS = ['one fixed move', 'compares wealth', 'remembers', 'listens', 'small neural net', 'large neural net', 'large net that sees more', 'rules that can grow'];
 export const MORE = {
   m: ['What a mind knows', 'A mind is a list of answers, one for each situation it can tell apart. Nobody trains it. It is copied, now and then with a mistake, and what survives, survives.',
-    ['Does the same to everybody.', 'Sees if a neighbour is poorer, as rich or richer.', 'Also knows what that neighbour did to it last time.', 'Also hears the signal that neighbour shows. Without signals in the law this is the same as remembering.', 'Knows the same as a listener, but its answers come from a small neural net with 8 hidden units. A mistake changes one weight, so several answers can change together.', 'Knows the same as the small net, but has 32 hidden units instead of 8. It can do nothing the small one could not. What differs is how one mistake changes its answers.', 'The large net again, but it also sees how many tokens and how many links both sides have, in steps of 2, 4, 8 and 16, and what it did itself last time. So it can treat a hub unlike a newcomer. For its other questions it knows no more than the others.']],
+    ['Does the same to everybody.', 'Sees if a neighbour is poorer, as rich or richer.', 'Also knows what that neighbour did to it last time.', 'Also hears the signal that neighbour shows. Without signals in the law this is the same as remembering.', 'Knows the same as a listener, but its answers come from a small neural net with 8 hidden units. A mistake changes one weight, so several answers can change together.', 'Knows the same as the small net, but has 32 hidden units instead of 8. It can do nothing the small one could not. What differs is how one mistake changes its answers.', 'The large net again, but it also sees how many tokens and how many links both sides have, in steps of 2, 4, 8 and 16, and what it did itself last time. So it can treat a hub unlike a newcomer. For its other questions it knows no more than the others.', 'A list of rules, and the list can grow. A rule says: if that neighbour is so rich, did this to me last time, and looks like that, then do this. How somebody looks is its own rules, written as zeros and ones. An agent can use only as many rules as it has tokens. Only for worlds with a contest.']],
   g: ['The game on each link', 'Used only if links are contested by a small game (C is 1). There are 51 different games of who beats whom: 2 with two moves, 7 with three and 42 with four. Number 8 is rock, paper, scissors. The page Learn shows the table of the one you chose.'],
   u: ['Mistakes in copies', 'How often a copied mind differs from the one it was copied from. This is the only source of anything new, and the only rate in most worlds. Where food runs downhill there is a second one: how fast tokens wear off. It is 1 in 32, or 1 in 64 if the address ends with -w6.'],
   y: ['Two trades', 'Only where food runs downhill. Every agent has one of two trades, and there are two kinds of food. What wears off one trade is food for the other trade only. So each needs what only the other one leaves, and neither can live alone. A child has the trade of its parent, and now and then the other one. The colour Trades shows who has which. In an address this is the part -y6.'],
+  a: ['Old age', 'Every agent dies with this chance in each step, however rich it is. Its neighbours share its tokens. Without this rule only those die who have no token left. In an address this is the part -a7.'],
+  b: ['Two parents', 'The mind of a child is mixed from two: each answer comes from its parent, or from one of the parent’s neighbours. In an address this is the part -b1 or -b2.'],
+  c: ['The smallest child', 'A child is born with at least so many tokens. Who has no more than that has no child. In an address this is the part -c10.'],
+  h: ['Home counts more', 'Only where places are contested. Three tenths of the stakes always stay at home, and a token at home counts one and a half times. In an address this is the part -h1.'],
+  i: ['Infection', 'Only where links are contested. Who loses takes over the mind of the one it lost most to, with this chance. So a mind can spread and nobody has to die. In an address this is the part -i3.'],
+  l: ['Living minds change', 'The mind of a living agent changes in one point with this chance in each step. Without this rule only copies change. In an address this is the part -l8.'],
+  e: ['Springs', 'Only where food runs downhill. All that wears off, anywhere, comes up again at a few places, as rain feeds springs. In an address this is the part -e8.'],
+  v: ['Veins', 'Only where food runs downhill. A link carries as many tokens as it is wide. One that is full grows wider, one that is not grows narrower. The picture shows wide links thicker. Slime moulds find short ways like this. In an address this is the part -v1.'],
   t: ['Tokens', 'How many tokens there are. This number never changes. More tokens make a larger world: some two to ten for each agent.'],
 };
 export const GAMES = { 0: 'the simplest', 8: 'rock, paper, scissors' };
 
+/** Rules named by a letter, in the order of engine/src/law.rs. */
+export const LETTERS = [...'abcehilv'];
+
 export function parse(address) {
   const [law, ...rest] = address.trim().split('-');
   const p = Object.fromEntries(rest.map(x => [x[0], x.slice(1)]));
-  return { law, g: +(p.g ?? 8), m: +(p.m ?? 2), u: +(p.u ?? 4), t: +(p.t ?? 4096), s: +(p.s ?? 1), d: +(p.d ?? 0), f: +(p.f ?? 0), r: p.r, w: +(p.w ?? 5), j: +(p.j ?? 0), k: +(p.k ?? 0), y: +(p.y ?? 0) };
+  return { law, g: +(p.g ?? 8), m: +(p.m ?? 2), u: +(p.u ?? 4), t: +(p.t ?? 4096), s: +(p.s ?? 1), d: +(p.d ?? 0), f: +(p.f ?? 0), r: p.r, w: +(p.w ?? 5), j: +(p.j ?? 0), k: +(p.k ?? 0), y: +(p.y ?? 0), ...Object.fromEntries(LETTERS.map(x => [x, +(p[x] ?? 0)])) };
 }
-export const text = a => `${a.law}-g${a.g}-m${a.m}-u${a.u}-t${a.t}-s${a.s}${a.d ? `-d${a.d}` : ''}${a.f ? `-f${a.f}` : ''}${a.r ? `-r${a.r}` : ''}${(a.w ?? 5) !== 5 ? `-w${a.w}` : ''}${a.j ? `-j${a.j}` : ''}${a.k ? `-k${a.k}` : ''}${a.y ? `-y${a.y}` : ''}`;
+export const text = a => `${a.law}-g${a.g}-m${a.m}-u${a.u}-t${a.t}-s${a.s}${a.d ? `-d${a.d}` : ''}${a.f ? `-f${a.f}` : ''}${a.r ? `-r${a.r}` : ''}${(a.w ?? 5) !== 5 ? `-w${a.w}` : ''}${a.j ? `-j${a.j}` : ''}${a.k ? `-k${a.k}` : ''}${a.y ? `-y${a.y}` : ''}${LETTERS.map(x => a[x] ? `-${x}${a[x]}` : '').join('')}`;
 export const BASELINE = '321213222-g0-m3-u4-t4096-s1';

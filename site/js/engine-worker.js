@@ -11,7 +11,8 @@ function draw() {
   const n = gol.draw(), m = gol.links_count();
   const spots = new Float32Array(memory.buffer, gol.spots_at(), n * 10).slice();
   const links = new Uint32Array(memory.buffer, gol.links_at(), m * 2).slice();
-  postMessage({ draw: { n, step: gol.now(), still: gol.still(), spots, links } }, [spots.buffer, links.buffer]);
+  const wide = gol.widths_count(), widths = wide ? new Uint8Array(memory.buffer, gol.widths_at(), wide).slice() : null;
+  postMessage({ draw: { n, step: gol.now(), still: gol.still(), spots, links, widths } }, [spots.buffer, links.buffer]);
 }
 
 function lives() { postMessage({ lives: JSON.parse(words(gol.read_lives())), step: gol.now() }); }
