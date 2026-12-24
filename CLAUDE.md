@@ -6,6 +6,7 @@ Read `CHARTER.md` first: it holds the goal and what counts as a finding. `KNOWN.
 
 - `engine/` (Rust, no dependencies): `law.rs` numbers the laws, `games.rs` the games, `mind.rs` the minds, `world.rs` plays a step, `structure.rs` measures any network, `measure.rs` reads a world, `deal.rs` deals the links of a living world out again (tree J), `groups.rs` follows dense groups from step to step (tree G), `trace.rs` records one step in slow motion for the page Learn. The program `gol2` prints JSON lines.
 - `lab/` (Python 3.12, numpy): chooses, plays and judges runs. `variety.py` says which worlds are healthy and how many kinds of lives they hold (tree M). `forecast.py` says from the digits which laws make loops (tree E). `atlas/` holds its database, which is not committed.
+- `lab/organic.py` searches for worlds with wide loops, long ways and no hubs (O3 in tree O).
 - `lab/missing.py` plays the rules of the two older projects that were built last, and springs, veins and head counts (tree P to R).
 - `build.sh` builds the engine for the browser into `site/`. `lab/export.py` writes what the site shows, `lab/server.py` serves it on this computer (port 8020).
 - `site/js/page-compare.js` shows two worlds side by side and asks which one is liked more (tree O). The choices made on this computer go to the table `votes` of the database and are never published. `lab/beauty.py` chooses the worlds and reads the choices.

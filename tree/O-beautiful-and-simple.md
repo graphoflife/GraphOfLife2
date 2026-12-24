@@ -43,5 +43,29 @@ The numbers beside the pictures say little: the preferred world had more kinds o
 
 **Prediction, written on 23 December 2026 before these worlds were shown:** after at least 45 new choices, the new worlds with a few loops have an average liking at least 0.2 higher than the new pure trees, and at least 0.2 higher than the new worlds with more loops.
 
+## O3. Organic, and without a centre
+**Asked for by the author:** worlds that look less like trees, more organic and more decentralized. No number says "organic". So this is a translation into numbers, made by looking at pictures of a few worlds. Whether it is a good one, only the author can say.
+
+**Five tests, fixed before the search** (`lab/organic.py`). A world passes if all hold:
+1. *Alive and always in motion:* busy, as on the page Compare.
+2. *Wide loops:* at least 30% of the agents are in loops or between them, with 1.03 to 1.5 links for each agent, and few triangles (clustering at most 0.1).
+3. *No hub:* nobody has more than 16 links, and the numbers of links are not spread out widely.
+4. *Nobody holds it together:* if the most important agent goes, at most 30% are cut off.
+5. *Long ways:* from one agent to another it takes at least 1.3 times as many steps as in the same network dealt out by chance. Without this a net looks like a tangled ball. With it there are places that are far from each other.
+
+**Played:** 4,096 tokens, 32 founders, only laws that agents can follow (X is not 2).
+- *First stage, one world of 2,048 steps for each law:* 800 laws with contests, drawn by chance (200 with moves on links, 200 with stakes on links, 400 with stakes on places), and all 768 laws of the flow world that drop food at the own place, with 8 springs and veins (`-e8-v1`).
+- *Second stage:* each law that passes, with five new seeds (2 to 6) and twice as many steps. **A law counts if at least 3 of the 5 new worlds pass.** The first world does not count, because whoever is picked out of many is partly lucky.
+
+**Closest earlier experiments:** O1, I6 (all laws of the flow world, but without springs, and looking for growth) and R2.
+
+**Seen before the prediction:** 28 of the 1,568 laws, one of them passes: 402313050 with springs and veins. The tests were made with its picture in mind.
+
+**Prediction, written on 24 December 2026 before these worlds were played.**
+1. Between 20 and 80 laws pass the first stage.
+2. Springs and veins have a larger share of laws that pass than contests have.
+3. At least half of the laws that pass the first stage count after the second.
+4. 402313050 with springs and veins is one of them.
+
 ## Next
 If it holds, the lab can look for such worlds by itself among the laws nobody has played. If it does not, the second round says what the first one missed.
