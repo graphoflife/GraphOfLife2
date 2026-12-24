@@ -2,9 +2,10 @@
 
     python3.12 lab/organic.py draw      draws the laws of the first stage and writes them to notebook/data/organic.json. Done once
     python3.12 lab/design.py organic    asks for the worlds: one of each law, and after that five new ones of each law that passed
+    python3.12 lab/organic.py watch     plays the worlds of the laws that count once more, and of two steady laws, and reads them every 256 steps
     python3.12 lab/organic.py           which laws pass, and why the others do not
 """
-import collections, json, os, statistics, sys
+import collections, json, os, statistics, subprocess, sys
 import atlas, beauty, missing
 from export import ratio
 
@@ -98,5 +99,36 @@ def read():
         print(f"{n} of 5  {way:8.2f}   {name:<18} {agents:7.0f}  {links:9.2f}  {core:9.2f}  {hub:8.0f}  {cut:11.2f}  {clump:9.2f}  {births:7.4f}  {kinds:8.1f}         {worst[0][0] if worst else ''}")
 
 
+# Two laws of R3 whose worlds were all busy, at every age and size.
+STEADY = ("402003020", "402204000")
+
+
+def watch():
+    """How a world goes between its first and its last step. Only worlds that the lab has played are played again here."""
+    from concurrent.futures import ThreadPoolExecutor
+    db = atlas.connect()
+    seen = stored(db)
+    good = [law for law, more in passed(seen) if sum(fails(seen.get((missing.address(law, TOKENS, s, more=more), AGAIN)), AGAIN) is None for s in SEEDS) >= 3]
+
+    def course(job):
+        out = subprocess.run(["nice", "-n", "19", atlas.GOL2, "watch", missing.address(*job, more=WATER), str(AGAIN), "256"], capture_output=True, text=True, check=True).stdout
+        return [(x["step"], x["readings"]) for x in map(json.loads, out.splitlines())]
+
+    jobs = [(law, TOKENS, s) for law in (*good, *STEADY) for s in SEEDS]
+    with ThreadPoolExecutor(4) as pool:
+        courses = dict(zip(jobs, pool.map(course, jobs)))
+    print("from step 1,024 on, read every 256 steps\nlaw        seed  fewest  most  times  passes, of 13  the first test it fails most often      agents")
+    share = collections.defaultdict(list)
+    for (law, _, seed), looks in courses.items():
+        late = [(step, r) for step, r in looks if step >= 1024]
+        size, say = [r["agents"] for _, r in late], [fails(r, step) for step, r in late]
+        most = collections.Counter(x for x in say if x).most_common(1)
+        share[law].append((max(size) / min(size), say.count(None)))
+        print(f"{law}  {seed}    {min(size):5}  {max(size):5}  {max(size) / min(size):5.1f}  {say.count(None):6}         {most[0][0] if most else '':<32}  {' '.join(map(str, size))}")
+    print("\nlaw        most over fewest, middle of five   moments that pass, of 65")
+    for law, v in share.items():
+        print(f"{law}  {statistics.median(a for a, _ in v):8.1f}  {sum(b for _, b in v):24}")
+
+
 if __name__ == "__main__":
-    draw() if sys.argv[1:] == ["draw"] else read()
+    {"draw": draw, "watch": watch}.get("".join(sys.argv[1:2]), read)()

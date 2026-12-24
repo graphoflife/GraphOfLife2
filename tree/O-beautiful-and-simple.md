@@ -67,5 +67,33 @@ The numbers beside the pictures say little: the preferred world had more kinds o
 3. At least half of the laws that pass the first stage count after the second.
 4. 402313050 with springs and veins is one of them.
 
+**Result, 24 December 2026** (`lab/organic.py`, 1,568 worlds and then 135):
+
+| first stage | laws | pass |
+|---|---|---|
+| contests: moves on links | 200 | 1 |
+| contests: stakes on links | 200 | 0 |
+| contests: stakes on places | 400 | 0 |
+| springs and veins | 768 | 26 |
+
+1. **Held.** 27 laws pass the first stage.
+2. **Held, clearly.** 26 of 768 laws with springs and veins pass, and 1 of 800 with contests.
+3. **Wrong.** Only 5 of the 27 count after the second stage, not half.
+4. **Wrong.** 402313050 passes in 2 of 5 new worlds.
+
+**The five laws, all with `-e8-v1`,** middle values of five worlds:
+
+| law | worlds that pass | links for each agent | in loops | ways, against chance | kinds of lives |
+|---|---|---|---|---|---|
+| 402304130 | 4 of 5 | 1.38 | 78% | 1.9 | 24.6 |
+| 402313070 | 4 of 5 | 1.06 | 38% | 1.4 | 15.3 |
+| 402310050 | 3 of 5 | 1.07 | 34% | 2.2 | 13.1 |
+| 402104010 | 3 of 5 | 1.43 | 84% | 2.0 | 22.4 |
+| 402304110 | 3 of 5 | 1.46 | 88% | 1.4 | 20.6 |
+
+**Why so few pass twice** (`lab/organic.py watch`, looked at afterwards, not predicted). The tests look at one moment, and these worlds do not keep still. Read every 256 steps from step 1,024 on, each of the five laws passes at 31 to 42 of 65 moments. Many worlds swing: one world of 402304110 falls to 57 agents and comes back to 1,389. The two laws of R3 with hubs like stars, 402003020 and 402204000, never pass, and their size changes by a tenth at most. So here steady worlds have hubs, and worlds without hubs rise and fall. That is seven laws, and no test of a cause. *(A hint.)*
+
+**What the tests miss:** in some of these worlds most agents sit in one dense crowd with a few arms (402104010, 402304130). Nobody is a hub there, and still it is a centre. None of the five tests sees that. Whether these worlds look organic is for the author to say.
+
 ## Next
 If it holds, the lab can look for such worlds by itself among the laws nobody has played. If it does not, the second round says what the first one missed.

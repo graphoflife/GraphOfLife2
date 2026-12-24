@@ -51,6 +51,19 @@ fn run(spec: Spec, steps: u64) {
                 w.step, start.elapsed().as_secs_f64(), w.fingerprint(), spec.text()));
 }
 
+/// Plays a world and reads it every so many steps, not only at the end.
+fn watch(spec: Spec, steps: u64, every: u64) {
+    let (mut w, mut tally) = (World::new(spec), Tally::default());
+    while w.step < steps && w.agents() >= 8 {
+        let e = w.step();
+        tally.add(&e, w.agents());
+        if w.step % every == 0 {
+            say(format!("{{\"step\":{},\"readings\":{}}}", w.step, json(&measure::all(&w, &tally, true))));
+            tally.restart();
+        }
+    }
+}
+
 /// Plays a world and follows its dense groups from one step to another. First a
 /// line for each group whose members were all replaced, then all readings.
 fn follow(spec: Spec, from: u64, until: u64, every: u64, strong: u32) {
@@ -104,6 +117,7 @@ fn main() {
     match args.first().map(String::as_str) {
         Some("laws") => law::all_laws().iter().for_each(|l| say(l.text())),
         Some("run") => run(spec(1), number(&args, 2, 4096)),
+        Some("watch") => watch(spec(1), number(&args, 2, 4096), number(&args, 3, 256)),
         // Plays a world, deals its links out again by chance (or leaves them), and plays on as long: does the structure come back?
         Some(how @ ("deal" | "leave")) => {
             let (spec, steps) = (spec(1), number(&args, 2, 4096));
