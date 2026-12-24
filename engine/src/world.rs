@@ -28,6 +28,9 @@ pub struct Link {
     next: u8,
     /// Whether tokens passed from my side in this step.
     used: bool,
+    /// With veins: how many tokens of food it can carry in a step, and whether it was full.
+    pub width: u8,
+    full: bool,
     idle: bool,
 }
 
@@ -115,6 +118,9 @@ pub struct World {
     /// ground is of the second kind. Trade 0 eats the first kind, trade 1 the second.
     pub trade: Vec<u8>,
     pub second: Vec<u32>,
+    /// How many springs come up at this place; and those whose place is gone.
+    pub springs: Vec<u8>,
+    homeless: u32,
     pub minds: Vec<Mind>,
     pub signal: Vec<u8>,
     /// The step at which this place got its agent, and its mind.
@@ -180,7 +186,7 @@ impl World {
         if (law::IN_PLACE + 1..law::BLIND).contains(&spec.trial) { law.death = 10 + spec.trial; }
         let mut w = World {
             spec, law, usage, game, step: 0,
-            id: vec![], tokens: vec![], ground: vec![], trade: vec![], second: vec![], minds: vec![], signal: vec![], born: vec![],
+            id: vec![], tokens: vec![], ground: vec![], trade: vec![], second: vec![], springs: vec![], homeless: 0, minds: vec![], signal: vec![], born: vec![],
             since: vec![], parent: vec![], links: vec![], live: vec![], free: vec![], link_count: 0,
             events: Events::default(), dropped: vec![], merged: vec![], cuts: vec![], luck: mix(spec.seed), trace: None, s: Scratch::default(),
         };
@@ -192,6 +198,9 @@ impl World {
             let a = w.settle(id, share, mind, 0);
             if spec.trades > 0 { w.trade[a as usize] = (i % 2) as u8; }
         }
+        // Springs come up at even distances along the ring.
+        let springs = spec.more[law::SPRINGS] as u64;
+        for k in 0..springs { w.springs[(k * founders as u64 / springs) as usize] += 1; }
         for i in 0..founders {
             w.join(i, (i + 1) % founders);
         }
@@ -212,7 +221,7 @@ impl World {
                 self.id[i] = id;
                 self.tokens[i] = tokens;
                 self.ground[i] = 0;
-                (self.trade[i], self.second[i]) = (0, 0);
+                (self.trade[i], self.second[i], self.springs[i]) = (0, 0, 0);
                 self.minds[i] = mind;
                 self.signal[i] = 0;
                 self.born[i] = step;
@@ -226,6 +235,7 @@ impl World {
                 self.ground.push(0);
                 self.trade.push(0);
                 self.second.push(0);
+                self.springs.push(0);
                 self.minds.push(mind);
                 self.signal.push(0);
                 self.born.push(step);
@@ -250,7 +260,7 @@ impl World {
 
     pub(crate) fn join(&mut self, a: u32, b: u32) {
         let (ra, rb) = (self.links[a as usize].len() as u32, self.links[b as usize].len() as u32);
-        let new = Link { to: b, rev: rb, stake: 0, did: 0, next: 0, used: true, idle: false };
+        let new = Link { to: b, rev: rb, stake: 0, did: 0, next: 0, used: true, width: 1, full: false, idle: false };
         self.links[a as usize].push(new);
         self.links[b as usize].push(Link { to: a, rev: ra, ..new });
         self.link_count += 1;
@@ -335,12 +345,15 @@ impl World {
             }
             if self.law.lost == law::GROUND { self.show("gather"); }
         }
+        if self.spec.has(law::CATCH) { self.catch(&s); self.show("catch"); }
+        if self.spec.has(law::LIVING) { self.change_minds(); self.show("change"); }
         if self.law.gives() { self.pass_on(&mut s); self.show("pass"); }
         self.breed(&mut s);
         self.show("breed");
         if self.law.steps() { self.step_on(&mut s); self.show("step"); }
         if self.law.buys() { self.buy(&mut s); self.show("buy"); }
         if self.law.cuts() { self.cut_unused(&mut s); self.show("cut"); }
+        if self.spec.has(law::AGE) { self.grow_old(&mut s); self.show("age"); }
         self.bury(&mut s);
         self.show("bury");
         if self.law.cost != law::FREE { self.make_room(&mut s); self.show("room"); }
@@ -360,6 +373,12 @@ impl World {
             _ => {}
         }
         if self.law.death >= law::LARGEST_PIECE { self.show("drop"); }
+        // A spring nobody was left to inherit comes up anywhere.
+        while self.homeless > 0 && !self.live.is_empty() {
+            self.homeless -= 1;
+            let at = below(mix2(self.luck ^ 0x5F, self.homeless as u64), self.live.len() as u32);
+            self.springs[self.live[at as usize] as usize] += 1;
+        }
         self.s = s;
         self.events
     }
@@ -416,7 +435,10 @@ impl World {
                 let next = if contest {
                     let did = if kind >= mind::REMEMBER { self.links[j][l.rev as usize].did as usize } else { 0 };
                     let signal = if listens { self.signal[j] as usize } else { 0 };
-                    if kind == mind::WIDE {
+                    if kind == mind::RULES {
+                        let look = self.look_of(j);
+                        self.minds[i].rules.as_ref().unwrap().towards(mine, compare(mine, self.tokens[j]), did, look)
+                    } else if kind == mind::WIDE {
                         let me = mind::Side { tokens: mine, links: self.links[i].len() as u32, did: l.did as usize };
                         let other = mind::Side { tokens: self.tokens[j], links: self.links[j].len() as u32, did };
                         self.minds[i].net.as_ref().unwrap().towards(0, me, other, signal, self.usage.answers[mind::TOWARDS])
@@ -433,6 +455,11 @@ impl World {
         for &i in &self.live {
             for l in &mut self.links[i as usize] { l.did = l.next; }
         }
+    }
+
+    /// How an agent looks to minds made of rules. Who has none looks like nothing.
+    pub fn look_of(&self, i: usize) -> u128 {
+        match &self.minds[i].rules { Some(r) if self.spec.trial != law::PLAIN => r.look(self.tokens[i]), _ => 1 }
     }
 
     /// Each link is a round of the game; the loser owes one token.
@@ -547,6 +574,10 @@ impl World {
             }
             let mark = if twos > 0 || home == 2 { 2 } else { 1 };
             let at_home = home == mark || (mark == 1 && ones == 0);
+            // Where home counts more, three tenths stay there before the rest is dealt.
+            let kept = if self.spec.has(law::HOMELY) { (3 * budget).div_ceil(10) } else { 0 };
+            let all = budget;
+            let budget = budget - kept;
             let targets = if mark == 2 { twos } else { ones } + at_home as u32;
             let each = budget / targets;
             let mut spare = budget % targets;
@@ -563,8 +594,8 @@ impl World {
                 spare = 1;
             }
             let own = self.luck ^ self.id[u];
-            if at_home {
-                let amount = each + (spare > 0 && mix2(own, 3) <= bar) as u32;
+            if at_home || kept > 0 {
+                let amount = kept + if at_home { each + (spare > 0 && mix2(own, 3) <= bar) as u32 } else { 0 };
                 if amount > 0 {
                     s.stakes.push(Stake { from: i, on: i, amount });
                     self.moved(i, i, amount, trace::STAKED);
@@ -581,7 +612,7 @@ impl World {
                     self.moved(i, l.to, amount, trace::STAKED);
                 }
             }
-            self.tokens[u] -= budget;
+            self.tokens[u] -= all;
         }
     }
 
@@ -636,19 +667,21 @@ impl World {
         for k in &s.stakes {
             let on = k.on as usize;
             let tie = mix2(self.luck ^ self.id[on], self.id[k.from as usize]);
+            // Where home counts more: three for each token at home, two for each from outside.
+            let amount = if !self.spec.has(law::HOMELY) { k.amount } else if on == k.from as usize { 3 * k.amount } else { 2 * k.amount };
             if lottery {
-                let ticket = race(tie, k.amount);
+                let ticket = race(tie, amount);
                 if ticket < s.ticket[on] {
                     s.ticket[on] = ticket;
-                    s.top[on] = Best { amount: k.amount, who: k.from, tie };
+                    s.top[on] = Best { amount, who: k.from, tie };
                 }
             } else {
-                s.top[on].offer(k.amount, k.from, tie);
+                s.top[on].offer(amount, k.from, tie);
                 if coalition && k.on != k.from {
                     let c = compare(s.start[k.from as usize], s.start[on]);
                     if self.minds[k.from as usize].table[mind::JOIN + c] == 1 {
-                        s.joined[on] += k.amount;
-                        s.lead[on].offer(k.amount, k.from, tie);
+                        s.joined[on] += amount;
+                        s.lead[on].offer(amount, k.from, tie);
                     }
                 }
             }
@@ -706,6 +739,49 @@ impl World {
         }
     }
 
+    /// Who lost takes over the mind of the one it lost most to, now and then.
+    /// All at once, so a mind goes one link far in a step.
+    fn catch(&mut self, s: &Scratch) {
+        let mut moving: Vec<(u32, u32, Mind)> = vec![];
+        for &i in &self.live {
+            let from = s.worst[i as usize].who;
+            let luck = mix2(self.luck ^ 0xCA, self.id[i as usize]);
+            if from == NONE || !rare(luck, self.spec.more[law::CATCH]) { continue; }
+            moving.push((i, from, self.minds[from as usize].copy(self.spec.mu, mix2(luck, 1), &self.usage)));
+        }
+        for (i, from, mind) in moving {
+            self.minds[i as usize] = mind;
+            self.since[i as usize] = self.step as u32;
+            self.events.conquests += 1;
+            self.moved(from, i, 0, trace::MIND);
+        }
+    }
+
+    fn change_minds(&mut self) {
+        for &i in &self.live {
+            let luck = mix2(self.luck ^ 0x11F, self.id[i as usize]);
+            if rare(luck, self.spec.more[law::LIVING]) { self.minds[i as usize] = self.minds[i as usize].copy(0, mix2(luck, 1), &self.usage); }
+        }
+    }
+
+    /// Chance says who dies of old age. The neighbours share what it held, all
+    /// at the same moment. So of two neighbours that die at once each inherits
+    /// from the other. With nobody around there are no heirs, and it lives on.
+    fn grow_old(&mut self, s: &mut Scratch) {
+        s.gain.clear();
+        s.gain.resize(self.id.len(), 0);
+        for a in 0..self.live.len() {
+            let i = self.live[a];
+            let u = i as usize;
+            if !rare(mix2(self.luck ^ 0xA6E, self.id[u]), self.spec.more[law::AGE]) || self.links[u].is_empty() { continue; }
+            // Where food runs, the food stays food: the richest neighbour gets it, as always.
+            let all = if self.law.flows() { std::mem::take(&mut self.tokens[u]) } else { self.empty(i) };
+            self.events.moved += all;
+            self.spread(s, i, all);
+        }
+        for &i in &self.live { self.tokens[i as usize] += s.gain[i as usize]; }
+    }
+
     /// Everybody eats one token of the food at its place, or dams the place.
     fn eat(&mut self, s: &mut Scratch) {
         s.dams.clear();
@@ -743,8 +819,28 @@ impl World {
     /// the least food, if that has less. All look before the first token moves.
     /// Two kinds of food run each by itself.
     fn run_downhill(&mut self, s: &mut Scratch) {
-        if !self.spec.two_foods() { return self.run_kind(s, 0); }
-        for kind in 0..2 { self.run_kind(s, kind); }
+        for kind in 0..1 + self.spec.two_foods() as u8 { self.run_kind(s, kind); }
+        if self.spec.has(law::VEINS) { self.fit_veins(); }
+    }
+
+    /// A link that was full gets wider by one. One that was not gets narrower
+    /// by one, with the chance with which tokens wear off.
+    fn fit_veins(&mut self) {
+        for a in 0..self.live.len() {
+            let i = self.live[a];
+            for k in 0..self.links[i as usize].len() {
+                let l = self.links[i as usize][k];
+                if i > l.to { continue; }
+                let (u, back) = (l.to as usize, l.rev as usize);
+                let full = l.full || self.links[u][back].full;
+                let key = mix2(self.luck ^ 0x7E1, self.id[i as usize].wrapping_add(self.id[u]));
+                let width = if full { l.width.saturating_add(1) } else if l.width > 1 && rare(key, self.spec.wear) { l.width - 1 } else { l.width };
+                for (at, end) in [(i as usize, k), (u, back)] {
+                    let l = &mut self.links[at][end];
+                    (l.width, l.full) = (width, false);
+                }
+            }
+        }
     }
 
     fn run_kind(&mut self, s: &mut Scratch, kind: u8) {
@@ -756,17 +852,37 @@ impl World {
             let i = self.live[a];
             let u = i as usize;
             if has[u] == 0 || s.dams[u] { continue; }
+            if self.spec.has(law::VEINS) {
+                // Over every link that leads down, the lowest first: as much as
+                // it is wide, but at most half of the difference.
+                s.order.clear();
+                for (k, l) in self.links[u].iter().enumerate().filter(|(_, l)| has[l.to as usize] < has[u]) {
+                    s.order.push(((has[l.to as usize] as u64) << 32 | mix2(self.luck ^ self.id[u], self.id[l.to as usize] ^ 0xF1 ^ kind as u64) >> 32, k as u32));
+                }
+                s.order.sort_unstable();
+                let mut left = has[u];
+                for &(_, k) in &s.order {
+                    let l = &mut self.links[u][k as usize];
+                    let amount = (l.width as u32).min((has[u] - has[l.to as usize]).div_ceil(2)).min(left);
+                    if amount == 0 { break; }
+                    left -= amount;
+                    l.used = true;
+                    l.full |= amount == l.width as u32;
+                    s.pairs.push((amount as u64, i, l.to));
+                }
+                continue;
+            }
             let Some(k) = self.lowest(i, &has, has[u] - 1, 0xF1 ^ kind as u64) else { continue };
             self.links[u][k].used = true;
-            s.pairs.push((0, i, self.links[u][k].to));
+            s.pairs.push((1, i, self.links[u][k].to));
         }
         for at in 0..s.pairs.len() {
-            let (_, from, to) = s.pairs[at];
-            self.add_food(from as usize, kind, -1);
-            self.add_food(to as usize, kind, 1);
-            self.moved(from, to, 1, trace::FOOD);
+            let (n, from, to) = s.pairs[at];
+            self.add_food(from as usize, kind, -(n as i32));
+            self.add_food(to as usize, kind, n as i32);
+            self.moved(from, to, n as u32, trace::FOOD);
+            self.events.moved += n as u32;
         }
-        self.events.moved += s.pairs.len() as u32;
         s.count = has;
     }
 
@@ -779,6 +895,10 @@ impl World {
         // What falls of the second kind; `gain` holds all of it.
         s.count.clear();
         s.count.resize(self.id.len(), 0);
+        // With springs, all comes up there: dealt round them, beginning with one drawn by chance.
+        let mut springs: Vec<u32> = if self.spec.has(law::SPRINGS) { self.live.iter().flat_map(|&i| (0..self.springs[i as usize]).map(move |_| i)).collect() } else { vec![] };
+        springs.sort_by_key(|&i| self.id[i as usize]);
+        let mut next = [0, 1].map(|kind| below(mix2(self.luck ^ 0x5E0, kind), springs.len().max(1) as u32) as usize);
         for a in 0..self.live.len() {
             let i = self.live[a];
             let u = i as usize;
@@ -791,6 +911,17 @@ impl World {
             let degree = self.links[u].len();
             let kind = 1 - self.trade[u].min(1);
             let second = (self.spec.two_foods() && kind == 1) as u32;
+            if !springs.is_empty() {
+                for _ in 0..fallen {
+                    let at = &mut next[second as usize];
+                    let to = springs[*at];
+                    *at = (*at + 1) % springs.len();
+                    s.gain[to as usize] += 1;
+                    s.count[to as usize] += second;
+                    self.moved(i, to, 1, trace::FOOD);
+                }
+                continue;
+            }
             if self.law.lost != law::AROUND || degree == 0 {
                 s.gain[u] += fallen;
                 s.count[u] += fallen * second;
@@ -857,6 +988,22 @@ impl World {
         }
     }
 
+    /// A copy of the parent's mind, or of a mix with that of one of its neighbours.
+    fn child_mind(&self, i: u32, id: u64) -> Mind {
+        let (u, luck) = (i as usize, mix2(id, 7));
+        let around = &self.links[u];
+        let other = match self.spec.more[law::MIX] {
+            _ if around.is_empty() => None,
+            0 => None,
+            1 => Some(around[below(mix2(id, 9), around.len() as u32) as usize].to),
+            _ => around.iter().map(|l| l.to).max_by_key(|&x| (self.tokens[x as usize], mix2(id ^ 9, self.id[x as usize]))),
+        };
+        match other {
+            Some(x) => self.minds[u].mixed(&self.minds[x as usize], mix2(id, 10), &self.usage).copy(self.spec.mu, luck, &self.usage),
+            None => self.minds[u].copy(self.spec.mu, luck, &self.usage),
+        }
+    }
+
     fn breed(&mut self, s: &mut Scratch) {
         s.order.clear();
         for &i in &self.live {
@@ -874,6 +1021,8 @@ impl World {
                 2 if t > s.start[u] => (t - s.start[u]).div_ceil(2).min(t - 1),
                 _ => 0,
             };
+            let least = self.spec.more[law::LEAST] as u32;
+            let given = if given == 0 || t <= least { 0 } else { given.max(least) };
             // The parent must have room for its child as well.
             if given == 0 || (self.law.cost != law::FREE && degree as u32 + 1 > t - given) { continue; }
             s.count.resize(self.id.len().max(s.count.len()), 0);
@@ -886,7 +1035,7 @@ impl World {
             let u = i as usize;
             let given = s.count[u];
             let id = mix2(self.id[u], self.luck ^ 0xB2);
-            let mind = self.minds[u].copy(self.spec.mu, mix2(id, 7), &self.usage);
+            let mind = self.child_mind(i, id);
             self.tokens[u] -= given;
             let before = self.links[u].len();
             let child = self.settle(id, given, mind, self.id[u]);
@@ -1063,6 +1212,7 @@ impl World {
             self.tokens[more as usize] += all.div_ceil(2);
             self.tokens[less as usize] += all / 2;
             self.events.moved += all;
+            self.springs[more as usize] += std::mem::take(&mut self.springs[i as usize]);
             self.remove(i);
             self.merged.push(i);
             self.join(a, b);
@@ -1190,6 +1340,7 @@ impl World {
         self.tokens[i] += std::mem::take(&mut self.tokens[g]);
         self.ground[i] += std::mem::take(&mut self.ground[g]);
         self.second[i] += std::mem::take(&mut self.second[g]);
+        self.springs[i] += std::mem::take(&mut self.springs[g]);
         self.remove(gone);
         self.merged.push(gone);
         for x in around {
@@ -1221,6 +1372,7 @@ impl World {
     fn remove(&mut self, i: u32) {
         while let Some(k) = self.links[i as usize].len().checked_sub(1) { self.part(i, k); }
         self.free.push(i);
+        self.homeless += std::mem::take(&mut self.springs[i as usize]) as u32;
         self.events.deaths += 1;
     }
 
@@ -1254,6 +1406,9 @@ impl World {
                 self.moved(i, h, food, trace::FOOD);
             }
             s.conquered[i as usize] = true;
+            if self.springs[i as usize] > 0 {
+                if let Some(h) = heir(self) { self.springs[h as usize] += std::mem::take(&mut self.springs[i as usize]); }
+            }
             self.remove(i);
             match self.law.death {
                 law::JOIN_HANDS | law::TRIANGLE_SHARED => {
@@ -1552,10 +1707,12 @@ impl World {
             }
             if self.law.chooses() { h = mix2(h, mix2(self.minds[u].yes[0], self.minds[u].yes[1])); }
             // The table of a wide net is not the whole of it.
-            if self.minds[u].kind == mind::WIDE { h = mix2(h, self.minds[u].name); }
+            if self.minds[u].kind == mind::WIDE || self.minds[u].kind == mind::RULES { h = mix2(h, self.minds[u].name); }
             if self.spec.trades > 0 { h = mix2(h, (self.second[u] as u64) << 1 | self.trade[u] as u64); }
+            if self.springs[u] > 0 { h = mix2(h, self.springs[u] as u64); }
             sum = sum.wrapping_add(h);
             for l in &self.links[u] {
+                if l.width > 1 { sum = sum.wrapping_add(mix2(self.id[u] ^ self.id[l.to as usize], l.width as u64)); }
                 sum = sum.wrapping_add(mix2(mix(self.id[u]), self.id[l.to as usize] ^ l.did as u64));
             }
         }
@@ -1574,10 +1731,13 @@ impl World {
             for (k, l) in self.links[i as usize].iter().enumerate() {
                 ends += 1;
                 let back = self.links[l.to as usize].get(l.rev as usize).ok_or("a link with one end")?;
+                if back.width != l.width { return Err("a link of two widths".into()); }
                 if back.to != i || back.rev as usize != k { return Err("a link whose ends disagree".into()); }
                 if l.to == i || !seen.insert(l.to) { return Err("a loop or a double link".into()); }
             }
         }
+        let springs = self.homeless + self.live.iter().map(|&i| self.springs[i as usize] as u32).sum::<u32>();
+        if springs != self.spec.more[law::SPRINGS] as u32 { return Err(format!("{springs} springs")); }
         if ends != 2 * self.link_count { return Err(format!("{ends} ends of {} links", self.link_count)); }
         if !self.spec.apart() && self.pieces() != 1 { return Err(format!("{} pieces", self.pieces())); }
         Ok(())
@@ -1600,6 +1760,15 @@ impl World {
     }
 }
 
+/// Some of the rules named by a letter, others for each `i`.
+#[cfg(test)]
+pub(crate) fn some_rules(i: u64) -> [u8; law::MORE.len()] {
+    std::array::from_fn(|k| {
+        let luck = mix2(i, 0x3E + k as u64);
+        if luck & 3 > 0 { 0 } else { ((1 + below(mix(luck), 5)) as u8 + if k == law::LIVING { 4 } else { 0 }).min(law::MORE[k].1) }
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1612,7 +1781,7 @@ mod tests {
     }
 
     fn spec(law: Law, i: u64) -> Spec {
-        Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % (mind::LAST as u64 + 1)) as u8, mu: 3, tokens: 600, seed: i, trial: 0, founders: if i % 4 == 3 { 3 } else { 0 }, rival: if i % 6 == 5 { Some((i / 6 % 7) as u8) } else { None }, wear: 4 + (i % 3) as u8, meet: 0, crumb: 0, trades: 0 }.canonical()
+        Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % (mind::LAST as u64 + 1)) as u8, mu: 3, tokens: 600, seed: i, trial: 0, founders: if i % 4 == 3 { 3 } else { 0 }, rival: if i % 6 == 5 { Some((i / 6 % 7) as u8) } else { None }, wear: 4 + (i % 3) as u8, meet: 0, crumb: 0, trades: 0, more: some_rules(i) }.canonical()
     }
 
     /// The laws in which food runs downhill are few beside all others, so they are tested on their own too.
@@ -1734,7 +1903,7 @@ mod tests {
                 let (before, after) = (&t.frames[at("gather")], &t.frames[at("flow")]);
                 let food: std::collections::HashMap<u64, u32> = before.agents.iter().map(|a| (a.0, a.2)).collect();
                 for &(from, to, n, what) in &after.moves {
-                    assert!(n == 1 && what == trace::FOOD && food[&to] < food[&from], "{}", law.text());
+                    assert!((n == 1 || w.spec.has(law::VEINS)) && what == trace::FOOD && food[&to] < food[&from], "{}", law.text());
                     ran += 1;
                 }
             }
@@ -1825,6 +1994,92 @@ mod tests {
             both += (0..2).all(|t| two.live.iter().any(|&i| two.trade[i as usize] == t)) as u32;
         }
         assert!(both > 3, "{both}");
+    }
+
+    /// By hand: a link carries as much as it is wide, at most half of the
+    /// difference. Full, it grows; else it shrinks now and then.
+    #[test]
+    fn veins_fit_what_runs_through() {
+        let mut s = Scratch::default();
+        s.dams.resize(5, false);
+        let mut w = five("402100100-v1-w1", [4; 5], [40, 0, 0, 0, 0]);
+        let mut widths = vec![];
+        for _ in 0..3 {
+            w.run_downhill(&mut s);
+            widths.push(w.links[0].iter().map(|l| l.width).collect::<Vec<_>>());
+        }
+        // 1 to each side, then 2, then 3; so 40 - 12 stay. Each neighbour passed on 1, 1 (or 2) by then.
+        assert_eq!((widths, w.ground[0]), (vec![vec![2, 2], vec![3, 3], vec![4, 4]], 28));
+        w.check().unwrap();
+        // Nothing runs, so all grow narrow again, down to one.
+        w.ground = vec![8; 5];
+        for k in 0..200 { w.luck = k; w.run_downhill(&mut s); }
+        assert!(w.links.iter().flatten().all(|l| l.width == 1));
+        w.check().unwrap();
+    }
+
+    /// What wears off anywhere comes up at the springs, and a spring is inherited.
+    #[test]
+    fn springs_hold_what_wears_off() {
+        let mut s = Scratch::default();
+        s.gain.resize(5, 0);
+        let mut w = World::on_ring(Spec::parse("402100100-e2-w1-t500-m2").unwrap(), 5);
+        assert_eq!(w.springs, [1, 0, 1, 0, 0]);
+        w.wear_off(&mut s);
+        let fallen = 500 - w.tokens.iter().sum::<u32>();
+        assert!(fallen > 150 && w.ground[1] + w.ground[3] + w.ground[4] == 0 && w.ground[0].abs_diff(w.ground[2]) < 2);
+        w.check().unwrap();
+        w.tokens[1] += std::mem::take(&mut w.tokens[0]);
+        w.bury(&mut s);
+        assert_eq!(w.springs, [0, 1, 1, 0, 0]);
+        w.check().unwrap();
+    }
+
+    /// Old age: about one in 2^a dies in a step, and no token is lost.
+    #[test]
+    fn agents_grow_old() {
+        let mut s = Scratch::default();
+        let mut w = World::new(Spec::parse("101103001-g8-t40000-a4").unwrap());
+        w.grow_old(&mut s);
+        w.bury(&mut s);
+        assert!((500..750).contains(&w.events.deaths), "{}", w.events.deaths);
+        w.check().unwrap();
+    }
+
+    /// By hand: home keeps three tenths, and a token there counts for one and a half.
+    #[test]
+    fn home_counts_more() {
+        for (own, holds) in [(5, true), (4, false)] {
+            let mut w = five("300100000-h1", [10, 10, 1, 10, 10], [0, 0, 0, 0, 0]);
+            w.luck = 5;
+            let mut s = Scratch::default();
+            (s.gain, s.worst, s.conquered) = (vec![0; 5], vec![NOBODY; 5], vec![false; 5]);
+            // Only 1 fights: all it may, on 0.
+            for l in w.links.iter_mut().flatten() { l.did = 0; }
+            let k = w.find(1, 0).unwrap();
+            w.links[1][k].did = 2;
+            w.tokens[0] = own;
+            w.tokens[3] += 10 - own;
+            w.place_stakes(&mut s);
+            let stake = |s: &Scratch, from, on| s.stakes.iter().filter(|k| k.from == from && k.on == on).map(|k| k.amount).sum::<u32>();
+            assert_eq!((stake(&s, 1, 1), stake(&s, 1, 0), stake(&s, 0, 0)), (3, 7, own));
+            w.settle_places(&mut s);
+            // 7 from outside count 14; 5 at home would count 15.
+            assert_eq!(s.conquered[0], !holds);
+        }
+    }
+
+    /// Minds catch on: with every loser taking over the winner's mind, few kinds are left soon.
+    #[test]
+    fn minds_catch_on() {
+        let kinds = |address: &str| {
+            let mut w = World::new(Spec::parse(address).unwrap());
+            for _ in 0..200 { w.step(); }
+            w.check().unwrap();
+            w.live.iter().map(|&i| w.minds[i as usize].name).collect::<std::collections::HashSet<_>>().len()
+        };
+        let (with, without) = (kinds("101103001-g8-t4096-u63-i1"), kinds("101103001-g8-t4096-u63"));
+        assert!(with * 2 < without, "{with} and {without}");
     }
 
     /// By hand: two pairs and one alone. Under trial 9 they stay apart and all
@@ -1973,7 +2228,9 @@ mod tests {
     #[test]
     fn a_mind_with_one_answer_plays_the_old_rules() {
         let at = |law: Law, i: u64, yes: u64| {
-            let mut w = World::new(Spec { mu: 63, trial: 0, rival: None, mind: (i % 4) as u8, ..spec(law, i) }.canonical());
+            let mut more = some_rules(i);
+            more[law::LIVING] = 0;
+            let mut w = World::new(Spec { mu: 63, trial: 0, rival: None, mind: (i % 4) as u8, more, ..spec(law, i) }.canonical());
             for m in &mut w.minds { m.yes = [yes; 2]; }
             for _ in 0..30 { w.step(); }
             let mut out: Vec<_> = w.live.iter().map(|&i| {
@@ -2012,7 +2269,10 @@ mod tests {
         for (i, law) in some_laws(900).into_iter().chain(flow_laws(13)).enumerate() {
             // Each local trial is asked as well, where its digit stands.
             let trial = if law.death == law::LARGEST_PIECE { law::PIECES } else { [0, 3, 4, 5, 6, 8][i % 6] };
-            let s = Spec { tokens: 8000, trial, founders: 0, ..spec(law, i as u64) }.canonical();
+            let mut s = Spec { tokens: 8000, trial, founders: 0, ..spec(law, i as u64) };
+            // What springs give comes from anywhere.
+            s.more[law::SPRINGS] = 0;
+            let s = s.canonical();
             let (mut a, mut b) = (World::new(s), World::new(s));
             b.tokens[0] += 1;
             b.tokens[1] -= 1;

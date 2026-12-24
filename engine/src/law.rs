@@ -63,7 +63,10 @@ pub const STRANGERS: u8 = 10;
 /// Beside two trades: they are only names. All food is of one kind and feeds
 /// everybody, as in a world without trades (tree H).
 pub const NAMES: u8 = 11;
-pub const TRIALS: u8 = 11;
+/// Beside minds made of rules: nobody has looks, so a rule that asks for a
+/// pattern never fits (tree Q).
+pub const PLAIN: u8 = 12;
+pub const TRIALS: u8 = 12;
 /// Which links a child gets: those its parent's mind says yes to.
 pub const CHOSEN: u8 = 4;
 /// What a link costs.
@@ -204,7 +207,31 @@ pub struct Spec {
     /// of 1 in 2^trades; 63 means never. At 0 there are no trades, and the
     /// address does not name them (tree H).
     pub trades: u8,
+    /// The numbers behind the letters of `MORE`.
+    pub more: [u8; MORE.len()],
 }
+
+/// Rules of the older projects, and one new one. Each has a letter in the
+/// address and a number behind it; 0 is without the rule, and is not named (tree P to R).
+pub const MORE: [(&str, u8); 8] = [("a", 16), ("b", 2), ("c", 64), ("e", 255), ("h", 1), ("i", 16), ("l", 16), ("v", 1)];
+/// Old age: an agent dies with a chance of 1 in 2^a in each step, and its neighbours share its tokens.
+pub const AGE: usize = 0;
+/// Two parents: a child's mind is mixed from its parent's and that of one of
+/// the parent's neighbours: 1 any of them, 2 the richest.
+pub const MIX: usize = 1;
+/// The fewest tokens a child is born with.
+pub const LEAST: usize = 2;
+/// So many springs: where food runs downhill, all that wears off comes up again there.
+pub const SPRINGS: usize = 3;
+/// Home counts more: three tenths of the stakes stay at home, and there a token counts one and a half times.
+pub const HOMELY: usize = 4;
+/// Who loses takes over the mind of the one it lost most to, with a chance of 1 in 2^i.
+pub const CATCH: usize = 5;
+/// A living mind changes, with a chance of 1 in 2^l in each step.
+pub const LIVING: usize = 6;
+/// Veins: where food runs downhill, a link carries as many tokens as it is
+/// wide. It grows wider when it is full, and narrower when nothing passes.
+pub const VEINS: usize = 7;
 
 /// 1 in 32, close to the 0.03 of the older world this comes from (tree I).
 pub const WEAR: u8 = 5;
@@ -216,7 +243,7 @@ impl Spec {
         let digits: Vec<u8> = parts.next().unwrap_or("").bytes().map(|b| b.wrapping_sub(b'0')).collect();
         let digits: [u8; DIGITS] = digits.try_into().map_err(|_| format!("a law has {DIGITS} digits"))?;
         let law = Law::from_digits(digits).ok_or("a digit of the law is too large")?;
-        let mut spec = Spec { law, game: games::ROCK_PAPER_SCISSORS, mind: 2, mu: 4, tokens: 4096, seed: 1, trial: 0, founders: 0, rival: None, wear: WEAR, meet: 0, crumb: 0, trades: 0 };
+        let mut spec = Spec { law, game: games::ROCK_PAPER_SCISSORS, mind: 2, mu: 4, tokens: 4096, seed: 1, trial: 0, founders: 0, rival: None, wear: WEAR, meet: 0, crumb: 0, trades: 0, more: [0; MORE.len()] };
         for part in parts {
             let (key, value) = part.split_at(part.chars().next().map_or(0, char::len_utf8));
             let number: u64 = value.parse().map_err(|_| format!("not a number: {part}"))?;
@@ -233,7 +260,11 @@ impl Spec {
                 "k" => spec.crumb = number.min(u32::MAX as u64) as u32,
                 "y" => spec.trades = number.min(255) as u8,
                 "r" => spec.rival = Some(number.min(255) as u8),
-                _ => return Err(format!("unknown part: {part}")),
+                _ => {
+                    let k = MORE.iter().position(|m| m.0 == key).ok_or(format!("unknown part: {part}"))?;
+                    if number > MORE[k].1 as u64 { return Err(format!("{key} goes up to {}", MORE[k].1)); }
+                    spec.more[k] = number as u8;
+                }
             }
         }
         if spec.game as usize >= games::COUNT { return Err("no such game".into()); }
@@ -251,6 +282,8 @@ impl Spec {
     /// Whether there are two kinds of food, one for each trade.
     pub fn two_foods(&self) -> bool { self.trades > 0 && self.trial != NAMES }
 
+    pub fn has(&self, rule: usize) -> bool { self.more[rule] > 0 }
+
     /// Whether the network may lie in several pieces.
     pub fn apart(&self) -> bool { matches!(self.trial, PIECES | STRANGERS) }
 
@@ -263,9 +296,20 @@ impl Spec {
         }
         if self.rival == Some(self.mind) { self.rival = None; }
         if self.trial == 7 && self.law.death == ONE_HEIR { self.law.death = NO_PASSAGE; }
-        if !self.law.flows() { self.trades = 0; }
+        if !self.law.flows() { (self.trades, self.more[SPRINGS], self.more[VEINS]) = (0, 0, 0); }
+        // What comes up at the springs falls nowhere else.
+        if self.more[SPRINGS] > 0 { self.law.lost = GROUND; }
+        if self.law.contest != PLACE_STAKES { self.more[HOMELY] = 0; }
+        if !matches!(self.law.contest, LINK_MOVES | LINK_STAKES) { self.more[CATCH] = 0; }
+        if self.more[LEAST] == 1 { self.more[LEAST] = 0; }
+        // Rules are about what to do to a neighbour.
+        if !self.law.fights() {
+            if self.mind == crate::mind::RULES { self.mind = 2; }
+            if self.rival == Some(crate::mind::RULES) { self.rival = Some(2); }
+        }
         let meant_for = match self.trial { SEWN | IN_PLACE | PIECES | STRANGERS => LARGEST_PIECE, 3..=5 => ONE_HEIR, 6 => JOIN_HANDS, _ => NONE };
-        if self.law.death != meant_for && !(self.trial == BLIND && self.law.chooses()) && !(self.trial == NAMES && self.trades > 0) { self.trial = 0; }
+        if self.law.death != meant_for && !(self.trial == BLIND && self.law.chooses()) && !(self.trial == NAMES && self.trades > 0)
+            && !(self.trial == PLAIN && (self.mind == crate::mind::RULES || self.rival == Some(crate::mind::RULES))) { self.trial = 0; }
         if self.founders == (self.tokens / 4).max(3) { self.founders = 0; }
         if !self.law.flows() { self.wear = WEAR; }
         if self.trial != PIECES { (self.meet, self.crumb) = (0, 0); }
@@ -280,7 +324,8 @@ impl Spec {
         let meet = if self.meet > 0 { format!("-j{}", self.meet) } else { String::new() };
         let crumb = if self.crumb > 0 { format!("-k{}", self.crumb) } else { String::new() };
         let trades = if self.trades > 0 { format!("-y{}", self.trades) } else { String::new() };
-        format!("{}-g{}-m{}-u{}-t{}-s{}{trial}{start}{rival}{wear}{meet}{crumb}{trades}", self.law.text(), self.game, self.mind, self.mu, self.tokens, self.seed)
+        let more: String = MORE.iter().zip(self.more).filter(|m| m.1 > 0).map(|(m, v)| format!("-{}{v}", m.0)).collect();
+        format!("{}-g{}-m{}-u{}-t{}-s{}{trial}{start}{rival}{wear}{meet}{crumb}{trades}{more}", self.law.text(), self.game, self.mind, self.mu, self.tokens, self.seed)
     }
 }
 
@@ -331,6 +376,15 @@ mod tests {
         for (from, to) in [("403204300-y6-w7", "403204300-g0-m2-u4-t4096-s1-w7-y6"), ("403204300-y0", "403204300-g0-m2-u4-t4096-s1"), ("101103201-g8-y6", "101103201-g8-m2-u4-t4096-s1"), ("403204300-d11", "403204300-g0-m2-u4-t4096-s1"), ("403204300-d11-y6", "403204300-g0-m2-u4-t4096-s1-d11-y6")] {
             assert_eq!(Spec::parse(from).unwrap().text(), to);
         }
+        // The rules of the older projects, only where they mean something.
+        for (from, to) in [("321212020-m4-h1-c10-a7", "321212020-g0-m4-u4-t4096-s1-a7-c10-h1"), ("101103201-g8-e4-v1-h1-i3", "101103201-g8-m2-u4-t4096-s1-i3"),
+                           ("403204300-v1-i3-e9-m7", "402204300-g0-m2-u4-t4096-s1-e9-v1"), ("403204300-a0-b0", "403204300-g0-m2-u4-t4096-s1"), ("321213222-i2-l9-b2", "321213222-g0-m2-u4-t4096-s1-b2-l9")] {
+            assert_eq!(Spec::parse(from).unwrap().text(), to);
+            assert_eq!(Spec::parse(to).unwrap().text(), to);
+        }
+        assert_eq!(Spec::parse("101103201-g8-m7-d12").unwrap().text(), "101103201-g8-m7-u4-t4096-s1-d12");
+        assert_eq!(Spec::parse("101103201-g8-m2-d12").unwrap().trial, 0);
+        assert!(Spec::parse("321212020-b3").is_err());
         assert!(Spec::parse("403204300-y64").is_err());
         assert!(Spec::parse("402103220-d9-j65537").is_err());
         assert_eq!(Spec::parse("421323121-g8-m2").unwrap().law.text(), "402103120");

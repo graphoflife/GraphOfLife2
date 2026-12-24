@@ -106,6 +106,7 @@ pub fn lives(w: &World, tally: &Tally) -> Reading {
     wealth.sort_unstable();
     put("gini", gini(&wealth));
     put("richest", *wealth.last().unwrap_or(&0) as f64 / total);
+    put("poor", wealth.partition_point(|&t| t < 2) as f64 / n);
     put("on_ground", w.live.iter().map(|&i| w.ground[i as usize] as f64).sum::<f64>() / total);
     let mut age: Vec<u64> = w.live.iter().map(|&i| w.step - w.born[i as usize] as u64).collect();
     age.sort_unstable();
@@ -172,6 +173,57 @@ pub fn lives(w: &World, tally: &Tally) -> Reading {
             let wrong: u32 = w.live.iter().map(|&i| { let i = i as usize; if w.trade[i] == 0 { w.second[i] } else { w.ground[i] - w.second[i] } }).sum();
             put("trade_waste", wrong as f64 / total);
         }
+    }
+    // Minds made of rules: how many rules they have, how many of them they have
+    // the tokens for, how often no rule fits, how often the rule that decides
+    // asks for looks, and for how long a pattern then.
+    let mut decided = [0u64; 5];
+    let (mut held, mut used) = (0usize, 0usize);
+    for &i in &w.live {
+        let u = i as usize;
+        let Some(rules) = &w.minds[u].rules else { continue };
+        held += rules.list.len();
+        used += rules.used(w.tokens[u]);
+        for l in &w.links[u] {
+            let (j, mine, theirs) = (l.to as usize, w.tokens[u], w.tokens[l.to as usize]);
+            let did = w.links[j][l.rev as usize].did as usize;
+            decided[0] += 1;
+            match rules.fits(mine, (theirs >= mine) as usize + (theirs > mine) as usize, did, w.look_of(j)).map(|k| rules.list[k]) {
+                None => decided[1] += 1,
+                Some(r) if r.len > 0 => { decided[2] += 1; decided[3] += r.len as u64; }
+                Some(r) if r.rich > 0 || r.last > 0 => decided[4] += 1,
+                _ => {}
+            }
+        }
+    }
+    if decided[0] > 0 {
+        let of = |k: usize| decided[k] as f64 / decided[0] as f64;
+        for (name, v) in [("rules_held", held as f64 / n), ("rules_used", used as f64 / n), ("rules_none", of(1)), ("rules_looks", of(2)),
+                          ("rules_bits", decided[3] as f64 / decided[2].max(1) as f64), ("rules_wealth", of(4))] { put(name, v); }
+    }
+    // Springs: how much richer the third of the agents nearest to one is than the farthest third.
+    if w.spec.has(crate::law::SPRINGS) && w.live.len() > 5 {
+        let mut order: Vec<u32> = w.live.iter().copied().filter(|&i| w.springs[i as usize] > 0).collect();
+        let mut seen = vec![false; w.id.len()];
+        for &i in &order { seen[i as usize] = true; }
+        put("spring_places", order.len() as f64);
+        let mut at = 0;
+        while at < order.len() {
+            for l in &w.links[order[at] as usize] { if !std::mem::replace(&mut seen[l.to as usize], true) { order.push(l.to); } }
+            at += 1;
+        }
+        let third = order.len() / 3;
+        let rich = |who: &[u32]| who.iter().map(|&i| w.tokens[i as usize] as f64).sum::<f64>() / who.len().max(1) as f64;
+        put("spring_pull", rich(&order[..third]) / rich(&order[order.len() - third..]).max(0.5));
+    }
+    // Veins: how wide the links are; and the share of all width in the widest tenth.
+    if w.spec.has(crate::law::VEINS) {
+        let mut width: Vec<u32> = w.live.iter().flat_map(|&i| w.links[i as usize].iter().filter(move |l| i < l.to).map(|l| l.width as u32)).collect();
+        width.sort_unstable_by(|a, b| b.cmp(a));
+        let sum = width.iter().sum::<u32>().max(1) as f64;
+        put("vein_mean", sum / width.len().max(1) as f64);
+        put("vein_widest", width.first().copied().unwrap_or(0) as f64);
+        put("vein_top", width[..width.len().div_ceil(10)].iter().sum::<u32>() as f64 / sum);
     }
     // How far the second kind of mind has spread, where two kinds began.
     if let Some(rival) = w.spec.rival {

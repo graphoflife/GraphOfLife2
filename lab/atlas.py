@@ -5,6 +5,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GOL2 = f"{ROOT}/engine/target/release/gol2"
 PATH = f"{ROOT}/atlas/atlas.db"
 
+LETTERS = "abcehilv"  # as in engine/src/law.rs
+
 SCHEMA = """
 create table if not exists runs(
   id integer primary key, address text not null, law text not null, tokens integer not null, seed integer not null,
@@ -47,6 +49,8 @@ def ask(db, address, steps, branch, why, rank=0.0):
     law += f"-k{parts['k']}" if "k" in parts else ""
     # And two trades that feed each other.
     law += f"-y{parts['y']}" if "y" in parts else ""
+    # And the rules of the older projects, each named by a letter.
+    law += "".join(f"-{x}{parts[x]}" for x in LETTERS if x in parts)
     db.execute("insert or ignore into runs(address,law,tokens,seed,steps,branch,why,rank,added) values(?,?,?,?,?,?,?,?,?)",
                (address, law, int(parts["t"]), int(parts["s"]), steps, branch, why, rank, time.time()))
 

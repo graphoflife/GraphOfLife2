@@ -1,0 +1,31 @@
+---
+id: Q
+title: Minds that grow
+status: open
+choice: author
+recommendation: follow
+closest: S-E006, S-E017, S-E026, S-E069, F1
+---
+## Question
+All minds so far have a fixed size. Do minds without a fixed size grow, and does it ever end?
+
+## Why
+Both older projects ended with worlds that adapt early and then stop. One proven reason (G-S24): a brain of fixed size can do only so many things. In OEE-Sandbox a mind was a list of rules that could grow, and rules could read how a neighbour looks. That brought the most new kinds of all its mechanisms (S-E017 to S-E038).
+
+## The new mind (number 7)
+A mind is a list of rules. One rule says: *if the neighbour is so rich, did this to me last time, and looks like that, then do this.* The first rule that fits decides. If none fits, the agent does the least: it stakes nothing, or plays its first move.
+- **Looks are honest.** How somebody looks is written in its own rules. Each rule is a short row of zeros and ones, and a pattern is a piece of up to six of them. So a change in what one does also changes how one looks.
+- **Rules cost tokens.** Who has five tokens uses, and shows, only its first five rules.
+- **Mistakes** change a rule, add one or drop one. Adding and dropping are equally likely, so without selection lists get longer only by drifting.
+- All begin with two rules drawn by chance.
+
+`-d12` behind the address is the control: nobody has looks, so a rule that asks for a pattern never fits.
+
+## Q1. Do they grow, and do they read looks?
+Four laws with a contest: 101103001, 212303300, 300123110, 323222332. All with old age (`-a7`), because in a first look at single worlds births stopped without it: everybody left everybody in peace and nobody died. One mistake in 8 copies, 4,096 tokens, 32 founders, 16,384 steps, seeds 1 to 6. Three minds: the one that remembers (2), rules without looks, rules with looks.
+
+**Prediction, written on 24 December 2026 before these worlds were played.** One world of the first law had been seen for 4,096 steps: 3.2 rules in a mind, 36% of all deeds decided by looks.
+- Lists grow: at the end a mind has at least 4 rules, in at least 3 of 4 laws.
+- Looks are used: they decide at least a fifth of all deeds in at least 3 of 4 laws.
+- But it levels off, as in both older projects: the rules in use at the end are less than a quarter more than at half time, in at least 3 of 4 laws. The tokens limit them.
+- The kinds of lives do not differ from the mind that remembers in at least 3 of 4 laws.
