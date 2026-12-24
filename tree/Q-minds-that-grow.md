@@ -3,7 +3,7 @@ id: Q
 title: Minds that grow
 status: open
 choice: author
-recommendation: follow
+recommendation: stop
 closest: S-E006, S-E017, S-E026, S-E069, F1
 ---
 ## Question
@@ -29,3 +29,20 @@ Four laws with a contest: 101103001, 212303300, 300123110, 323222332. All with o
 - Looks are used: they decide at least a fifth of all deeds in at least 3 of 4 laws.
 - But it levels off, as in both older projects: the rules in use at the end are less than a quarter more than at half time, in at least 3 of 4 laws. The tokens limit them.
 - The kinds of lives do not differ from the mind that remembers in at least 3 of 4 laws.
+
+**Result, 24 December 2026** (`lab/missing.py grow`, 72 worlds, middle values of six). In 323222332 all worlds died early, with every kind of mind: old age kills that law (P1). So three laws are left, and that made "3 of 4" hard to reach.
+
+| law, rules with looks | rules in a mind at a quarter, half and the end | rules in use | deeds decided by looks at the end |
+|---|---|---|---|
+| 101103001 | 3.2, 3.6, 4.0 | 2.5, 2.5, 2.6 | 33% |
+| 212303300 | 2.3, 2.6, 4.7 | 2.3, 2.5, 4.0 | 18% |
+| 300123110 | 17, 24, 26 | 1.9, 1.9, 1.8 | 42% |
+
+- *At least 4 rules in at least 3 laws:* wrong, 2 laws (101103001 has 3.98).
+- *Looks decide at least a fifth of all deeds in at least 3 laws:* wrong, 2 laws.
+- *Rules in use level off in at least 3 laws:* wrong, 2 laws. In 212303300 they went on growing.
+- *Kinds of lives as with the mind that remembers:* held, they differ in none.
+
+**Minds grow, but only on paper.** In 300123110 an agent carries 26 rules and has the tokens to use two. The rest is ballast that costs nothing and says nothing. In both laws where the rules in use stopped growing, the agents are too poor for more.
+
+**Looks are read, but they change nothing.** With and without looks the worlds have the same kinds of lives, the same number of agents and the same kinds of mind. In OEE-Sandbox looks brought the most new kinds. Here they do not. *(Not shown within the budget.)*

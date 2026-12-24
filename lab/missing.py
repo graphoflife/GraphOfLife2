@@ -7,6 +7,7 @@
     python3.12 lab/missing.py springs   R1: what do springs and veins do where food runs downhill?
     python3.12 lab/missing.py heads     P3: does a coalition counted by heads stop the rich?
     python3.12 lab/missing.py wake      R2: do springs and veins wake up worlds that stand still?
+    python3.12 lab/missing.py last      R3: do they stay awake, and does a larger land hold more kinds of lives?
     python3.12 lab/missing.py draw      prints the laws of R2. Done once
 """
 import statistics, sys
@@ -224,13 +225,35 @@ def read_wake():
     print(f"more kinds of lives with springs and veins: {sum(b[4] > a[4] for a, b in zip(old, new))} laws")
 
 
+# R3. The four laws that nearly stood still and had the most kinds of lives once springs and veins had woken them, in R1 and R2.
+AWAKE = ("402002340", "402002050", "402003020", "402204000")
+LAND = {"16,384 tokens, 4,096 steps": (16384, 8, 4096), "four times longer": (16384, 8, 16384), "four times larger": (65536, 32, 4096)}
+
+
+def last_wanted():
+    for tokens, springs, steps in LAND.values():
+        for law in AWAKE:
+            for seed in range(7, 13):
+                yield tokens, address(law, tokens, seed, more=f"-e{springs}-v1"), steps
+
+
+def read_last():
+    seen = stored("R")
+    read = {"agents": "agents", "kinds of lives": "life_kinds", "births": "births", "median age": "median_age", "largest hub": "top_hub", "links/agent": "links_per_agent", "in loops": "in_core", "widest tenth": "vein_top"}
+    for law in AWAKE:
+        rows = {name: [seen.get((address(law, tokens, s, more=f"-e{springs}-v1"), steps)) for s in range(7, 13)] for name, (tokens, springs, steps) in LAND.items()}
+        table(law, rows, read)
+        print("   busy, by the steps of each case: " + ", ".join(f"{name} {sum(bool(r) and beauty.busy(r, LAND[name][2]) for r in v)}" for name, v in rows.items() if None not in v))
+
+
 def wanted():
     for branch, why, runs in (("P", "what do the missing rules of the older projects do?", rules_wanted), ("P", "the second rules of the first Graph of Life", second_wanted),
                               ("R", "food that comes up at springs and runs through veins", springs_wanted), ("Q", "do minds made of rules grow?", grow_wanted),
-                              ("R", "do springs and veins wake up worlds that stand still?", wake_wanted), ("P", "does a coalition counted by heads stop the rich?", heads_wanted)):
+                              ("R", "do springs and veins wake up worlds that stand still?", wake_wanted), ("P", "does a coalition counted by heads stop the rich?", heads_wanted),
+                              ("R", "do worlds with springs and veins stay awake?", last_wanted)):
         for tokens, address, steps in runs():
             yield branch, why, address, steps
 
 
 if __name__ == "__main__":
-    {"rules": read_rules, "second": read_second, "grow": read_grow, "springs": read_springs, "heads": read_heads, "wake": read_wake, "draw": draw}[sys.argv[1]]()
+    {"rules": read_rules, "second": read_second, "grow": read_grow, "springs": read_springs, "heads": read_heads, "wake": read_wake, "last": read_last, "draw": draw}[sys.argv[1]]()

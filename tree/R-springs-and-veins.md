@@ -67,3 +67,29 @@ Four laws are few, and all four cut unused links. Here are 24 others, drawn by `
 3. At most 3 laws that live as they are die with springs and veins.
 4. More kinds of lives in at least 16 of 24 laws.
 5. Busy and of the liked kind (nearly trees with a few loops): at least twice as many laws as before.
+
+**Result, 24 December 2026** (`lab/missing.py wake`, 144 worlds):
+
+| of 24 laws | as it is | with 8 springs and veins |
+|---|---|---|
+| live | 24 | 24 |
+| busy | 4 | 12 |
+| busy and of the liked kind | 2 | 3 |
+
+1. **Half wrong.** As it is 4 laws are busy, as predicted at most 8. With springs and veins 12 are, and I had said at least 14.
+2. **Wrong.** In 13 laws nearly nobody is born as it is. 7 of them wake up, 9 were asked for.
+3. **Held.** No law dies.
+4. **Held, clearly.** More kinds of lives in 23 of 24 laws.
+5. **Wrong.** Of the liked kind and busy are 3 laws instead of 2. Many of the laws that wake up are pure trees, without any loop.
+
+**What we learn.** Eight laws become busy and none stops being busy. If the two rules did nothing, that would happen by luck in 1 of 256 cases. Of the twelve that are not busy, five flicker with or without the two rules, because far too many are born. The others stay at rest. *(Shown: springs and veins make more laws lively. They do not wake up every law.)*
+
+## R3. Do they stay awake?
+The four laws that nearly stood still and had the most kinds of lives after waking up: 402002340, 402002050, 402003020 and 402204000. All with veins and one spring for every 2,048 tokens: 16,384 tokens for 4,096 steps, four times longer, and four times larger (with 32 springs). New seeds 7 to 12, 72 worlds.
+
+**Closest earlier experiment:** M3. There variety lasted in 11 of 12 laws, and grew with the size of the world in none.
+
+**Prediction, written on 24 December 2026 before these worlds were played.**
+1. After 16,384 steps at least 5 of 6 worlds are still busy, in at least 3 of 4 laws.
+2. They keep at least 90% of their kinds of lives, in at least 3 of 4 laws.
+3. The land that is four times larger holds a quarter more kinds of lives in at most 1 of 4 laws. More springs of the same sort are more of the same places.
