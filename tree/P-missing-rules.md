@@ -78,3 +78,31 @@ Nobody here is made to hoard. But in some laws one agent ends up with much of al
 - *The richest holds less than half as much* in at least 4 of 6 laws, by the middle of six worlds.
 - *At least one and a half times as many agents* in at least 4 of 6 laws, because what one held feeds many.
 - *Nothing dies of it:* in every law at least 5 of 6 worlds live by heads.
+
+**Result, 24 December 2026** (`lab/missing.py heads`, 72 worlds). By tokens and by heads, middle values of six:
+
+| law | the richest agent holds | agents | largest hub, share of all agents | worlds that are busy |
+|---|---|---|---|---|
+| 321012110 | 73%, 6% | 238, 952 | 71%, 25% | 0, 0 |
+| 321312062 | 37%, 2% | 843, 1,040 | 12%, 1% | 2, 5 |
+| 323102000 | 17%, 0.1% | 1,512, 1,775 | 47%, 0.3% | 2, 6 |
+| 321111122 | 31%, 11% | 1,377, 1,291 | 21%, 2% | 1, 4 |
+| 321312022 | 36%, 8% | 448, 1,156 | 7%, 2% | 3, 6 |
+| 323222332 | 8%, 5% | 77, 225 | 17%, 14% | 0, 3 |
+
+- *The richest holds less than half as much in at least 4 of 6 laws:* held, in 5.
+- *One and a half times as many agents in at least 4 laws:* wrong, in 3.
+- *Nothing dies of it:* held.
+
+**The old finding comes back, and there is more to it.** Not foreseen: with heads counted 24 of 36 worlds are busy, with tokens counted 8. In 323102000 one agent was linked with half of the world. By heads nobody stands out, and all six worlds are busy and of the kind the author liked: nearly a tree with a few loops. That law has minds, stakes, children linked to their parent only, and gifts. Nothing else. *(Shown for laws in which one agent gets rich.)*
+
+## P4. And in laws drawn by chance?
+The six laws of P3 were picked because somebody gets rich in them. Here are 24 others, drawn by `lab/missing.py draw` from all laws with coalitions whose rules agents can follow. By tokens and by heads, 4,096 tokens, 32 founders, 2,048 steps, seeds 1 to 3. 144 worlds, the same test as R2.
+
+**Closest earlier experiments:** P3 and R2.
+
+**Prediction, written on 24 December 2026 before these worlds were played.**
+1. The richest agent holds less in at least 16 of 24 laws, but less than half in fewer than 8. In most laws nobody gets rich.
+2. At least 4 laws become busy, and at most 1 stops being busy.
+3. More kinds of lives in at least 14 of 24 laws.
+4. At most 2 laws that live by tokens die by heads.

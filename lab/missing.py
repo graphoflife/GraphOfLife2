@@ -6,9 +6,10 @@
     python3.12 lab/missing.py grow      Q1: do minds made of rules grow, and do they read looks?
     python3.12 lab/missing.py springs   R1: what do springs and veins do where food runs downhill?
     python3.12 lab/missing.py heads     P3: does a coalition counted by heads stop the rich?
+    python3.12 lab/missing.py any       P4: what does a head count do to laws drawn by chance?
     python3.12 lab/missing.py wake      R2: do springs and veins wake up worlds that stand still?
     python3.12 lab/missing.py last      R3: do they stay awake, and does a larger land hold more kinds of lives?
-    python3.12 lab/missing.py draw      prints the laws of R2. Done once
+    python3.12 lab/missing.py draw      prints the laws of R2 and P4. Done once
 """
 import statistics, sys
 import atlas, beauty, taste
@@ -191,38 +192,61 @@ BOTH = {"as it is": "", "8 springs and veins": "-e8-v1"}
 def draw():
     from design import laws, spread
     print(tuple(sorted(spread([law for law in laws() if law[0] == "4" and law[2] == "2" and law[6] != "2" and law not in FLOWS], 24, 24))))
+    print(tuple(sorted(spread([law for law in laws() if law[:2] == "32" and law[6] != "2" and law not in RICH], 24, 25))))
 
 
-def wake_wanted():
-    for law in DRAWN:
-        for more in BOTH.values():
+def pairs_wanted(laws, both):
+    for law in laws:
+        for more in both.values():
             for seed in SEEDS5:
                 yield TOKENS, address(law, TOKENS, seed, more=more), STEPS5
 
 
-def read_wake():
-    seen, total = stored("R"), {}
-    print("law         case                 alive  busy  liked kind   agents   births  kinds of lives  largest hub")
-    for law in DRAWN:
-        for name, more in BOTH.items():
+def read_pairs(branch, laws, both):
+    seen, total = stored(branch), {}
+    print("law         case                 alive  busy  liked kind   agents   births  kinds of lives  largest hub  the richest")
+    for law in laws:
+        for name, more in both.items():
             rows = [seen.get((address(law, TOKENS, s, more=more), STEPS5)) for s in SEEDS5]
             if None in rows:
                 print(f"{law}   {name:<20} not finished")
                 continue
             lives = [r for r in rows if r]
-            mid = {k: median(r.get(k) or 0 for r in rows) for k in ("agents", "births", "life_kinds", "top_hub")}
+            mid = {k: median(r.get(k) or 0 for r in rows) for k in ("agents", "births", "life_kinds", "top_hub", "richest")}
             busy, liked = sum(beauty.busy(r, STEPS5) for r in lives), sum(taste.kind(r) == "a few loops" for r in lives)
-            total[law, name] = (len(lives) >= 2, busy >= 2, liked >= 2, mid["births"], mid["life_kinds"])
-            print(f"{law}   {name:<20} {len(lives)}      {busy}     {liked}          {mid['agents']:7.0f}  {mid['births']:7.4f}  {mid['life_kinds']:7.1f}         {mid['top_hub']:.3f}")
-    done = [law for law in DRAWN if all((law, name) in total for name in BOTH)]
+            total[law, name] = (len(lives) >= 2, busy >= 2, liked >= 2, mid["births"], mid["life_kinds"], mid["richest"])
+            print(f"{law}   {name:<20} {len(lives)}      {busy}     {liked}          {mid['agents']:7.0f}  {mid['births']:7.4f}  {mid['life_kinds']:7.1f}         {mid['top_hub']:.3f}      {mid['richest']:.3f}")
+    done = [law for law in laws if all((law, name) in total for name in both)]
     print(f"\nlaws, of {len(done)}, by at least two of three worlds")
-    for name in BOTH:
+    for name in both:
         rows = [total[law, name] for law in done]
         print(f"{name:<20} alive {sum(r[0] for r in rows)}, busy {sum(r[1] for r in rows)}, busy and of the liked kind {sum(r[1] and r[2] for r in rows)}")
-    old, new = ([total[law, name] for law in done] for name in BOTH)
+    old, new = ([total[law, name] for law in done] for name in both)
     still = [(a, b) for a, b in zip(old, new) if a[0] and a[3] < 0.002]
-    print(f"nearly nobody born as it is (fewer than 2 in a step for 1,000 agents): {len(still)} laws, busy with springs and veins: {sum(b[1] for _, b in still)}")
-    print(f"more kinds of lives with springs and veins: {sum(b[4] > a[4] for a, b in zip(old, new))} laws")
+    print(f"nearly nobody born in the first case (fewer than 2 in a step for 1,000 agents): {len(still)} laws, busy in the second: {sum(b[1] for _, b in still)}")
+    print(f"in the second case, more kinds of lives: {sum(b[4] > a[4] for a, b in zip(old, new))} laws; the richest holds less: {sum(b[5] < a[5] for a, b in zip(old, new))}, less than half: {sum(b[5] < a[5] / 2 for a, b in zip(old, new))}")
+    print(f"becomes busy: {sum(b[1] and not a[1] for a, b in zip(old, new))}, stops being busy: {sum(a[1] and not b[1] for a, b in zip(old, new))}")
+
+
+def wake_wanted():
+    return pairs_wanted(DRAWN, BOTH)
+
+
+# P4. Drawn on the same day from all laws with coalitions whose rules agents can follow, without the six of P3.
+ANY = ("320012172", "320122050", "320203140", "320211031", "320314301", "321012332", "321024060", "321101051", "321203372", "321222371", "321300110", "322010000",
+    "322100370", "322113162", "322123311", "322210151", "322304322", "322323141", "323000341", "323024150", "323104062", "323221020", "323312040", "323321132")
+
+
+def any_wanted():
+    return pairs_wanted(ANY, HEADS)
+
+
+def read_wake():
+    read_pairs("R", DRAWN, BOTH)
+
+
+def read_any():
+    read_pairs("P", ANY, HEADS)
 
 
 # R3. The four laws that nearly stood still and had the most kinds of lives once springs and veins had woken them, in R1 and R2.
@@ -250,10 +274,10 @@ def wanted():
     for branch, why, runs in (("P", "what do the missing rules of the older projects do?", rules_wanted), ("P", "the second rules of the first Graph of Life", second_wanted),
                               ("R", "food that comes up at springs and runs through veins", springs_wanted), ("Q", "do minds made of rules grow?", grow_wanted),
                               ("R", "do springs and veins wake up worlds that stand still?", wake_wanted), ("P", "does a coalition counted by heads stop the rich?", heads_wanted),
-                              ("R", "do worlds with springs and veins stay awake?", last_wanted)):
+                              ("R", "do worlds with springs and veins stay awake?", last_wanted), ("P", "does a head count change laws drawn by chance?", any_wanted)):
         for tokens, address, steps in runs():
             yield branch, why, address, steps
 
 
 if __name__ == "__main__":
-    {"rules": read_rules, "second": read_second, "grow": read_grow, "springs": read_springs, "heads": read_heads, "wake": read_wake, "last": read_last, "draw": draw}[sys.argv[1]]()
+    {"rules": read_rules, "second": read_second, "grow": read_grow, "springs": read_springs, "heads": read_heads, "any": read_any, "wake": read_wake, "last": read_last, "draw": draw}[sys.argv[1]]()
