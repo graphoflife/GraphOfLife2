@@ -17,7 +17,7 @@ letters.forEach((more, k) => { for (const m of [2, 6, 7]) { const own = laws.fil
 // These live long, and their size hardly depends on chance.
 const same = ['101103001', '101103301', '103301310', '212303300', '321303321', '310303130', '313303010', '200302110', '000303010', '212303000', '101104101', '212304100', '000304040', '101103140', '212304140', '402103200', '403304250', '403011160', '403103120', '403003310', '403104040'].map(law => ({ law, m: 3, steps: 100, tokens: 1000, agents: 250, seeds: 5 }));
 for (const law of ['403103120', '403204300']) same.push({ law, m: 3, steps: 100, tokens: 1000, agents: 250, seeds: 5, more: '-y4' });
-for (const [law, more, m = 3] of [['101103001', '-a5'], ['101103001', '-i1-l5'], ['212303300', '-b1-a5'], ['301303110', '-h1-c10'], ['321303110', '-n1'], ['403004300', '-v1'], ['402003020', '-e8-v1'], ['402204320', '-e4-v1-a6'], ['101103001', '-a5', 7], ['212303300', '-a5', 7]]) same.push({ law, m, steps: 100, tokens: 1000, agents: 250, seeds: /e/.test(more) ? 15 : 5, more });
+for (const [law, more, m = 3] of [['101103001', '-a5'], ['101103001', '-i1-l5'], ['212303300', '-b1-a5'], ['301303110', '-h1-c10'], ['323102000', '-n1'], ['321312022', '-n1'], ['403004300', '-v1'], ['402003020', '-e8-v1'], ['402204320', '-e4-v1-a6'], ['101103001', '-a5', 7], ['212303300', '-a5', 7]]) same.push({ law, m, steps: 100, tokens: 1000, agents: 250, seeds: /e/.test(more) ? 15 : 5, more });
 const middle = v => v.sort((a, b) => a - b)[v.length >> 1];
 let wrong = 0;
 const say = t => { console.log(t); wrong++; };
