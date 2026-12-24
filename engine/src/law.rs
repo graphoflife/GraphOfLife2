@@ -213,7 +213,7 @@ pub struct Spec {
 
 /// Rules of the older projects, and one new one. Each has a letter in the
 /// address and a number behind it; 0 is without the rule, and is not named (tree P to R).
-pub const MORE: [(&str, u8); 9] = [("a", 16), ("b", 2), ("c", 64), ("e", 255), ("h", 1), ("i", 16), ("l", 16), ("n", 1), ("v", 1)];
+pub const MORE: [(&str, u8); 11] = [("a", 16), ("b", 2), ("c", 64), ("e", 255), ("h", 1), ("i", 16), ("l", 16), ("n", 1), ("v", 1), ("q", 254), ("p", 100)];
 /// Old age: an agent dies with a chance of 1 in 2^a in each step, and its neighbours share its tokens.
 pub const AGE: usize = 0;
 /// Two parents: a child's mind is mixed from its parent's and that of one of
@@ -234,6 +234,12 @@ pub const HEADS: usize = 7;
 /// Veins: where food runs downhill, a link carries as many tokens as it is
 /// wide. It grows wider when it is full, and narrower when nothing passes.
 pub const VEINS: usize = 8;
+/// The start: every founder is linked to the q nearest on the ring, half of
+/// them on each side. At 0 to the two beside it, and then the address does not name it (tree S).
+pub const NEAREST: usize = 9;
+/// Beside it: so many of 100 links of that ring lead to a founder drawn by
+/// chance instead. The first Graph of Life began with 4 links and 20 of 100.
+pub const MOVED: usize = 10;
 
 /// 1 in 32, close to the 0.03 of the older world this comes from (tree I).
 pub const WEAR: u8 = 5;
@@ -305,6 +311,10 @@ impl Spec {
         if self.law.contest != PLACE_STAKES || self.law.decide != COALITION { self.more[HEADS] = 0; }
         if !matches!(self.law.contest, LINK_MOVES | LINK_STAKES) { self.more[CATCH] = 0; }
         if self.more[LEAST] == 1 { self.more[LEAST] = 0; }
+        // Founders need a token for each link, and others to be linked with.
+        let founders = if self.founders > 0 { self.founders } else { (self.tokens / 4).max(3) };
+        self.more[NEAREST] = (self.more[NEAREST] as u32).min(founders - 1).min(self.tokens / founders) as u8 & !1;
+        if self.more[NEAREST] < 4 { (self.more[NEAREST], self.more[MOVED]) = (0, 0); }
         // Rules are about what to do to a neighbour.
         if !self.law.fights() {
             if self.mind == crate::mind::RULES { self.mind = 2; }
@@ -386,6 +396,10 @@ mod tests {
             assert_eq!(Spec::parse(to).unwrap().text(), to);
         }
         assert_eq!(Spec::parse("101103201-g8-m7-d12").unwrap().text(), "101103201-g8-m7-u4-t4096-s1-d12");
+        // The start of the first Graph of Life. The usual ring is not named.
+        for (from, to) in [("-f40-p20-q4", "-f40-q4-p20"), ("-f40-q5", "-f40-q4"), ("-q2-p20", ""), ("-p20", ""), ("-f4-q8", "-f4"), ("-q6-p1", "-q4-p1")] {
+            assert_eq!(Spec::parse(&format!("321213222-m2{from}")).unwrap().text(), format!("321213222-g0-m2-u4-t4096-s1{to}"));
+        }
         assert_eq!(Spec::parse("101103201-g8-m2-d12").unwrap().trial, 0);
         assert!(Spec::parse("321212020-b3").is_err());
         assert!(Spec::parse("403204300-y64").is_err());

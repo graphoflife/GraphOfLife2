@@ -45,12 +45,14 @@ export const MORE = {
   n: ['Heads count', 'Only where places are contested and coalitions may form. In a coalition everybody counts one, whatever they stake, and so does the largest stake. So two who join take a place from anybody, however rich. In an address this is the part -n1.'],
   e: ['Springs', 'Only where food runs downhill. All that wears off, anywhere, comes up again at a few places, as rain feeds springs. In an address this is the part -e8.'],
   v: ['Veins', 'Only where food runs downhill. A link carries as many tokens as it is wide. One that is full grows wider, one that is not grows narrower. The picture shows wide links thicker. Slime moulds find short ways like this. In an address this is the part -v1.'],
+  q: ['Links at the start', 'Every founder starts linked to so many of its nearest on a ring, half of them on each side. The usual ring has two. The first Graph of Life had four, and 100 tokens for each founder. In an address this is the part -q4.'],
+  p: ['Shortcuts at the start', 'So many of 100 links of the ring at the start lead to a founder drawn by chance instead. The first Graph of Life had 20. It has no meaning on the usual ring, which would fall apart. In an address this is the part -p20.'],
   t: ['Tokens', 'How many tokens there are. This number never changes. More tokens make a larger world: some two to ten for each agent.'],
 };
 export const GAMES = { 0: 'the simplest', 8: 'rock, paper, scissors' };
 
 /** Rules named by a letter, in the order of engine/src/law.rs. */
-export const LETTERS = [...'abcehilnv'];
+export const LETTERS = [...'abcehilnvqp'];
 
 export function parse(address) {
   const [law, ...rest] = address.trim().split('-');

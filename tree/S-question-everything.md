@@ -1,0 +1,80 @@
+---
+id: S
+title: Question everything
+status: open
+choice: author
+recommendation: follow
+closest: A12, A13, N1, N2, G-E07, G-E08
+---
+## Question
+Which of our findings hang on something we never tested? And do the findings of the first Graph of Life come out again when its algorithm is really the same?
+
+## Why
+**The author asked for it,** and pointed at the start: the first Graph of Life did not begin with a plain ring. That is right. Its worlds began as a small world of Watts and Strogatz, with p = 0.2:
+
+| | the first Graph of Life | here, until now |
+|---|---|---|
+| founders | one for 100 tokens | one for 4 tokens, or 32 in all |
+| tokens of a founder | 100 | 4, or all shared by 32 |
+| links of a founder | 4: the two nearest on each side | 2: a plain ring |
+| shortcuts | every fifth link leads to a founder drawn by chance | none |
+
+The ring has fooled us before: of ten laws that seemed to grow, two were left (A12 to A14).
+
+**A flaw in what we said about the first project.** Its founders had one link for every hundred founders, and four at least. So they had 4 links up to 50,000 tokens, but 10 with 102,400, 20 with 204,800 and 40 with 409,600. In B2 we said that its networks clump more the larger the world is. The step up lies where the links at the start go up too. Both changed at once, and nobody noticed.
+
+## What we take for granted
+| what we assume | what could be wrong with it | tested |
+|---|---|---|
+| a ring is a harmless start | it leaves one long loop, and long ways | A12 to A14, now S2 and S3 |
+| the first project's worlds grow by their rules | their founders had more links in larger worlds | S5 |
+| our law 321213222 is the first Graph of Life | see the list below | S1, S4 |
+| three to six worlds are enough | medians of three have misled us | A13, A16 |
+| the random twin is the right thing to compare with | a sparse twin falls into pieces | K |
+| clumping is structure | another ruler might name other laws | S6 |
+| 4,096 steps are long | some worlds need 16,384 | I4 |
+| everybody acts at the same moment | taking turns can change such worlds a lot | open |
+| tokens are few, 2 to 10 for each agent | richer worlds may be other worlds | open |
+
+**Where our law differs from the first program,** read from its code: there every living brain changes with a chance of one half after every game, not only copies. Its brains are 50 times larger and take in messages of five numbers. The tokens of the dead go to everybody by chance. In the game each agent spreads all its tokens by shares, not by three plain choices. Links live only if a stake passed over them. The last two are alike here in spirit, not in detail.
+
+## The new rule
+`-q4` links each founder to its four nearest on the ring, and `-p20` moves 20 of 100 links to a founder drawn by chance. With `-f40` at 4,096 tokens this is the start of the first Graph of Life.
+
+## The experiments
+**S1. The old program itself.** `lab/original.py` copies the program of the first Graph of Life and runs it, so here the algorithm is the same to the last line. 3,200 tokens, 200 iterations, seeds 1 to 6: as it was; with no link moved (p = 0); from our ring (800 founders with 4 tokens and 2 links); and with brains that never change. Closest: G-E07, G-E08.
+
+**S2. Did the ring choose our laws?** The first screen (A1) played 400 laws once, from the ring, and 20 passed. Those 20 and 180 of the others are played again, by the same rule: from the ring with another seed, and from the old start. The ring with another seed shows how much is luck.
+
+**S3. Do the growing laws grow from the old start too?** The six older laws and the eight of the flow world, at 4,096, 16,384 and 65,536 tokens, seeds 1 to 6. A law grows if the middle rises at both steps and is at least 2 at the end, as in E2. It ends *as before* if the middle at 65,536 tokens is at most 1.5 times larger or smaller than from one of the two other starts.
+
+**S4. Closer to the first program.** The original's law with large nets, from both starts, with minds that change only in copies, all the time (`-l1`), or never. As in N2: 16,384 tokens, 4,096 steps, seeds 1 to 12. As in N1: 600 steps, seeds 1 to 6.
+
+**S5. More links at the start.** Founders with 4, 16 and 40 links, 16,384 tokens, after 600 and 4,096 steps, seeds 1 to 6, in the original's law and in the two laws of A14 that last.
+
+**S6. Other rulers.** The 14 growing laws as they are recorded, read with six rulers instead of one (`lab/rulers.py`). Nothing is played. Read before a prediction was written, so it is an observation:
+
+| ruler | laws of 14 that rise at both steps from both starts |
+|---|---|
+| clumping of links over the random twin, the one we use | 14, they were chosen by it |
+| the same without the twin | 14 |
+| how long the ways are, against the twin | 12 |
+| how much one half tells about the other, less the twin | 8 |
+| clumping of who sits in loops | 1 |
+| clumping of triangles | 0 |
+
+So growth does not hang on the twin, and it is more than one ruler's fancy: the ways get longer against chance too. But "more structure" is too large a word. **Far regions differ more and lie farther apart. The network does not get more tangled.** The ruler closest to the goal in the charter, how much one half tells about the other, rises in 8 laws only, and we know that it can be fooled by hubs (B1).
+
+## Predictions
+Written on 25 December 2026, before any of these worlds was played. Only two worlds had been run for 8 steps, to see that they start.
+
+1. **S1.** From p = 0 the old program ends as from p = 0.2: the middle number of agents and of links for each agent differ by less than 1.5 times. From our ring too.
+2. **S1.** With brains that never change the worlds differ more in size than as it was, as in G-E07.
+3. **S2.** Of the 20 laws, 6 to 13 pass from the ring again, and at most 6 from the old start. Of the 180 others at most 9 pass from the old start.
+4. **S3.** At least 10 of the 14 laws grow from the old start, and at least 10 end as before.
+5. **S4.** The start changes little: from both starts the same number of worlds die, give or take 4 of 12, and there are still fewer than 2 links for each agent. In the first project it was 2.7 and more.
+6. **S4.** When every mind changes all the time, worlds still do not get more alike than with minds that never change. So N2 stays the opposite of G-E07.
+7. **S5.** After 600 steps founders with 40 links have made at least 1.5 times the clumping of founders with 4, in at least two of the three laws. After 4,096 steps in none.
+
+**What would shake us most:** if 4 is wrong, growth hangs on the start again. If 7 holds, the growth we read from the first project's recordings (B2) is not shown any more.
+

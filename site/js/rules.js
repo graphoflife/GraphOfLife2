@@ -50,6 +50,7 @@ export function menus(change, { sizes = true } = {}) {
       if (key === 'g') r.hidden = a.law[0] !== '1';
       if ('yev'.includes(key)) r.hidden = a.law[0] !== '4';
       if (key === 'h') r.hidden = a.law[0] !== '3';
+      if (key === 'p') r.hidden = !a.q;
       if (key === 'n') r.hidden = !a.law.startsWith('32');
       if (key === 'i') r.hidden = !'12'.includes(a.law[0]);
     } };
@@ -68,6 +69,8 @@ export function menus(change, { sizes = true } = {}) {
     other('i', 'Losers catch the winner’s mind', [[0, 'no'], [1, '1 time in 2'], [3, '1 time in 8'], [6, '1 time in 64']]),
     other('e', 'Springs', [[0, 'none'], [1, 'one'], [8, '8'], [64, '64']]),
     other('v', 'Links grow with use, like veins', [[0, 'no'], [1, 'yes']]),
+    other('q', 'Links at the start', [[0, '2, a ring'], [4, '4'], [10, '10']]),
+    other('p', 'Shortcuts at the start', [[0, 'none'], [20, '20 of 100 links'], [100, 'all links by chance']]),
     sizes && other('t', 'Tokens', [256, 1024, 2048, 4096, 8192, 16384, 32768, 65536].map(t => [t, t.toLocaleString('en-US')])),
   ].filter(Boolean);
   return { digits: digits.map(d => d.row), others: others.map(o => o.row), fill: address => { now = parse(address); for (const x of [...digits, ...others]) x.set(now); } };

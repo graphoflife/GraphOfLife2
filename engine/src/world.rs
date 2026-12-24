@@ -204,8 +204,50 @@ impl World {
         for i in 0..founders {
             w.join(i, (i + 1) % founders);
         }
+        if spec.has(law::NEAREST) {
+            w.widen(founders);
+            w.cuts.clear();
+        }
         w.events = Events::default();
         w
+    }
+
+    /// The start of the first Graph of Life, a small world of Watts and
+    /// Strogatz: more links to the nearest on the ring, then some of all
+    /// links let go of their far end and lead to a founder drawn by chance.
+    fn widen(&mut self, founders: u32) {
+        let reach = self.spec.more[law::NEAREST] as u32 / 2;
+        for far in 2..=reach {
+            for i in 0..founders {
+                // Where the ring is short, the far side has linked back already.
+                if self.find(i, (i + far) % founders).is_none() { self.join(i, (i + far) % founders); }
+            }
+        }
+        for far in 1..=reach {
+            for i in 0..founders {
+                let luck = mix2(self.luck ^ 0x5A, (far as u64) << 32 | i as u64);
+                if below(luck, 100) >= self.spec.more[law::MOVED] as u32 { continue; }
+                let Some(k) = self.find(i, (i + far) % founders) else { continue };
+                // Who has no token left for another link is asked in vain. After some tries the link stays.
+                let Some(to) = (0..32).map(|n| below(mix2(luck, 1 + n), founders))
+                    .find(|&x| x != i && self.find(i, x).is_none() && self.room(x)) else { continue };
+                self.part(i, k);
+                self.join(i, to);
+            }
+        }
+        // Everybody keeps half of its links, so this hardly ever happens: what broke off is tied to the first founder's piece.
+        let mut of: Vec<u32> = (0..founders).collect();
+        for i in 0..founders {
+            for k in 0..self.links[i as usize].len() {
+                let (a, b) = (root(&mut of, i), root(&mut of, self.links[i as usize][k].to));
+                of[a.max(b) as usize] = a.min(b);
+            }
+        }
+        for i in 1..founders {
+            if root(&mut of, i) != i { continue; }
+            of[i as usize] = 0;
+            self.join(0, i);
+        }
     }
 
     pub fn agents(&self) -> usize { self.live.len() }
@@ -1788,6 +1830,29 @@ mod tests {
     /// The laws in which food runs downhill are few beside all others, so they are tested on their own too.
     fn flow_laws(every: usize) -> Vec<Law> {
         all_laws().into_iter().filter(Law::flows).step_by(every).collect()
+    }
+
+    /// The start of the first Graph of Life: 100 tokens and 4 links for a founder, and every fifth link moved.
+    #[test]
+    fn starts_like_the_first_graph_of_life() {
+        let start = |end: &str| World::new(Spec::parse(&format!("321213222-m2-t100000-f1000{end}")).unwrap());
+        let far = |w: &World| (0..1000u32).map(|i| w.links[i as usize].iter().filter(|l| { let d = i.abs_diff(l.to); d.min(1000 - d) > 2 }).count()).sum::<usize>() / 2;
+        for (end, links, low, high) in [("", 1000, 0, 0), ("-q4", 2000, 0, 0), ("-q4-p20", 2000, 330, 470), ("-q4-p100", 2000, 1950, 2000)] {
+            let w = start(end);
+            w.check().unwrap();
+            assert_eq!(w.link_count, links, "{end}");
+            assert!((low..=high).contains(&far(&w)), "{end}: {} far links", far(&w));
+        }
+        // Everybody keeps the half of its links that it holds itself, and the same address gives the same start.
+        let (a, b) = (start("-q4-p20"), start("-q4-p20"));
+        for i in 0..1000 {
+            assert!(a.links[i].len() >= 2);
+            assert_eq!(a.links[i].iter().map(|l| l.to).collect::<Vec<_>>(), b.links[i].iter().map(|l| l.to).collect::<Vec<_>>());
+        }
+        // With few tokens or few founders too.
+        for end in ["-t64-q4-p20", "-t64-f3-q4-p20", "-t4096-q4-p50", "-t400-f5-q4-p20", "-t4000-f40-q30-p20"] {
+            World::new(Spec::parse(&format!("321213222-m2{end}")).unwrap()).check().unwrap();
+        }
     }
 
     fn stays_whole(s: Spec) {

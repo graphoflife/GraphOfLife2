@@ -457,6 +457,7 @@ export function program(world, beats) {
     `    **{("${name}", rich, last): 2 for rich in range(3) for last in range(${last})},`,
     r.signals ? `    **{("${name}", rich, last, shown): 2 for rich in range(3) for last in range(${last}) for shown in range(3)},` : `    **{("${name}", rich, last): 2 for rich in range(3) for last in range(${last})},`][Math.min(world.m, 3)]);
   const wide = mind === 6 && (r.fights || r.chooses);
+  const nearest = world.q >= 4 ? world.q & ~1 : 0; // links of a founder, beside the usual ring
   const per = name => questions.push(`    **{("${name}", means): 3 for means in range(3)},`);
   if (r.stakes || r.flows) per('home');
   if (r.birth === 1) per('child');
@@ -587,11 +588,20 @@ def has_room(a):
 ${steps.map(p => p.code).join('\n\n')}
 
 def play():
-    for k in range(AGENTS):               # everybody starts on a ring
+    for k in range(AGENTS):               # everybody starts on a ring${nearest ? `, linked to its ${nearest} nearest` : ''}
         new_agent(TOKENS // AGENTS + (k < TOKENS % AGENTS), {q: random.randrange(n) for q, n in QUESTIONS.items()}${r.grows ? ' | {"rules": [new_rule(), new_rule()]}' : ''})
     ring = list(near)
     for a, b in zip(ring, ring[1:] + ring[:1]):
-        join(a, b)${r.springs ? `
+        join(a, b)${nearest ? `
+    for far in range(2, ${nearest / 2 + 1}):
+        for a, b in zip(ring, ring[far:] + ring[:far]):
+            join(a, b)` : ''}${nearest && world.p ? `
+    for far in range(1, ${nearest / 2 + 1}):               # ${world.p} of 100 links lead to somebody drawn by chance instead
+        for a, b in zip(ring, ring[far:] + ring[:far]):
+            strangers = [c for c in ring if c != a and c not in near[a] and has_room(c)]
+            if b in near[a] and random.randrange(100) < ${world.p} and strangers:
+                part(a, b)
+                join(a, random.choice(strangers))` : ''}${r.springs ? `
     springs.extend(ring[k * AGENTS // ${r.springs}] for k in range(${r.springs}))` : ''}
     for now in range(1, STEPS + 1):
         start.clear(); start.update(tokens)

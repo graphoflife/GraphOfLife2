@@ -41,12 +41,13 @@
     python3.12 lab/design.py trades         branch H: two trades that feed each other, in four laws of the flow world
     python3.12 lab/design.py first          branch N: six experiments of the first Graph of Life, played again
     python3.12 lab/design.py organic        branch O: worlds with wide loops, long ways and no hubs. Called again after the first stage
+    python3.12 lab/design.py start          branch S: the start of the first Graph of Life, in the growing laws, the original and the first screen
     python3.12 lab/design.py missing        branches P, Q, R: the missing rules of the older projects, minds that grow, springs and veins
     python3.12 lab/design.py beauty         branch O: small worlds for the page Compare
     python3.12 lab/design.py trials 16384   branch A: why the largest piece matters, the two trials up to so many tokens
 """
 import itertools, random, subprocess, sys
-import amount, apart, atlas, beauty, busy, choice, critical, crowd, first, flow, forecast, games, growth, local, meet, minds, missing, organic, states, taste, trades, variety
+import amount, apart, atlas, beauty, busy, choice, critical, crowd, first, flow, forecast, games, growth, local, meet, minds, missing, organic, start, states, taste, trades, variety
 
 
 def laws():
@@ -258,6 +259,9 @@ if __name__ == "__main__":
     if sys.argv[1] == "missing":
         for at, (branch, why, address, steps) in enumerate(missing.wanted()):
             atlas.ask(db, address, steps, branch, why, 6 + at / 1e4)
+    if sys.argv[1] == "start":
+        for at, (address, steps, why) in enumerate(start.wanted(db)):
+            atlas.ask(db, address, steps, "S", why, 4 + at / 1e4)
     if sys.argv[1] == "organic":
         for address, steps in organic.wanted(db):
             atlas.ask(db, address, steps, "O", "which worlds look organic and have no centre?", 5 if steps == organic.AGAIN else 6)

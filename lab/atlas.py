@@ -5,7 +5,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GOL2 = f"{ROOT}/engine/target/release/gol2"
 PATH = f"{ROOT}/atlas/atlas.db"
 
-LETTERS = "abcehilnv"  # as in engine/src/law.rs
+LETTERS = "abcehilnvqp"  # as in engine/src/law.rs
 
 SCHEMA = """
 create table if not exists runs(
