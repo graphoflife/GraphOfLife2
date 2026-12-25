@@ -131,7 +131,6 @@ th { color: var(--muted); font-weight: 500; white-space: nowrap; }
 .prose table { font: 400 12.5px/1.5 var(--font); }
 
 .meta-link { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; text-decoration: none; }
-.page-meta table td:first-child, .page-meta table td:last-child { white-space: nowrap; }
 
 /* ---- on paper: the words alone, in black ---- */
 @page { size: A4; margin: 15mm 16mm; }
