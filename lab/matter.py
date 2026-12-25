@@ -3,6 +3,7 @@
     python3.12 lab/matter.py look [workers]    T4: a first look at one world of each kind
     python3.12 lab/matter.py play [workers]    T4: plays the worlds that are still missing, and reads them
     python3.12 lab/matter.py gentle [workers]  T11: the same with a gentle way of dying, and T4 once more with the space below read too
+    python3.12 lab/matter.py careful [workers] T13: the same with careful dying and careful dividing
     python3.12 lab/matter.py                   T4: reads them, from notebook/data/matter.jsonl
 
 Tokens of three colours wander from agent to agent. Nothing is ever made or lost.
@@ -22,9 +23,12 @@ HEATS = (1.0, 0.5, 0.4, 0.33, 0.27, 0.2, 0.14, 0.1)
 
 
 class World:
-    def __init__(self, start, agents, share, seed, weak=WEAK, soft=False):
-        self.luck, self.weak, self.soft = random.Random(seed), weak, soft
-        self.near = tissue.grow(tissue.STARTS[start], agents, "even", "crowded", seed, whole=True)
+    def __init__(self, start, agents, share, seed, weak=WEAK, way="as in T3"):
+        self.luck, self.weak, self.way = random.Random(seed), weak, way
+        if way == "careful":
+            self.near = next(tissue.careful(tissue.STARTS[start], agents, seed, 0))[1]
+        else:
+            self.near = tissue.grow(tissue.STARTS[start], agents, "even", "crowded", seed, whole=True)
         self.lists = {i: sorted(v) for i, v in self.near.items()}
         self.all, self.name = list(self.near), agents
         self.has = {i: [None] * 3 for i in self.near}  # at each place one token of each colour, or none
@@ -77,7 +81,9 @@ class World:
         """One agent dies and one divides."""
         luck, near = self.luck, self.near
         k = luck.randrange(len(self.all))
-        if self.soft:
+        if self.way == "careful":
+            k = self.all.index(tissue.who_dies(near, self.all, luck))
+        elif self.way == "gentle":
             # As `tissue.gentle`: the turn to die walks to fewer links, and nobody dies where it would leave a trace.
             while True:
                 gone = luck.choice(self.all)
@@ -92,11 +98,14 @@ class World:
         tissue.die(near, gone, "smooth", luck)
         # The heir is the one who now knows all the others.
         heir = next(j for j in mine if mine - {j} <= near[j])
-        i = luck.choice(self.all)
-        while more := [j for j in sorted(near[i]) if len(near[j]) > len(near[i])]:
-            i = luck.choice(more)
-        tissue.divide(near, i, "even", luck, self.name)
-        self.all.append(self.name)
+        if self.way == "careful":
+            i = tissue.careful_birth(near, self.all, luck, self.name)
+        else:
+            i = luck.choice(self.all)
+            while more := [j for j in sorted(near[i]) if len(near[j]) > len(near[i])]:
+                i = luck.choice(more)
+            tissue.divide(near, i, "even", luck, self.name)
+            self.all.append(self.name)
         self.has[self.name] = [None] * 3
         self.lists.pop(gone)
         for j in mine | {i, self.name} | near[i] | near[self.name]:
@@ -146,7 +155,7 @@ class World:
 def cool(job):
     """At each heat: `rounds` rounds, in which every token is asked once and `alive` of all agents are replaced. Read in the second half."""
     start, agents, share, weak, alive, rounds, *dying, seed = job
-    w = World(start, agents, share, seed, weak, dying == ["gentle"])
+    w = World(start, agents, share, seed, weak, *dying)
     out, debt = [], 0.0
     for heat in HEATS:
         first, young = {}, set()
@@ -170,7 +179,7 @@ def cool(job):
 KINDS = {"agents die, weak bond": ("4 pairs", 1500, 0.03, WEAK, 0.01, 150), "agents die, no weak bond": ("4 pairs", 1500, 0.03, 0.0, 0.01, 150),
          "nobody dies, weak bond": ("4 pairs", 1500, 0.03, WEAK, 0.0, 150)}
 # T11. "as in T3" plays the first kind again, step for step, and reads the space below too.
-SOFT = {f"agents die {how}, weak bond": ("4 pairs", 1500, 0.03, WEAK, 0.01, 150, how) for how in ("as in T3", "gentle")}
+SOFT = {f"agents die {how}, weak bond": ("4 pairs", 1500, 0.03, WEAK, 0.01, 150, how) for how in ("as in T3", "gentle", "careful")}
 SEEDS = range(41, 47)
 STORE = tissue.STORE.replace("tissue", "matter")
 
@@ -201,9 +210,9 @@ if __name__ == "__main__":
                 for r in out:
                     print(f"{r['heat']:6.2f}{r['in packets']:12.2f}{r['packets that last']:19.2f}{r['agents that last']:18.2f}{r['in lumps']:10.2f}{r['largest']:9}{r['lumps']:7}{r['largest by chance']:19}", flush=True)
     else:
-        if "play" in sys.argv or "gentle" in sys.argv:
+        if {"play", "gentle", "careful"} & set(sys.argv):
             have = kept()
-            jobs = [(*world, s) for s in SEEDS for world in (SOFT if "gentle" in sys.argv else KINDS).values() if (*world, s) not in have]
+            jobs = [(*world, s) for s in SEEDS for world in ({k: v for k, v in SOFT.items() if ("careful" in v) == ("careful" in sys.argv)} if "play" not in sys.argv else KINDS).values() if (*world, s) not in have]
             with ProcessPoolExecutor(int(sys.argv[2]) if len(sys.argv) > 2 else 2) as pool, open(STORE, "a") as f:
                 for done in as_completed([pool.submit(cool, j) for j in jobs]):
                     job, out = done.result()

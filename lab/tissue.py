@@ -9,6 +9,7 @@
     python3.12 lab/tissue.py cleaner [workers] T8: does a space become cleaner when it grows? Plays what is missing and reads it
     python3.12 lab/tissue.py dying [workers]  a look by hand: does a clean space stay clean while its agents die, and can a tangle become clean?
     python3.12 lab/tissue.py softly [workers] T10: the gentle way of dying. Plays what is missing and reads it
+    python3.12 lab/tissue.py careful [workers] T12: nobody divides without a fair border. Plays what is missing and reads it
     python3.12 lab/tissue.py living [workers] T3: a space whose agents die. Plays what is missing and reads it
 
 An agent divides. How are its neighbours shared between it and its child?
@@ -90,9 +91,48 @@ def smooth(near, i, luck, first=None):
     return one, mine - one, border
 
 
+def hangs(near, some):
+    """Are they all in one piece, going only from one of them to the next?"""
+    seen, wave = set(), [min(some)]
+    while wave:
+        j = wave.pop()
+        if j not in seen:
+            seen.add(j)
+            wave += (near[j] & some) - seen
+    return len(seen) == len(some)
+
+
+def fair(near, i, luck):
+    """The careful way to share. On the border everybody knows equally many of the others, but not all know each other.
+    And each side hangs together: the near one always does, because it grows from neighbour to neighbour. Of all such borders the one with the most equal sides. None, if there is no such border: then the agent does not divide."""
+    mine, best, found = near[i], None, None
+    ways = sorted(mine)
+    luck.shuffle(ways)
+    for first in ways:
+        one, border = {first}, near[first] & mine
+        while len(one) + len(border) < len(mine):
+            uneven = abs(len(mine) - len(border) - 2 * len(one))
+            if best is None or uneven < best:
+                know = {len(near[j] & border) for j in border}
+                if len(know) == 1 and know != {len(border) - 1} and hangs(near, mine - one - border):
+                    best, found = uneven, (set(one), mine - one, set(border))
+            if not border:
+                break
+            wave = sorted(border)
+            luck.shuffle(wave)
+            j = min(wave, key=lambda j: len((near[j] & mine) - one - border))
+            one.add(j)
+            border = (border | near[j] & mine) - one
+    return found
+
+
 def divide(near, i, how, luck, name=None):
     child = max(near) + 1 if name is None else name
-    if how in ("loose", "even"):
+    if how == "fair":
+        if not (found := fair(near, i, luck)):
+            return None
+        one, other, border = found
+    elif how in ("loose", "even"):
         ways = sorted(near[i])
         luck.shuffle(ways)
         one, other, border = min((smooth(near, i, luck, j) for j in ways), key=lambda way: (sum(len(near[j] & way[2]) for j in way[2]) / 2 - len(way[2]), len(way[2]) * (how == "loose")))
@@ -261,6 +301,87 @@ def gentle(start, agents, seed, ages, few=True):
         yield age + 1, [(i, j) for i in near for j in near[i] if i < j], sum(i < agents for i in near)
 
 
+def who_dies(near, everybody, luck):
+    """Somebody who can die without a trace. The turn walks to fewer links, and if that one cannot, somebody else is asked."""
+    for _ in range(20 * len(everybody) + 1000):
+        gone = luck.choice(everybody)
+        while less := [j for j in sorted(near[gone]) if len(near[j]) < len(near[gone])]:
+            gone = luck.choice(less)
+        if trace(near, gone):
+            gone = luck.choice(everybody)
+        if not trace(near, gone):
+            return gone
+
+
+def careful_birth(near, everybody, luck, name):
+    """Somebody with a fair border divides, and is given out. The turn walks to more links, and if that one cannot, somebody else is asked."""
+    for _ in range(20 * len(everybody) + 1000):
+        i = luck.choice(everybody)
+        while more := [j for j in sorted(near[i]) if len(near[j]) > len(near[i])]:
+            i = luck.choice(more)
+        if divide(near, i, "fair", luck, name) is None:
+            i = luck.choice(everybody)
+            if divide(near, i, "fair", luck, name) is None:
+                continue
+        everybody.append(name)
+        return i
+
+
+def careful(start, agents, seed, ages):
+    """T12. Nobody dies where it would leave a trace, and nobody divides without a fair border.
+    After growing (age 0) and after each age: the links, and how many of those who were there at age 0 are left. It ends when nobody can act."""
+    luck, near = random.Random(seed), {i: set(v) for i, v in start.items()}
+    name, everybody = len(near), list(near)
+    while len(near) < agents:
+        if careful_birth(near, everybody, luck, name) is None:
+            return
+        name += 1
+    first = set(everybody)
+    yield 0, near, len(first)
+    for age in range(ages):
+        for _ in range(agents):
+            if (gone := who_dies(near, everybody, luck)) is None:
+                return
+            k = everybody.index(gone)
+            everybody[k] = everybody[-1]
+            everybody.pop()
+            die(near, gone, "smooth", luck)
+            if careful_birth(near, everybody, luck, name) is None:
+                return
+            name += 1
+        yield age + 1, near, sum(i in first for i in near)
+
+
+def careful_life(job):
+    start, agents, seed = job
+    begin, out = STARTS[start] if start in STARTS else tangle(seed), {}
+    for age, near, old in careful(begin, agents, seed, 10):
+        if age in (0, 1, 2, 5, 10):
+            links = [(i, j) for i in near for j in near[i] if i < j]
+            surface, clean = space.inside(links)
+            out[age] = {**space.read(links, seed), "in a surface": surface, "in a space": clean, "first agents left": old}
+    return job, out
+
+
+# T12. The same six tangles as in T10.
+CAREFUL = [("4 pairs", 8000, s) for s in (61, 62, 63)] + [("4 pairs", 2000, s) for s in range(61, 67)] + [("tangle", 2000, k) for k in (416, 230, 196, 163, 747, 859)] + [("3 pairs", 2000, s) for s in (61, 62, 63)]
+
+
+def report_careful():
+    have = kept()
+    print(space.HEAD + "  clean  first left")
+    for start, agents in dict.fromkeys(j[:2] for j in CAREFUL):
+        d, seeds, ends = PAIRS.get(start, 3), [j[2] for j in CAREFUL if j[:2] == (start, agents)], {}
+        for s in seeds:
+            for age in (0, 1, 2, 5, 10):
+                if r := have.get((start, "careful", agents, age, s)):
+                    ends.setdefault(age, []).append(r)
+                    print(space.line(f"{start}, seed {s}, age {age}", r) + f"{r['in a surface' if d == 2 else 'in a space']:7.2f}{r['first agents left']:>8}")
+        for age, v in sorted(ends.items()):
+            clean = [r["in a surface" if d == 2 else "in a space"] for r in v]
+            print(f"  {start}, {agents} agents, age {age}: {len(v)} of {len(seeds)} worlds, {sum(is_space(r, d) for r in v)} are spaces of {d} dimensions and hold. Clean: {min(clean):.3f} to {max(clean):.3f}, middle {statistics.median(clean):.3f}")
+
+
 def try_dying(job):
     start, way, agents, seed = job
     begin = STARTS[start] if start in STARTS else tangle(int(start.split()[1]))
@@ -360,7 +481,7 @@ LIVING = [(k, "smooth", s) for s in range(31, 37) for k in PAIRS] + [("4 pairs",
 
 def next_cleanest():
     """T10: the six tangles that follow after the four cleanest."""
-    good = {k[1]: v["core"] for k, v in kept().items() if k[0] == "tangle" and v["end"] == "woven" and v["core"]["agents"] >= 1000 and is_space(v["core"], 3)}
+    good = {k: r for k, r in woven().items() if is_space(r, 3)}
     return sorted(good, key=lambda k: -good[k]["in a space"])[4:10]
 
 
@@ -451,15 +572,20 @@ def draw(k):
     return k, {"start": first, "end": "woven", "core": space.read_core(large, k)}
 
 
+def woven():
+    """T7: the cores of the tangles that became a woven network. The gentle lives of T10 have longer names in the store."""
+    return {k[1]: v["core"] for k, v in kept().items() if k[0] == "tangle" and len(k) == 2 and v["end"] == "woven" and v["core"]["agents"] >= 1000}
+
+
 def cleanest():
     """The four tangles whose worlds are spaces of three dimensions with the most agents inside a clean space."""
-    good = {k[1]: v["core"] for k, v in kept().items() if k[0] == "tangle" and v["end"] == "woven" and v["core"]["agents"] >= 1000 and is_space(v["core"], 3)}
+    good = {k: r for k, r in woven().items() if is_space(r, 3)}
     return sorted(good, key=lambda k: -good[k]["in a space"])[:4]
 
 
 def middling():
     """T8: the first twelve tangles that grew into three dimensions, but are neither clean nor spoiled."""
-    good = {k[1]: v["core"] for k, v in kept().items() if k[0] == "tangle" and v["end"] == "woven" and v["core"]["agents"] >= 1000 and is_space(v["core"], 3)}
+    good = {k: r for k, r in woven().items() if is_space(r, 3)}
     return [k for k in sorted(good) if 0.3 <= good[k]["in a space"] <= 0.7][:12]
 
 
@@ -477,10 +603,9 @@ def report_cleaner():
 
 def report_first():
     """T7, read afterwards: which tangles became a space?"""
-    woven = {k[1]: v["core"] for k, v in kept().items() if k[0] == "tangle" and v["end"] == "woven" and v["core"]["agents"] >= 1000}
     print("share of pairs linked at the start, tangles, three dimensions, two dimensions")
     groups = {}
-    for k, r in woven.items():
+    for k, r in woven().items():
         start = tangle(k)
         groups.setdefault(int(10 * sum(map(len, start.values())) / len(start) / (len(start) - 1) + 1e-9), []).append(r)
     for g in sorted(groups):
@@ -493,12 +618,11 @@ def draw_large(k):
 
 
 def report_lottery():
-    have = {k[1]: v for k, v in kept().items() if k[0] == "tangle"}
+    have = {k[1]: v for k, v in kept().items() if k[0] == "tangle" and len(k) == 2}
     ends = [v["end"] for v in have.values()]
     print(f"{len(have)} tangles:", ", ".join(f"{ends.count(e)} {e}" for e in sorted(set(ends))))
-    woven = {k: v["core"] for k, v in have.items() if v["end"] == "woven" and v["core"]["agents"] >= 1000}
     for d in (1, 2, 3, 4):
-        good = {k: r for k, r in woven.items() if is_space(r, d)}
+        good = {k: r for k, r in woven().items() if is_space(r, d)}
         clean = sum(r["in a surface" if d == 2 else "in a space"] >= 0.5 for r in good.values())
         print(f"  a core of {d} dimensions that holds: {len(good)}" + (f", {clean} of them with at least half of the agents inside a clean {'surface' if d == 2 else 'space'}" if d in (2, 3) else ""))
         for k in sorted(good, key=lambda k: -good[k]['in a space'])[:12] if d == 3 else ():
@@ -566,6 +690,15 @@ if __name__ == "__main__":
                     f.write(json.dumps({"world": (start, "gentle", age, seed), "readings": r}, default=float) + "\n")
                 f.flush()
         report_softly()
+    elif "careful" in sys.argv:
+        have = kept()
+        with ProcessPoolExecutor(workers) as pool, open(STORE, "a") as f:
+            for done in as_completed([pool.submit(careful_life, j) for j in CAREFUL if (j[0], "careful", j[1], 0, j[2]) not in have]):
+                (start, agents, seed), out = done.result()
+                for age, r in out.items():
+                    f.write(json.dumps({"world": (start, "careful", agents, age, seed), "readings": r}, default=float) + "\n")
+                f.flush()
+        report_careful()
     elif "living" in sys.argv:
         have = kept()
         with ProcessPoolExecutor(workers) as pool, open(STORE, "a") as f:

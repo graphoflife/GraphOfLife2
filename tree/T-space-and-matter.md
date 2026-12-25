@@ -8,11 +8,11 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 ---
 ## Summary
 - **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets that join?
-- **Found:** Agents that divide like cells hand down the dimension of their start, up to 16,000 agents. 112 of 1,000 random tangles gave three dimensions. But when agents die and are replaced, only a surface lasts: three dimensions crumple within five ages. Cooling tokens form packets that outlive their agents, then one heap. Of 6,698 of our own laws one kept a core of three dimensions when large, and it has hubs.
-- **Open:** Does a gentler way of dying help? Can a large tangle become a space? Can packets form many equal things?
-- **Stands:** Followed. T9 to T11 are next.
+- **Found:** Agents that divide like cells hand down the dimension of their start, up to 16,000 agents. 112 of 1,000 random tangles gave three dimensions. But when agents die and are replaced, only a surface lasts. Gentle dying keeps three dimensions for five ages, not ten. Cooling tokens form packets that outlive their agents, then one or two heaps. None of 6,698 of our own laws was shown to have a lasting core of three dimensions.
+- **Open:** Does careful dividing keep a space alive? A hint says yes. Can packets form many equal things?
+- **Stands:** Followed. T12 and T13 are being played.
 
-*Covers all up to T11. Updated on 25 December 2026.*
+*Covers all up to T13. Updated on 25 December 2026.*
 
 ## Question
 Is there a simple rule from which a large network grows that is a space, without a centre, and does not fall apart when links are cut? Can lasting packets form in it, and join to larger ones?
@@ -291,3 +291,51 @@ So clean near by does not mean a good space from afar. A world can be cleaner in
 31. With gentle dying the space below still has three dimensions at heat 0.14, by room and by walk. In the old way it has not.
 32. At least 95 of 100 packets last at 0.14, while fewer than 60 of 100 agents do.
 33. The heap is smaller than in T4: at 0.14 the largest lump has between 40 and 85 of 100 packets.
+
+## Results of T9 to T11
+Played on 25 December 2026.
+
+26. **T9. Held.** None of 6 worlds of law 203203200 has a core of three dimensions. Seed 7 was an accident.
+27. **T9. Held.** In all six somebody has 147 links or more.
+
+**So none of our 6,698 laws was shown to have a lasting core of three dimensions.**
+
+28. **T10. Wrong.** After ten ages none of 6 worlds from four pairs is a space of three dimensions. Five were still good after five ages, where the old way of dying had already spoiled all. The sixth was a tube from the start.
+29. **T10. Held.** In the middle 54 of 100 agents still stand in a clean space.
+30. **T10. Held.** No tangle heals. Their clean share falls from 0.80 to 0.02.
+
+By our own line this refutes the gentle way: it only makes the crumpling slower.
+
+31. **T11. Wrong.** At heat 0.14 the space below has room 3.52 and walk 3.89 with gentle dying. That is better than 4.73 and no reading at all, but no longer three dimensions.
+32. **T11. Half right.** 97 of 100 packets last, as foreseen. But 61 of 100 agents do, not fewer than 60.
+33. **T11. Held.** The largest lump has 81 of 100 packets, less than the 98 of T4.
+
+**The better the space below, the smaller the heap:** 98 in the crumpled world, 81 in the gentler one, 62 where nobody dies.
+
+## T12. Does a space live on if agents also divide with care?
+**Why the gentle way fails.** Dying without a trace leaves no fault behind. But dividing can. If two agents on the border know each other although they do not stand side by side, mother and child pull the space together there. So both have to be careful.
+
+**The careful rule.** Dying is as in T10. An agent divides only if it finds a **fair border**: everybody on it knows equally many of the others, but not all know each other, and each side hangs together. Of all fair borders it takes the one with the most equal sides. If there is none, somebody else is asked. The rule names no number of dimensions: from three pairs the border is two strangers, from four pairs a closed ring. An agent only has to know who its neighbours are, and which of them know each other.
+
+**Tried by hand on 25 December 2026,** one world of each kind. The first try had a mistake and fell into threads. Then, with 500 agents from four pairs, 1.00 of the agents stood in a clean space after each of seven ages. A tangle began with 0.98 and had 1.00 after ten. With 2,000 agents the walker's number rose slowly, from 3.29 to 3.39 in one age.
+
+**Played:** ten ages. From four pairs 2,000 agents with seeds 61 to 66, and 8,000 agents with seeds 61 to 63. The same six tangles as in T10, and from three pairs seeds 61 to 63, with 2,000 agents. **Closest earlier experiment:** T10, the same without careful dividing. Read with `lab/tissue.py careful`.
+
+**Predictions, written on 25 December 2026 before these worlds were played:**
+
+34. From four pairs at least 95 of 100 agents stand in a clean space after ten ages, in all 9 worlds.
+35. All 3 worlds with 8,000 agents are still spaces of three dimensions after ten ages, and hold.
+36. With 2,000 agents at least 3 of 6 are. The walker's number creeps up, and small worlds stand near the line of 3.5.
+37. In at least 4 of 6 tangles at least 95 of 100 agents stand in a clean space after ten ages. In T10 it was 2 of 100.
+38. From three pairs all 3 worlds are still clean surfaces.
+
+**What would refute the idea:** the clean share falls below a half, or most of the large worlds are no longer of three dimensions.
+
+## T13. Matter in a space that lives carefully
+**Played:** T4 with careful dying and dividing, seeds 41 to 46. **Closest earlier experiment:** T11. Read with `lab/matter.py careful`.
+
+**Predictions, written on 25 December 2026 before these worlds were played,** for the middle of six worlds:
+
+39. At every heat at least 95 of 100 agents stand in a clean space.
+40. At 0.14 at least 95 of 100 packets last, and fewer than 70 of 100 agents.
+41. At 0.14 the largest lump has between 40 and 75 of 100 packets, near the 62 of a space where nobody dies.
