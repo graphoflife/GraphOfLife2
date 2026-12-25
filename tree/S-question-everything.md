@@ -82,8 +82,22 @@ Written on 25 December 2026, before any of these worlds was played. Only two wor
 
 **What would shake us most:** if 4 is wrong, growth hangs on the start again. If 7 holds, the growth we read from the first project's recordings (B2) is not shown any more.
 
-## Results of S2 to S5
-**25 December 2026.** 1,230 worlds. Read with `lab/start.py`.
+## Results of S1 to S5
+**S1, 25 December 2026.** Our run of the old program gives the recorded world of 3,200 tokens and seed 1 exactly: 649 agents and 1,569 links at iteration 149. So this is the same algorithm. 24 worlds, read with `lab/original.py`. After 200 iterations, middle of the worlds that live:
+
+| the old program | live | agents | links for each agent | in loops | inequality | spread of size at 100, 150, 200 iterations |
+|---|---|---|---|---|---|---|
+| as it was | 4 of 6 | 256 | 1.24 | 0.32 | 0.43 | 0.27, 0.43, 0.71 |
+| no link moved | 4 of 6 | 461 | 1.40 | 0.41 | 0.47 | 0.22, 0.22, 0.20 |
+| from our ring | 4 of 6 | 416 | 1.52 | 0.53 | 0.52 | 0.46, 0.16, 0.21 |
+| brains never change | 6 of 6 | 338 | 1.43 | 0.73 | 0.31 | 0.57, 0.85, 0.71 |
+
+1. **S1. Half wrong.** The links for each agent stay within 1.5 times, as foreseen. The number of agents does not: at the end 1.8 times as many with no link moved, 1.6 times as many from our ring. But 50 iterations earlier the three starts were alike (386, 378 and 404), and four living worlds of each kind are few. *Not shown* that the start matters.
+2. **S1. Half right.** After 100 and 150 iterations worlds with brains that never change differ about twice as much, as in G-E07. At the end they differ just as much as the worlds as they were. Four and six living worlds cannot settle this. So it is played again in S9.
+
+**Not foreseen:** in each of the three kinds with changing brains 2 of 6 worlds died, all within 5 iterations. With brains that never change none died.
+
+**S2 to S5, 25 December 2026.** 1,230 worlds. Read with `lab/start.py`.
 
 3. **S2. Half wrong.** From the ring with another seed 6 of the 20 pass again, from the old start 6. But of the 180 others 12 pass from the old start, and at most 9 were foreseen. Another 8 pass from the ring, only because the seed is another one. **So passing the first screen once says little.** It is better than nothing, since 6 of 20 pass again and only 8 of 180 others do. But 8 of 180 are some 17 of all 380, so the screen missed about as many laws as it found.
 4. **S3. Held.** 13 of the 14 laws grow from the old start too, and 12 end as before. The one that does not is 213203200 (2.4, 5.0, 4.0), the weakest from every start. 101103201 grows, but ends twice as high (37.1).
@@ -116,3 +130,11 @@ S5 asked our copy. Its worlds are nearly trees, where the old program's are not,
 8. **S7.** Of the 42 laws at least 25 have loops from the old start after 4,096 steps too, and at most 15 from the ring.
 9. **S7.** At most 4 of the 19 laws grow from both starts. More of the 19 grow from the old start than from the ring.
 10. **S8.** After 150 iterations the clumping over the twin differs by less than 1.5 times between 4 and 40 links. So B2 does not come from the links at the start.
+
+## S9. Do changing brains make worlds alike, in the old program itself?
+**Played:** the old program as it was and with brains that never change, 3,200 tokens, 200 iterations, twelve new seeds (7 to 18). **Closest earlier experiments:** G-E07, 10,000 tokens and 3,000 iterations, and S1, six seeds.
+
+**Predictions, written on 25 December 2026 after S1 and before these worlds were played,** for the twelve new seeds alone:
+
+11. **S9.** After 200 iterations the spread of size is at least 1.5 times as large where brains never change.
+12. **S9.** At least 2 of 12 worlds die as it was, and at most 1 of 12 where brains never change.

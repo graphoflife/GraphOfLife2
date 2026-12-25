@@ -4,6 +4,7 @@
     python3.12 lab/original.py play [workers] S1: the worlds that are still missing
     python3.12 lab/original.py                S1: reads them
     python3.12 lab/original.py links [workers] S8: more links at the start, in larger worlds. Plays what is missing and reads it
+    python3.12 lab/original.py alike [workers] S9: do brains that change make worlds alike? Twelve new seeds
 
 The old folder is an archive. Its files are copied to a temporary folder first, and nothing is written to it.
 Readings go to notebook/data/original.jsonl, one line for each look at a world.
@@ -78,9 +79,13 @@ MANY = {"founders with 4 links": {}, "founders with 40 links": {"k_neighbors": 4
 LARGE, MANY_LOOKS = 12800, (50, 100, 150)
 
 
-def missing(kinds, tokens, looks):
+# S9. The question of G-E07 with new seeds.
+ALIKE, NEW = {k: KINDS[k] for k in ("as it was", "minds never change")}, range(7, 19)
+
+
+def missing(kinds, tokens, looks, seeds=SEEDS):
     have = {(r["kind"], r["tokens"], r["seed"]) for r in rows() if r["iteration"] == looks[-1] or r["readings"] is None}
-    return [{"kind": k, "tokens": tokens, "seed": s, "change": c, "looks": looks} for s in SEEDS for k, c in kinds.items() if (k, tokens, s) not in have]
+    return [{"kind": k, "tokens": tokens, "seed": s, "change": c, "looks": looks} for s in seeds for k, c in kinds.items() if (k, tokens, s) not in have]
 
 
 def store(jobs, workers):
@@ -100,6 +105,16 @@ def read_many():
             v = sorted(ratio(r) or 0 for r in live)
             if live:
                 print(f"  {look:>4} iterations   {kind:<24} {len(live)}/{len(SEEDS)} live   {statistics.median(v):5.2f} ({', '.join(f'{x:.2f}' for x in v)})   {statistics.median(r['links_per_agent'] for r in live):.2f}")
+
+
+def spreads(kinds, seeds):
+    """How much worlds of one kind differ in size: standard deviation over mean, living worlds only."""
+    seen = {(r["kind"], r["seed"], r["iteration"]): r["readings"] for r in rows() if r["tokens"] == TOKENS}
+    for look in LOOKS:
+        for kind in kinds:
+            n = [r["agents"] for s in seeds if (r := seen.get((kind, s, look))) and r["agents"] >= 20]
+            if len(n) > 1:
+                print(f"  {look:>4} iterations   {kind:<20} {len(n)}/{len(seeds)} live   spread {statistics.stdev(n) / statistics.mean(n):.2f}   agents {sorted(n)}")
 
 
 def check():
@@ -132,5 +147,10 @@ if __name__ == "__main__":
     elif "links" in sys.argv:
         store(missing(MANY, LARGE, MANY_LOOKS), workers)
         read_many()
+    elif "alike" in sys.argv:
+        store(missing(ALIKE, TOKENS, LOOKS, NEW), workers)
+        spreads(ALIKE, NEW)
     else:
         read()
+        print("\nhow much worlds of one kind differ in size")
+        spreads(KINDS, SEEDS)
