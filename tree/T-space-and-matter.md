@@ -7,12 +7,12 @@ recommendation: follow
 closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 ---
 ## Summary
-- **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets in it that join to larger things?
-- **Found:** First hints, from a few small worlds. Agents that divide like cells grow networks of two or three dimensions that hold when 30 of 100 links are cut. The dimension comes from the first agents. Cooling tokens of three colours form packets that outlive the agents below them, and in greater cold the packets join.
-- **Open:** Does this hold in larger worlds? Do three dimensions come out of a tangle by themselves? Has any of our laws them? How could packets form many equal things, not one heap?
-- **Stands:** Followed. T2 to T7 are being played.
+- **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets that join?
+- **Found:** Three dimensions can come out of chance. Agents that divide like cells grew 112 of 1,000 small random tangles into a core of three dimensions that holds when 30 of 100 links are cut. The four cleanest kept this with 16,000 agents. Hints: a gentle way of dying nearly keeps such a space, and cooling tokens form lasting packets in it.
+- **Open:** Can a large tangle become a space? Has any of our laws such a core? How could packets form many equal things, not one heap?
+- **Stands:** Followed. T7 is judged. T2 to T6 and T8 are being played.
 
-*Covers all up to T7. Updated on 25 December 2026.*
+*Covers all up to T8. Updated on 25 December 2026.*
 
 ## Question
 Is there a simple rule from which a large network grows that is a space, without a centre, and does not fall apart when links are cut? Can lasting packets form in it, and join to larger ones?
@@ -174,3 +174,37 @@ For surfaces there is one more reading, the **shape**: agents less links plus tr
 22. Of the four large worlds at least three are still of three dimensions and hold.
 
 **What it would mean:** if 20 and 21 hold, nobody has to put the three dimensions in. A few agents linked by chance are enough, if there are many tries. That is less than a large tangle that turns into a space as a whole.
+
+## Results of T7
+Played on 25 December 2026, read with `lab/tissue.py lottery` and `first`. Of 1,000 tangles 7 ended as a ball, 6 as threads and 987 as a woven network.
+
+| dimensions of the core, and it holds | tangles | of them with half of the agents in a clean surface or space |
+|---|---|---|
+| 1 | 52 | |
+| 2 | 138 | 84 |
+| **3** | **112** | **59** |
+| 4 | 0 | |
+
+The other woven ones fit no whole number of dimensions, or room and walk disagree.
+
+20. **T7. Held.** 11 of 100 tangles grow into a core of three dimensions that holds.
+21. **T7. Held.** 6 of 100 grow into one where at least half of the agents stand in a clean space.
+22. **T7. Held.** All four large worlds have three dimensions and hold: room 3.12 to 3.15, walk 2.91 to 3.12, nobody with more than 20 links.
+
+**So nobody has to put the three dimensions in.** The rule of dividing is ours, but it does not name a dimension, and the starts are chance. About one try in nine is enough.
+
+*Read afterwards, not foreseen:*
+
+- **Neither too loose nor too tight.** Where at least 9 of 10 pairs are linked at the start, none of 144 tangles becomes a space of three dimensions. Between 6 and 8 of 10 it is 73 of 412. The looser ones lean to two dimensions.
+- **The large worlds are cleaner.** With 2,000 agents 0.86 to 0.89 of the four stood in a clean space, with 16,000 agents 0.93 or 0.94. Perhaps faults stay few while the clean part grows. But these four were chosen as the best.
+
+**What it does not show:** a large tangle that turns into a space. Here a few agents are drawn by chance, and the lucky ones are copied into a large world.
+
+## T8. Does a space become cleaner when it grows?
+**Played:** the first twelve tangles of T7 with three dimensions that are neither clean nor spoiled: 0.3 to 0.7 of their agents stood in a clean space with 2,000 agents. They are grown to 16,000. **Closest earlier experiment:** T7, where the four cleanest were grown. New is that the best are left out. Read with `lab/tissue.py cleaner`.
+
+**Predictions, written on 25 December 2026 before these worlds were grown:**
+
+23. The share in a clean space is higher with 16,000 agents than with 2,000 in at least 10 of 12 worlds.
+24. The middle of this share rises by at least 0.1.
+25. At least 9 of 12 are still of three dimensions and hold.

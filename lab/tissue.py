@@ -5,6 +5,8 @@
     python3.12 lab/tissue.py                  T2: reads them, from notebook/data/tissue.jsonl
     python3.12 lab/tissue.py starts [workers] T5: how does the first network shape the one that emerges? Plays what is missing and reads it
     python3.12 lab/tissue.py lottery [workers] T7: a thousand small tangles by chance. Does any grow into a space?
+    python3.12 lab/tissue.py first             T7, read afterwards: which tangles became a space?
+    python3.12 lab/tissue.py cleaner [workers] T8: does a space become cleaner when it grows? Plays what is missing and reads it
     python3.12 lab/tissue.py dying [workers]  a look by hand: does a clean space stay clean while its agents die, and can a tangle become clean?
     python3.12 lab/tissue.py living [workers] T3: a space whose agents die. Plays what is missing and reads it
 
@@ -418,6 +420,36 @@ def cleanest():
     return sorted(good, key=lambda k: -good[k]["in a space"])[:4]
 
 
+def middling():
+    """T8: the first twelve tangles that grew into three dimensions, but are neither clean nor spoiled."""
+    good = {k[1]: v["core"] for k, v in kept().items() if k[0] == "tangle" and v["end"] == "woven" and v["core"]["agents"] >= 1000 and is_space(v["core"], 3)}
+    return [k for k in sorted(good) if 0.3 <= good[k]["in a space"] <= 0.7][:12]
+
+
+def report_cleaner():
+    have, chosen = kept(), middling()
+    print("share in a clean space with 2,000 and with 16,000 agents")
+    ends = []
+    for k in chosen:
+        if r := have.get(("large tangle", k)):
+            ends.append((have[("tangle", k)]["core"]["in a space"], r["in a space"], is_space(r, 3)))
+            print(f"  tangle {k:>3}: {ends[-1][0]:.2f} -> {ends[-1][1]:.2f}   room {r['room']:.2f}, walk {r['walk']:.2f}, torn {r['torn']:.2f}" + ("" if ends[-1][2] else "   not three dimensions"))
+    if ends:
+        print(f"{len(ends)} of {len(chosen)} read. Higher in {sum(b > a for a, b, _ in ends)}, middle {statistics.median(a for a, _, _ in ends):.2f} -> {statistics.median(b for _, b, _ in ends):.2f}, still three dimensions {sum(c for _, _, c in ends)}")
+
+
+def report_first():
+    """T7, read afterwards: which tangles became a space?"""
+    woven = {k[1]: v["core"] for k, v in kept().items() if k[0] == "tangle" and v["end"] == "woven" and v["core"]["agents"] >= 1000}
+    print("share of pairs linked at the start, tangles, three dimensions, two dimensions")
+    groups = {}
+    for k, r in woven.items():
+        start = tangle(k)
+        groups.setdefault(int(10 * sum(map(len, start.values())) / len(start) / (len(start) - 1) + 1e-9), []).append(r)
+    for g in sorted(groups):
+        print(f"  {g / 10:.1f}{len(groups[g]):>6}{sum(is_space(r, 3) for r in groups[g]):>6}{sum(is_space(r, 2) for r in groups[g]):>6}")
+
+
 def draw_large(k):
     links = grow(tangle(k), 16000, "even", "crowded", k)
     return k, space.read_core(links, k)
@@ -435,7 +467,7 @@ def report_lottery():
         for k in sorted(good, key=lambda k: -good[k]['in a space'])[:12] if d == 3 else ():
             r = good[k]
             print(f"    tangle {k}: {have[k]['start'][0]} agents, {have[k]['start'][1]} links. Core {r['core']:.2f}, links {r['links_per_agent']:.2f}, hub {r['hub']}, room {r['room']:.2f}, walk {r['walk']:.2f}, in a clean space {r['in a space']:.2f}")
-    for (_, k), r in ((k, v) for k, v in kept().items() if k[0] == "large tangle"):
+    for (_, k), r in ((k, v) for k, v in kept().items() if k[0] == "large tangle" and k[1] in cleanest()):
         print(f"  tangle {k} with {r['everybody']} agents: core {r['core']:.2f}, links {r['links_per_agent']:.2f}, hub {r['hub']}, room {r['room']:.2f}, walk {r['walk']:.2f}, torn {r['torn']:.2f}, in a clean space {r['in a space']:.2f}")
 
 
@@ -463,6 +495,15 @@ if __name__ == "__main__":
         with ProcessPoolExecutor(workers) as pool:
             for (start, way, _, _), v in pool.map(try_dying, jobs):
                 print(f"{start:<15}{way:<10}" + "".join(f"{a:8.2f} /{b:5.2f}" for a, b in v), flush=True)
+    elif "first" in sys.argv:
+        report_first()
+    elif "cleaner" in sys.argv:
+        have = kept()
+        with ProcessPoolExecutor(workers) as pool, open(STORE, "a") as f:
+            for k, r in pool.map(draw_large, [k for k in middling() if ("large tangle", k) not in have]):
+                f.write(json.dumps({"world": ("large tangle", k), "readings": r}, default=float) + "\n")
+                f.flush()
+        report_cleaner()
     elif "lottery" in sys.argv:
         have = kept()
         with ProcessPoolExecutor(workers) as pool, open(STORE, "a") as f:
