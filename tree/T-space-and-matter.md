@@ -12,7 +12,7 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 - **Open:** Whether it holds in larger worlds, whether such a space can live while its agents die and are replaced, and everything about matter.
 - **Stands:** Followed. T2, larger worlds with new seeds, is next.
 
-*Covers all up to T4. Updated on 25 December 2026.*
+*Covers all up to T5. Updated on 25 December 2026.*
 
 ## Question
 Is there a simple rule from which a large network grows that is a space, without a centre, and does not fall apart when links are cut? Can lasting packets form in it, and join to larger ones?
@@ -80,9 +80,41 @@ An agent only needs to know who its neighbours are, and which of them know each 
 **What would refute the idea:** from four pairs fewer than half of the large worlds are spaces. Then we have only seen young worlds again, as in the third line of T1.
 
 ## T3. A space that lives
-**Planned, not built.** Agents die, and their neighbours close the hole, while others divide. The question: does the space keep its dimension when every agent has been replaced several times? Then the rule goes into the engine, with tokens and minds, so that such worlds can be watched on the page World.
+**The rule for dying:** in each turn one agent, picked by chance, dies. One of its neighbours, the heir, is linked with all its neighbours. Then another agent divides, so the number of agents stays. **The heir is the neighbour with whom the fewest strangers are brought together.** To see that, an agent must know its neighbours and their neighbours.
+
+**Tried by hand on 25 December 2026,** 400 agents, one seed, three ages. In one age as many agents die as there are. From three pairs the surface kept its shape of 2 exactly, though 24 of the first 400 agents were left. If the heir is picked by chance, the network tangles. If nobody inherits, it falls apart. For three dimensions 400 agents are too few to say anything.
+
+**Played:** 2,000 agents, ten ages, seeds 31 to 36, from three and four pairs. And with an heir by chance, seeds 31 to 33, from four pairs. 15 worlds. **Closest earlier experiments:** T1, where nobody dies; J1 and J2, where our worlds had to repair their network; G1, where groups did not outlive their members. Read with `lab/tissue.py living`.
+
+**Predictions, written on 25 December 2026 before these worlds were played:**
+
+10. From three pairs all 6 worlds are still spaces of two dimensions after ten ages, hold, and have the shape 2.
+11. From four pairs at least 4 of 6 worlds are still spaces of three dimensions after ten ages, and hold.
+12. With an heir by chance none of 3 is.
 
 ## T4. Matter
 **Planned, not built.** What we would call a particle: a packet of tokens or links that stays together much longer than the agents it stands on live, and that can move. What we would call a larger thing: particles that stay near each other much longer than chance allows. Both can be measured by following them from step to step, as in tree G.
 
 A first idea for the rule comes from how matter formed: packets attract each other when they are close, a place cannot hold more than so much, and the world cools slowly. When it is hot everything flies apart. While it cools, the firmest bonds last first, and the weaker ones between larger things later.
+
+## T5. How does the first network shape the one that emerges?
+**The author's question.** The rule stays the same, only the first agents differ. **Played:** 13 first networks, 2,000 agents, seeds 21 to 23, 39 worlds. **Closest earlier experiments:** T1, five starts by hand; S2, the same question for our laws. Read with `lab/tissue.py starts`.
+
+| kind of start | first networks |
+|---|---|
+| **clean:** the neighbours of each agent form a closed ring or a closed skin | a square (1 dimension), octahedron, icosahedron, a doughnut of 36 agents (2), four pairs, 125 agents in a space closed at its ends (3) |
+| **threads:** no two neighbours of an agent know each other | a tree by chance, a grid of 4 by 4 by 4 |
+| **tangled:** neither | 4 and 5 agents who all know each other, the start of the first Graph of Life with 32 agents, 32 agents with 96 links by chance |
+| **mixed** | an octahedron and four pairs, joined by one link |
+
+For surfaces there is one more reading, the **shape**: agents less links plus triangles. It is 2 for a skin around a ball and 0 for a doughnut, however large they are.
+
+**Predictions, written on 25 December 2026 before these worlds were grown:**
+
+5. Clean starts hand down their dimension: at least 16 of 18 worlds have room and walk within 0.5 of it.
+6. The doughnut keeps its hole: its shape is 0 in all three worlds. That of octahedron and icosahedron is 2 in all six.
+7. Threads stay threads: fewer than 1.2 links for each agent in all six worlds, though the grid began with three dimensions.
+8. Tangled starts become no clean space: at most 3 of 12 worlds are spaces of two or three dimensions that hold.
+9. The mixed start stays mixed: between 3.2 and 6.8 links for each agent in all three worlds.
+
+**What it would mean:** if 5 to 7 hold, the rule is a copying machine for shapes. It makes a small thing large and keeps what it is. Then a space of three dimensions needs a first clean piece of it. The next question would be whether such a piece can come together by itself out of a tangle.
