@@ -1,6 +1,7 @@
 """Branch T: is a network a space, of how many dimensions, and does it hold when links are cut?
 
     python3.12 lab/space.py known            does the measure know the answer where we know it?
+    python3.12 lab/space.py leaves           the same for the core, when leaves, branches and threads hang on it
 
 Four readings, none of which is told what to look for:
 
@@ -129,6 +130,78 @@ def torn(net, luck, share=0.3):
     return pieces(net.n, net.links[luck.random(len(net.links)) >= share]) / net.n
 
 
+def core(links):
+    """Takes off whoever has fewer than 3 links, again and again, and keeps the largest piece of the rest.
+    So leaves, branches and threads go, and what is woven stays. Gives its links and its share of all agents."""
+    links = np.asarray(links)
+    everybody = len(np.unique(links))
+    while len(links):
+        few = np.bincount(links.ravel()) < 3
+        stay = ~(few[links[:, 0]] | few[links[:, 1]])
+        if stay.all():
+            break
+        links = links[stay]
+    if not len(links):
+        return links, 0.0
+    names, flat = np.unique(links, return_inverse=True)
+    flat = flat.reshape(-1, 2)
+    piece = np.arange(len(names))
+    while True:
+        low = np.minimum(piece[flat[:, 0]], piece[flat[:, 1]])
+        new = piece.copy()
+        np.minimum.at(new, piece[flat[:, 0]], low)
+        np.minimum.at(new, piece[flat[:, 1]], low)
+        np.minimum.at(new, flat[:, 0], low)
+        np.minimum.at(new, flat[:, 1], low)
+        new = new[new]
+        if (new == piece).all():
+            break
+        piece = new
+    best = np.bincount(piece).argmax()
+    return links[piece[flat[:, 0]] == best], float((piece == best).sum() / everybody)
+
+
+def inside(links):
+    """The share of agents that stand inside a surface, and inside a space.
+    Inside a surface the neighbours of an agent are linked to one closed ring. Inside a space they form one closed skin,
+    like a ball: each link between them lies in exactly two triangles of them, and agents less links plus triangles is 2.
+    A space without triangles, such as a grid of cubes, is not seen by this. So it can prove a space, but not refute one."""
+    near = {}
+    for a, b in np.asarray(links).tolist():
+        near.setdefault(a, set()).add(b)
+        near.setdefault(b, set()).add(a)
+    ring = skin = 0
+    for mine in near.values():
+        know = {j: near[j] & mine for j in mine}
+        seen, wave = set(), [next(iter(mine))]
+        while wave:
+            j = wave.pop()
+            if j not in seen:
+                seen.add(j)
+                wave += know[j] - seen
+        if len(seen) < len(mine):
+            continue
+        if all(len(v) == 2 for v in know.values()):
+            ring += 1
+            continue
+        both = [len(know[a] & know[b]) for a in mine for b in know[a] if a < b]
+        skin += bool(both) and all(k == 2 for k in both) and len(mine) - len(both) + sum(both) // 3 == 2
+    return ring / len(near), skin / len(near)
+
+
+def read_core(links, seed=1, roots=10, end=256):
+    """The same readings for the core alone, without the waist, which takes longest."""
+    inner, share = core(links)
+    everybody = len(np.unique(links))
+    if share * everybody < 100:
+        return {"everybody": everybody, "core": share, "agents": int(round(share * everybody))}
+    luck, net = np.random.default_rng(seed), Net(inner)
+    r, far = room(net, luck, roots)
+    ring, skin = inside(net.links)
+    return {"in a surface": ring, "in a space": skin, "everybody": everybody, "core": share, "agents": net.n, "links_per_agent": len(net.links) / net.n, "hub": int(net.degree.max()), "distance": far,
+            "room": r, "walk": walk(net, luck, roots, end), "torn": torn(net, luck)}
+
+
 def read(links, seed=1):
     luck, net = np.random.default_rng(seed), Net(links)
     r, far = room(net, luck)
@@ -207,3 +280,9 @@ if __name__ == "__main__":
         with ProcessPoolExecutor(3) as pool:
             for name, r in zip(names, pool.map(read, nets)):
                 print(line(name, r), flush=True)
+    if "leaves" in sys.argv:
+        luck, g = np.random.default_rng(5), grid(20, 3)
+        hung = [(i, int(luck.integers(0, 8000)) if i < 10000 else int(luck.integers(0, i))) for i in range(8000, 16000)]
+        thread = [(16000 + i, 16001 + i) for i in range(3000)] + [(5, 16000), (19000, 700)]
+        for name, links in (("a grid of 3 dimensions", g), ("with 8000 agents hung on it", np.concatenate([g, hung])), ("and a thread of 3000", np.concatenate([g, hung, thread])), ("a tree", hung[2000:]), ("a random network", luck.integers(0, 8000, (28000, 2)))):
+            print(name, {k: round(v, 2) for k, v in read_core(links).items()})

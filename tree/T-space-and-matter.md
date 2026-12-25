@@ -9,10 +9,10 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 ## Summary
 - **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets in it that join to larger things?
 - **Found:** First hints, from a few small worlds. Agents that divide like cells grow networks of two or three dimensions that hold when 30 of 100 links are cut. The dimension comes from the first agents. Cooling tokens of three colours form packets that outlive the agents below them, and in greater cold the packets join.
-- **Open:** Whether this holds with new seeds and larger worlds. Can three dimensions come by themselves? How could packets form many equal larger things, like atoms, and not one heap?
-- **Stands:** Followed. T2 to T5 are being played.
+- **Open:** Does this hold in larger worlds? Do three dimensions come out of a tangle by themselves? Has any of our laws them? How could packets form many equal things, not one heap?
+- **Stands:** Followed. T2 to T7 are being played.
 
-*Covers all up to T5. Updated on 25 December 2026.*
+*Covers all up to T7. Updated on 25 December 2026.*
 
 ## Question
 Is there a simple rule from which a large network grows that is a space, without a centre, and does not fall apart when links are cut? Can lasting packets form in it, and join to larger ones?
@@ -92,6 +92,8 @@ An agent only needs to know who its neighbours are, and which of them know each 
 11. From four pairs at least 4 of 6 worlds are still spaces of three dimensions after ten ages, and hold.
 12. With an heir by chance none of 3 is.
 
+**A warning, tried by hand on 25 December 2026** after predictions 10 to 12 were written: one world of each kind with 500 agents, where an heir is chosen as in the test. The share of agents in a clean surface or a clean space (see T6) after one to four ages: two dimensions 1.00, 1.00, 1.00, 1.00. Three dimensions 0.96, 0.78, 0.62, 0.51. Three tangles that had begun with 0.66, 0.13 and 0.10 ended at 0.09, 0.02 and 0.00. So this way of dying keeps a surface, but slowly spoils a space, and it does not clean a tangle. A space needs a better way of dying.
+
 ## T4. Matter
 **The rule.** Tokens of three colours wander from agent to agent. None is ever made or lost.
 
@@ -135,3 +137,31 @@ For surfaces there is one more reading, the **shape**: agents less links plus tr
 9. The mixed start stays mixed: between 3.2 and 6.8 links for each agent in all three worlds.
 
 **What it would mean:** if 5 to 7 hold, the rule is a copying machine for shapes. It makes a small thing large and keeps what it is. Then a space of three dimensions needs a first clean piece of it. The next question would be whether such a piece can come together by itself out of a tangle.
+
+## T6. Has any of our laws a core of three dimensions?
+**The author's question.** Is any law left out of the search? Yes: so far all of them were. The rule of T1 to T5 is none of our laws. And of the 115,648 different laws only 3,698 had ever been played. The author also said that a core is enough, and leaves are allowed. So leaves, branches and threads are taken off first: whoever has fewer than 3 links goes, again and again.
+
+**Played:** every law that was ever played, without any filter, and 3,000 laws drawn by chance from those never played. Each once, with 16,384 tokens for 1,024 steps. Then the 40 that come nearest to three dimensions, with 262,144 tokens for 4,096 steps. **Closest earlier experiments:** L1, which measured dimension by distances only and with the leaves on. Read with `lab/cores.py`.
+
+**A new reading:** the share of agents that stand **in a clean space**. Their neighbours form one closed skin, like a ball. It is 1 for a grown space and 0 for a network by chance. It can prove a space, but not refute one: a grid of cubes has none.
+
+**Predictions, written on 25 December 2026 before these worlds were played:**
+
+17. Among the 40 large worlds at most 2 have a core of three dimensions that holds.
+18. In none of them more than 1 of 10 agents stands in a clean space.
+19. Among the 3,000 new laws at most 10 have a core of three dimensions at the small size.
+
+**What it cannot say:** a rare law among the 109,000 that stay unplayed could still have one. And one seed for each law may miss some.
+
+## T7. Can a piece of three dimensions come out of a tangle by itself?
+**The rule** is that of T2 and stays the same. **The start is chance:** 6 to 12 agents, and each two are linked with one chance between a half and 0.95. Nobody picks them. **Played:** 1,000 tangles, grown to 2,000 agents. Then the four cleanest ones with three dimensions, grown to 16,000. **Closest earlier experiment:** T5, where the four tangled starts are fixed. Read with `lab/tissue.py lottery`.
+
+**Tried by hand:** 14 other tangles. Two had cores of three dimensions, and in one of them 78 of 100 agents stood in a clean space.
+
+**Predictions, written on 25 December 2026 before these worlds were grown:**
+
+20. At least 5 of 100 tangles grow into a core of three dimensions that holds.
+21. At least 1 of 100 grows into one where half of the agents stand in a clean space.
+22. Of the four large worlds at least three are still of three dimensions and hold.
+
+**What it would mean:** if 20 and 21 hold, nobody has to put the three dimensions in. A few agents linked by chance are enough, if there are many tries. That is less than a large tangle that turns into a space as a whole.

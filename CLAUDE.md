@@ -9,7 +9,7 @@ Read `CHARTER.md` first: it holds the goal and what counts as a finding. `KNOWN.
 - `lab/organic.py` searches for worlds with wide loops, long ways and no hubs (O3 in tree O).
 - `lab/missing.py` plays the rules of the two older projects that were built last, and springs, veins and head counts (tree P to R).
 - `lab/original.py` runs the program of the first Graph of Life itself, from a copy, and `lab/start.py` asks what hangs on the start (tree S).
-- `lab/space.py` says whether a network is a space and of how many dimensions. `lab/tissue.py` grows worlds by dividing like cells, outside the engine, and `lab/matter.py` lets tokens form packets in such a world (tree T).
+- `lab/space.py` says whether a network is a space and of how many dimensions. `lab/tissue.py` grows worlds by dividing like cells, outside the engine, `lab/matter.py` lets tokens form packets in such a world, and `lab/cores.py` searches our own laws for a core of three dimensions (tree T).
 - `build.sh` builds the engine for the browser into `site/`. `lab/export.py` writes what the site shows, `lab/server.py` serves it on this computer (port 8020).
 - `site/js/page-compare.js` shows two worlds side by side and asks which one is liked more (tree O). The choices made on this computer go to the table `votes` of the database and are never published. `lab/beauty.py` chooses the worlds and reads the choices.
 - `site/js/graph.js` draws a network on the graphics card, `site/js/looks.js` holds its colour presets. `site/js/views.js` has the buttons for both, for the pages World and Compare.

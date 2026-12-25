@@ -4,6 +4,7 @@
     python3.12 lab/tissue.py grow [workers]   T2: grows the larger worlds that are still missing
     python3.12 lab/tissue.py                  T2: reads them, from notebook/data/tissue.jsonl
     python3.12 lab/tissue.py starts [workers] T5: how does the first network shape the one that emerges? Plays what is missing and reads it
+    python3.12 lab/tissue.py lottery [workers] T7: a thousand small tangles by chance. Does any grow into a space?
     python3.12 lab/tissue.py living [workers] T3: a space whose agents die. Plays what is missing and reads it
 
 An agent divides. How are its neighbours shared between it and its child?
@@ -327,6 +328,70 @@ def report_living():
                     print(space.line(f"{start}, heir {heir}, seed {s}, age {age}", r) + f"{r['shape']:>7}{r['first agents left']:>8}" if isinstance(r, dict) else f"{start}, heir {heir}, seed {s}: ended before age {age}")
 
 
+TANGLES = 1000
+
+
+def tangle(k):
+    """6 to 12 agents. Each two of them are linked with one chance, which lies between a half and 0.95."""
+    luck = random.Random(f"tangle {k}")
+    n, chance = luck.randint(6, 12), luck.uniform(0.5, 0.95)
+    near = {i: set() for i in range(n)}
+    linked(near, [(i, j) for i in near for j in near if i < j and luck.random() < chance])
+    # Who is not joined to the first agent is left out.
+    seen, wave = {0}, [0]
+    while wave:
+        wave = [j for j in {j for a in wave for j in near[a]} if j not in seen]
+        seen.update(wave)
+    name = {i: k for k, i in enumerate(sorted(seen))}
+    return {name[i]: {name[j] for j in near[i]} for i in seen}
+
+
+def draw(k):
+    """Grown to 300 agents first. Who is neither a ball nor made of threads goes on to 2,000."""
+    start = tangle(k)
+    if len(start) < 4:
+        return k, {"start": [len(start), 0], "end": "too small"}
+    first = [len(start), sum(map(len, start.values())) // 2]
+    small = grow(start, 300, "even", "crowded", k)
+    n = len({i for link in small for i in link})
+    if n < 300:
+        return k, {"start": first, "end": "ball"}
+    inner, share = space.core(small)
+    if share < 1 / 3:
+        return k, {"start": first, "end": "threads"}
+    large = grow(start, 2000, "even", "crowded", k)
+    if len({i for link in large for i in link}) < 2000:
+        return k, {"start": first, "end": "ball"}
+    return k, {"start": first, "end": "woven", "core": space.read_core(large, k)}
+
+
+def cleanest():
+    """The four tangles whose worlds are spaces of three dimensions with the most agents inside a clean space."""
+    good = {k[1]: v["core"] for k, v in kept().items() if k[0] == "tangle" and v["end"] == "woven" and v["core"]["agents"] >= 1000 and is_space(v["core"], 3)}
+    return sorted(good, key=lambda k: -good[k]["in a space"])[:4]
+
+
+def draw_large(k):
+    links = grow(tangle(k), 16000, "even", "crowded", k)
+    return k, space.read_core(links, k)
+
+
+def report_lottery():
+    have = {k[1]: v for k, v in kept().items() if k[0] == "tangle"}
+    ends = [v["end"] for v in have.values()]
+    print(f"{len(have)} tangles:", ", ".join(f"{ends.count(e)} {e}" for e in sorted(set(ends))))
+    woven = {k: v["core"] for k, v in have.items() if v["end"] == "woven" and v["core"]["agents"] >= 1000}
+    for d in (1, 2, 3, 4):
+        good = {k: r for k, r in woven.items() if is_space(r, d)}
+        clean = sum(r["in a surface" if d == 2 else "in a space"] >= 0.5 for r in good.values())
+        print(f"  a core of {d} dimensions that holds: {len(good)}" + (f", {clean} of them with at least half of the agents inside a clean {'surface' if d == 2 else 'space'}" if d in (2, 3) else ""))
+        for k in sorted(good, key=lambda k: -good[k]['in a space'])[:12] if d == 3 else ():
+            r = good[k]
+            print(f"    tangle {k}: {have[k]['start'][0]} agents, {have[k]['start'][1]} links. Core {r['core']:.2f}, links {r['links_per_agent']:.2f}, hub {r['hub']}, room {r['room']:.2f}, walk {r['walk']:.2f}, in a clean space {r['in a space']:.2f}")
+    for (_, k), r in ((k, v) for k, v in kept().items() if k[0] == "large tangle"):
+        print(f"  tangle {k} with {r['everybody']} agents: core {r['core']:.2f}, links {r['links_per_agent']:.2f}, hub {r['hub']}, room {r['room']:.2f}, walk {r['walk']:.2f}, torn {r['torn']:.2f}, in a clean space {r['in a space']:.2f}")
+
+
 def report_starts():
     have = kept()
     print(space.HEAD + "  shape")
@@ -345,6 +410,17 @@ if __name__ == "__main__":
             for (start, how, _, n, seed), r in pool.map(one, LOOK):
                 name = f"{how}, {start}, seed {seed}"
                 print(space.line(name, r) if isinstance(r, dict) else f"{name:<34} a ball at {r} agents", flush=True)
+    elif "lottery" in sys.argv:
+        have = kept()
+        with ProcessPoolExecutor(workers) as pool, open(STORE, "a") as f:
+            for k, r in pool.map(draw, [k for k in range(TANGLES) if ("tangle", k) not in have], chunksize=8):
+                f.write(json.dumps({"world": ("tangle", k), "readings": r}, default=float) + "\n")
+                f.flush()
+            have = kept()
+            for k, r in pool.map(draw_large, [k for k in cleanest() if ("large tangle", k) not in have]):
+                f.write(json.dumps({"world": ("large tangle", k), "readings": r}, default=float) + "\n")
+                f.flush()
+        report_lottery()
     elif "living" in sys.argv:
         have = kept()
         with ProcessPoolExecutor(workers) as pool, open(STORE, "a") as f:
