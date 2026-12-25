@@ -5,6 +5,7 @@
     python3.12 lab/original.py                S1: reads them
     python3.12 lab/original.py links [workers] S8: more links at the start, in larger worlds. Plays what is missing and reads it
     python3.12 lab/original.py alike [workers] S9: do brains that change make worlds alike? Twelve new seeds
+    python3.12 lab/original.py settled [workers] S10: the same as the first project asked it, in worlds that have settled
 
 The old folder is an archive. Its files are copied to a temporary folder first, and nothing is written to it.
 Readings go to notebook/data/original.jsonl, one line for each look at a world.
@@ -83,6 +84,11 @@ LARGE, MANY_LOOKS = 12800, (50, 100, 150)
 ALIKE, NEW = {k: KINDS[k] for k in ("as it was", "minds never change")}, range(7, 19)
 
 
+# S10. As G-E07 asked it: larger worlds, and the mean size of each world once it has settled.
+SETTLED, WHOLE = {"as it was": {}, "minds never change": {"mutation_sparsity": 0.0}}, 10000
+SETTLED_SEEDS, SETTLED_LOOKS = range(31, 43), tuple(range(500, 1001, 50))
+
+
 def missing(kinds, tokens, looks, seeds=SEEDS):
     have = {(r["kind"], r["tokens"], r["seed"]) for r in rows() if r["iteration"] == looks[-1] or r["readings"] is None}
     return [{"kind": k, "tokens": tokens, "seed": s, "change": c, "looks": looks} for s in seeds for k, c in kinds.items() if (k, tokens, s) not in have]
@@ -115,6 +121,16 @@ def spreads(kinds, seeds):
             n = [r["agents"] for s in seeds if (r := seen.get((kind, s, look))) and r["agents"] >= 20]
             if len(n) > 1:
                 print(f"  {look:>4} iterations   {kind:<20} {len(n)}/{len(seeds)} live   spread {statistics.stdev(n) / statistics.mean(n):.2f}   agents {sorted(n)}")
+
+
+def read_settled():
+    seen = {(r["kind"], r["seed"], r["iteration"]): r["readings"] for r in rows() if r["tokens"] == WHOLE}
+    print("mean number of agents from iteration 500 to 1,000, worlds that live")
+    for kind in SETTLED:
+        whole = [[seen.get((kind, s, look)) for look in SETTLED_LOOKS] for s in SETTLED_SEEDS]
+        n = [statistics.mean(r["agents"] for r in v) for v in whole if all(v)]
+        if len(n) > 1:
+            print(f"  {kind:<20} {len(n)}/{len(SETTLED_SEEDS)} live   spread {statistics.stdev(n) / statistics.mean(n):.2f}   agents {sorted(map(round, n))}")
 
 
 def check():
@@ -150,6 +166,9 @@ if __name__ == "__main__":
     elif "alike" in sys.argv:
         store(missing(ALIKE, TOKENS, LOOKS, NEW), workers)
         spreads(ALIKE, NEW)
+    elif "settled" in sys.argv:
+        store(missing(SETTLED, WHOLE, SETTLED_LOOKS, SETTLED_SEEDS), workers)
+        read_settled()
     else:
         read()
         print("\nhow much worlds of one kind differ in size")

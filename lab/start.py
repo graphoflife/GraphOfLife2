@@ -192,12 +192,22 @@ def read_again(db):
         return print(len(lost), "worlds are missing")
     print(f"\n{len(loops)} laws that had loops only from the old start. Links for each agent after 4,096 steps, middle of three new seeds, 16,384 tokens")
     held = dict.fromkeys(STARTS, 0)
+    # A founder brings 2 links along (4 ends), so the old start has one loop for each founder, and one more.
+    brought, awake, made = 16384 // 100 + 1, [], []
     for law in loops:
         m = {kind: statistics.median(seen[forecast.address(law, 16384, s, end(16384))]["readings"].get("links_per_agent", 0) for s in FRESH[:3]) for kind, end in STARTS.items()}
         for kind in m:
             held[kind] += m[kind] > LOOPS
-        print(f"  {law}   ring {m['ring']:5.2f}   old {m['old']:5.2f}")
+        old = [seen[forecast.address(law, 16384, s, old_start(16384))] for s in FRESH[:3]]
+        rings = statistics.median(r["readings"].get("links", 0) - r["readings"].get("agents", 0) + 1 for r in old)
+        # Half of all agents replaced, or more, in the last 2,048 steps. "still" of the engine asks for more: that not even a stake is put.
+        busy = sum(r["ending"] == "asked" and 2048 * r["readings"]["deaths"] >= 0.5 for r in old)
+        if m["old"] > LOOPS:
+            made += [law] * (rings > 2 * brought)
+            awake += [law] * (rings > 2 * brought and busy >= 2)
+        print(f"  {law}   ring {m['ring']:5.2f}   old {m['old']:5.2f}   loops {rings:6.0f}   busy {busy} of 3")
     print("  with loops:", held)
+    print(f"  from the old start, more than twice the {brought} loops the founders brought: {len(made)} laws. Of these still busy: {len(awake)}, {' '.join(awake)}")
     print(f"\n{len(late)} laws that passed only in the second screen. Clumping over the twin at 4,096, 16,384 and 65,536 tokens, middle of six new seeds; links for each agent in the largest")
     grow = {kind: set() for kind in STARTS}
     for law in late:

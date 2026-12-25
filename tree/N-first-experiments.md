@@ -80,3 +80,6 @@ Two of the largest worlds had been cut off by the lab's time limit, because the 
 **N5. Not shown.** Memory holds 0.58 of the agents, give or take 0.30. That lies inside our prediction, but it says little: 36 of the 48 worlds died. In each of the 12 living ones a single kind has taken nearly everything, 7 times the one that remembers and 5 times the one that does not.
 
 **N6. Just missed, but the direction is clear.** The rank correlation is 0.55, and we had said at least 0.6. Alive after 4,096 steps: 0 of 12 worlds with 1,024 tokens, 0 of 12 with 4,096, 3 of 12 with 16,384 and 9 of 12 with 65,536. Larger worlds do live longer.
+
+## Checked again
+**On 25 December 2026, in branch S.** N2 called itself the opposite of what the first project saw. That does not stand. From the start of the first project, a ring with shortcuts, worlds with changing minds spread by 0.63 and worlds with minds that never change by 0.53, which is about the same (S4). Whether the first project's own finding comes out again is asked with its own program in S9 and S10.

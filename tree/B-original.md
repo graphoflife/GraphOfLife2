@@ -39,6 +39,8 @@ It is the world everything started from, and it was recorded from 800 to 409,600
 
 It grows about as the 0.55, 0.47 and 0.35 power of the tokens. Single worlds differ widely (1.4 to 22), and three worlds a size cannot tell a power from a logarithm. Surroundings are also larger in larger worlds, so part of this is that one sees further, not that nearby places are more alike.
 
+**Checked again on 25 December 2026 (branch S, S8):** two things weaken this table. The three worlds of 12,800 tokens were low by luck: with six seeds the middle after 149 iterations is 2.1, not 1.0. And founders in worlds of 102,400 tokens and more began with 10 to 40 links instead of 4. In worlds of 12,800 tokens 40 links did not make more clumping, so this is probably not the reason for the rise. The rise itself stays, but from 12,800 to 409,600 tokens it is 3.6 times and not 7.5 times.
+
 ## B3. The original with tiny minds, each digit changed alone
 Law 321213222 and every law that differs from it in one digit, at 4,096, 16,384 and 65,536 tokens with seeds 2, 3 and 4. A world that died counts as 0.
 

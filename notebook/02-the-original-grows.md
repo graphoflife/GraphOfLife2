@@ -15,6 +15,12 @@ Compared with its random twin, a world's clumping is 1 to 2 times as strong at 1
 | 204,800 | 5.4 | 6.2 | 5.7 |
 | 409,600 | 7.5 | 6.8 | 8.9 |
 
+## Corrected on 25 December 2026
+
+We ran the program of the first project again, with three more worlds of 12,800 tokens. The three recorded ones were low by luck. With six worlds the first number in the table is 2.1, not 1.0. So clumping still rises with size, but **only about half as much as this page said**: some 4 times from 12,800 to 409,600 tokens after 149 iterations, not 7 times.
+
+There was a second doubt. In the largest worlds the founders began with up to 40 links, in the smaller ones with 4. We gave 40 links to founders of a small world, and it did not clump more. So this is probably not the reason. More is on the page [Question everything](#/notebook/question-everything).
+
 ## How sure is this?
 
 - Each number is the median of three worlds, and single worlds differ widely, from 1.4 to 22.

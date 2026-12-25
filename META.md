@@ -10,7 +10,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 2. **Without fights, structure is alive.** Where food runs downhill, it is made again and again. Where agents fight, it is mostly built once and then stands. (I, J)
 3. **Structure can grow with size, variety does not.** Of 14 laws picked for growth, 8 still grow at 262,144 tokens. But four times the room brings hardly any new kinds of lives. (K, M, R)
 4. **From near a tangle, from afar a tree.** Loops are small, and far regions hang together by few links. Large parts can break off at once. (K, L)
-5. **The start is forgotten slowly.** Some growth was only the ring a world began with, and healthy worlds need the right beginning. (A, M)
+5. **The start leaves traces.** Some growth was only the ring a world began with, and that ring kept other laws from making loops, though few of those stay alive. Healthy worlds need the right beginning. (A, M, S)
 
 ## The most telling branches
 
@@ -24,13 +24,14 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **R. Springs and veins.** Food from a few springs, and links that widen with use, keep 12 of 24 laws busy instead of 4. In 23 of 24 there are more kinds of lives. *(shown)*
 - **K. Critical points.** Pieces of every size break off in four laws, as in a pile of sand. But a network tuned to a critical point has no more structure than chance. *(in part)*
 - **P. Rules of the older projects.** Most changed little. If a coalition counts heads instead of tokens, the richest agent stays small in 11 of 12 laws. *(shown)*
+- **S. Question everything.** Of 14 growing laws 13 also grow from the start of the first project. Of 19 laws the first screen may have missed, none held up. Three worlds of a kind misled us again. *(in part)*
 - **H. Two trades.** Agents that need each other's waste live side by side, though nobody can see a trade. The network keeps its shape. *(in part)*
-- **N. The first project again.** Of its six findings one came back clearly and two weakly. Two came out differently, one gave no answer. *(in part)*
+- **N. The first project again.** Of its six findings one came back clearly and two weakly. One came out differently, two gave no answer. *(in part)*
 - **E. Forecast.** Which laws make loops can be told from the rules without playing. Which laws grow cannot. *(in part)*
 
 ## In one line
 
-- **B. The first Graph of Life:** its larger worlds clump more, but they also began with more links. *(not shown)*
+- **B. The first Graph of Life:** its larger worlds clump more, but about half as much as we first said. *(in part)*
 - **C. Links by choice:** whom a mind links with was not shown to matter. *(not shown)*
 - **D. Other games:** 45 of 51 differ by no more than luck. *(not shown)*
 - **F. Larger minds:** no difference that counts, and no winner. *(not shown)*
@@ -38,7 +39,6 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **L. Seen from afar:** five laws of 14 look the same at every level. *(shown)*
 - **O. Beautiful worlds:** the author liked nearly trees with a few loops. *(a hint)*
 - **Q. Minds that grow:** rules pile up, but agents can pay for only a few. *(not shown)*
-- **S. Question everything:** the start and other assumptions are being tested. *(under way)*
 
 ## What turned out wrong
 

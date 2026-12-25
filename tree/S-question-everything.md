@@ -27,9 +27,9 @@ The ring has fooled us before: of ten laws that seemed to grow, two were left (A
 | what we assume | what could be wrong with it | tested |
 |---|---|---|
 | a ring is a harmless start | it leaves one long loop, and long ways | A12 to A14, now S2 and S3 |
-| the first project's worlds grow by their rules | their founders had more links in larger worlds | S5 |
-| our law 321213222 is the first Graph of Life | see the list below | S1, S4 |
-| three to six worlds are enough | medians of three have misled us | A13, A16 |
+| the first project's worlds grow by their rules | their founders had more links in larger worlds | S5, S8 |
+| our law 321213222 is the first Graph of Life | see the list below | S1, S4, S9, S10 |
+| three to six worlds are enough | medians of three have misled us | A13, A16, S8 |
 | the random twin is the right thing to compare with | a sparse twin falls into pieces | K |
 | clumping is structure | another ruler might name other laws | S6 |
 | 4,096 steps are long | some worlds need 16,384 | I4 |
@@ -138,3 +138,24 @@ S5 asked our copy. Its worlds are nearly trees, where the old program's are not,
 
 11. **S9.** After 200 iterations the spread of size is at least 1.5 times as large where brains never change.
 12. **S9.** At least 2 of 12 worlds die as it was, and at most 1 of 12 where brains never change.
+
+## Results of S7 to S9
+Played on 25 December 2026. S7 is read with `lab/start.py again`, S8 and S9 with `lab/original.py links` and `alike`.
+
+8. **S7. Held.** After 4,096 steps 33 of the 42 laws have loops from the old start, and 4 from the ring. So the loops last. *Read afterwards, not foreseen:* a loop that lasts is not a sign of life. The founders of the old start bring 164 loops along. In 26 of the 42 laws the world has more than twice as many, so it made new ones. But only in 4 of these 26 are agents still being replaced at the end (at least half of them within the last 2,048 steps): 323303100, 321102231, 321022032 and 213302122. The two with the most links for each agent, 321023011 (3.73) and 320223011 (2.75), stand still. **So what the ring hid was mostly networks that are built once and then freeze.**
+9. **S7. Held.** None of the 19 laws grows from both starts. Four grow from the old start and one from the ring. **So the first screen missed no law that holds up.** What it missed had passed by luck.
+10. **S8. Wrong.** The two differ by 1.6 times, and the other way round: worlds whose founders had 4 links clump more (2.1) than those with 40 (1.3). With six worlds each this may be luck. But what we feared is not seen: more links at the start do not make a world clump more after 150 iterations.
+11. **S9. Wrong.** After 200 iterations the spread is 0.45 where brains never change and 0.39 as it was, so 1.15 times as large. After 50, 100 and 150 iterations it is even a little smaller. All 18 seeds of S1 and S9 together say the same, 0.53 against 0.46.
+12. **S9. Wrong.** 2 of 12 worlds died as it was, as foreseen, but also 3 of 12 where brains never change. With all 18 seeds it is 4 and 3. So the early deaths of S1 were no rule.
+
+**Not foreseen: three seeds had misled us in B2.** Our run gives the three recorded worlds of 12,800 tokens again, with the same numbers of agents. They have 1.2, 1.0 and 0.8 times the clumping of the twin. The next three seeds give 3.1, 4.7 and 2.9. So the middle at this size is 2.1, not 1.0. After 149 iterations the largest worlds clump some 4 times as much as these, not 7 times.
+
+**S9 did not ask quite what the first project asked.** That is a mistake in our plan. The first project played 10,000 tokens for 3,000 iterations. It took the mean size of each world from iteration 500 on, when worlds have settled. S9 looked at single moments up to iteration 200. So S9 says that the difference is not there in young worlds. It does not say that G-E07 was wrong.
+
+## S10. The same question, asked as the first project asked it
+**Played:** the old program with 10,000 tokens, as it was and with brains that never change, set as in G-E07 (`mutation_sparsity` 0). Twelve new seeds, 31 to 42. The size of a world is the mean of eleven looks, from iteration 500 to 1,000. Worlds that die before are left out. **Closest earlier experiment:** G-E07, seeds 1 to 30 and 3,000 iterations. Its spreads were 0.17 as it was and 0.45 where brains never change. New are the seeds. We stop at 1,000 iterations, because 3,000 would take most of a day.
+
+**Predictions, written on 25 December 2026 before these worlds were played:**
+
+13. **S10.** The spread of size is at least twice as large where brains never change, the line the first project had drawn.
+14. **S10.** As it was, the spread is below 0.3.
