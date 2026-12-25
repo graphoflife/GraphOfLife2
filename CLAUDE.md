@@ -47,8 +47,9 @@ Read `CHARTER.md` first: it holds the goal and what counts as a finding. `KNOWN.
 3. Write the prediction, then run, then look after each run whether another one is needed.
 4. A result is *shown*, *too small to matter*, or *not shown within the budget*.
 5. The author picks branches on the tree. Until then, follow the recommendation. Picked branches get four fifths of the CPU time.
-6. After each branch result, weigh all branches again in `META.md`, change its date, and check its sentences against the tree.
-7. After each branch result, report it in a few sentences with at most three suggestions.
+6. After each branch result, rewrite the `## Summary` at the top of its file in `tree/`: asked, found, open, where it stands, at most 130 words. It names the newest experiment and the date, and `tests/site.mjs` refuses one that lags behind. A new branch starts with one. Correct also the summaries of other branches that the result touches.
+7. Then weigh all branches again in `META.md`, change its date, and check its sentences against the tree.
+8. After each branch result, report it in a few sentences with at most three suggestions.
 
 ## Limits
 

@@ -52,7 +52,8 @@ def tree(db):
     out = []
     for path in sorted(glob.glob(f"{atlas.ROOT}/tree/*.md")):
         top, text = head(open(path).read())
-        out.append({**top, "choice": atlas.switch(db, "choice " + top["id"], top["choice"]), "text": text,
+        summary, text = re.fullmatch(r"## Summary\n(.*?)\n\n(?=## )(.*)", text.strip(), re.S).groups()
+        out.append({**top, "summary": summary, "choice": atlas.switch(db, "choice " + top["id"], top["choice"]), "text": text,
                     "played": spent.get(top["id"], {}).get("worlds", 0), "minutes": spent.get(top["id"], {}).get("minutes", 0)})
     return {"branches": out}
 

@@ -6,6 +6,14 @@ choice: author
 recommendation: follow
 closest: G-E04, G-E05, G-E07, G-E08, G-E46, G-E79, G-E82, G-E85
 ---
+## Summary
+- **Asked:** Do six findings of the first Graph of Life come out again in our engine?
+- **Found:** One clearly: without the rule that only the largest piece lives on, the world falls to dust. Two weakly: a raffle is safer than the highest bidder, and larger worlds live longer. One differs: here a world's size does not follow its tokens closely. Two gave no answer.
+- **Open:** Whether changing brains make worlds more alike. We first said the opposite, and took it back.
+- **Stands:** Answered here. The last question goes on in tree S with the first project's own program.
+
+*Covers all up to N6. Updated on 25 December 2026.*
+
 ## Question
 Do the most interesting findings of the first Graph of Life come out again in this engine?
 

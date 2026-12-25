@@ -6,6 +6,14 @@ choice: author
 recommendation: follow
 closest: M1
 ---
+## Summary
+- **Asked:** Which worlds does the author find beautiful, and can simple rules make them?
+- **Found:** A hint from 82 choices: the author liked worlds that are nearly trees with a few loops. Later the author asked for more loops and no centre. A search through 1,568 laws found five that pass our tests for that in new worlds. All five have springs and veins.
+- **Open:** Whether the author likes those five. The second round of choices was not played.
+- **Stands:** Set aside by the author.
+
+*Covers all up to O3. Updated on 25 December 2026.*
+
 ## Question
 Which laws make worlds that look alive and beautiful, with rules as simple as possible?
 

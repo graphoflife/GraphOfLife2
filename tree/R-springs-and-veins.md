@@ -6,6 +6,14 @@ choice: author
 recommendation: follow
 closest: G-E82, S-E057, I1, O1
 ---
+## Summary
+- **Asked:** What happens if food comes up at a few springs only, and links grow wider with use, like veins?
+- **Found:** Still worlds wake up. 12 of 24 laws are busy instead of 4, none stops being busy, and 23 have more kinds of lives. Four laws were played on, and they stay awake for 16,384 steps.
+- **Open:** Variety still does not grow with the land, and the networks are no more tangled than before.
+- **Stands:** Rests. A good base for other branches.
+
+*Covers all up to R3. Updated on 25 December 2026.*
+
 ## Question
 What does a world build when its food comes up at a few springs, and links grow wider the more runs through them?
 

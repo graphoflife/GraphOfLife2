@@ -6,6 +6,14 @@ choice: none
 recommendation: follow
 closest: S-E000, Z-R1
 ---
+## Summary
+- **Asked:** Which laws build networks that get more structured the larger the world is?
+- **Found:** Of 400 laws ten looked good at first. Longer runs, new seeds and another start left two, 101103201 and 212303200. The larger search of tree E found more, and two of those, 322103200 and 322103210, clearly go on at 262,144 tokens. Growth needs three rules together. One of them, that only the largest piece lives on, needs a view of the whole network.
+- **Open:** A local rule that does the same. Those tried here failed, or grew only patches along the ring they began on.
+- **Stands:** Rests. The search for a local rule went on in tree I.
+
+*Covers all up to A16. Updated on 25 December 2026.*
+
 ## Question
 For which laws does the structure of the network go on growing with the size of the world?
 

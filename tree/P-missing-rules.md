@@ -6,6 +6,14 @@ choice: author
 recommendation: stop
 closest: G-E14, G-E15, G-E17, S-E032, S-E039
 ---
+## Summary
+- **Asked:** What do the rules of the two older projects do that were still missing here?
+- **Found:** Old age, mixed minds, infection and others change who thinks what and how often somebody is born, but not the shape of a world. One matters: if a coalition counts heads instead of tokens, nobody gets very rich, in 11 of the 12 laws where somebody did.
+- **Open:** Whether such worlds are also busier. That held for six picked laws, not for laws drawn by chance.
+- **Stands:** Finished. All old rules can now be played.
+
+*Covers all up to P4. Updated on 25 December 2026.*
+
 ## Question
 Which rules of the two older projects are not here yet, and what do they do to a world?
 

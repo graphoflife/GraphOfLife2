@@ -6,6 +6,14 @@ choice: author
 recommendation: follow
 closest: A12, A13, N1, N2, G-E07, G-E08
 ---
+## Summary
+- **Asked:** Which of our findings hang on something we never tested, first of all on the ring that worlds begin with?
+- **Found:** Growth does not hang on the ring: 13 of 14 laws also grow from the start of the first project. The ring hid loops, but mostly in worlds that freeze. None of 19 laws we may have thrown away wrongly holds up. Two claims had to be corrected, in trees B and N.
+- **Open:** Everybody still acts at the same moment, and tokens are still scarce.
+- **Stands:** Under way. S10 is being played: do changing brains make the first project's worlds alike?
+
+*Covers all up to S10. Updated on 25 December 2026.*
+
 ## Question
 Which of our findings hang on something we never tested? And do the findings of the first Graph of Life come out again when its algorithm is really the same?
 

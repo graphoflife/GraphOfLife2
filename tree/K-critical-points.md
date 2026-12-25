@@ -6,6 +6,14 @@ choice: follow
 recommendation: follow
 closest: G-S03, G-S09
 ---
+## Summary
+- **Asked:** Do our worlds stand at a critical point, where they look alike at every size?
+- **Found:** Some may. In four laws without fights, regions differ at every size and pieces of every size break off. Nobody tuned them, and random networks with as many links do not break like this. Of 14 growing laws 8 go on at 262,144 tokens. A network tuned to a critical point by hand is only random: standing there gives no structure.
+- **Open:** Whether the worlds really go to such a point by themselves.
+- **Stands:** Followed.
+
+*Covers all up to K4. Updated on 25 December 2026.*
+
 ## Question
 Is there a critical point for a network, as there is for water and steam? And do worlds stand near one by themselves?
 

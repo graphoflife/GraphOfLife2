@@ -52,5 +52,13 @@ for (const id of new Set(named)) {
   if (!ids.includes(id)) say(`meta: there is no branch ${id}`);
   if (named.filter(x => x === id).length > 3) say(`meta: branch ${id} is named more than three times`);
 }
+
+// Every branch opens with a short summary. It must name the newest experiment of its branch, so it cannot be forgotten.
+for (const { id, summary, text } of JSON.parse(readFileSync(`${site}data/tree.json`)).branches) {
+  for (const part of ['Asked', 'Found', 'Open', 'Stands']) if (!summary.includes(`- **${part}:** `)) say(`tree: the summary of ${id} does not say "${part}"`);
+  if (words(summary) > 130) say(`tree: the summary of ${id} has ${words(summary)} words, and 130 are allowed`);
+  const newest = Math.max(...[...text.matchAll(new RegExp(`^(?:#+ |\\*\\*)${id}(\\d+)\\b`, 'gm'))].map(m => +m[1]));
+  if (!summary.includes(`*Covers all up to ${id}${newest}. Updated on `)) say(`tree: the summary of ${id} does not cover ${id}${newest}, its newest experiment`);
+}
 if (wrong) process.exit(1);
 console.log('the site is whole');

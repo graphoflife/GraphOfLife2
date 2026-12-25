@@ -6,6 +6,14 @@ choice: none
 recommendation: stop
 closest: K1, B1
 ---
+## Summary
+- **Asked:** Does a network look the same if one zooms out, group by group?
+- **Found:** In five laws of 14 yes, over three or four levels, and 13 of 14 are unlike chance. From near these worlds are a tangle, from afar almost a tree: loops are small, and far regions hang together by few links.
+- **Open:** Slow changes over many levels. Our worlds are too small to see them.
+- **Stands:** Finished.
+
+*Covers all up to L1. Updated on 25 December 2026.*
+
 ## Question
 Does a network look the same after neighbours are merged into one agent, again and again?
 

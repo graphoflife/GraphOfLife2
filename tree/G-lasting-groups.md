@@ -6,6 +6,14 @@ choice: none
 recommendation: stop
 closest: A-17, A-18, A-23
 ---
+## Summary
+- **Asked:** Do dense groups stay while the agents in them are replaced?
+- **Found:** No. In eleven laws and 264 worlds dense groups are far more common than by chance, but nearly all fall apart before their first members are gone. A group is a passing knot, not a thing of its own.
+- **Open:** Larger regions, such as whole branches, were not followed.
+- **Stands:** Finished for these laws. Tree T asks the question again for other rules.
+
+*Covers all up to G2. Updated on 25 December 2026.*
+
 ## Question
 Do dense groups in the network stay while the agents in them are replaced?
 

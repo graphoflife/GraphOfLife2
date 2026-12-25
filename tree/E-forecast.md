@@ -6,6 +6,14 @@ choice: none
 recommendation: stop
 closest: G-S06
 ---
+## Summary
+- **Asked:** Can we tell from the rules alone what a law will do?
+- **Found:** In part. Which laws can never make loops follows from the rules without playing. In one corner of the laws a formula with three numbers ranks two new laws the right way round in 3 of 4 cases by how much they clump.
+- **Open:** Which single law grows could not be told, in two tries. Why some laws clump more is open.
+- **Stands:** Finished. We recommend to stop.
+
+*Covers all up to E4. Updated on 25 December 2026.*
+
 ## Question
 Can we say from the rules alone, without playing, whether a law keeps growing?
 

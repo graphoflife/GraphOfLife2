@@ -6,6 +6,14 @@ choice: author
 recommendation: stop
 closest: S-E006, S-E017, S-E026, S-E069, F1
 ---
+## Summary
+- **Asked:** Do minds grow if their list of rules can get longer, and do agents use how a neighbour looks?
+- **Found:** Lists get longer, up to 26 rules, but an agent can pay for about two. The rest is ballast. Looks decide 18 to 42% of the deeds, and change nothing: the worlds have as many kinds of lives as with the older mind.
+- **Open:** Whether minds would grow where agents are rich.
+- **Stands:** Finished. We recommend to stop.
+
+*Covers all up to Q1. Updated on 25 December 2026.*
+
 ## Question
 All minds so far have a fixed size. Do minds without a fixed size grow, and does it ever end?
 

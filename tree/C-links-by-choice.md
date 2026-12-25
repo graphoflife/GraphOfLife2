@@ -6,6 +6,14 @@ choice: none
 recommendation: stop
 closest: S-E067, Z-R3, A-24, G-E14
 ---
+## Summary
+- **Asked:** Does it matter with whom an agent links, if its mind may choose?
+- **Found:** Not shown. Worlds with chosen links do not differ from worlds where chance picks as many. In one law of two, minds buy links to richer agents more often than chance does, and it changes nothing.
+- **Open:** A small difference stays possible: chosen links lean towards less clumping.
+- **Stands:** Finished. We recommend to stop.
+
+*Covers all up to C2. Updated on 25 December 2026.*
+
 ## Question
 Does more structure grow when minds choose which links are made?
 

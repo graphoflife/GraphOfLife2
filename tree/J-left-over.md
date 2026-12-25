@@ -6,6 +6,14 @@ choice: none
 recommendation: stop
 closest: A14, D1
 ---
+## Summary
+- **Asked:** Is the structure made all the time, or left over from when the world filled up?
+- **Found:** We dealt the links of living worlds out again and watched. Where food runs downhill the structure came back in eight laws of eight. Where agents fight it came back in three of eight, and only one of those also grows with size.
+- **Open:** Whether it also comes back when the rates are changed.
+- **Stands:** Finished. It is one of our clearest results.
+
+*Covers all up to J2. Updated on 25 December 2026.*
+
 ## Question
 Do agents keep making the structure we measure, or is it left over from the time when the world filled up?
 

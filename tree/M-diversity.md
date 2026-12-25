@@ -6,6 +6,14 @@ choice: author
 recommendation: follow
 closest: G-E38, G-E17, S-E029
 ---
+## Summary
+- **Asked:** Which worlds are healthy, and which hold many kinds of lives?
+- **Found:** Healthy worlds are rare: none in 276 laws at first. The best, 403204300-w7, gave 17 healthy worlds of 18 with about 42 kinds of lives, but only from 32 founders, and it fades with age. Variety lasts in 11 of 12 laws. But it does not grow: four times the room gave 41 kinds instead of 42.
+- **Open:** What would let a larger world hold more ways to live.
+- **Stands:** Followed. The open question is one of the main ones of the project.
+
+*Covers all up to M5. Updated on 25 December 2026.*
+
 ## Question
 Is there a law that agents can follow whose worlds are healthy and hold many kinds of lives side by side?
 
