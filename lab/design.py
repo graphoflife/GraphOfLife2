@@ -41,6 +41,7 @@
     python3.12 lab/design.py trades         branch H: two trades that feed each other, in four laws of the flow world
     python3.12 lab/design.py first          branch N: six experiments of the first Graph of Life, played again
     python3.12 lab/design.py organic        branch O: worlds with wide loops, long ways and no hubs. Called again after the first stage
+    python3.12 lab/design.py start-again    branch S: the laws that the ring may have hidden, with new seeds
     python3.12 lab/design.py start          branch S: the start of the first Graph of Life, in the growing laws, the original and the first screen
     python3.12 lab/design.py missing        branches P, Q, R: the missing rules of the older projects, minds that grow, springs and veins
     python3.12 lab/design.py beauty         branch O: small worlds for the page Compare
@@ -262,6 +263,9 @@ if __name__ == "__main__":
     if sys.argv[1] == "start":
         for at, (address, steps, why) in enumerate(start.wanted(db)):
             atlas.ask(db, address, steps, "S", why, 4 + at / 1e4)
+    if sys.argv[1] == "start-again":
+        for at, (address, why) in enumerate(start.again(db)):
+            atlas.ask(db, address, 4096, "S", why, 4 + at / 1e5)
     if sys.argv[1] == "organic":
         for address, steps in organic.wanted(db):
             atlas.ask(db, address, steps, "O", "which worlds look organic and have no centre?", 5 if steps == organic.AGAIN else 6)

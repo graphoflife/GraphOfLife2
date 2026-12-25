@@ -82,3 +82,37 @@ Written on 25 December 2026, before any of these worlds was played. Only two wor
 
 **What would shake us most:** if 4 is wrong, growth hangs on the start again. If 7 holds, the growth we read from the first project's recordings (B2) is not shown any more.
 
+## Results of S2 to S5
+**25 December 2026.** 1,230 worlds. Read with `lab/start.py`.
+
+3. **S2. Half wrong.** From the ring with another seed 6 of the 20 pass again, from the old start 6. But of the 180 others 12 pass from the old start, and at most 9 were foreseen. Another 8 pass from the ring, only because the seed is another one. **So passing the first screen once says little.** It is better than nothing, since 6 of 20 pass again and only 8 of 180 others do. But 8 of 180 are some 17 of all 380, so the screen missed about as many laws as it found.
+4. **S3. Held.** 13 of the 14 laws grow from the old start too, and 12 end as before. The one that does not is 213203200 (2.4, 5.0, 4.0), the weakest from every start. 101103201 grows, but ends twice as high (37.1).
+5. **S4. Held.** After 4,096 steps 1 of 12 worlds died from our start and 2 from the old one. All kinds of worlds have fewer than 2 links for each agent.
+6. **S4. Half right.** See the table. From our start worlds with minds that always change differ more than worlds with minds that never change, as we said. From the old start they differ a little less, with only four worlds alive.
+7. **S5. Wrong.** Ten times as many links at the start make no more structure in the two laws that grow, neither after 600 steps nor after 4,096. In the original's law the numbers rise, but they stay below 1 after 600 steps, which is less than chance.
+
+**How different are worlds of one kind?** The spread of the number of agents, living worlds only, 16,384 tokens, 4,096 steps:
+
+| minds | died, our start | died, old start | spread, our start | spread, old start |
+|---|---|---|---|---|
+| change in copies | 1 of 12 | 2 of 12 | 0.95 | 0.63 |
+| change all the time | 8 of 12 | 8 of 12 | 0.92 | 0.47 |
+| never change | 1 of 12 | 0 of 12 | 0.46 | 0.53 |
+
+**What N2 said does not stand any more.** There, changing minds made worlds twice as different, the opposite of the first project. From the old start the three kinds differ by about the same. So the opposite does not hold from another start. The finding of the first project, that change makes worlds more alike, is not repeated either.
+
+**Not foreseen: minds that never stop changing kill the world.** 8 of 12 worlds died, from both starts, against 0 or 1 of 12 where minds never change.
+
+**Not foreseen: the ring hid loops.** After 1,024 steps 66 of the 200 laws of S2 have more than 1.05 links for each agent from the old start, and only 26 from the ring. It is not just links left over from the start: of the 42 laws that have loops only from the old start, 40 link a child to several agents (H 2 or 3). In those laws loops could grow, and from the ring they did not begin.
+
+## S7. What did the ring hide?
+**Played:** the 42 laws with loops only from the old start, 16,384 tokens, 4,096 steps, seeds 4 to 6. And the 19 laws of the 180 that pass only in the second screen, 4,096 to 65,536 tokens, seeds 4 to 9. Always from both starts. **Closest earlier experiments:** S2, one seed and 1,024 steps; A13, the ten laws from a small start. New are the laws. A law has loops if the middle world has more than 1.05 links for each agent. It grows by the rule of E2.
+
+## S8. More links at the start, in the old program itself
+S5 asked our copy. Its worlds are nearly trees, where the old program's are not, so the question is open for the old program. **Played:** the program of the first Graph of Life with 12,800 tokens, 150 iterations, seeds 1 to 6, with 4 links for each founder, as it was, and with 40, as its world of 409,600 tokens had. **Closest earlier experiments:** B2 and S5.
+
+**Predictions for S7 and S8, written on 25 December 2026 before these worlds were played:**
+
+8. **S7.** Of the 42 laws at least 25 have loops from the old start after 4,096 steps too, and at most 15 from the ring.
+9. **S7.** At most 4 of the 19 laws grow from both starts. More of the 19 grow from the old start than from the ring.
+10. **S8.** After 150 iterations the clumping over the twin differs by less than 1.5 times between 4 and 40 links. So B2 does not come from the links at the start.

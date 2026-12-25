@@ -3,6 +3,7 @@
     python3.12 lab/original.py check          does it give the world that the old project recorded? 3,200 tokens, seed 1
     python3.12 lab/original.py play [workers] S1: the worlds that are still missing
     python3.12 lab/original.py                S1: reads them
+    python3.12 lab/original.py links [workers] S8: more links at the start, in larger worlds. Plays what is missing and reads it
 
 The old folder is an archive. Its files are copied to a temporary folder first, and nothing is written to it.
 Readings go to notebook/data/original.jsonl, one line for each look at a world.
@@ -72,6 +73,35 @@ def rows():
     return [json.loads(line) for line in open(STORE)] if os.path.exists(STORE) else []
 
 
+# S8. The start of a world of 409,600 tokens had 40 links for each founder. Here it stands in a world of 12,800.
+MANY = {"founders with 4 links": {}, "founders with 40 links": {"k_neighbors": 40}}
+LARGE, MANY_LOOKS = 12800, (50, 100, 150)
+
+
+def missing(kinds, tokens, looks):
+    have = {(r["kind"], r["tokens"], r["seed"]) for r in rows() if r["iteration"] == looks[-1] or r["readings"] is None}
+    return [{"kind": k, "tokens": tokens, "seed": s, "change": c, "looks": looks} for s in SEEDS for k, c in kinds.items() if (k, tokens, s) not in have]
+
+
+def store(jobs, workers):
+    with open(STORE, "a") as f:
+        for lines in play(jobs, workers):
+            f.writelines(json.dumps(line) + "\n" for line in lines)
+            f.flush()
+
+
+def read_many():
+    from export import ratio
+    seen = {(r["kind"], r["seed"], r["iteration"]): r["readings"] for r in rows() if r["tokens"] == LARGE}
+    print("clumping over the twin, middle of the worlds that live (each world), and links for each agent")
+    for look in MANY_LOOKS:
+        for kind in MANY:
+            live = [r for s in SEEDS if (r := seen.get((kind, s, look))) and r["agents"] >= 20]
+            v = sorted(ratio(r) or 0 for r in live)
+            if live:
+                print(f"  {look:>4} iterations   {kind:<24} {len(live)}/{len(SEEDS)} live   {statistics.median(v):5.2f} ({', '.join(f'{x:.2f}' for x in v)})   {statistics.median(r['links_per_agent'] for r in live):.2f}")
+
+
 def check():
     kept = next(r for r in map(json.loads, open(f"{HERE}/notebook/data/old-worlds.jsonl")) if (r["tokens"], r["seed"], r["iteration"]) == (3200, 1, 149))["readings"]
     # The old project counted iterations from 0.
@@ -81,7 +111,7 @@ def check():
 
 
 def read():
-    seen = {(r["kind"], r["seed"], r["iteration"]): r["readings"] for r in rows()}
+    seen = {(r["kind"], r["seed"], r["iteration"]): r["readings"] for r in rows() if r["tokens"] == TOKENS}
     for look in LOOKS:
         print(f"\nafter {look} iterations, middle of the worlds that live\nkind                 live   agents (fewest, most)   links/agent   in loops   clustering   inequality   births so far")
         for kind in KINDS:
@@ -94,14 +124,13 @@ def read():
 
 
 if __name__ == "__main__":
+    workers = int(sys.argv[2]) if len(sys.argv) > 2 else 4
     if "check" in sys.argv:
         check()
     elif "play" in sys.argv:
-        have = {(r["kind"], r["seed"]) for r in rows() if r["iteration"] == LOOKS[-1] or r["readings"] is None}
-        jobs = [{"kind": k, "tokens": TOKENS, "seed": s, "change": c, "looks": LOOKS} for s in SEEDS for k, c in KINDS.items() if (k, s) not in have]
-        with open(STORE, "a") as f:
-            for lines in play(jobs, int(sys.argv[2]) if len(sys.argv) > 2 else 4):
-                f.writelines(json.dumps(line) + "\n" for line in lines)
-                f.flush()
+        store(missing(KINDS, TOKENS, LOOKS), workers)
+    elif "links" in sys.argv:
+        store(missing(MANY, LARGE, MANY_LOOKS), workers)
+        read_many()
     else:
         read()
