@@ -66,6 +66,32 @@ def notebook():
     return {"notes": notes}
 
 
+VERDICT = r"(half right|half wrong|right|wrong|held|refuted|failed|just missed)\b"
+
+
+def verdict(line):
+    """What a line of a result says about its prediction: right after its opening words, or in them if they are bold."""
+    m = re.match(r"(?:\d+\.|-) (?:(\*\*?)(.+?)\1[ :,.]*)?(.*)", line)
+    if not m:
+        return None
+    mark, opening, rest = m.groups()
+    found = re.match(VERDICT, rest, re.I)
+    if not found and mark:
+        found = re.match(VERDICT, opening, re.I) or re.search(r"[:,] " + VERDICT, opening, re.I)
+    return found and found[1].lower()
+
+
+def meta(branches):
+    """The page that sums up all branches. Its numbers are counted here."""
+    judged = [v for b in branches for v in map(verdict, b["text"].split("\n")) if v]
+    fill = {"branches": len(branches), "worlds": f"{sum(b['played'] for b in branches):,}",
+            "judged": len(judged), "held": sum(v in ("right", "held") for v in judged)}
+    text = open(f"{atlas.ROOT}/META.md").read()
+    for key, value in fill.items():
+        text = text.replace("{" + key + "}", str(value))
+    return {"text": text}
+
+
 def worlds(db):
     out = []
     for r in db.execute("select address, tokens, ending, step, readings from runs where state='done' order by id"):
@@ -86,7 +112,7 @@ def shorter(value):
 if __name__ == "__main__":
     os.makedirs(DATA, exist_ok=True)
     db = atlas.connect()
-    for name, what in (("atlas", worlds(db)), ("tree", tree(db)), ("notebook", notebook()), ("lab", lab(db)), ("compare", compare(db))):
+    for name, what in (("atlas", worlds(db)), ("tree", grown := tree(db)), ("meta", meta(grown["branches"])), ("notebook", notebook()), ("lab", lab(db)), ("compare", compare(db))):
         with open(f"{DATA}/{name}.json", "w") as f:
             json.dump(what, f, separators=(",", ":"))
         print(name, os.path.getsize(f"{DATA}/{name}.json"), "bytes")

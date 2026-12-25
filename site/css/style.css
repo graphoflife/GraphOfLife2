@@ -130,6 +130,22 @@ th { color: var(--muted); font-weight: 500; white-space: nowrap; }
 .prose code { font: 400 .8em var(--font); color: var(--code-ink); }
 .prose table { font: 400 12.5px/1.5 var(--font); }
 
+.meta-link { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; text-decoration: none; }
+.page-meta table td:first-child, .page-meta table td:last-child { white-space: nowrap; }
+
+/* ---- on paper: the words alone, in black ---- */
+@page { size: A4; margin: 15mm 16mm; }
+@media print {
+  .bar, .no-print { display: none !important; }
+  html { color-scheme: light !important; }
+  html, body, #page { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+  #page, #page * { color: #111 !important; }
+  .prose { max-width: none; font-size: 10.5pt; line-height: 1.4; }
+  .prose h2 { font-size: 13pt; margin: 9pt 0 3pt; } .prose h3 { font-size: 11pt; margin: 8pt 0 2pt; break-after: avoid; }
+  .prose p, .prose ul, .prose ol { margin: 3pt 0; } .prose li, .prose tr { break-inside: avoid; }
+  .prose table { font: 400 9.5pt/1.32 var(--font-read); width: 100%; } .prose td, .prose th { padding: 2pt 5pt; } .scroll { overflow: visible; }
+}
+
 /* ---- what is meant ---- */
 .rule { display: grid; grid-template-columns: minmax(0, auto) 1fr; gap: 3px 6px; align-items: center; margin-bottom: 8px; color: var(--muted); font-size: 11.5px; }
 .rule label { margin: 0; }
@@ -181,13 +197,15 @@ th { color: var(--muted); font-weight: 500; white-space: nowrap; }
 }
 @media (max-width: 520px) { .cards { grid-template-columns: minmax(0, 1fr); } }
 
-@media (max-width: 1240px) { .byline span { display: none; } }
-@media (max-width: 1080px) { .byline { display: none; } .bar nav a { padding: 6px 7px; } .bar { gap: 6px 10px; } .home-controls { margin-left: 0; } }
-@media (max-width: 860px) {
+@media (max-width: 1340px) { .byline span { display: none; } }
+@media (max-width: 1200px) { .byline { display: none; } .bar nav a { padding: 6px 7px; } .bar { gap: 6px 10px; } .home-controls { margin-left: 0; } }
+@media (max-width: 1020px) {
   .menu-button { display: block; order: 5; }
   .bar nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; background: var(--panel); border-bottom: 1px solid var(--border); padding: 8px; }
   .bar nav.open { display: flex; }
   .bar nav a { padding: 11px 12px; }
+}
+@media (max-width: 860px) {
   .page-world .desk, .pair { grid-template-columns: minmax(0, 1fr); }
   .page-world .stage { height: 60vh; }
   #page { padding: 18px 14px 50px; }

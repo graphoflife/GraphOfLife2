@@ -55,3 +55,6 @@ export function prose(text) {
   }
   return box;
 }
+
+/** The way to the page that sums up all branches. It stands above the notes and above the tree. */
+export const metaLink = () => el('p', {}, el('a', { class: 'panel meta-link', href: '#/meta' }, el('strong', {}, 'Meta-analysis'), el('span', { class: 'note' }, 'All branches on at most three pages, each with the same room.')));

@@ -1,11 +1,11 @@
 // The research tree: what is asked, what came out, and which branches to follow.
-import { data, el, local, prose } from './dom.js';
+import { data, el, local, metaLink, prose } from './dom.js';
 
 export async function show(page) {
   const [{ branches }, mine] = await Promise.all([data('tree'), local()]);
   const said = el('p', { class: 'note', role: 'status' });
   page.append(el('h1', {}, 'Research tree'),
-    el('p', { class: 'lead' }, 'Each branch is one question. Predictions are written before the worlds are played. Branches that are followed get four fifths of the computer’s time, the rest explores.'),
+    el('p', { class: 'lead' }, 'Each branch is one question. Predictions are written before the worlds are played. Branches that are followed get four fifths of the computer’s time, the rest explores.'), metaLink(),
     el('p', { class: 'note', hidden: mine }, 'Choices are made on the author’s own computer. Here the tree can only be read.'), said,
     el('div', { class: 'branches' }, branches.map(b => {
       const box = el('details', { class: 'panel branch' }, el('summary', {}, `${b.id}  ${b.title}`),
