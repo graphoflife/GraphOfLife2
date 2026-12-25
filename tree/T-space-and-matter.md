@@ -8,7 +8,7 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 ---
 ## Summary
 - **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets that join?
-- **Found:** Agents that divide like cells hand down the dimension of their start. 112 of 1,000 random tangles gave three dimensions. A surface outlives all of its agents. Three dimensions do not: links pile up, and the space crumples. If agents die and divide with care, 98 of 100 still stand in a clean space after ten ages, but as a whole it crumples too. Cooling tokens form packets that outlive their agents, then a heap. None of 6,698 of our own laws was shown to have a lasting core of three dimensions.
+- **Found:** Agents that divide like cells hand down the dimension of their start. 112 of 1,000 random tangles gave three dimensions. A surface outlives all of its agents. Three dimensions do not: links pile up, and the space crumples. If agents die and divide with care, it stays clean near by, but still folds up as a whole. Cooling tokens form packets that outlive their agents. None of 6,698 of our own laws was shown to do it.
 - **Open:** Does it help if new links must be paid? A hint says yes.
 - **Stands:** Followed. T14 is being played.
 
