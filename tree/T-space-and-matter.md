@@ -7,10 +7,10 @@ recommendation: follow
 closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 ---
 ## Summary
-- **Asked:** Can simple rules make a large network that is a stable space of three dimensions, and later lasting packets in it, like particles that join to larger things?
-- **Found:** A first hint. Agents that divide like cells, where neighbours at the border keep both, grow worlds of two or three dimensions that stay whole when 30 of 100 links are cut. The dimension comes from the first few agents.
-- **Open:** Whether it holds in larger worlds, whether such a space can live while its agents die and are replaced, and everything about matter.
-- **Stands:** Followed. T2, larger worlds with new seeds, is next.
+- **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets in it that join to larger things?
+- **Found:** First hints, from a few small worlds. Agents that divide like cells grow networks of two or three dimensions that hold when 30 of 100 links are cut. The dimension comes from the first agents. Cooling tokens of three colours form packets that outlive the agents below them, and in greater cold the packets join.
+- **Open:** Whether this holds with new seeds and larger worlds. Can three dimensions come by themselves? How could packets form many equal larger things, like atoms, and not one heap?
+- **Stands:** Followed. T2 to T5 are being played.
 
 *Covers all up to T5. Updated on 25 December 2026.*
 
@@ -93,9 +93,26 @@ An agent only needs to know who its neighbours are, and which of them know each 
 12. With an heir by chance none of 3 is.
 
 ## T4. Matter
-**Planned, not built.** What we would call a particle: a packet of tokens or links that stays together much longer than the agents it stands on live, and that can move. What we would call a larger thing: particles that stay near each other much longer than chance allows. Both can be measured by following them from step to step, as in tree G.
+**The rule.** Tokens of three colours wander from agent to agent. None is ever made or lost.
 
-A first idea for the rule comes from how matter formed: packets attract each other when they are close, a place cannot hold more than so much, and the world cools slowly. When it is hot everything flies apart. While it cools, the firmest bonds last first, and the weaker ones between larger things later.
+- Two tokens of one colour never share a place. Different colours at one place hold together. So a place with all three is full, and nothing else fits in. We call that a **packet**.
+- Two packets on linked places hold together too, but four times weaker.
+- A token wanders alone, or all at one place move together. The colder the world, the more seldom a bond breaks.
+- The world cools in eight steps of heat, from 1 to 0.1.
+- The space below lives: in each round 1 of 100 agents dies and another divides, as in T3. What stood on the dead goes to the heir, or to the nearest place with room.
+
+**What is built in and what is not.** Three colours that fill a place are built in, like the three quarks of a proton, and so is a strong and a weak bond. Not built in: at which heat packets form, whether they join in a second step of its own, how large the lumps get, and whether all this survives when the space below is replaced.
+
+**Tried by hand on 25 December 2026,** one world of each kind (`lab/matter.py look`). First with too many tokens: there the packets touched each other by chance, and even the world without a weak bond seemed to have large lumps. With 45 tokens of each colour among 1,500 agents the control has none.
+
+**Played:** 1,500 agents, 45 tokens of each colour, seeds 41 to 46, 18 worlds of three kinds: agents die and there is a weak bond; agents die and there is none; nobody dies. At each heat 150 rounds. "Last" means the last 75 of them. **Closest earlier experiments:** G1 and G2, where no group outlived its members, and `G-S11`, where nothing like a particle was found. Read with `lab/matter.py`.
+
+**Predictions, written on 25 December 2026 before these worlds were played,** always for the middle of six worlds:
+
+13. **Packets outlive their agents.** At heat 0.14, where agents die, at least 95 of 100 packets last, while fewer than 55 of 100 agents do.
+14. **Two steps.** At heat 0.27 more than 60 of 100 tokens are in packets, but the largest lump has at most a third of the packets. At 0.14 it has at least half.
+15. **It is the weak bond.** Without it the largest lump at 0.14 has at most a quarter of the packets.
+16. **No middle size yet.** With the weak bond at most 3 lumps are left at 0.1. So packets do not form many equal larger things, as atoms are. They run together into one heap.
 
 ## T5. How does the first network shape the one that emerges?
 **The author's question.** The rule stays the same, only the first agents differ. **Played:** 13 first networks, 2,000 agents, seeds 21 to 23, 39 worlds. **Closest earlier experiments:** T1, five starts by hand; S2, the same question for our laws. Read with `lab/tissue.py starts`.

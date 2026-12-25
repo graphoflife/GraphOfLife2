@@ -1,0 +1,199 @@
+"""Branch T: does matter form in a grown space when it cools? Tried outside the engine first.
+
+    python3.12 lab/matter.py look [workers]    T4: a first look at one world of each kind
+    python3.12 lab/matter.py play [workers]    T4: plays the worlds that are still missing, and reads them
+    python3.12 lab/matter.py                   T4: reads them, from notebook/data/matter.jsonl
+
+Tokens of three colours wander from agent to agent. Nothing is ever made or lost.
+- Two tokens of one colour never share a place. Different colours at one place hold together, each pair with strength 1.
+  So a place with all three is **full**: a packet.
+- Two full places that are linked hold together with strength WEAK.
+- A token wanders alone, or all that stand at one place move together. A move that breaks bonds happens the more seldom
+  the colder the world is: with chance exp(-loss / heat).
+- In a living space agents die and divide, as in lab/tissue.py. What stood on the dead goes to its heir, or as near to it as there is room.
+"""
+import json, math, os, random, statistics, sys
+from concurrent.futures import ProcessPoolExecutor, as_completed
+import tissue
+
+WEAK = 0.25
+HEATS = (1.0, 0.5, 0.4, 0.33, 0.27, 0.2, 0.14, 0.1)
+
+
+class World:
+    def __init__(self, start, agents, share, seed, weak=WEAK):
+        self.luck, self.weak = random.Random(seed), weak
+        self.near = tissue.grow(tissue.STARTS[start], agents, "even", "crowded", seed, whole=True)
+        self.lists = {i: sorted(v) for i, v in self.near.items()}
+        self.all, self.name = list(self.near), agents
+        self.has = {i: [None] * 3 for i in self.near}  # at each place one token of each colour, or none
+        self.at, self.colour = [], []
+        for k in range(int(agents * share) * 3):
+            free = None
+            while free is None or self.has[free][k % 3] is not None:
+                free = self.luck.choice(self.all)
+            self.has[free][k % 3] = k
+            self.at.append(free)
+            self.colour.append(k % 3)
+
+    def full(self, i):
+        return None not in self.has[i]
+
+    def friends(self, i, but=None):
+        return sum(j != but and None not in self.has[j] for j in self.lists[i])
+
+    def step(self, heat):
+        """One token, or the whole place it stands on, tries to go to a neighbouring place."""
+        luck = self.luck
+        k = luck.randrange(len(self.at))
+        i, c = self.at[k], self.colour[k]
+        j = luck.choice(self.lists[i])
+        here, there = self.has[i], self.has[j]
+        together = 3 - here.count(None)
+        if together > 1 and luck.random() < 0.5:
+            # All go together, into an empty place.
+            if there != [None] * 3:
+                return
+            loss = self.weak * (self.friends(i) - self.friends(j, i)) if together == 3 else 0
+            if loss <= 0 or luck.random() < math.exp(-loss / heat):
+                self.has[i], self.has[j] = there, here
+                for x in here:
+                    if x is not None:
+                        self.at[x] = j
+            return
+        if there[c] is not None:
+            return
+        guests = 3 - there.count(None)
+        loss = together - 1 - guests
+        if together == 3:
+            loss += self.weak * self.friends(i)
+        if guests == 2:
+            loss -= self.weak * self.friends(j, i)
+        if loss <= 0 or luck.random() < math.exp(-loss / heat):
+            here[c], there[c], self.at[k] = None, k, j
+
+    def turn(self):
+        """One agent dies and one divides."""
+        luck, near = self.luck, self.near
+        k = luck.randrange(len(self.all))
+        gone, self.all[k] = self.all[k], self.all[-1]
+        self.all.pop()
+        mine, left = set(near[gone]), self.has.pop(gone)
+        tissue.die(near, gone, "smooth", luck)
+        # The heir is the one who now knows all the others.
+        heir = next(j for j in mine if mine - {j} <= near[j])
+        i = luck.choice(self.all)
+        while more := [j for j in sorted(near[i]) if len(near[j]) > len(near[i])]:
+            i = luck.choice(more)
+        tissue.divide(near, i, "even", luck, self.name)
+        self.all.append(self.name)
+        self.has[self.name] = [None] * 3
+        self.lists.pop(gone)
+        for j in mine | {i, self.name} | near[i] | near[self.name]:
+            self.lists[j] = sorted(near[j])
+        self.name += 1
+        # A packet stays whole if there is an empty place near by. Else each token looks for the next free place.
+        things = [x for x in left if x is not None]
+        if things:
+            for group in ([things[:]] if len(things) > 1 else []) + [[x] for x in things]:
+                if not things:
+                    break
+                seen, wave = {heir}, [heir]
+                while wave:
+                    luck.shuffle(wave)
+                    room = next((j for j in wave if all(self.has[j][self.colour[x]] is None for x in group) and (len(group) == 1 or self.has[j] == [None] * 3)), None)
+                    if room is not None or len(seen) > 40 and len(group) > 1:
+                        break
+                    wave = [j for j in {j for a in wave for j in self.lists[a]} if j not in seen]
+                    seen.update(wave)
+                if room is None:
+                    continue
+                for x in group:
+                    self.has[room][self.colour[x]], self.at[x] = x, room
+                    things.remove(x)
+
+    def packets(self):
+        return {tuple(v): i for i, v in self.has.items() if None not in v}
+
+    def lumps(self, chance=False):
+        """The sizes of the groups of full places that hang together. `chance`: as many places drawn by chance instead."""
+        full = {i for i in self.has if self.full(i)}
+        if chance:
+            full = set(random.Random(len(full)).sample(sorted(self.has), len(full)))
+        out = []
+        while full:
+            wave, size = [full.pop()], 1
+            while wave:
+                more = [j for a in wave for j in self.lists[a] if j in full]
+                more = list(dict.fromkeys(more))
+                full.difference_update(more)
+                size += len(more)
+                wave = more
+            out.append(size)
+        return sorted(out, reverse=True)
+
+
+def cool(job):
+    """At each heat: `rounds` rounds, in which every token is asked once and `alive` of all agents are replaced. Read in the second half."""
+    start, agents, share, weak, alive, rounds, seed = job
+    w = World(start, agents, share, seed, weak)
+    out, debt = [], 0.0
+    for heat in HEATS:
+        first, young = {}, set()
+        for r in range(rounds):
+            if r == rounds // 2:
+                first, young = w.packets(), set(w.all)
+            for _ in w.at:
+                w.step(heat)
+            debt += alive * agents
+            while debt >= 1:
+                w.turn()
+                debt -= 1
+        now, lumps = w.packets(), w.lumps()
+        assert all(w.has[i][c] == k for k, (i, c) in enumerate(zip(w.at, w.colour))), "a token was lost"
+        out.append({"heat": heat, "in packets": 3 * len(now) / len(w.at), "packets that last": len(set(now) & set(first)) / max(len(first), 1),
+                    "agents that last": len(young & set(w.all)) / agents, "in lumps": sum(s for s in lumps if s > 1) / max(sum(lumps), 1), "largest": lumps[0] if lumps else 0, "lumps": sum(s > 1 for s in lumps), "largest by chance": (w.lumps(chance=True) or [0])[0]})
+    return job, out
+
+
+KINDS = {"agents die, weak bond": ("4 pairs", 1500, 0.03, WEAK, 0.01, 150), "agents die, no weak bond": ("4 pairs", 1500, 0.03, 0.0, 0.01, 150),
+         "nobody dies, weak bond": ("4 pairs", 1500, 0.03, WEAK, 0.0, 150)}
+SEEDS = range(41, 47)
+STORE = tissue.STORE.replace("tissue", "matter")
+
+
+def kept():
+    return {tuple(r["world"]): r["readings"] for r in map(json.loads, open(STORE))} if os.path.exists(STORE) else {}
+
+
+def report():
+    have = kept()
+    for kind, world in KINDS.items():
+        v = [have[(*world, s)] for s in SEEDS if (*world, s) in have]
+        print(f"\n{kind}, {len(v)} worlds, middle values. Lumps are given as a share of all packets\n  heat  in packets  packets that last  agents that last  largest lump (each world)  largest by chance  lumps")
+        for k, heat in enumerate(HEATS if v else ()):
+            rows, mid = [w[k] for w in v], lambda f: statistics.median(map(f, rows))
+            all_of = lambda r: max(round(r["in packets"] * world[1] * world[2]), 1)
+            each = " ".join(f"{r['largest'] / all_of(r):.2f}" for r in rows)
+            print(f"{heat:6.2f}{mid(lambda r: r['in packets']):12.2f}{mid(lambda r: r['packets that last']):19.2f}{mid(lambda r: r['agents that last']):18.2f}{mid(lambda r: r['largest'] / all_of(r)):8.2f} ({each}){mid(lambda r: r['largest by chance'] / all_of(r)):10.2f}{mid(lambda r: r['lumps']):9.1f}")
+
+
+if __name__ == "__main__":
+    if "look" in sys.argv:
+        # Nobody dies; agents die; the same without the weak bond; the same with a weaker one.
+        jobs = [("4 pairs", 1500, 0.03, weak, alive, 150, 1) for weak, alive in ((WEAK, 0.0), (WEAK, 0.01), (0.0, 0.01), (0.1, 0.01))]
+        with ProcessPoolExecutor(int(sys.argv[2]) if len(sys.argv) > 2 else 2) as pool:
+            for job, out in pool.map(cool, jobs):
+                print(f"\n{job[0]}, {job[1]} agents, {int(job[1] * job[2])} tokens of each colour, weak bond {job[3]}, {job[4]:.1%} of the agents replaced in each round\n  heat  in packets  packets that last  agents that last  in lumps  largest  lumps  largest by chance")
+                for r in out:
+                    print(f"{r['heat']:6.2f}{r['in packets']:12.2f}{r['packets that last']:19.2f}{r['agents that last']:18.2f}{r['in lumps']:10.2f}{r['largest']:9}{r['lumps']:7}{r['largest by chance']:19}", flush=True)
+    else:
+        if "play" in sys.argv:
+            have = kept()
+            jobs = [(*world, s) for s in SEEDS for world in KINDS.values() if (*world, s) not in have]
+            with ProcessPoolExecutor(int(sys.argv[2]) if len(sys.argv) > 2 else 2) as pool, open(STORE, "a") as f:
+                for done in as_completed([pool.submit(cool, j) for j in jobs]):
+                    job, out = done.result()
+                    f.write(json.dumps({"world": job, "readings": out}) + "\n")
+                    f.flush()
+        report()
