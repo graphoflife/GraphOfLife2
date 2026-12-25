@@ -39,6 +39,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **L. Seen from afar:** five laws of 14 look the same at every level. *(shown)*
 - **O. Beautiful worlds:** the author liked nearly trees with a few loops. *(a hint)*
 - **Q. Minds that grow:** rules pile up, but agents can pay for only a few. *(not shown)*
+- **T. Space and matter:** agents that divide like cells grew small worlds of three dimensions. *(a hint)*
 
 ## What turned out wrong
 
