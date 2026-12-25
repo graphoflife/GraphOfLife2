@@ -19,9 +19,9 @@ for (const f of ['index.html', 'css/style.css', 'css/fonts.css', 'css/home.css',
 }
 for (const f of ['atlas', 'tree', 'notebook', 'lab', 'compare', 'meta']) JSON.parse(readFileSync(`${site}data/${f}.json`));
 
-// The meta-analysis: at most three A4 pages, the same room for every branch, and no room for what is merely new.
+// The meta-analysis: at most three A4 pages (printed with rows of full length, 1,500 words fit and 1,600 do not), the same room for every branch, and no room for what is merely new.
 const meta = JSON.parse(readFileSync(`${site}data/meta.json`)).text, words = t => t.split(/\s+/).filter(w => /\w/.test(w)).length;
-const ids = JSON.parse(readFileSync(`${site}data/tree.json`)).branches.map(b => b.id), LONGEST = { page: 1150, row: 34, finding: 42 };
+const ids = JSON.parse(readFileSync(`${site}data/tree.json`)).branches.map(b => b.id), LONGEST = { page: 1450, row: 34, finding: 42 };
 if (/\{\w+\}/.test(meta)) say('meta: a number is missing');
 if (words(meta) > LONGEST.page) say(`meta: ${words(meta)} words, and ${LONGEST.page} fit on three pages`);
 const rows = meta.split('\n').filter(l => /^\| [A-Z] \|/.test(l));
