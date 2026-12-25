@@ -8,9 +8,9 @@ closest: A12, A13, N1, N2, G-E07, G-E08
 ---
 ## Summary
 - **Asked:** Which of our findings hang on something we never tested, first of all on the ring that worlds begin with?
-- **Found:** Growth does not hang on the ring: 13 of 14 laws also grow from the start of the first project. The ring hid loops, but mostly in worlds that freeze. None of 19 laws we may have thrown away wrongly holds up. Two claims had to be corrected, in trees B and N.
+- **Found:** Growth does not hang on the ring: 13 of 14 laws also grow from the start of the first project. The ring hid loops, but mostly in worlds that freeze. None of 19 laws we may have thrown away wrongly holds up. The first project's own program gives its finding again: changing brains make worlds alike. Two claims had to be corrected, in trees B and N.
 - **Open:** Everybody still acts at the same moment, and tokens are still scarce.
-- **Stands:** Under way. S10 is being played: do changing brains make the first project's worlds alike?
+- **Stands:** Answered for now. Every experiment planned here is judged.
 
 *Covers all up to S10. Updated on 25 December 2026.*
 
@@ -167,3 +167,16 @@ Played on 25 December 2026. S7 is read with `lab/start.py again`, S8 and S9 with
 
 13. **S10.** The spread of size is at least twice as large where brains never change, the line the first project had drawn.
 14. **S10.** As it was, the spread is below 0.3.
+
+## Results of S10
+Played on 25 December 2026, read with `lab/original.py settled`. All 24 worlds live.
+
+| | spread of size | without the smallest and the largest world | agents |
+|---|---|---|---|
+| as it was | 0.21 | 0.12 | 748 to 1,995 |
+| brains never change | 0.54 | 0.33 | 89 to 3,909 |
+
+13. **S10. Held.** The spread is 2.5 times as large where brains never change. The first project had 0.45 against 0.17, which is 2.6 times. If all worlds are mixed by chance, a gap like this comes in about 3 of 100 cases.
+14. **S10. Held.** As it was, the spread is 0.21.
+
+**So the finding of the first project comes out again with new seeds.** But it needs time: in worlds of 200 iterations it was not there (S9). In our own engine it was not seen from either start (N2, S4). The programs differ in many ways: there every living brain changes, and brains are much larger. We did not test which of these makes the difference.

@@ -9,8 +9,8 @@ closest: G-E04, G-E05, G-E07, G-E08, G-E46, G-E79, G-E82, G-E85
 ## Summary
 - **Asked:** Do six findings of the first Graph of Life come out again in our engine?
 - **Found:** One clearly: without the rule that only the largest piece lives on, the world falls to dust. Two weakly: a raffle is safer than the highest bidder, and larger worlds live longer. One differs: here a world's size does not follow its tokens closely. Two gave no answer.
-- **Open:** Whether changing brains make worlds more alike. We first said the opposite, and took it back.
-- **Stands:** Answered here. The last question goes on in tree S with the first project's own program.
+- **Open:** Why changing brains make worlds alike in the first project's own program (S10), but not in our engine.
+- **Stands:** Answered.
 
 *Covers all up to N6. Updated on 25 December 2026.*
 
@@ -90,4 +90,4 @@ Two of the largest worlds had been cut off by the lab's time limit, because the 
 **N6. Just missed, but the direction is clear.** The rank correlation is 0.55, and we had said at least 0.6. Alive after 4,096 steps: 0 of 12 worlds with 1,024 tokens, 0 of 12 with 4,096, 3 of 12 with 16,384 and 9 of 12 with 65,536. Larger worlds do live longer.
 
 ## Checked again
-**On 25 December 2026, in branch S.** N2 called itself the opposite of what the first project saw. That does not stand. From the start of the first project, a ring with shortcuts, worlds with changing minds spread by 0.63 and worlds with minds that never change by 0.53, which is about the same (S4). Whether the first project's own finding comes out again is asked with its own program in S9 and S10.
+**On 25 December 2026, in branch S.** N2 called itself the opposite of what the first project saw. That does not stand. From the start of the first project, a ring with shortcuts, worlds with changing minds spread by 0.63 and worlds with minds that never change by 0.53, which is about the same (S4). With its own program the first project's finding does come out again, once worlds are old enough (S10).

@@ -10,8 +10,8 @@
 The old folder is an archive. Its files are copied to a temporary folder first, and nothing is written to it.
 Readings go to notebook/data/original.jsonl, one line for each look at a world.
 """
-import glob, json, os, shutil, statistics, subprocess, sys, tempfile
-from concurrent.futures import ThreadPoolExecutor
+import glob, json, os, random, shutil, statistics, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAIN = HERE.split("/.claude/")[0]
@@ -68,7 +68,9 @@ def play(jobs, workers=4):
                 print(job, out.stderr[-800:])
             return [json.loads(line) for line in out.stdout.splitlines()]
         with ThreadPoolExecutor(workers) as pool:
-            yield from pool.map(one, jobs)
+            # Whichever is done first is kept first, so that a stop loses as little as possible.
+            for done in as_completed([pool.submit(one, job) for job in jobs]):
+                yield done.result()
 
 
 def rows():
@@ -125,12 +127,20 @@ def spreads(kinds, seeds):
 
 def read_settled():
     seen = {(r["kind"], r["seed"], r["iteration"]): r["readings"] for r in rows() if r["tokens"] == WHOLE}
+    spread, sizes = lambda n: statistics.stdev(n) / statistics.mean(n), []
     print("mean number of agents from iteration 500 to 1,000, worlds that live")
     for kind in SETTLED:
         whole = [[seen.get((kind, s, look)) for look in SETTLED_LOOKS] for s in SETTLED_SEEDS]
         n = [statistics.mean(r["agents"] for r in v) for v in whole if all(v)]
         if len(n) > 1:
-            print(f"  {kind:<20} {len(n)}/{len(SETTLED_SEEDS)} live   spread {statistics.stdev(n) / statistics.mean(n):.2f}   agents {sorted(map(round, n))}")
+            print(f"  {kind:<20} {len(n)}/{len(SETTLED_SEEDS)} live   spread {spread(n):.2f}   without the smallest and the largest {spread(sorted(n)[1:-1]):.2f}   agents {sorted(map(round, n))}")
+            sizes.append([x / statistics.mean(n) for x in n])
+    if len(sizes) == 2:
+        # Mixed by chance: how often is the gap between two groups as large as this one?
+        luck, k = random.Random(1), len(sizes[0])
+        times, seen_gap, everybody = 20000, spread(sizes[1]) / spread(sizes[0]), sizes[0] + sizes[1]
+        hits = sum(luck.shuffle(everybody) or spread(everybody[k:]) / spread(everybody[:k]) >= seen_gap for _ in range(times))
+        print(f"  {seen_gap:.1f} times as large. By chance alone a gap like this comes in {hits / times:.1%} of cases")
 
 
 def check():

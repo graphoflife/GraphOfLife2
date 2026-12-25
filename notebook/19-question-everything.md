@@ -25,13 +25,13 @@ Our copy of its program gives the same number of agents and the same clumping as
 | question | first project | its program, new worlds |
 |---|---|---|
 | Do larger worlds clump more? | yes, 7 times from 12,800 to 409,600 tokens | yes, but some 4 times: three small worlds had been low by luck |
-| Do changing brains make worlds alike? | yes, 2.6 times | not in worlds of 200 iterations; older worlds are being played |
+| Do changing brains make worlds alike? | yes, 2.6 times | yes, 2.5 times once they are 500 iterations old, but not yet in the first 200 |
 
-The first row is our own reading of its recordings. For the second row our worlds were too young to compare. The first project looked at worlds after 500 iterations, and we stopped at 200.
+The first row is our own reading of its recordings. For the second row we first stopped at 200 iterations, which was too early. Then we played 24 older worlds. **Where brains change, worlds end up at a similar size. Where they never change, sizes run from 89 to 3,909 agents.** Our own engine does not show this, and we do not know why.
 
 ## What we got wrong ourselves
 
-- Of 12 predictions 4 held. The others were wrong or half wrong.
+- Of 14 predictions 6 held. The others were wrong or half wrong.
 - Six worlds gave us a nice surprise: worlds with changing brains die early, others do not. Twelve more worlds, and it was gone.
 - "Changing minds make worlds less alike" was true from our start only.
 
