@@ -77,7 +77,7 @@ def verdict(line):
     mark, opening, rest = m.groups()
     found = re.match(VERDICT, rest, re.I)
     if not found and mark:
-        found = re.match(VERDICT, opening, re.I) or re.search(r"[:,] " + VERDICT, opening, re.I)
+        found = re.match(r"(?:[A-Z]\d+\. )?" + VERDICT, opening, re.I) or re.search(r"[:,] " + VERDICT, opening, re.I)
     return found and found[1].lower()
 
 
