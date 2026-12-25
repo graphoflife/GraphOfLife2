@@ -1,6 +1,6 @@
 # Meta-analysis
 
-What all {branches} research branches say together, on at most three pages. {worlds} worlds were played for them. A branch gets more room if it is more telling, not if it is newer. The letters name the branches of the [Tree](#/tree). Last weighed on 25 December 2026.
+What all {branches} research branches say together, on at most three pages. {worlds} worlds were played for them. A branch gets more room if it is more telling, not if it is newer. The letters name the branches of the [Tree](#/tree). Last weighed on 26 December 2026.
 
 **In short:** simple rules can build a network, repair it and keep it awake. But in no law we tested does a larger world hold clearly more kinds of lives. So nothing open-ended has been seen.
 

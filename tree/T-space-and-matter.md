@@ -8,11 +8,11 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 ---
 ## Summary
 - **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets that join?
-- **Found:** Agents that divide like cells hand down the dimension of their start, up to 16,000 agents. 112 of 1,000 random tangles gave three dimensions. But when agents die and are replaced, only a surface lasts. Gentle dying keeps three dimensions for five ages, not ten. Cooling tokens form packets that outlive their agents, then one or two heaps. None of 6,698 of our own laws was shown to have a lasting core of three dimensions.
-- **Open:** Does careful dividing keep a space alive? A hint says yes. Can packets form many equal things?
-- **Stands:** Followed. T12 and T13 are being played.
+- **Found:** Agents that divide like cells hand down the dimension of their start. 112 of 1,000 random tangles gave three dimensions. A surface outlives all of its agents. Three dimensions do not: links pile up, and the space crumples. If agents die and divide with care, 98 of 100 still stand in a clean space after ten ages, but as a whole it crumples too. Cooling tokens form packets that outlive their agents, then a heap. None of 6,698 of our own laws was shown to have a lasting core of three dimensions.
+- **Open:** Does it help if new links must be paid? A hint says yes.
+- **Stands:** Followed. T14 is being played.
 
-*Covers all up to T13. Updated on 25 December 2026.*
+*Covers all up to T14. Updated on 26 December 2026.*
 
 ## Question
 Is there a simple rule from which a large network grows that is a space, without a centre, and does not fall apart when links are cut? Can lasting packets form in it, and join to larger ones?
@@ -310,7 +310,7 @@ By our own line this refutes the gentle way: it only makes the crumpling slower.
 32. **T11. Half right.** 97 of 100 packets last, as foreseen. But 61 of 100 agents do, not fewer than 60.
 33. **T11. Held.** The largest lump has 81 of 100 packets, less than the 98 of T4.
 
-**The better the space below, the smaller the heap:** 98 in the crumpled world, 81 in the gentler one, 62 where nobody dies.
+It looked as if a better space made a smaller heap: 98 in the crumpled world, 81 in the gentler one, 62 where nobody dies. T13 did not confirm that.
 
 ## T12. Does a space live on if agents also divide with care?
 **Why the gentle way fails.** Dying without a trace leaves no fault behind. But dividing can. If two agents on the border know each other although they do not stand side by side, mother and child pull the space together there. So both have to be careful.
@@ -339,3 +339,40 @@ By our own line this refutes the gentle way: it only makes the crumpling slower.
 39. At every heat at least 95 of 100 agents stand in a clean space.
 40. At 0.14 at least 95 of 100 packets last, and fewer than 70 of 100 agents.
 41. At 0.14 the largest lump has between 40 and 75 of 100 packets, near the 62 of a space where nobody dies.
+
+## Results of T12 and T13
+Played on 25 December 2026.
+
+34. **T12. Held.** After ten ages at least 97 of 100 agents stand in a clean space, in all 9 worlds.
+35. **T12. Wrong.** None of 3 worlds with 8,000 agents is still a space of three dimensions. Room has grown from 3.25 to 3.66.
+36. **T12. Wrong.** None of 6 with 2,000 agents is. Here the walker's number has grown from 3.30 to 3.70.
+37. **T12. Held.** 4 of 6 tangles have at least 96 of 100 agents in a clean space. The other two could not grow at all, because nobody had a fair border.
+38. **T12. Held.** All 3 surfaces are clean, every single agent.
+
+By our own line the idea is refuted as it stood: the large worlds are no longer of three dimensions. But the reason is a new one. **Near by everything is in order, and the whole still folds up.**
+
+**Why a surface lasts and a space does not.** On a closed surface the number of links is fixed: three for each agent, less a handful, however it is folded. No rule has to see to that. In three dimensions it is free. A flat space filled with equal tetrahedra would have 6.70 links for each agent. Ours begin with 7.2 and have 8.0 after ten ages. Each link more brings far regions a little closer.
+
+39. **T13. Held.** At every heat at least 97 of 100 agents stand in a clean space.
+40. **T13. Held.** At 0.14 all packets last in the middle world, and 53 of 100 agents.
+41. **T13. Wrong.** The largest lump has 90 of 100 packets, not 40 to 75. So a cleaner space does not make a smaller heap. Perhaps it is the dying itself that moves the packets about and brings them together.
+
+## T14. Does a space live on if new links must be paid?
+**The rule.** Dying and dividing are as in T12. But nothing comes from nothing. **A link that vanishes leaves a token** with the heir. Free tokens wander from agent to agent, one step in each turn. **A new link costs a token,** from the mother or one of her neighbours. Who cannot pay for its border looks for a shorter one, and if nobody can pay, nobody is born in this turn. So links and free tokens together always stay as many as at the start.
+
+**What is still held from outside:** the greatest number of agents. A birth follows a death only as long as there are fewer agents than at the start.
+
+**Tried by hand on 26 December 2026.** With 1,000 agents the links fell from 7.12 to 6.88 for each agent in two ages and stayed there for two more. Room, walk and waist stood still, and every agent stood in a clean space. With 2,000 agents it was the same for two ages.
+
+**Played:** from four pairs 8,000 agents for ten ages, seeds 71 to 73, and 2,000 agents for twenty ages, seeds 71 to 76. The four tangles of T12 that could grow, and from three pairs seeds 71 to 73, with 2,000 agents for twenty ages. **Closest earlier experiment:** T12, the same without paying. Read with `lab/tissue.py paid`.
+
+**Predictions, written on 26 December 2026 before these worlds were played:**
+
+42. From four pairs all 9 worlds end with 6.6 to 7.2 links for each agent.
+43. All 3 worlds with 8,000 agents are spaces of three dimensions after ten ages, and hold.
+44. At least 5 of 6 with 2,000 agents are after twenty ages, and hold.
+45. In all 9 at least 99 of 100 agents stand in a clean space at the end.
+46. All 4 tangles are spaces of three dimensions after twenty ages, and hold.
+47. From three pairs all 3 worlds are still clean surfaces, with at least 95 of 100 agents of the start.
+
+**What would refute the idea:** most of the large worlds are no longer of three dimensions after ten ages.
