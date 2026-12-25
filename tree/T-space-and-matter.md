@@ -92,7 +92,16 @@ An agent only needs to know who its neighbours are, and which of them know each 
 11. From four pairs at least 4 of 6 worlds are still spaces of three dimensions after ten ages, and hold.
 12. With an heir by chance none of 3 is.
 
-**A warning, tried by hand on 25 December 2026** after predictions 10 to 12 were written: one world of each kind with 500 agents, where an heir is chosen as in the test. The share of agents in a clean surface or a clean space (see T6) after one to four ages: two dimensions 1.00, 1.00, 1.00, 1.00. Three dimensions 0.96, 0.78, 0.62, 0.51. Three tangles that had begun with 0.66, 0.13 and 0.10 ended at 0.09, 0.02 and 0.00. So this way of dying keeps a surface, but slowly spoils a space, and it does not clean a tangle. A space needs a better way of dying.
+**A warning, tried by hand on 25 December 2026** after predictions 10 to 12 were written: one world of each kind with 500 agents, where an heir is chosen as in the test. The share of agents in a clean surface or a clean space (see T6) after one to four ages: two dimensions 1.00, 1.00, 1.00, 1.00. Three dimensions 0.96, 0.78, 0.62, 0.51. Three tangles that had begun with 0.66, 0.13 and 0.10 ended at 0.09, 0.02 and 0.00. So this way of dying keeps a surface, but slowly spoils a space, and it does not clean a tangle.
+
+**A gentler way, tried by hand on the same day.** Nobody dies where it would leave a trace: where the heir would bring strangers together. Then another one is asked. And the turn to die walks to neighbours with fewer links, as the turn to divide walks to those with more. One world of each kind with 300 agents, share in a clean space after no, one, two, three and four ages (`lab/tissue.py dying`):
+
+| start | as in the test | gentle |
+|---|---|---|
+| 4 pairs | 1.00, 0.96, 0.80, 0.66, 0.53 | 1.00, 1.00, 1.00, 0.96, 0.96 |
+| one tangle | 0.68, 0.52, 0.34, 0.22, 0.10 | 0.68, 0.72, 0.70, 0.64, 0.55 |
+
+The space now nearly keeps its shape. The tangle keeps much of its clean part, but does not become clean. This is a hint from one seed.
 
 ## T4. Matter
 **The rule.** Tokens of three colours wander from agent to agent. None is ever made or lost.

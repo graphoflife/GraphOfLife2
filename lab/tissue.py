@@ -5,6 +5,7 @@
     python3.12 lab/tissue.py                  T2: reads them, from notebook/data/tissue.jsonl
     python3.12 lab/tissue.py starts [workers] T5: how does the first network shape the one that emerges? Plays what is missing and reads it
     python3.12 lab/tissue.py lottery [workers] T7: a thousand small tangles by chance. Does any grow into a space?
+    python3.12 lab/tissue.py dying [workers]  a look by hand: does a clean space stay clean while its agents die, and can a tangle become clean?
     python3.12 lab/tissue.py living [workers] T3: a space whose agents die. Plays what is missing and reads it
 
 An agent divides. How are its neighbours shared between it and its child?
@@ -219,6 +220,52 @@ def grow(start, agents, how, who, seed, whole=False):
 STARTS = {"3 together": together(3), "4 together": together(4), "5 together": together(5), "6 together": together(6), "ring of 32": ring(32), "2 pairs": pairs(2), "3 pairs": pairs(3), "4 pairs": pairs(4), "5 pairs": pairs(5)}
 
 
+def trace(near, i):
+    """How many triangles would be closed that were open before, if i died and its best neighbour became the heir (`smooth`)."""
+    def cost(j):
+        new, own = near[i] - near[j] - {j}, near[j] - near[i] - {i}
+        return sum(len(near[k] & own) for k in new)
+    return min(map(cost, near[i]))
+
+
+def gentle(start, agents, seed, ages, few=True):
+    """As `live` with the heir `smooth`, but nobody dies where it would leave a trace: then another one is asked.
+    `few`: the turn to die walks to neighbours with fewer links, as the turn to divide walks to those with more."""
+    luck = random.Random(seed + 1000)
+    near = grow(start, agents, "even", "crowded", seed, whole=True)
+    name, everybody = agents, list(near)
+    for age in range(ages):
+        died = asked = 0
+        while died < agents:
+            asked += 1
+            if asked > 200 * agents:
+                return
+            gone = luck.choice(everybody)
+            while few and (less := [j for j in sorted(near[gone]) if len(near[j]) < len(near[gone])]):
+                gone = luck.choice(less)
+            if trace(near, gone):
+                continue
+            k = everybody.index(gone)
+            everybody[k] = everybody[-1]
+            everybody.pop()
+            die(near, gone, "smooth", luck)
+            i = luck.choice(everybody)
+            while more := [j for j in sorted(near[i]) if len(near[j]) > len(near[i])]:
+                i = luck.choice(more)
+            divide(near, i, "even", luck, name)
+            everybody.append(name)
+            name, died = name + 1, died + 1
+        yield age + 1, [(i, j) for i in near for j in near[i] if i < j], sum(i < agents for i in near)
+
+
+def try_dying(job):
+    start, way, agents, seed = job
+    begin = STARTS[start] if start in STARTS else tangle(int(start.split()[1]))
+    world = live(begin, agents, "smooth", seed, 4) if way == "as in T3" else gentle(begin, agents, seed, 4)
+    out = [space.inside(grow(begin, agents, "even", "crowded", seed))]
+    return job, out + [space.inside(links) for _, links, _ in world]
+
+
 def live(start, agents, heir, seed, ages):
     """Grows a space, and then one agent dies by chance and another divides, again and again.
     After each age, in which as many died as there are agents, the links are given out, and how many of the first agents are left."""
@@ -410,6 +457,12 @@ if __name__ == "__main__":
             for (start, how, _, n, seed), r in pool.map(one, LOOK):
                 name = f"{how}, {start}, seed {seed}"
                 print(space.line(name, r) if isinstance(r, dict) else f"{name:<34} a ball at {r} agents", flush=True)
+    elif "dying" in sys.argv:
+        jobs = [(start, way, 300, 3) for start in ("3 pairs", "4 pairs", "tangle 900011") for way in ("as in T3", "gentle")]
+        print("300 agents, share in a clean surface / in a clean space, at the start and after each age")
+        with ProcessPoolExecutor(workers) as pool:
+            for (start, way, _, _), v in pool.map(try_dying, jobs):
+                print(f"{start:<15}{way:<10}" + "".join(f"{a:8.2f} /{b:5.2f}" for a, b in v), flush=True)
     elif "lottery" in sys.argv:
         have = kept()
         with ProcessPoolExecutor(workers) as pool, open(STORE, "a") as f:
