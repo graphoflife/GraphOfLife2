@@ -1,6 +1,7 @@
 """Branch T, T6: has any of our laws a core of three dimensions?
 
     python3.12 lab/cores.py play [workers]    plays the worlds that are still missing, then reads them
+    python3.12 lab/cores.py again [workers]   T9: the one large world with such a core, played with six other seeds
     python3.12 lab/cores.py                   reads them, from notebook/data/cores.jsonl
 
 First round: every law that was ever played, none left out, and DRAWN laws drawn by chance from those never played. Each is
@@ -16,6 +17,7 @@ import atlas, space
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GOL2, STORE = f"{HERE}/engine/target/release/gol2", f"{HERE}/notebook/data/cores.jsonl"
 DRAWN, FINAL = 3000, 40
+AGAIN = [f"203203200-g0-m2-u4-t262144-s{s}" for s in range(8, 14)]
 SMALL, LARGE = (16384, 1024), (262144, 4096)  # tokens and steps
 
 
@@ -75,9 +77,16 @@ def report(names):
         print(f"\n{title}: {len(rows)} of {len(part)} read, {sum('stopped' in r for r in rows.values())} without an end or empty, {len(cores)} with a core of 300 agents or more")
         print("  of so many dimensions, and it holds:", ", ".join(f"{d}: {sum(is_core(r, d) for r in cores.values())}" for d in (1, 2, 3, 4)))
         table(sorted(cores.items(), key=lambda x: off(x[1]))[:10])
-    large = {a: r for a, r in have.items() if f"-t{LARGE[0]}-" in a}
+    large = {a: r for a, r in have.items() if f"-t{LARGE[0]}-" in a and a not in AGAIN}
     print(f"\nthe nearest ones, played with {LARGE[0]} tokens: {len(large)} read, {sum(is_core(r) for r in large.values())} have a core of three dimensions")
     table(sorted(((a, r) for a, r in large.items() if r["agents"] >= 300), key=lambda x: off(x[1])))
+
+
+def report_again():
+    have = kept()
+    rows = [(a, have[a]) for a in AGAIN if a in have]
+    print(f"\nthe same law with other seeds: {len(rows)} read, {sum(is_core(r) for _, r in rows)} have a core of three dimensions")
+    table([(a, r) for a, r in rows if r["agents"]])
 
 
 def play(jobs, workers):
@@ -90,6 +99,10 @@ def play(jobs, workers):
 
 
 if __name__ == "__main__":
+    if "again" in sys.argv:
+        play([(a, LARGE[1]) for a in AGAIN], int(sys.argv[2]) if len(sys.argv) > 2 else 2)
+        report_again()
+        sys.exit()
     names = first_round()
     if "play" in sys.argv:
         workers = int(sys.argv[2]) if len(sys.argv) > 2 else 2

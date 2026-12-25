@@ -2,6 +2,7 @@
 
     python3.12 lab/matter.py look [workers]    T4: a first look at one world of each kind
     python3.12 lab/matter.py play [workers]    T4: plays the worlds that are still missing, and reads them
+    python3.12 lab/matter.py gentle [workers]  T11: the same with a gentle way of dying, and T4 once more with the space below read too
     python3.12 lab/matter.py                   T4: reads them, from notebook/data/matter.jsonl
 
 Tokens of three colours wander from agent to agent. Nothing is ever made or lost.
@@ -14,15 +15,15 @@ Tokens of three colours wander from agent to agent. Nothing is ever made or lost
 """
 import json, math, os, random, statistics, sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
-import tissue
+import space, tissue
 
 WEAK = 0.25
 HEATS = (1.0, 0.5, 0.4, 0.33, 0.27, 0.2, 0.14, 0.1)
 
 
 class World:
-    def __init__(self, start, agents, share, seed, weak=WEAK):
-        self.luck, self.weak = random.Random(seed), weak
+    def __init__(self, start, agents, share, seed, weak=WEAK, soft=False):
+        self.luck, self.weak, self.soft = random.Random(seed), weak, soft
         self.near = tissue.grow(tissue.STARTS[start], agents, "even", "crowded", seed, whole=True)
         self.lists = {i: sorted(v) for i, v in self.near.items()}
         self.all, self.name = list(self.near), agents
@@ -76,6 +77,15 @@ class World:
         """One agent dies and one divides."""
         luck, near = self.luck, self.near
         k = luck.randrange(len(self.all))
+        if self.soft:
+            # As `tissue.gentle`: the turn to die walks to fewer links, and nobody dies where it would leave a trace.
+            while True:
+                gone = luck.choice(self.all)
+                while less := [j for j in sorted(near[gone]) if len(near[j]) < len(near[gone])]:
+                    gone = luck.choice(less)
+                if not tissue.trace(near, gone):
+                    break
+            k = self.all.index(gone)
         gone, self.all[k] = self.all[k], self.all[-1]
         self.all.pop()
         mine, left = set(near[gone]), self.has.pop(gone)
@@ -135,8 +145,8 @@ class World:
 
 def cool(job):
     """At each heat: `rounds` rounds, in which every token is asked once and `alive` of all agents are replaced. Read in the second half."""
-    start, agents, share, weak, alive, rounds, seed = job
-    w = World(start, agents, share, seed, weak)
+    start, agents, share, weak, alive, rounds, *dying, seed = job
+    w = World(start, agents, share, seed, weak, dying == ["gentle"])
     out, debt = [], 0.0
     for heat in HEATS:
         first, young = {}, set()
@@ -150,14 +160,17 @@ def cool(job):
                 w.turn()
                 debt -= 1
         now, lumps = w.packets(), w.lumps()
+        links = [(i, j) for i in w.near for j in w.near[i] if i < j] if dying else []
         assert all(w.has[i][c] == k for k, (i, c) in enumerate(zip(w.at, w.colour))), "a token was lost"
         out.append({"heat": heat, "in packets": 3 * len(now) / len(w.at), "packets that last": len(set(now) & set(first)) / max(len(first), 1),
-                    "agents that last": len(young & set(w.all)) / agents, "in lumps": sum(s for s in lumps if s > 1) / max(sum(lumps), 1), "largest": lumps[0] if lumps else 0, "lumps": sum(s > 1 for s in lumps), "largest by chance": (w.lumps(chance=True) or [0])[0]})
+                    "agents that last": len(young & set(w.all)) / agents, "in lumps": sum(s for s in lumps if s > 1) / max(sum(lumps), 1), "largest": lumps[0] if lumps else 0, "lumps": sum(s > 1 for s in lumps), "largest by chance": (w.lumps(chance=True) or [0])[0], **({"in a clean space": space.inside(links)[1], "room": space.read(links)["room"], "walk": space.read(links)["walk"]} if dying else {})})
     return job, out
 
 
 KINDS = {"agents die, weak bond": ("4 pairs", 1500, 0.03, WEAK, 0.01, 150), "agents die, no weak bond": ("4 pairs", 1500, 0.03, 0.0, 0.01, 150),
          "nobody dies, weak bond": ("4 pairs", 1500, 0.03, WEAK, 0.0, 150)}
+# T11. "as in T3" plays the first kind again, step for step, and reads the space below too.
+SOFT = {f"agents die {how}, weak bond": ("4 pairs", 1500, 0.03, WEAK, 0.01, 150, how) for how in ("as in T3", "gentle")}
 SEEDS = range(41, 47)
 STORE = tissue.STORE.replace("tissue", "matter")
 
@@ -168,14 +181,14 @@ def kept():
 
 def report():
     have = kept()
-    for kind, world in KINDS.items():
+    for kind, world in {**KINDS, **SOFT}.items():
         v = [have[(*world, s)] for s in SEEDS if (*world, s) in have]
         print(f"\n{kind}, {len(v)} worlds, middle values. Lumps are given as a share of all packets\n  heat  in packets  packets that last  agents that last  largest lump (each world)  largest by chance  lumps")
         for k, heat in enumerate(HEATS if v else ()):
             rows, mid = [w[k] for w in v], lambda f: statistics.median(map(f, rows))
             all_of = lambda r: max(round(r["in packets"] * world[1] * world[2]), 1)
             each = " ".join(f"{r['largest'] / all_of(r):.2f}" for r in rows)
-            print(f"{heat:6.2f}{mid(lambda r: r['in packets']):12.2f}{mid(lambda r: r['packets that last']):19.2f}{mid(lambda r: r['agents that last']):18.2f}{mid(lambda r: r['largest'] / all_of(r)):8.2f} ({each}){mid(lambda r: r['largest by chance'] / all_of(r)):10.2f}{mid(lambda r: r['lumps']):9.1f}")
+            print(f"{heat:6.2f}{mid(lambda r: r['in packets']):12.2f}{mid(lambda r: r['packets that last']):19.2f}{mid(lambda r: r['agents that last']):18.2f}{mid(lambda r: r['largest'] / all_of(r)):8.2f} ({each}){mid(lambda r: r['largest by chance'] / all_of(r)):10.2f}{mid(lambda r: r['lumps']):9.1f}" + (f"   space below: clean {mid(lambda r: r['in a clean space']):.2f}, room {mid(lambda r: r['room']):.2f}, walk {mid(lambda r: r['walk']):.2f}" if "room" in rows[0] else ""))
 
 
 if __name__ == "__main__":
@@ -188,9 +201,9 @@ if __name__ == "__main__":
                 for r in out:
                     print(f"{r['heat']:6.2f}{r['in packets']:12.2f}{r['packets that last']:19.2f}{r['agents that last']:18.2f}{r['in lumps']:10.2f}{r['largest']:9}{r['lumps']:7}{r['largest by chance']:19}", flush=True)
     else:
-        if "play" in sys.argv:
+        if "play" in sys.argv or "gentle" in sys.argv:
             have = kept()
-            jobs = [(*world, s) for s in SEEDS for world in KINDS.values() if (*world, s) not in have]
+            jobs = [(*world, s) for s in SEEDS for world in (SOFT if "gentle" in sys.argv else KINDS).values() if (*world, s) not in have]
             with ProcessPoolExecutor(int(sys.argv[2]) if len(sys.argv) > 2 else 2) as pool, open(STORE, "a") as f:
                 for done in as_completed([pool.submit(cool, j) for j in jobs]):
                     job, out = done.result()

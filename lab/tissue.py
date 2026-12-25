@@ -8,6 +8,7 @@
     python3.12 lab/tissue.py first             T7, read afterwards: which tangles became a space?
     python3.12 lab/tissue.py cleaner [workers] T8: does a space become cleaner when it grows? Plays what is missing and reads it
     python3.12 lab/tissue.py dying [workers]  a look by hand: does a clean space stay clean while its agents die, and can a tangle become clean?
+    python3.12 lab/tissue.py softly [workers] T10: the gentle way of dying. Plays what is missing and reads it
     python3.12 lab/tissue.py living [workers] T3: a space whose agents die. Plays what is missing and reads it
 
 An agent divides. How are its neighbours shared between it and its child?
@@ -357,6 +358,39 @@ def is_space(r, d):
 LIVING = [(k, "smooth", s) for s in range(31, 37) for k in PAIRS] + [("4 pairs", "chance", s) for s in range(31, 34)]
 
 
+def next_cleanest():
+    """T10: the six tangles that follow after the four cleanest."""
+    good = {k[1]: v["core"] for k, v in kept().items() if k[0] == "tangle" and v["end"] == "woven" and v["core"]["agents"] >= 1000 and is_space(v["core"], 3)}
+    return sorted(good, key=lambda k: -good[k]["in a space"])[4:10]
+
+
+def soft_life(job):
+    """A gentle life of ten ages. If nobody can be found who dies without a trace, it ends."""
+    start, seed = job
+    begin = STARTS[start] if start in STARTS else tangle(seed)
+    links = grow(begin, 2000, "even", "crowded", seed)
+    out = {0: {**space.read(links, seed), "in a space": space.inside(links)[1], "first agents left": 2000}}
+    for age, links, old in gentle(begin, 2000, seed, 10):
+        if age in (1, 2, 5, 10):
+            out[age] = {**space.read(links, seed), "in a space": space.inside(links)[1], "first agents left": old}
+    return job, out
+
+
+def report_softly():
+    have = kept()
+    print(space.HEAD + "  clean  first left")
+    for start, seeds in (("4 pairs", range(51, 57)), ("tangle", next_cleanest())):
+        ends = []
+        for s in seeds:
+            for age in (0, 1, 2, 5, 10):
+                if r := have.get((start, "gentle", age, s)):
+                    print(space.line(f"{start}, seed {s}, age {age}", r) + f"{r['in a space']:7.2f}{r['first agents left']:>8}")
+                    if age == 10:
+                        ends.append((is_space(r, 3), have[(start, "gentle", 0, s)]["in a space"], r["in a space"]))
+        if ends:
+            print(f"  {start}: {len(ends)} worlds reached age 10, {sum(e[0] for e in ends)} are spaces of 3 dimensions and hold. In a clean space, middle: {statistics.median(e[1] for e in ends):.2f} -> {statistics.median(e[2] for e in ends):.2f}, higher in {sum(e[2] > e[1] for e in ends)}")
+
+
 def one_life(job):
     start, heir, seed = job
     out = []
@@ -373,8 +407,11 @@ def report_living():
         for s in range(31, 37):
             for age in (1, 2, 5, 10):
                 r = have.get((start, "living", heir, age, s))
-                if r:
+                if r is not None:
                     print(space.line(f"{start}, heir {heir}, seed {s}, age {age}", r) + f"{r['shape']:>7}{r['first agents left']:>8}" if isinstance(r, dict) else f"{start}, heir {heir}, seed {s}: ended before age {age}")
+        for age in (1, 2, 5, 10):
+            v = [have[k] for s in range(31, 37) if (k := (start, "living", heir, age, s)) in have]
+            print(f"  {start}, heir {heir}, age {age}: {sum(isinstance(r, dict) and is_space(r, PAIRS[start]) for r in v)} of {len(v)} are spaces of {PAIRS[start]} dimensions and hold")
 
 
 TANGLES = 1000
@@ -479,6 +516,10 @@ def report_starts():
             r = have.get((name, "even", "crowded", 2000, s))
             if r:
                 print(space.line(f"{name} ({len(start)} agents), seed {s}", r) + f"{r['shape']:>7}" if isinstance(r, dict) else f"{name}, seed {s}: a ball at {r} agents")
+    print("\nworlds that are a space and hold")
+    for name in FIRST:
+        v = [r for s in (21, 22, 23) if isinstance(r := have.get((name, "even", "crowded", 2000, s)), dict)]
+        print(f"  {name}: " + ", ".join(f"{sum(is_space(r, d) for r in v)} of {d}" for d in (2, 3)) + f" dimensions, out of {len(v)}")
 
 
 if __name__ == "__main__":
@@ -515,6 +556,16 @@ if __name__ == "__main__":
                 f.write(json.dumps({"world": ("large tangle", k), "readings": r}, default=float) + "\n")
                 f.flush()
         report_lottery()
+    elif "softly" in sys.argv:
+        have = kept()
+        jobs = [("4 pairs", s) for s in range(51, 57)] + [("tangle", k) for k in next_cleanest()]
+        with ProcessPoolExecutor(workers) as pool, open(STORE, "a") as f:
+            for done in as_completed([pool.submit(soft_life, j) for j in jobs if (j[0], "gentle", 0, j[1]) not in have]):
+                (start, seed), out = done.result()
+                for age, r in out.items():
+                    f.write(json.dumps({"world": (start, "gentle", age, seed), "readings": r}, default=float) + "\n")
+                f.flush()
+        report_softly()
     elif "living" in sys.argv:
         have = kept()
         with ProcessPoolExecutor(workers) as pool, open(STORE, "a") as f:

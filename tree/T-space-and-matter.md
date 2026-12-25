@@ -8,11 +8,11 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 ---
 ## Summary
 - **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets that join?
-- **Found:** Three dimensions can come out of chance. Agents that divide like cells grew 112 of 1,000 small random tangles into a core of three dimensions that holds when 30 of 100 links are cut. The four cleanest kept this with 16,000 agents. Hints: a gentle way of dying nearly keeps such a space, and cooling tokens form lasting packets in it.
-- **Open:** Can a large tangle become a space? Has any of our laws such a core? How could packets form many equal things, not one heap?
-- **Stands:** Followed. T7 is judged. T2 to T6 and T8 are being played.
+- **Found:** Agents that divide like cells hand down the dimension of their start, up to 16,000 agents. 112 of 1,000 random tangles gave three dimensions. But when agents die and are replaced, only a surface lasts: three dimensions crumple within five ages. Cooling tokens form packets that outlive their agents, then one heap. Of 6,698 of our own laws one kept a core of three dimensions when large, and it has hubs.
+- **Open:** Does a gentler way of dying help? Can a large tangle become a space? Can packets form many equal things?
+- **Stands:** Followed. T9 to T11 are next.
 
-*Covers all up to T8. Updated on 25 December 2026.*
+*Covers all up to T11. Updated on 25 December 2026.*
 
 ## Question
 Is there a simple rule from which a large network grows that is a space, without a centre, and does not fall apart when links are cut? Can lasting packets form in it, and join to larger ones?
@@ -208,3 +208,86 @@ The other woven ones fit no whole number of dimensions, or room and walk disagre
 23. The share in a clean space is higher with 16,000 agents than with 2,000 in at least 10 of 12 worlds.
 24. The middle of this share rises by at least 0.1.
 25. At least 9 of 12 are still of three dimensions and hold.
+
+## Results of T2 to T6 and T8
+All played on 25 December 2026. The two sizes, the 39 starts and the living worlds are read with `lab/tissue.py`, `starts` and `living`, the matter with `lab/matter.py`, our laws with `lab/cores.py`, and the twelve middling tangles with `cleaner`.
+
+### Does the space hold when it gets larger? (T2)
+1. **T2. Held.** From four pairs 5 of 6 worlds with 16,000 agents are spaces of three dimensions, and hold. The sixth is a long tube.
+2. **T2. Held.** From three pairs all 6 have two dimensions, and hold.
+3. **T2. Held.** No ball, and nobody has more than 20 links.
+4. **T2. Half right.** From four pairs the waist becomes 2.53 times as wide, as in a space. From three pairs it is 2.74, more than the 2.4 we allowed. A surface would give 2.0. Our search for the waist finds a narrow place, not always the narrowest.
+
+### How does the first network shape the one that emerges? (T5)
+5. **T5. Held.** All 18 clean starts hand down their dimension.
+6. **T5. Held.** The doughnut keeps its hole in 3 of 3 worlds, and the two skins keep their shape in 6 of 6.
+7. **T5. Held.** Threads stay threads: at most 1.06 links for each agent. The grid of cubes began with three dimensions and lost them.
+8. **T5. Wrong.** 4 of 12 tangled starts became spaces that hold, not 3. All four have two dimensions. Three of them began as the first Graph of Life did: **its ring grows into a surface**, with narrow necks of 4 to 8 links.
+9. **T5. Wrong.** In one mixed world there are 6.99 links for each agent. There the part with three dimensions has nearly pushed out the surface.
+
+**So the rule is a copying machine for shapes,** as we thought. The start decides, and size only makes it large.
+
+### A space that lives (T3)
+10. **T3. Held.** After ten ages all 6 surfaces are still surfaces, hold, and have the shape 2. By then none of the first 2,000 agents is left.
+11. **T3. Wrong.** No world of three dimensions lasts ten ages. After two ages all 6 are fine, after five none is. Links pile up, from 7 to 11 or 12 for each agent, and the space crumples into a small world.
+12. **T3. Held.** With an heir by chance none of 3 lasts. They crumple faster.
+
+**A surface can outlive all of its agents. A space of three dimensions cannot, with this way of dying.**
+
+### Matter (T4)
+13. **T4. Held.** At heat 0.14 99 of 100 packets last, and 47 of 100 agents.
+14. **T4. Held.** At 0.27 77 of 100 tokens are in packets, and the largest lump has 18 of 100 packets. At 0.14 it has 98.
+15. **T4. Held.** Without the weak bond the largest lump has 11 of 100.
+16. **T4. Held.** At 0.1 one lump is left.
+
+**Packets outlive the agents below them, and join in a second step of their own.** But this rests on a weak base. The agents died as in T3, and the cooling takes twelve ages. So in the cold steps the space below was no longer one of three dimensions. Where nobody dies, the largest lump at 0.14 has 62 of 100 packets, not 98. T11 asks again.
+
+### Has any of our laws a core of three dimensions? (T6)
+| | laws | core of 300 agents or more | of three dimensions, and holds |
+|---|---|---|---|
+| played before | 3,698 | 1,065 | 21 |
+| drawn from those never played | 3,000 | 492 | 10 |
+| the 40 nearest, 16 times larger | 40 | 38 | **1** |
+
+17. **T6. Held.** 1 of 40 large worlds has such a core: `203203200-g0-m2-u4-t262144-s7`.
+18. **T6. Held.** In none of the 40 more than 3 of 100 agents stand in a clean space.
+19. **T6. Held.** 10 of the 3,000 new laws have such a core at the small size. That is just what we allowed.
+
+**Three dimensions in our laws are mostly a passing size.** 31 laws showed them with 16,384 tokens, and 30 of these lost them with 262,144. The one that is left has a hub with 392 links. So it is no space that is alike everywhere. T9 plays it again.
+
+### Does a space become cleaner when it grows? (T8)
+23. **T8. Held.** The share in a clean space rose in 12 of 12 worlds.
+24. **T8. Held.** Its middle rose from 0.52 to 0.69.
+25. **T8. Wrong.** Only 6 of 12 are still of three dimensions. In the other six room still says three, but the walker sees 1.90 to 2.48.
+
+So clean near by does not mean a good space from afar. A world can be cleaner in every small part and still hang together badly.
+
+## T9. Is the one law with such a core an accident?
+**Played:** law 203203200 with 262,144 tokens for 4,096 steps, seeds 8 to 13. **Closest earlier experiment:** T6, seed 7. Read with `lab/cores.py again`.
+
+**Predictions, written on 25 December 2026 before these worlds were played:**
+
+26. At most 3 of 6 have a core of three dimensions that holds.
+27. In all six somebody has more than 100 links.
+
+## T10. Does a gentle way of dying keep three dimensions?
+**The rule** is the gentler way described under T3: nobody dies where the heir would bring strangers together, and the turn to die walks to neighbours with fewer links. **Played:** 2,000 agents, ten ages. Six worlds from four pairs, seeds 51 to 56. And the six cleanest tangles of T7 after the first four. **Closest earlier experiments:** T3, where three dimensions crumple, and the hand trial with 300 agents. Read with `lab/tissue.py softly`.
+
+**Tried by hand:** one world from four pairs. After one age 94 of 100 agents stood in a clean space.
+
+**Predictions, written on 25 December 2026 before these worlds were played:**
+
+28. From four pairs at least 5 of 6 worlds are still spaces of three dimensions after ten ages, and hold.
+29. In the middle of these six at least half of the agents still stand in a clean space.
+30. The tangles do not heal: at most 1 of 6 has a larger share in a clean space after ten ages than at the start.
+
+**What would refute the idea:** fewer than half of the six are spaces after ten ages. Then dying must be thought of anew.
+
+## T11. Does matter form in a space that stays a space?
+**Played:** T4 with agents that die gently, seeds 41 to 46. And the first kind of T4 once more, step for step the same, now with the space below read at each heat. **Closest earlier experiment:** T4. Read with `lab/matter.py gentle`.
+
+**Predictions, written on 25 December 2026 before these worlds were played,** for the middle of six worlds:
+
+31. With gentle dying the space below still has three dimensions at heat 0.14, by room and by walk. In the old way it has not.
+32. At least 95 of 100 packets last at 0.14, while fewer than 60 of 100 agents do.
+33. The heap is smaller than in T4: at 0.14 the largest lump has between 40 and 85 of 100 packets.
