@@ -125,7 +125,12 @@ def init(self, G, cfg):
     open("links-%s" % sys.argv[2], "w").write("".join(f"{a} {b}\\n" for a, b in G.edges()))
     real_init(self, G, cfg)
 GraphOfLife.GraphOfLife.__init__ = init
+import gol_strategies  # draws its list of rules, so it comes before the tape
 w, life = world(job, taped=True), Life()
+if job["hands"] is not None:
+    names = list(gol_strategies.GRAMMAR) + list(gol_strategies.MEMORY)
+    for i, u in enumerate(sorted(w.brains)):
+        w.brains[u] = gol_strategies.brain_for(w.cfg, names[(7 * i + job["hands"]) % len(names)])
 for step in range(1, job["steps"] + 1):
     birth, game = w.step(record_decisions=True)
     life.add(birth, game)
@@ -146,7 +151,7 @@ TWINS = [("B1", {}, 3000, 12), ("B2", {}, 6000, 130), ("B2", {"valence": 0, "pru
          ("B2", {"brain_kind": "float", "hidden_activation": "tanh", "mutation_numbers": 30, "self_message": "largest"}, 2000, 60),
          ("B2", {"inherited_step": True, "exchange_messages": False, "mutation_probability": 0.8}, 2000, 60), ("B1", {**SMALL, "random_decisions": True}, 2000, 30),
          ("B2", {"mutation_noise_std": 0.0, "mutation_sparsity": 0.3}, 2000, 60),
-         # Without random inputs what like neighbours write to each other comes to the same number, and after some 50 steps the 16th digit decides between them.
+         # Without random inputs what like neighbours write to each other comes to the same number, and after some 20 to 50 steps the 16th digit decides between them.
          ("B2", {"random_input_amount": 0}, 2000, 40),
          ("B2", {"sense_time": True, "sense_last_game": True, "sense_gifts": True, "allow_gifting": True}, 2000, 60),
          # births
@@ -176,6 +181,14 @@ TWINS = [("B1", {}, 3000, 12), ("B2", {}, 6000, 130), ("B2", {"valence": 0, "pru
          ("B1", {**isles(births="always", tokens="island", split="chance", mutation="births"), "wealth_guard": "limit"}, 2000, 40),
          ("B2", {**isles(births="always", tokens="island", stakes="alone", mutation="split"), "mutate_on_replication": False, "mix_at_birth": True}, 2000, 60),
          ("B2", {**isles(births="mutant", tokens="island", split="chance", mutation="split"), "mutate_on_replication": False, "redistribution": "local", "revolt_tokens": "separate"}, 2000, 60)]
+# From here on every founder has one of the 200 rules written by hand (engine/src/first/hand.rs) instead of a brain.
+BY_HAND = len(TWINS)
+MANY = {"n_nodes": 100, "sense_last_game": True}
+TWINS += [("B1", MANY, 3000, 60), ("B2", {**MANY, "allow_gifting": True, "link_cut": "either", "prune_needs": 0}, 3000, 100),
+          ("B1", {**MANY, **SMALL, "contest": "lottery", "allow_revolutions": False, "allow_gifting": True, "mend_on_death": True}, 3000, 100),
+          ("B1", {**MANY, **SMALL, "message_amount": 2, "pool": "genotype", "link_search": "walk", "link_cut": "both"}, 3000, 60),
+          ("B2", {**MANY, **SMALL, "allow_handover": True, "mix_at_birth": True, "link_upkeep": "paid_or_used", "prune_needs": 0, "redistribution": "local"}, 3000, 100),
+          ("B2", {**MANY, "message_amount": 0, "keep_home": 0.0, "min_child": 1, "link_token": True, "valence": 0, "birth_links": 0}, 4000, 100)]
 
 
 def spell(base, tokens, seed, change):
@@ -207,10 +220,11 @@ def luck(workers=4, only=None):
 
         def one(k):
             base, change, tokens, steps = TWINS[k]
-            job = {"settings": settings(base), "tokens": tokens, "seed": 100 + k, "steps": steps, "change": change}
+            hands = k if k >= BY_HAND else None
+            job = {"hands": hands, "settings": settings(base), "tokens": tokens, "seed": 100 + k, "steps": steps, "change": change}
             run = lambda *a: subprocess.run(["nice", "-n", "19", *a], cwd=folder, env=quiet, capture_output=True, text=True)
             old = run(sys.executable, "one.py", json.dumps(job), str(k))
-            new = run(GOL2, "first-tape", spell(base, tokens, 100 + k, change), str(steps), f"links-{k}", f"tape-{k}")
+            new = run(GOL2, "first-tape", spell(base, tokens, 100 + k, change), str(steps), f"links-{k}", f"tape-{k}", *([str(hands)] if hands is not None else []))
             os.remove(f"{folder}/tape-{k}")
             if old.returncode:
                 return k, f"the old program stopped: {old.stderr[-600:]}", 0

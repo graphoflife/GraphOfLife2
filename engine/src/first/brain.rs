@@ -1,5 +1,6 @@
 //! The brains of the first Graph of Life: nets with real numbers, with real numbers of half the size, or with -1, 0 and 1.
 
+use super::hand::Hand;
 use super::luck::Luck;
 use super::rules::{Curve, Kind, Rules};
 
@@ -46,6 +47,8 @@ pub struct Brain {
     pub family: u32,
     pub lock: Vec<bool>,
     pub key: Vec<bool>,
+    /// A rule written by hand, in place of a net. It never changes.
+    pub hand: Option<Hand>,
     net: Net,
 }
 
@@ -171,8 +174,10 @@ impl Brain {
         let numbers: usize = sizes.windows(2).map(|s| s[0] * s[1] + s[1]).sum();
         let step = if r.inherited_step { ((numbers as f64 * r.mutation_sparsity).round_ties_even() as usize).max(1) } else { 0 };
         let net = if r.brain_kind == Kind::Float { Net::Full(draw(&sizes, r, luck)) } else { Net::Small(draw(&sizes, r, luck)) };
-        Brain { name, step, family: name, lock: vec![], key: vec![], net }
+        Brain { name, step, family: name, lock: vec![], key: vec![], hand: None, net }
     }
+
+    pub fn by_hand(hand: Hand) -> Brain { Brain { name: hand.name, step: 0, family: hand.name, lock: vec![], key: vec![], hand: Some(hand), net: Net::Small(vec![]) } }
 
     /// Whether anything changed: a binary brain without a chance for a step stays what it is.
     pub fn change(&mut self, r: &Rules, luck: &mut Luck) -> bool {
@@ -212,6 +217,7 @@ impl Brain {
 
     pub fn mixed(&self, other: &Brain, luck: &mut Luck) -> Brain {
         let mut child = self.clone();
+        if self.hand.is_some() || other.hand.is_some() { return child; }
         match (&mut child.net, &other.net) {
             (Net::Small(a), Net::Small(b)) => mix(a, b, luck),
             (Net::Full(a), Net::Full(b)) => mix(a, b, luck),
@@ -220,7 +226,7 @@ impl Brain {
         child
     }
 
-    pub fn same(&self, other: &Brain) -> bool { self.net == other.net }
+    pub fn same(&self, other: &Brain) -> bool { self.hand == other.hand && self.net == other.net }
 
     /// What is in `x` is what the agent sees of a candidate, and then its answers.
     pub fn think(&self, r: &Rules, x: &mut Vec<f64>, z: &mut Vec<f64>) {

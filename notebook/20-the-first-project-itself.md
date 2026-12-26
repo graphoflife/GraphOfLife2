@@ -17,7 +17,7 @@ The algorithm itself, with all 70 settings under their old names, in every combi
 
 ## How we know that it is the same
 
-A world hangs on luck, so two programs never make the same one by themselves. So we gave both the same luck. The old program wrote down every random number it drew, and ours read them. We did this for 55 worlds, and every value of every setting was used in at least one. Only the network at the start was handed over ready made. **After every step both had the same agents, the same tokens and the same links.** One setting has a limit: if brains see no random numbers, the two part after some 50 steps, because then the last digit of a sum decides.
+A world hangs on luck, so two programs never make the same one by themselves. So we gave both the same luck. The old program wrote down every random number it drew, and ours read them. We did this for 55 worlds, and every value of every setting was used in at least one. Only the network at the start was handed over ready made. **After every step both had the same agents, the same tokens and the same links.** One setting has a limit: if brains see no random numbers, the two part after some 20 to 50 steps, because then the last digit of a sum decides. Later we added 200 rules that the first project wrote by hand to play in place of brains. Six worlds full of them were the same too.
 
 Now both programs play B1 and B2 for 1,000 steps, each with its own luck. The worlds should look alike, but not be the same. The result will stand here.
 

@@ -1,6 +1,6 @@
 //! The lab's side of the engine. Every command prints plain JSON lines.
 
-use gol2::{first::{First, Luck, Rules}, groups::{self, Follower, Look}, law::{self, Spec}, measure::{self, Tally}, mind::{self, Mind, Side}, rng::{below, mix2}, structure::{self, known, Net, Reading}, world::World};
+use gol2::{first::{hand, First, Luck, Rules}, groups::{self, Follower, Look}, law::{self, Spec}, measure::{self, Tally}, mind::{self, Mind, Side}, rng::{below, mix2}, structure::{self, known, Net, Reading}, world::World};
 use std::io::{BufRead, Write};
 use std::time::Instant;
 
@@ -126,11 +126,36 @@ fn first(rules: Rules, steps: u64, every: u64) {
 }
 
 /// Two files: the links the founders begin with, and the numbers the old program drew. Says the whole world after each step.
-fn first_from_tape(rules: Rules, steps: u64, links: &str, tape: &str) {
+/// A world plays on its own for some steps. Then everybody gets one of the 200 rules written by hand, all brains remember the last game, and it goes on.
+fn first_dealt(rules: Rules, before: u64, steps: u64, every: u64) {
+    let start = Instant::now();
+    let (all, mut w) = (hand::all(), First::new(rules));
+    let mut alone = 0;
+    while alone < before && !w.extinct() { w.step(); alone += 1; }
+    let grown = w.size();
+    if !w.extinct() {
+        (w.r.sense_last_game, w.r.extinction_threshold) = (true, 0);
+        w.deal(&all, None);
+        for step in 0..=steps {
+            if step > 0 { w.step(); }
+            let many = w.share_of(&all);
+            let last = w.size() == 0 || many.iter().filter(|&&n| n > 0).count() < 2;
+            if step % every == 0 || step == steps || last { say(format!("{{\"step\":{step},\"agents\":{},\"links\":{},\"rules\":{many:?}}}", w.size(), w.links().count())); }
+            if last { break; }
+        }
+    }
+    say(format!("{{\"grown\":{grown},\"alone\":{alone},\"seconds\":{:.2}}}", start.elapsed().as_secs_f64()));
+}
+
+fn first_from_tape(rules: Rules, steps: u64, links: &str, tape: &str, hands: Option<usize>) {
     let text = std::fs::read_to_string(links).unwrap_or_else(|e| fail(format!("{links}: {e}")));
     let links: Vec<(u32, u32)> = text.lines().filter_map(|l| l.split_once(' ')).map(|(a, b)| (a.parse().unwrap(), b.parse().unwrap())).collect();
     let tape = std::fs::File::open(tape).unwrap_or_else(|e| fail(format!("{tape}: {e}")));
     let mut w = First::with(rules, &links, Luck::Tape(Box::new(std::io::BufReader::new(tape))));
+    if let Some(from) = hands {
+        let (all, n) = (hand::all(), w.size());
+        w.deal(&(0..n).map(|i| all[(7 * i + from) % all.len()]).collect::<Vec<_>>(), Some((0..n).collect()));
+    }
     for step in 1..=steps {
         w.step();
         let held: Vec<String> = w.holdings().map(|(a, t)| format!("[{a},{t}]")).collect();
@@ -174,13 +199,14 @@ fn main() {
             let (steps, text) = (number(&args, 2, 1000), |at: usize| args.get(at).unwrap_or_else(|| fail("a file is missing".into())));
             match what {
                 "first" => first(rules, steps, number(&args, 3, 100).max(1)),
-                "first-tape" => first_from_tape(rules, steps, text(3), text(4)),
+                "first-tape" => first_from_tape(rules, steps, text(3), text(4), args.get(5).and_then(|x| x.parse().ok())),
+                "first-dealt" => first_dealt(rules, steps, number(&args, 3, 500), number(&args, 4, 50).max(1)),
                 "first-links" | "first-state" => {
                     let mut w = First::new(rules);
                     for _ in 0..steps { if !w.extinct() { w.step(); } }
                     if what == "first-state" { say(format!("{:016x}", w.fingerprint())); } else { for (a, b) in w.links() { say(format!("{a} {b}")); } }
                 }
-                _ => fail("first, first-tape, first-links, first-state or first-settings".into()),
+                _ => fail("first, first-dealt, first-tape, first-links, first-state or first-settings".into()),
             }
         }
         Some("name") => say(spec(1).text()),

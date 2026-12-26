@@ -8,9 +8,11 @@
 //!
 //! `Luck` can be read from a tape: the old program writes down every number it
 //! draws, and then this one must give the same world, link for link.
-//! `lab/same.py luck` checks that.
+//! `lab/same.py luck` checks that. `hand.rs` has the rules that project wrote by
+//! hand to take the place of brains; `deal` hands them out.
 
 mod brain;
+pub mod hand;
 mod luck;
 mod rounds;
 mod rules;
@@ -22,6 +24,7 @@ use crate::layout::{Alive, Near};
 use crate::rng::{mix, mix2};
 use crate::structure::{self, Net, Reading};
 use brain::Brain;
+use hand::Hand;
 use rules::*;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
@@ -41,9 +44,21 @@ fn says_yes(y: &[f64], at: usize, mode: usize, luck: &mut Luck) -> bool {
     yes > no
 }
 
+/// Adds in the order in which the old program's library adds, since the last digit can decide who gets a token.
+fn sum_up(n: usize, v: &dyn Fn(usize) -> f64) -> f64 {
+    if n < 8 { return (0..n).fold(0.0, |s, k| s + v(k)); }
+    if n > 128 {
+        let half = n / 2 - n / 2 % 8;
+        return sum_up(half, v) + sum_up(n - half, &|k| v(half + k));
+    }
+    let whole = n - n % 8;
+    let s: [f64; 8] = std::array::from_fn(|lane| (lane + 8..whole).step_by(8).fold(v(lane), |s, k| s + v(k)));
+    (whole..n).fold(((s[0] + s[1]) + (s[2] + s[3])) + ((s[4] + s[5]) + (s[6] + s[7])), |s, k| s + v(k))
+}
+
 /// Splits tokens by weights: the whole parts first, then one each to the largest rests.
 fn apportion(weights: &[f64], total: u32) -> Vec<u32> {
-    let sum: f64 = weights.iter().map(|w| w.max(0.0)).sum();
+    let sum = sum_up(weights.len(), &|k| weights[k].max(0.0));
     let raw: Vec<f64> = weights.iter().map(|w| if sum > 0.0 { w.max(0.0) / sum } else { 1.0 / weights.len() as f64 } * total as f64).collect();
     let mut got: Vec<u32> = raw.iter().map(|x| x.floor() as u32).collect();
     let left = total.saturating_sub(got.iter().sum()) as usize;
@@ -179,7 +194,7 @@ struct Look { who: Vec<u32>, said: Vec<f64>, noise: Vec<f64>, x: Vec<f64>, z: Ve
 
 impl Look {
     fn about(&self, k: usize, all: usize) -> &[f64] { &self.said[k * all..(k + 1) * all] }
-    fn mean(&self, answer: usize, all: usize) -> f64 { self.said.chunks_exact(all).map(|y| y[answer]).sum::<f64>() / self.who.len() as f64 }
+    fn mean(&self, answer: usize, all: usize) -> f64 { sum_up(self.who.len(), &|k| self.said[k * all + answer]) / self.who.len() as f64 }
 }
 
 type Post = Vec<(usize, Vec<u32>, Vec<f64>)>;
@@ -258,6 +273,23 @@ impl First {
         let brain = Brain::founder(self.next_brain, self.heads.all, &self.r, &mut self.luck);
         self.next_brain += 1;
         Arc::new(brain)
+    }
+
+    /// Every agent gets a rule written by hand in place of its brain. `order` says who gets the first, who the second, and so on round the list. An island shares one.
+    pub fn deal(&mut self, rules: &[Hand], order: Option<Vec<usize>>) {
+        let units: Vec<Vec<usize>> = if self.r.islands { self.islands().into_values().collect() } else { (0..self.agents.len()).map(|i| vec![i]).collect() };
+        let order = order.unwrap_or_else(|| self.luck.order(units.len()));
+        for (k, unit) in order.into_iter().enumerate() {
+            let brain = Arc::new(Brain::by_hand(rules[k % rules.len()]));
+            for &i in &units[unit] { self.agents[i].brain = brain.clone(); }
+        }
+    }
+
+    /// Agents of each of these rules.
+    pub fn share_of(&self, rules: &[Hand]) -> Vec<usize> {
+        let mut many = vec![0; rules.len()];
+        for a in &self.agents { if let Some(k) = rules.iter().position(|h| h.name == a.brain.name) { many[k] += 1; } }
+        many
     }
 
     fn new_island(&mut self) -> u32 { self.next_island += 1; self.next_island - 1 }
@@ -369,7 +401,7 @@ impl First {
 
     /// Now and then, or for certain, a brain comes out changed, as a new kind.
     fn mutated(&mut self, from: &Arc<Brain>, certain: bool) -> Arc<Brain> {
-        if !certain && self.luck.unit() > self.r.mutation_probability { return from.clone(); }
+        if from.hand.is_some() || !certain && self.luck.unit() > self.r.mutation_probability { return from.clone(); }
         let mut brain = (**from).clone();
         if !brain.change(&self.r, &mut self.luck) { return from.clone(); }
         brain.name = self.next_brain;
@@ -445,6 +477,21 @@ impl First {
         let (own, silent) = (&view.each[i], vec![0.0; m]);
         let flag = |b: bool| b as u32 as f64;
         let size = |t: u32| (t as f64).ln_1p();
+        if let Some(rule) = &me.brain.hand {
+            // A rule sees the same rows as a brain, so it reads the sizes back out of them.
+            let back = |t: u32| size(t).exp_m1();
+            let cols: Vec<hand::Col> = l.who.iter().map(|&v| {
+                let (it, other) = (self.of(v), v != me.id);
+                hand::Col {
+                    me: !other, tokens: view.each[self.spot(v)].tokens.exp_m1(),
+                    mate: other && if hand::by_words(r) { hand::signed(it.wrote(me.id, m)) } else { hand::by_side(r) && self.side(me) == self.side(it) },
+                    hit_me: if r.sense_last_game { back(amount_of(&me.staked, v)) } else { 0.0 }, hit_it: if r.sense_last_game { back(amount_of(&it.staked, me.id)) } else { 0.0 },
+                    took_me: other && me.taker == v,
+                }
+            }).collect();
+            rule.answer(r, &self.heads, own.tokens.exp_m1(), back(me.before), &cols, &mut l.said);
+            return;
+        }
         for (c, &v) in l.who.iter().enumerate() {
             let j = self.at[v as usize] as usize;
             let (it, its, other) = (&self.agents[j], &view.each[j], v != me.id);

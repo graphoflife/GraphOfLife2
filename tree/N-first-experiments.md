@@ -10,9 +10,9 @@ closest: G-E04, G-E05, G-E07, G-E08, G-E46, G-E79, G-E82, G-E85
 - **Asked:** Do six findings of the first Graph of Life come out again in our engine?
 - **Found:** One clearly: without the rule that only the largest piece lives on, the world falls to dust. Two weakly: a raffle is safer than the highest bidder, and larger worlds live longer. One differs: here a world's size does not follow its tokens closely. Two gave no answer.
 - **Open:** Why changing brains make worlds alike in the first project's own program (S10), but not in our engine.
-- **Stands:** Running. These six used a law that is only like the first project. N7 plays them again with its own algorithm (S11).
+- **Stands:** Running. These six used a law that is only like the first project. N7 and N8 play them again with its own algorithm (S11).
 
-*Covers all up to N7. Updated on 26 December 2026.*
+*Covers all up to N8. Updated on 26 December 2026.*
 
 ## Question
 Do the most interesting findings of the first Graph of Life come out again in this engine?
@@ -111,4 +111,16 @@ Two of the largest worlds had been cut off by the lab's time limit, because the 
 6. **N7f, a network that cannot break.** B2, 5,000 tokens, 16 worlds each, 1,000 steps. A world passes if from step 200 on nobody is cut off, 80% are in loops, nobody is linked to more than 5% of all, and there are 1.5 to 6 links per agent. Its dimension is only shown, since ours is measured in another way. *Then:* 9 of 10 passed, and without any one rule 9 or 10 of 10 failed. *Prediction:* at least 14 of 16 pass with all rules. Without mending, and without the limit on links, at least 14 of 16 fail.
 7. **N7g, the poor.** B2, 10,000 tokens, 16 worlds each, 1,000 steps: agents with a single token. *Then:* 52%, with the last token kept 77%, with half kept 37%, without old age 84%, with children of any size 97%, and with nothing kept all worlds died within 47 steps. *Prediction:* each within 6 points of then, and with nothing kept all 16 die before step 100.
 
-**What is not in here:** N5, whether memory wins. The first project asked it with 200 rules written by hand in place of brains. Our copy cannot play these yet. They are being built, and get their own prediction (N8). Also left out are worlds of 409,600 tokens: one alone needs about 5 GB.
+**What is not in here:** N5, whether memory wins. The first project asked it with 200 rules written by hand in place of brains. Our copy could not play these when this was written. They have their own part below (N8). Also left out are worlds of 409,600 tokens: one alone needs about 5 GB.
+
+## N8. Does memory win? With the first project's own 200 rules
+**Why.** N5 asked this with our own minds, and 36 of 48 worlds died. The first project had asked it with 200 simple rules written by hand: a hundred that see only the present, and a hundred that remember the last game. These rules are in our engine since today, link for link the same as there (S11).
+
+**Closest earlier experiments:** N5 and the first project's G-E85. The same twelve sets of rules of the world, drawn by its own program, with 30,000 tokens. What is different: each world grows for 500 steps and not 3,000 before every agent gets one of the 200 rules, and there are three deals for each world, not two. Then 500 steps are played (`lab/memory.py`).
+
+*Found then:* rules that remember held 0.25 of the agents where half were dealt, and won in 2 of 12 worlds.
+
+**Prediction, written on 26 December 2026 before these worlds were played.** In a test of 20 steps I saw how many agents were left, but not which rules they had:
+
+1. **N8a.** Rules that remember end with 0.15 to 0.35 of the agents over all deals. A world without agents counts as 0.
+2. **N8b.** They hold more than half in at most 3 of the 12 worlds.

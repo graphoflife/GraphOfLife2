@@ -188,9 +188,11 @@ Played on 25 December 2026, read with `lab/original.py settled`. All 24 worlds l
 
 **Tested with the same luck** (`lab/same.py luck`): the old program writes down every random number it draws, and ours reads them. Seven worlds, both baselines and five mixtures of their rules, 12 to 130 steps. **After every step all agents, all tokens and all links are the same,** and so are 18 readings of how the agents live. *(Shown.)*
 
-**Then every other setting,** later on the same day: all 70 that the old program has, under their old names and in every combination it allows. That is other games, islands, locks and keys, gifts, scouts, links that cost tokens, brains of -1, 0 and 1, and more. Each was played with the same luck as the old program, in 55 worlds of 1,000 to 6,000 tokens, together with the seven above. **All 55 are the same, link for link.** *(Shown.)* With no random numbers for the brains to see, this holds for some 50 steps only. Then neighbours who look alike get answers that differ in the 16th digit, and rounding decides.
+**Then every other setting,** later on the same day: all 70 that the old program has, under their old names and in every combination it allows. That is other games, islands, locks and keys, gifts, scouts, links that cost tokens, brains of -1, 0 and 1, and more. Each was played with the same luck as the old program, in 55 worlds of 1,000 to 6,000 tokens, together with the seven above. **All 55 are the same, link for link.** *(Shown.)* With no random numbers for the brains to see, this holds for some 20 to 50 steps only (we first wrote 50, but two more worlds parted after 22 and 24). Then neighbours who look alike get answers that differ in the 16th digit, and rounding decides.
 
-**What stays out:** five trial rules that the old program itself refuses (brains that grow new units, a price for each unit, and three senses), because the file with them is missing in its folder.
+**Also the rules written by hand,** added in the evening. The first project let 200 simple rules play in place of brains (G-E84, G-E85). They are here now too (`engine/src/first/hand.rs`), and six worlds full of them were the same link for link. For that we had to add up numbers in the same order as the old program does.
+
+**What stays out:** its other rules written by hand (raiders, hoarders and masks over a brain), and five trial rules that the old program itself refuses (brains that grow new units, a price for each unit, and three senses), because the file with them is missing in its folder.
 
 **On the page World** they are found under "The first project". An address looks like `B2,valence=0,seed=3`.
 

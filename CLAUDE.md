@@ -24,7 +24,7 @@ Read `CHARTER.md` first: it holds the goal and what counts as a finding. `KNOWN.
 - Cargo is at `~/.cargo/bin/cargo` and not on the PATH. Test: `cd engine && ~/.cargo/bin/cargo test --release`.
 - Python is `/usr/bin/python3.12`. `python3` is another version, without numpy.
 - One world: `engine/target/release/gol2 run 321213222-g0-m3-u4-t4096-s1 1024`.
-- One world of the first Graph of Life: `engine/target/release/gol2 first B2,valence=0,seed=3 1000`. It begins with `B1`, `B2` or `gol-1`, then what is different. After a change in `engine/src/first/`: `python3.12 lab/same.py luck`.
+- One world of the first Graph of Life: `engine/target/release/gol2 first B2,valence=0,seed=3 1000`. It begins with `B1`, `B2` or `gol-1`, then what is different. `lab/again.py` plays its experiments again (tree N7, B5), `lab/memory.py` lets its 200 rules written by hand play in place of brains (tree N8). After a change in `engine/src/first/`: `python3.12 lab/same.py luck`.
 
 ## An address
 
