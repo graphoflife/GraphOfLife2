@@ -8,11 +8,11 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 ---
 ## Summary
 - **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets that join?
-- **Found:** Agents that divide like cells hand down the dimension of their start. 112 of 1,000 random tangles gave three dimensions. A surface outlives all of its agents. Three dimensions do not: links pile up, and the space crumples. If agents die and divide with care, it stays clean near by, but still folds up as a whole. Cooling tokens form packets that outlive their agents. None of 6,698 of our own laws was shown to do it.
-- **Open:** Does it help if new links must be paid? A hint says yes.
-- **Stands:** Followed. T14 is being played.
+- **Found:** Yes to the network, outside our engine. Agents that divide like cells grow it from four pairs, or from a few random tangles. If they also die and divide with care, and pay for new links with old ones, it outlives all of its agents 10 to 20 times. In some worlds a spot of disorder spread. None of 6,698 of our own laws was shown to do it. Packets outlive their agents, but run into one heap.
+- **Open:** Does a stricter border stop the disorder? How do many equal things form?
+- **Stands:** Followed. T15 and T16 are being played.
 
-*Covers all up to T14. Updated on 26 December 2026.*
+*Covers all up to T16. Updated on 26 December 2026.*
 
 ## Question
 Is there a simple rule from which a large network grows that is a space, without a centre, and does not fall apart when links are cut? Can lasting packets form in it, and join to larger ones?
@@ -376,3 +376,48 @@ By our own line the idea is refuted as it stood: the large worlds are no longer 
 47. From three pairs all 3 worlds are still clean surfaces, with at least 95 of 100 agents of the start.
 
 **What would refute the idea:** most of the large worlds are no longer of three dimensions after ten ages.
+
+## Results of T14
+Played on 26 December 2026.
+
+42. **T14. Held.** All 9 worlds end with 6.9 to 7.0 links for each agent. That they cannot rise above the 7.2 of the start is built into the rule.
+43. **T14. Held.** All 3 worlds with 8,000 agents are spaces of three dimensions after ten ages. Room is 3.25, it was 3.22 at the start. In T12 it had grown to 3.66.
+44. **T14. Held.** All 6 worlds with 2,000 agents are after twenty ages, though none of the first agents is left.
+45. **T14. Wrong.** In 6 of 9 every agent stands in a clean space, in the other three 95, 93 and 77 of 100.
+46. **T14. Held.** All 4 tangles are spaces of three dimensions after twenty ages.
+47. **T14. Held.** All 3 surfaces are clean, with 1,975 to 1,983 of 2,000 agents.
+
+**So a network of three dimensions can live on.** It is made anew again and again, out of nothing but its own links, and keeps its shape. It can come from a random tangle.
+
+**What it does not say.** The greatest number of agents is still held from outside. It is played outside our engine. And the largest worlds were followed for only ten ages.
+
+**Where the disorder comes from.** Looked at afterwards, with `lab/tissue.py spread`: the six worlds with 2,000 agents once more, for six ages. In three of them there was no disorder, and none after twenty ages either. In each of the others it began with one single division, out of some 14,000. The border of that agent was not one ring but two, and one of the two did not touch the other side at all. From then on there is one spot of disorder. It never went away, and in the end it spread. It is like a crystal with one fault.
+
+## T15. Does disorder stay away if every border touches both sides?
+**The rule.** As in T14, and one thing more: **who stands on the border must know somebody on each side.** Who has no such border does not divide.
+
+**Tried by hand on 26 December 2026.** Two worlds with 500 agents stayed clean, every agent, for 30 and 35 ages.
+
+**Played:** the 16 worlds of T14 once more, with the same seeds. 8,000 agents for twenty ages, 2,000 agents for forty, and the surfaces for twenty. **Closest earlier experiment:** T14, without the stricter border. Read with `lab/tissue.py strict`.
+
+**Predictions, written on 26 December 2026 before these worlds were played:**
+
+48. From four pairs every single agent stands in a clean space, in all 9 worlds and at each reading.
+49. All 3 worlds with 8,000 agents are spaces of three dimensions after twenty ages, and hold.
+50. All 6 with 2,000 agents are after forty ages, and hold.
+51. All 4 tangles are after forty ages, and hold. In at least 3 of them the clean share is not lower than at age 0.
+52. With 8,000 agents the middle room changes by at most 0.1 between age 5 and age 20.
+53. All 3 surfaces are clean after twenty ages, with at least 95 of 100 agents.
+
+**What would refute the idea:** disorder appears in a world from four pairs, or most of the large worlds are no longer of three dimensions.
+
+## T16. Matter in a space that lasts
+**Played:** T13 with paid links and the stricter border, seeds 41 to 46. **Closest earlier experiment:** T13, where the space below slowly folded up. Read with `lab/matter.py strict`.
+
+**Why.** In T13 nearly all packets ran into one heap. Was it because the space folded up, or do they do it in a good space too? No rule against heaps is added here. This is the ground to compare such a rule with.
+
+**Predictions, written on 26 December 2026 before these worlds were played,** for the middle of six worlds:
+
+54. At every heat every agent stands in a clean space, and the middle room at the last heat differs by at most 0.15 from that at the first.
+55. At 0.14 at least 95 of 100 packets last, and fewer than 70 of 100 agents.
+56. At 0.14 the largest lump has at least 75 of 100 packets. So a good space alone does not help against the heap.

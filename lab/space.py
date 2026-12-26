@@ -161,18 +161,22 @@ def core(links):
     return links[piece[flat[:, 0]] == best], float((piece == best).sum() / everybody)
 
 
-def inside(links):
+def inside(links, only=None):
     """The share of agents that stand inside a surface, and inside a space.
     Inside a surface the neighbours of an agent are linked to one closed ring. Inside a space they form one closed skin,
     like a ball: each link between them lies in exactly two triangles of them, and agents less links plus triangles is 2.
-    A space without triangles, such as a grid of cubes, is not seen by this. So it can prove a space, but not refute one."""
+    A space without triangles, such as a grid of cubes, is not seen by this. So it can prove a space, but not refute one. `only`: just these agents are looked at."""
     near = {}
     for a, b in np.asarray(links).tolist():
         near.setdefault(a, set()).add(b)
         near.setdefault(b, set()).add(a)
     ring = skin = 0
+    if only is not None:
+        whole, near = near, {i: near[i] for i in only}
+    else:
+        whole = near
     for mine in near.values():
-        know = {j: near[j] & mine for j in mine}
+        know = {j: whole[j] & mine for j in mine}
         seen, wave = set(), [next(iter(mine))]
         while wave:
             j = wave.pop()

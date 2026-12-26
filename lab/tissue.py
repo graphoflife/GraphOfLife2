@@ -11,6 +11,8 @@
     python3.12 lab/tissue.py softly [workers] T10: the gentle way of dying. Plays what is missing and reads it
     python3.12 lab/tissue.py careful [workers] T12: nobody divides without a fair border. Plays what is missing and reads it
     python3.12 lab/tissue.py paid [workers]   T14: the same, and new links are paid with tokens of old ones. Plays what is missing and reads it
+    python3.12 lab/tissue.py spread [workers] T14, looked at afterwards: where does disorder begin, and does it spread?
+    python3.12 lab/tissue.py strict [workers] T15: the same once more, and everybody on a border knows somebody on each side
     python3.12 lab/tissue.py living [workers] T3: a space whose agents die. Plays what is missing and reads it
 
 An agent divides. How are its neighbours shared between it and its child?
@@ -104,9 +106,10 @@ def hangs(near, some):
     return len(seen) == len(some)
 
 
-def fair(near, i, luck, most=math.inf):
+def fair(near, i, luck, most=math.inf, both=False):
     """The careful way to share. On the border everybody knows equally many of the others, but not all know each other.
-    And each side hangs together: the near one always does, because it grows from neighbour to neighbour. Of all such borders the one with the most equal sides, and with at most `most` agents on it. None, if there is no such border: then the agent does not divide."""
+    And each side hangs together: the near one always does, because it grows from neighbour to neighbour. Of all such borders the one with the most equal sides, and with at most `most` agents on it.
+    `both` (T15): everybody on the border also knows somebody on each side. None, if there is no such border: then the agent does not divide."""
     mine, best, found = near[i], None, None
     ways = sorted(mine)
     luck.shuffle(ways)
@@ -116,7 +119,7 @@ def fair(near, i, luck, most=math.inf):
             uneven = abs(len(mine) - len(border) - 2 * len(one))
             if len(border) <= most and (best is None or uneven < best):
                 know = {len(near[j] & border) for j in border}
-                if len(know) == 1 and know != {len(border) - 1} and hangs(near, mine - one - border):
+                if len(know) == 1 and know != {len(border) - 1} and hangs(near, mine - one - border) and not (both and any(not near[j] & (mine - one - border) for j in border)):
                     best, found = uneven, (set(one), mine - one, set(border))
             if not border:
                 break
@@ -128,10 +131,10 @@ def fair(near, i, luck, most=math.inf):
     return found
 
 
-def divide(near, i, how, luck, name=None, most=math.inf):
+def divide(near, i, how, luck, name=None, most=math.inf, both=False):
     child = max(near) + 1 if name is None else name
     if how == "fair":
-        if not (found := fair(near, i, luck, most)):
+        if not (found := fair(near, i, luck, most, both)):
             return None
         one, other, border = found
     elif how in ("loose", "even"):
@@ -303,7 +306,7 @@ def gentle(start, agents, seed, ages, few=True):
         yield age + 1, [(i, j) for i in near for j in near[i] if i < j], sum(i < agents for i in near)
 
 
-AGES = (0, 1, 2, 5, 10, 20)
+AGES = (0, 1, 2, 5, 10, 20, 40)
 
 
 def who_dies(near, everybody, luck):
@@ -318,27 +321,27 @@ def who_dies(near, everybody, luck):
             return gone
 
 
-def careful_birth(near, everybody, luck, name):
+def careful_birth(near, everybody, luck, name, both=False):
     """Somebody with a fair border divides, and is given out. The turn walks to more links, and if that one cannot, somebody else is asked."""
     for _ in range(20 * len(everybody) + 1000):
         i = luck.choice(everybody)
         while more := [j for j in sorted(near[i]) if len(near[j]) > len(near[i])]:
             i = luck.choice(more)
-        if divide(near, i, "fair", luck, name) is None:
+        if divide(near, i, "fair", luck, name, both=both) is None:
             i = luck.choice(everybody)
-            if divide(near, i, "fair", luck, name) is None:
+            if divide(near, i, "fair", luck, name, both=both) is None:
                 continue
         everybody.append(name)
         return i
 
 
-def careful(start, agents, seed, ages):
+def careful(start, agents, seed, ages, both=False):
     """T12. Nobody dies where it would leave a trace, and nobody divides without a fair border.
     After growing (age 0) and after each age: the links, and how many of those who were there at age 0 are left. It ends when nobody can act."""
     luck, near = random.Random(seed), {i: set(v) for i, v in start.items()}
     name, everybody = len(near), list(near)
     while len(near) < agents:
-        if careful_birth(near, everybody, luck, name) is None:
+        if careful_birth(near, everybody, luck, name, both) is None:
             return
         name += 1
     first = set(everybody)
@@ -357,11 +360,49 @@ def careful(start, agents, seed, ages):
         yield age + 1, near, sum(i in first for i in near)
 
 
-def paid(start, agents, seed, ages):
+def paid_turn(near, everybody, free, agents, luck, name, both=False):
+    """One agent dies, its links become free tokens, all free tokens go one step, and who can pay for a border divides.
+    Given out: the dead one, its neighbours, the heir, the free tokens, and each mother with her child."""
+    gone = who_dies(near, everybody, luck)
+    if gone is None:
+        return None
+    mine, k, births = set(near[gone]), everybody.index(gone), []
+    everybody[k] = everybody[-1]
+    everybody.pop()
+    lost = -die(near, gone, "smooth", luck)
+    heir = next(j for j in sorted(mine) if mine - {j} <= near[j])
+    free = [heir if p == gone else p for p in free] + [heir] * lost
+    free = [luck.choice(sorted(near[p])) for p in free]
+    has = Counter(free)
+    for _ in range(60):
+        if len(near) >= agents or not free:
+            break
+        # Half of the time somebody by chance is asked, half of the time somebody with a free token. Then, half of the time, the turn walks to more links.
+        i = luck.choice(everybody) if luck.random() < 0.5 else luck.choice(free)
+        if luck.random() < 0.5:
+            while more := [j for j in sorted(near[i]) if len(near[j]) > len(near[i])]:
+                i = luck.choice(more)
+        reach = [i] + sorted(near[i])
+        cost = divide(near, i, "fair", luck, name, sum(has[j] for j in reach) - 1, both)
+        if cost is None:
+            continue
+        everybody.append(name)
+        births.append((i, name))
+        name += 1
+        for j in reach:
+            while cost and has[j]:
+                has[j] -= 1
+                free.remove(j)
+                cost -= 1
+    return gone, mine, heir, free, births
+
+
+def paid(start, agents, seed, ages, both=False):
     """T14. As `careful`, but links are paid for. A link that vanishes leaves a token with the heir. Free tokens wander, one step
     in each turn. A new link costs a token, from the mother or one of her neighbours. So the links and the free tokens together
-    stay as many as at age 0. Who cannot pay for a border looks for a shorter one, and if nobody can pay, nobody is born in this turn."""
-    begin = next(careful(start, agents, seed, 0), None)
+    stay as many as at age 0. Who cannot pay for a border looks for a shorter one, and if nobody can pay, nobody is born in this turn.
+    T15: `both`, everybody on a border knows somebody on each side."""
+    begin = next(careful(start, agents, seed, 0, both), None)
     if begin is None:
         return
     near, luck, free = begin[1], random.Random(seed + 2000), []
@@ -369,35 +410,10 @@ def paid(start, agents, seed, ages):
     yield 0, near, len(first), 0
     for age in range(ages):
         for _ in range(agents):
-            if (gone := who_dies(near, everybody, luck)) is None:
+            if (turn := paid_turn(near, everybody, free, agents, luck, name, both)) is None:
                 return
-            mine, k = set(near[gone]), everybody.index(gone)
-            everybody[k] = everybody[-1]
-            everybody.pop()
-            lost = -die(near, gone, "smooth", luck)
-            heir = next(j for j in sorted(mine) if mine - {j} <= near[j])
-            free = [heir if p == gone else p for p in free] + [heir] * lost
-            free = [luck.choice(sorted(near[p])) for p in free]
-            has = Counter(free)
-            for _ in range(60):
-                if len(near) >= agents or not free:
-                    break
-                # Half of the time somebody by chance is asked, half of the time somebody with a free token. Then, half of the time, the turn walks to more links.
-                i = luck.choice(everybody) if luck.random() < 0.5 else luck.choice(free)
-                if luck.random() < 0.5:
-                    while more := [j for j in sorted(near[i]) if len(near[j]) > len(near[i])]:
-                        i = luck.choice(more)
-                reach = [i] + sorted(near[i])
-                cost = divide(near, i, "fair", luck, name, sum(has[j] for j in reach) - 1)
-                if cost is None:
-                    continue
-                everybody.append(name)
-                name += 1
-                for j in reach:
-                    while cost and has[j]:
-                        has[j] -= 1
-                        free.remove(j)
-                        cost -= 1
+            free = turn[3]
+            name += len(turn[4])
         yield age + 1, near, sum(i in first for i in near), len(free)
 
 
@@ -405,15 +421,54 @@ FLAT = 1 / (1 - 2 * math.pi / math.acos(1 / 3) / 6)  # Links for each agent if a
 PAID = [("4 pairs", 8000, s) for s in (71, 72, 73)] + [("4 pairs", 2000, s) for s in range(71, 77)] + [("tangle", 2000, k) for k in (416, 230, 747, 859)] + [("3 pairs", 2000, s) for s in (71, 72, 73)]
 
 
-def paid_life(job):
+def paid_life(job, ages=None, both=False):
     start, agents, seed = job
     begin, out = STARTS[start] if start in STARTS else tangle(seed), {}
-    for age, near, old, free in paid(begin, agents, seed, 10 if agents > 2000 else 20):
+    for age, near, old, free in paid(begin, agents, seed, ages or (10 if agents > 2000 else 20), both):
         if age in AGES:
             links = [(i, j) for i in near for j in near[i] if i < j]
             surface, clean = space.inside(links)
             out[age] = {**space.read(links, seed), "in a surface": surface, "in a space": clean, "first agents left": old, "free tokens": free}
     return job, out
+
+
+def strict_life(job):
+    """T15. The worlds of T14 once more, twice as old, with borders that touch both sides."""
+    return paid_life(job, 20 if job[1] > 2000 or job[0] == "3 pairs" else 40, True)
+
+
+def spread(seed, ages=6):
+    """T14, looked at afterwards: a world from four pairs, played again. After each age: the agents outside a clean space, the lumps
+    they form, how many borders so far did not touch both sides, and how many of these were in a clean place."""
+    global fair
+    usual, bad, before, out = fair, 0, 0, []
+
+    def outside(near, some):
+        return {i for i in some if not space.inside([(i, j) for j in near[i]] + [(j, k) for j in near[i] for k in near[j] & near[i] if j < k], [i])[1]}
+
+    def watched(near, i, luck, most=math.inf, both=False):
+        nonlocal bad, before
+        if found := usual(near, i, luck, most, both):
+            _, other, border = found
+            if any(not near[j] & (other - border) for j in border):
+                bad += 1
+                before += not outside(near, [i])
+        return found
+
+    fair = watched
+    for age, near, _, _ in paid(STARTS["4 pairs"], 2000, seed, ages):
+        rest, lumps = outside(near, near), []
+        while rest:
+            wave, size = [rest.pop()], 1
+            while wave:
+                more = {j for a in wave for j in near[a]} & rest
+                rest -= more
+                size += len(more)
+                wave = more
+            lumps.append(size)
+        out.append((age, sorted(lumps, reverse=True), bad, before))
+    fair = usual
+    return seed, out
 
 
 def careful_life(job):
@@ -444,7 +499,7 @@ def report_careful(way="careful", worlds=CAREFUL):
         for age, v in sorted(ends.items()):
             clean = [r["in a surface" if d == 2 else "in a space"] for r in v]
             print(f"  {start}, {agents} agents, age {age}: {len(v)} of {len(seeds)} worlds, {sum(is_space(r, d) for r in v)} are spaces of {d} dimensions and hold. Clean: {min(clean):.3f} to {max(clean):.3f}, middle {statistics.median(clean):.3f}. Links for each agent {statistics.median(r['links_per_agent'] for r in v):.2f}, room {statistics.median(r['room'] for r in v):.2f}, walk {statistics.median(r['walk'] for r in v):.2f}")
-    if way == "paid":
+    if way in ("paid", "strict"):
         print(f"  a flat space filled with equal tetrahedra would have {FLAT:.2f} links for each agent")
 
 
@@ -726,6 +781,11 @@ if __name__ == "__main__":
         with ProcessPoolExecutor(workers) as pool:
             for (start, way, _, _), v in pool.map(try_dying, jobs):
                 print(f"{start:<15}{way:<10}" + "".join(f"{a:8.2f} /{b:5.2f}" for a, b in v), flush=True)
+    elif "spread" in sys.argv:
+        print("age: agents outside a clean space, in lumps / borders that do not touch both sides / of these in a clean place")
+        with ProcessPoolExecutor(workers) as pool:
+            for seed, out in pool.map(spread, range(71, 77)):
+                print(f"seed {seed}   " + "   ".join(f"{age}: {'+'.join(map(str, lumps)) or 0} / {bad} / {before}" for age, lumps, bad, before in out), flush=True)
     elif "first" in sys.argv:
         report_first()
     elif "cleaner" in sys.argv:
@@ -756,9 +816,9 @@ if __name__ == "__main__":
                     f.write(json.dumps({"world": (start, "gentle", age, seed), "readings": r}, default=float) + "\n")
                 f.flush()
         report_softly()
-    elif "careful" in sys.argv or "paid" in sys.argv:
+    elif {"careful", "paid", "strict"} & set(sys.argv):
         have = kept()
-        way, life, worlds = ("paid", paid_life, PAID) if "paid" in sys.argv else ("careful", careful_life, CAREFUL)
+        way, life, worlds = ("strict", strict_life, PAID) if "strict" in sys.argv else ("paid", paid_life, PAID) if "paid" in sys.argv else ("careful", careful_life, CAREFUL)
         with ProcessPoolExecutor(workers) as pool, open(STORE, "a") as f:
             for done in as_completed([pool.submit(life, j) for j in worlds if (j[0], way, j[1], 0, j[2]) not in have]):
                 (start, agents, seed), out = done.result()
