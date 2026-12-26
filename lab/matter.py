@@ -26,6 +26,8 @@ HEATS = (1.0, 0.5, 0.4, 0.33, 0.27, 0.2, 0.14, 0.1)
 
 
 class World:
+    order = staticmethod(lambda places: places)  # tests/matter.mjs puts places in order here, so that JavaScript can follow step for step
+
     def __init__(self, start, agents, share, seed, weak=WEAK, way="as in T3", push=0.0):
         self.luck, self.weak, self.way, self.push = random.Random(seed), weak, way, push
         self.free, self.agents = [], agents  # the free tokens for links, if links are paid for
@@ -148,7 +150,7 @@ class World:
                     room = next((j for j in wave if all(self.has[j][self.colour[x]] is None for x in group) and (len(group) == 1 or self.has[j] == [None] * 3)), None)
                     if room is not None or len(seen) > 40 and len(group) > 1:
                         break
-                    wave = [j for j in {j for a in wave for j in self.lists[a]} if j not in seen]
+                    wave = [j for j in self.order({j for a in wave for j in self.lists[a]}) if j not in seen]
                     seen.update(wave)
                 if room is None:
                     continue

@@ -1,7 +1,7 @@
 // The research tree: what is asked, what came out, and which branches to follow.
 import { data, el, local, metaLink, prose } from './dom.js';
 
-export async function show(page) {
+export async function show(page, [asked]) {
   const [{ branches }, mine] = await Promise.all([data('tree'), local()]);
   const said = el('p', { class: 'note', role: 'status' });
   page.append(el('h1', {}, 'Research tree'),
@@ -21,5 +21,7 @@ export async function show(page) {
       box.append(prose(b.text));
       return box;
     })));
-  page.querySelector('.branch')?.setAttribute('open', '');
+  const boxes = page.querySelectorAll('.branch'), one = Math.max(0, branches.findIndex(b => b.id === asked));
+  boxes[one]?.setAttribute('open', '');
+  if (asked) boxes[one]?.scrollIntoView();
 }

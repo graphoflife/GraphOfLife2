@@ -18,23 +18,23 @@ export function seg(options, now, pick, label) {
 const wheel = l => { const h = hues(l.light); return `linear-gradient(90deg, ${Array.from({ length: 17 }, (_, i) => { const k = 3 * Math.min(255, i * 16); return `rgb(${h[k]}, ${h[k + 1]}, ${h[k + 2]})`; }).join(', ')})`; };
 const looped = rings => `${Math.floor(rings.share * 100)}%`;
 
-/** The buttons for one world or for two beside each other. All worlds always look the same way, so that they can be compared. */
-export function views(worlds, stages) {
+/** The buttons for one world or for two beside each other. All worlds always look the same way, so that they can be compared. `kinds`: what the colours can show. */
+export function views(worlds, stages, kinds = { COLOURS, ENDS, MEANS }) {
   const taste = liked(), first = worlds[0];
   if (!LOOKS[taste.look]) taste.look = 'page';
   const means = el('p', { class: 'note' });
   const bar = el('span', { class: 'bar' }), low = el('span'), high = el('span'), legend = el('div', { class: 'legend' }, low, bar, high);
 
   function explain() {
-    const ends = ENDS[first.colour], rings = worlds.map(w => w.rings);
+    const ends = kinds.ENDS[first.colour], rings = worlds.map(w => w.rings);
     low.textContent = ends?.[0] || ''; high.textContent = ends?.[1] || '';
     const tone = k => `rgb(${first.look.ramp.slice(3 * TRADE[k], 3 * TRADE[k] + 3).join(', ')})`;
-    bar.style.background = first.colour === 'trades' ? `linear-gradient(90deg, ${tone(0)} 50%, ${tone(1)} 50%)` : ends ? gradient(first.look) : wheel(first.look);
+    bar.style.background = kinds.bar?.(first) || (first.colour === 'trades' ? `linear-gradient(90deg, ${tone(0)} 50%, ${tone(1)} 50%)` : ends ? gradient(first.look) : wheel(first.look));
     const now = !rings.every(Boolean) ? '' : rings.length > 1 ? ` Now ${looped(rings[0])} of the links are in a loop on the left, and ${looped(rings[1])} on the right.`
       : ` Now ${looped(rings[0])} of the links are in a loop. Half of these are in ${number(rings[0].half)} short ones or fewer. The most for one link is ${number(rings[0].top)}.`;
-    means.textContent = MEANS[first.colour] + now;
+    means.textContent = kinds.MEANS[first.colour] + now;
   }
-  const colours = seg(Object.entries(COLOURS), 'wealth', c => { for (const w of worlds) { w.colour = c; if (w.last) w.paint(); } explain(); }, 'What the colours show');
+  const colours = seg(Object.entries(kinds.COLOURS), first.colour, c => { for (const w of worlds) { w.colour = c; if (w.last) w.paint(); } explain(); }, 'What the colours show');
   const styles = seg([['solid', 'Balls'], ['glow', 'Glow'], ['rings', 'Rings']], taste.style, s => { taste.style = s; for (const w of worlds) w.graph.style = s; like(taste); }, 'How agents are drawn');
   const looks = el('div', { class: 'looks', role: 'group', 'aria-label': 'Colours' }, Object.entries(LOOKS).map(([key, l]) =>
     el('button', { type: 'button', 'data-look': key, onclick: () => { taste.look = key; like(taste); wear(); } }, el('i'), l.name)));

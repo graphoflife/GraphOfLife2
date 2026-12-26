@@ -476,6 +476,8 @@ Played on 26 December 2026. All numbers are for heat 0.14.
 
 **So the idea stands: the push makes many small lumps, and their size does not come from the size of the world.** A world four times larger has four times as many lumps, not larger ones: 30 instead of 7.5. And it does not matter whether they grow from below or come from a broken heap.
 
+**It can be watched live on the page [Space](#/space),** with this very rule. There one can also turn the push off, change the heat, and stop dying.
+
 So there are now three levels, each made of the one below and lasting longer than the agents: a space, packets of three tokens, and lumps of packets.
 
 **What it does not say.** The lumps are of limited size, but they are **not equal**. With the push the middle half of all lumps of 4 or more has 6 to 11 packets in the large worlds, and the largest has 26. Packets still change from lump to lump: when 88 of 100 agents are replaced, 47 of 100 pairs are still together. And one pull and one push were tested, picked after a look at eight small worlds by hand. That a pull near by and a push from farther away make lumps is known in physics. New for us is that it also works in a space whose places die and are born.

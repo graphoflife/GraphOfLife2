@@ -14,6 +14,7 @@ Read `CHARTER.md` first: it holds the goal and what counts as a finding. `KNOWN.
 - `site/js/page-compare.js` shows two worlds side by side and asks which one is liked more (tree O). The choices made on this computer go to the table `votes` of the database and are never published. `lab/beauty.py` chooses the worlds and reads the choices.
 - `site/js/graph.js` draws a network on the graphics card, `site/js/looks.js` holds its colour presets. `site/js/views.js` has the buttons for both, for the pages World and Compare.
 - `site/js/explain.js` says in words and as a Python program what a law does, for the page Learn. A rule changed in `world.rs` must be changed there too; `node tests/program.mjs 60 /usr/bin/python3.12` compares them.
+- `site/js/matter.js` is the same rule for the browser, for the page Space (`page-space.js`, `matter-worker.js`). A rule changed in `lab/tissue.py` `strict` or `lab/matter.py` `push` must be changed there too; `node tests/matter.mjs /usr/bin/python3.12` compares them, link for link.
 - `META.md`: all branches on at most three A4 pages, for the page Meta-analysis. The branches stand in three groups by how telling they are, not by how new. `tests/site.mjs` refuses the page if a limit is broken: do not raise a limit to fit something new in, take something weaker out.
 - `tree/`: one file per research branch. `notebook/`: findings. `site/`: the website. `known/`: earlier experiments, one row each.
 

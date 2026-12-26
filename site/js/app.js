@@ -2,7 +2,7 @@
 import * as home from './home.js';
 
 const pages = {
-  world: () => import('./page-world.js'), learn: () => import('./page-learn.js'), structure: () => import('./page-structure.js'), atlas: () => import('./page-atlas.js'), compare: () => import('./page-compare.js'),
+  world: () => import('./page-world.js'), space: () => import('./page-space.js'), learn: () => import('./page-learn.js'), structure: () => import('./page-structure.js'), atlas: () => import('./page-atlas.js'), compare: () => import('./page-compare.js'),
   tree: () => import('./page-tree.js'), notebook: () => import('./page-notebook.js'), meta: () => import('./page-meta.js'), lab: () => import('./page-lab.js'),
 };
 const page = document.getElementById('page'), front = document.getElementById('view-home'), nav = document.getElementById('nav');

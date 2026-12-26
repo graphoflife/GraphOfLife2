@@ -26,6 +26,8 @@ jobs:
         run: node tests/program.mjs
       - name: Loops are counted right
         run: node tests/loops.mjs
+      - name: The page Space plays the rule of the lab
+        run: python3 -m pip install --quiet --break-system-packages numpy && node tests/matter.mjs
       - name: The site is whole
         run: node tests/site.mjs
       - uses: actions/upload-pages-artifact@v5
