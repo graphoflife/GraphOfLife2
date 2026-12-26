@@ -6,6 +6,7 @@
     python3.12 lab/matter.py careful [workers] T13: the same with careful dying and careful dividing
     python3.12 lab/matter.py strict [workers]  T16: the same with paid links and strict borders
     python3.12 lab/matter.py push [workers]    T17: packets two steps apart push each other away. Plays what is missing and reads it
+    python3.12 lab/matter.py crystal [workers] T18: do lumps stand in a regular pattern? Plays what is missing and reads it
     python3.12 lab/matter.py                   T4: reads them, from notebook/data/matter.jsonl
 
 Tokens of three colours wander from agent to agent. Nothing is ever made or lost.
@@ -179,6 +180,19 @@ class World:
         return sorted(out, reverse=True)
 
 
+    def around(self, roots=200, end=13):
+        """Places and packets at each distance from a packet, added up over `roots` packets taken by chance. It does not touch the luck of the world."""
+        full = sorted(i for i in self.has if self.full(i))
+        places, packets = [0] * end, [0] * end
+        for root in random.Random(len(full)).sample(full, min(roots, len(full))):
+            seen, wave = {root}, [root]
+            for d in range(1, end):
+                wave = {j for a in wave for j in self.near[a]} - seen
+                seen |= wave
+                places[d] += len(wave)
+                packets[d] += sum(map(self.full, wave))
+        return places[1:], packets[1:], len(full)
+
     def groups(self):
         """Which packets hang together: for each packet, given by its three tokens, the number of its lump."""
         rest, out = {i: tuple(v) for i, v in self.has.items() if None not in v}, {}
@@ -225,6 +239,49 @@ def push_life(job):
         out.append({"heat": heat, "late push": on, "packets": len(after), "of": len(w.at) // 3, "sizes": w.lumps(), "packets that last": len(set(after) & set(before)) / max(len(before), 1),
                     "pairs that last": company(before, after), "agents that last": len(young & set(w.all)) / agents, "in a clean space": space.inside([(i, j) for i in w.near for j in w.near[i] if i < j])[1]})
     return job, out
+
+
+def crystal_life(job):
+    """T18. Cools a world as in T17. At the coldest heat it is read ten times: how full of packets is the space at each distance from a packet?"""
+    start, agents, share, weak, alive, rounds, push, seed = job
+    w = World(start, agents, share, seed, weak, "strict", push)
+    debt, reads = 0.0, []
+    for heat in HEATS[:-1]:
+        for r in range(rounds):
+            for _ in w.at:
+                w.step(heat)
+            debt += alive * agents
+            while debt >= 1:
+                w.turn()
+                debt -= 1
+            if heat == HEATS[-2] and r >= rounds // 2 and (r + 1) % (rounds // 20 or 1) == 0:
+                reads.append(w.around())
+    places, packets = ([sum(r[k][d] for r in reads) for d in range(len(reads[0][k]))] for k in (0, 1))
+    usual = statistics.mean(r[2] for r in reads) / agents
+    return job, {"sizes": w.lumps(), "packets": len(w.packets()), "of": len(w.at) // 3, "places": places, "full": [b / a / usual if a else None for a, b in zip(places, packets)],
+                 "in a clean space": space.inside([(i, j) for i in w.near for j in w.near[i] if i < j])[1]}
+
+
+CRYSTAL = {"push": ("4 pairs", 6000, 0.1, 0.5, 0.01, 150, 0.12), "push, nobody dies": ("4 pairs", 6000, 0.1, 0.5, 0.0, 150, 0.12),
+           "push, twice the tokens": ("4 pairs", 6000, 0.2, 0.5, 0.01, 150, 0.12), "no push": ("4 pairs", 6000, 0.1, 0.5, 0.01, 150, 0.0)}
+
+
+def report_crystal():
+    have = kept()
+    print("How full of packets is the space at each distance from a packet, against its average? Heat 0.14, middle of the worlds")
+    for kind, world in CRYSTAL.items():
+        v = [have[k] for s in range(61, 67) if (k := ("crystal", *world, s)) in have]
+        if not v:
+            continue
+        mid = lambda f: statistics.median(map(f, v))
+        # A distance counts if at least one place of 200 lies there. In each world: the first gap, the ring after it, and what comes after the next gap.
+        far = min(sum(p >= sum(r["places"]) / 200 for p in r["places"]) for r in v)
+        print(f"\n{kind}, {len(v)} worlds: {mid(lambda r: r['packets']):.0f} packets, {mid(lambda r: sum(s >= 4 for s in r['sizes'])):.1f} lumps of 4 or more, usual lump {mid(lambda r: sum(s * s for s in r['sizes']) / sum(r['sizes'])):.1f}, largest {mid(lambda r: r['sizes'][0]):.0f}, clean {min(r['in a clean space'] for r in v):.3f}")
+        print("  distance " + "".join(f"{d + 1:6}" for d in range(far)))
+        print("  middle   " + "".join(f"{mid(lambda r: r['full'][d]):6.2f}" for d in range(far)))
+        for name, a, b, best in (("lowest at 2 to 4", 2, 4, min), ("highest at 4 to 6", 4, 6, max), ("lowest at 6 to 8", 6, 8, min), ("highest from 8 on", 8, far, max)):
+            each = [best(r["full"][a - 1:b]) for r in v]
+            print(f"  {name:<18}{statistics.median(each):.2f} (" + " ".join(f"{x:.2f}" for x in each) + ")")
 
 
 PUSH = {"no push": ("4 pairs", 1500, 0.05, 0.5, 0.01, 150, 0.0, False), "push": ("4 pairs", 1500, 0.05, 0.5, 0.01, 150, 0.12, False),
@@ -303,6 +360,15 @@ if __name__ == "__main__":
                 print(f"\n{job[0]}, {job[1]} agents, {int(job[1] * job[2])} tokens of each colour, weak bond {job[3]}, {job[4]:.1%} of the agents replaced in each round\n  heat  in packets  packets that last  agents that last  in lumps  largest  lumps  largest by chance")
                 for r in out:
                     print(f"{r['heat']:6.2f}{r['in packets']:12.2f}{r['packets that last']:19.2f}{r['agents that last']:18.2f}{r['in lumps']:10.2f}{r['largest']:9}{r['lumps']:7}{r['largest by chance']:19}", flush=True)
+    elif "crystal" in sys.argv:
+        have = kept()
+        jobs = [(*world, s) for s in range(61, 67) for world in CRYSTAL.values() if ("crystal", *world, s) not in have]
+        with ProcessPoolExecutor(int(sys.argv[2]) if len(sys.argv) > 2 else 2) as pool, open(STORE, "a") as f:
+            for done in as_completed([pool.submit(crystal_life, j) for j in jobs]):
+                job, out = done.result()
+                f.write(json.dumps({"world": ("crystal", *job), "readings": out}) + "\n")
+                f.flush()
+        report_crystal()
     elif "push" in sys.argv:
         have = kept()
         jobs = [(*world, s) for world in PUSH.values() for s in range(51, 57)]

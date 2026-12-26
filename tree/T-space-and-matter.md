@@ -9,10 +9,10 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 ## Summary
 - **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets that join?
 - **Found:** Yes to both, outside our engine. Agents that divide and die with care, and pay for new links with old ones, keep up a clean space while they are replaced 20 to 40 times. It can grow from a random tangle. Tokens in it form packets, and these run into heaps. If packets also push each other from two steps away, many small lumps form instead. They outlive the agents below them. None of 6,698 of our own laws was shown to make such a space.
-- **Open:** Do lumps join to something larger, like a crystal?
-- **Stands:** Followed.
+- **Open:** Do lumps form a pattern, like a crystal?
+- **Stands:** Followed. T18 is running.
 
-*Covers all up to T17. Updated on 26 December 2026.*
+*Covers all up to T18. Updated on 26 December 2026.*
 
 ## Question
 Is there a simple rule from which a large network grows that is a space, without a centre, and does not fall apart when links are cut? Can lasting packets form in it, and join to larger ones?
@@ -481,3 +481,22 @@ Played on 26 December 2026. All numbers are for heat 0.14.
 So there are now three levels, each made of the one below and lasting longer than the agents: a space, packets of three tokens, and lumps of packets.
 
 **What it does not say.** The lumps are of limited size, but they are **not equal**. With the push the middle half of all lumps of 4 or more has 6 to 11 packets in the large worlds, and the largest has 26. Packets still change from lump to lump: when 88 of 100 agents are replaced, 47 of 100 pairs are still together. And one pull and one push were tested, picked after a look at eight small worlds by hand. That a pull near by and a push from farther away make lumps is known in physics. New for us is that it also works in a space whose places die and are born.
+
+## T18. Do the lumps stand in a regular pattern?
+**Why.** The author's idea goes on from atoms to crystals. In a crystal everything stands at a regular distance, and that goes on far away. In a liquid there is order only near by: next to each part comes a gap, then a ring of neighbours, and soon after that all is even.
+
+**How it is measured.** From a packet we go out step by step, and count how many of the places at each distance hold a packet. 1.00 means as many as everywhere. In a crystal the ups and downs go on with the distance. In a liquid they fade.
+
+**Tried by hand on 26 December 2026,** six worlds with 3,000 agents. With the push and 0.1 tokens of each colour for each agent there was a gap at distance 3 (0.61), a ring at distance 5 (1.15), and after that little: 0.93, and then 1.02. That looks like a liquid.
+
+**Played:** 6,000 agents, seeds 61 to 66, heat falling from 1 to 0.14 as in T17, in four kinds: 0.1 tokens of each colour for each agent with the push, the same where nobody dies, twice the tokens, and no push. Read ten times at the coldest heat. **Closest earlier experiment:** T17, with half the tokens, where only the sizes of lumps were read. Read with `lab/matter.py crystal`.
+
+**Predictions, written on 26 December 2026 before these worlds were played,** for the middle of six worlds:
+
+63. With the push there is a gap of 0.75 or less at a distance of 2 to 4, and a ring of 1.08 or more at 4 to 6.
+64. It is a liquid and no crystal: from distance 8 on nothing rises more than half as far above 1.00 as the first ring does.
+65. Dying does not spoil the order: the ring where nobody dies differs by at most 0.08.
+66. With twice the tokens the lumps join: the usual lump is at least twice as large.
+67. Without the push there is no ring at 4 to 6: nothing there reaches 1.05.
+
+**What would show a crystal:** from distance 8 on there is a rise at least half as high as the first ring, in at least 5 of 6 worlds.
