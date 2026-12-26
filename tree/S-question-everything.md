@@ -10,7 +10,7 @@ closest: A12, A13, N1, N2, G-E07, G-E08
 - **Asked:** Which of our findings hang on something we never tested, first of all on the ring that worlds begin with?
 - **Found:** Growth does not hang on the ring: 13 of 14 laws also grow from the start of the first project. The ring hid loops, but mostly in worlds that freeze. None of 19 laws we may have thrown away wrongly holds up. The first project's own program gives its finding again: changing brains make worlds alike. Two claims had to be corrected, in trees B and N.
 - **Open:** Everybody still acts at the same moment, and tokens are still scarce.
-- **Stands:** Followed. S11: the first project's algorithm is here now, link for link. Long runs are being compared.
+- **Stands:** Followed. S11: the first project's algorithm is here now, link for link, and long runs agree too.
 
 *Covers all up to S11. Updated on 26 December 2026.*
 
@@ -203,3 +203,23 @@ Played on 25 December 2026, read with `lab/original.py settled`. All 24 worlds l
 15. **S11.** At most 2 of all readings together are further apart than chance gives in one of 100 cases.
 16. **S11.** In every world alive in either program the number of agents lies between half and twice the middle of the other program's worlds, in at least 9 of 10 cases.
 17. **S11.** Ours needs at most a tenth of the time.
+
+**Result, 26 December 2026** (`lab/same.py`, 64 worlds): all worlds of both programs lived.
+
+15. **S11. Held.** None of 42 readings is further apart than chance gives in one of 100 cases.
+16. **S11. Held.** 63 of 64 worlds lie between half and twice the middle of the other program's.
+17. **S11. Held.** B1 took 278 seconds and not 3,764, B2 48 and not 7,015. The computer was busy with other work, so these are rough.
+
+| middle world after 1,000 steps | B1, old program | B1, ours | B2, old program | B2, ours |
+|---|---|---|---|---|
+| agents | 1,388 | 1,342 | 2,996 | 3,224 |
+| links for each agent | 1.57 | 1.68 | 2.88 | 2.75 |
+| share of agents in loops | 0.54 | 0.56 | 1.00 | 1.00 |
+| steps between two agents | 9.6 | 9.8 | 5.3 | 5.5 |
+| inequality of tokens | 0.46 | 0.46 | 0.50 | 0.50 |
+| births, for each agent and step | 0.035 | 0.033 | 0.010 | 0.010 |
+| tokens staked at home | 0.28 | 0.30 | 0.79 | 0.81 |
+| places won by another | 0.56 | 0.54 | 0.09 | 0.08 |
+| different minds, for each agent | 0.64 | 0.63 | 0.46 | 0.46 |
+
+Eight old worlds of each kind show only large differences. The proof that the rules are the same is the test with the same luck. This one shows that nothing goes wrong over a long time either. The largest gap is in B1: ours hands more links over to a child (1.2 and not 0.5). Chance gives so much in 2 of 100 cases, and with 42 readings one such gap is expected.
