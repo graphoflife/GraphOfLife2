@@ -8,11 +8,11 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 ---
 ## Summary
 - **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets that join?
-- **Found:** Yes to the network, outside our engine. Agents that divide like cells grow it from four pairs, or from a few random tangles. If they also die and divide with care, and pay for new links with old ones, it outlives all of its agents 10 to 20 times. In some worlds a spot of disorder spread. None of 6,698 of our own laws was shown to do it. Packets outlive their agents, but run into one heap.
-- **Open:** Does a stricter border stop the disorder? How do many equal things form?
-- **Stands:** Followed. T15 and T16 are being played.
+- **Found:** Yes to the network, outside our engine. Agents that divide like cells grow it from four pairs, or from a few random tangles. If they divide and die with care, and pay for new links with old ones, it stays clean and outlives all of its agents, for 20 to 40 ages. None of 6,698 of our own laws was shown to do it. Tokens in it form packets that outlive their agents, but most run into one heap.
+- **Open:** If packets also push each other away, do many lumps form that last?
+- **Stands:** Followed. T17 is being played.
 
-*Covers all up to T16. Updated on 26 December 2026.*
+*Covers all up to T17. Updated on 26 December 2026.*
 
 ## Question
 Is there a simple rule from which a large network grows that is a space, without a centre, and does not fall apart when links are cut? Can lasting packets form in it, and join to larger ones?
@@ -421,3 +421,45 @@ Played on 26 December 2026.
 54. At every heat every agent stands in a clean space, and the middle room at the last heat differs by at most 0.15 from that at the first.
 55. At 0.14 at least 95 of 100 packets last, and fewer than 70 of 100 agents.
 56. At 0.14 the largest lump has at least 75 of 100 packets. So a good space alone does not help against the heap.
+
+## Results of T15 and T16
+Played on 26 December 2026.
+
+48. **T15. Held.** In all 9 worlds from four pairs every single agent stands in a clean space, at each reading.
+49. **T15. Held.** All 3 worlds with 8,000 agents are spaces of three dimensions after twenty ages.
+50. **T15. Held.** All 6 with 2,000 agents are after forty ages.
+51. **T15. Held.** All 4 tangles are after forty ages. In all of them the clean share is not lower than at age 0. But the few faults they began with do not heal: 6 to 8 agents of 2,000 stay outside.
+52. **T15. Held.** With 8,000 agents room goes from 3.27 at age 5 to 3.22 at age 20.
+53. **T15. Held.** All 3 surfaces are clean after twenty ages, with 1,975 to 1,983 of 2,000 agents.
+
+**The first aim of this branch is reached, with two limits.** There is a rule that grows a network of three dimensions, and keeps it while everybody in it is replaced again and again. The same rule keeps surfaces. But the greatest number of agents is held from outside, and one agent acts at a time.
+
+That a clean space stays clean here is no luck. Dying without a trace and dividing along one closed ring are two steps that cannot tear or pinch a space. What had to be tried was whether the whole keeps its shape, and it does.
+
+54. **T16. Held.** Every agent stands in a clean space at every heat. Room goes from 3.10 to 3.09.
+55. **T16. Held.** At 0.14 97 of 100 packets last, and 56 of 100 agents.
+56. **T16. Wrong.** The largest lump has 66 of 100 packets, not 75 or more. In T13 it had 90. Where nobody dies it was 62.
+
+So a space that lasts seems to make a smaller heap than one that folds up. But the six worlds differ much, from 49 to 93 of 100, so this is not shown. And 66 of 100 is still a heap.
+
+## T17. Many equal lumps instead of one heap?
+**Why.** In the cores of atoms, parts pull each other when they are very near, and push each other from a little farther. That is why there are many cores and not one. Physics knows this well. The question is whether it works in our living space, where the places themselves die and are born.
+
+**The rule.** As in T16. Two packets that are linked still pull. **Two packets that are two steps apart push each other away.** The size of a lump is written nowhere.
+
+**Tried by hand on 26 December 2026,** one world of each kind. Without the push all 72 packets ran into one heap. With it there were 9 or 10 lumps, the largest with 13 to 15 packets.
+
+**Played:** 1,500 agents, 75 tokens of each colour, pull 0.5, push 0.12, seeds 51 to 56, six kinds: without the push, with it, both once more in a world four times larger with four times the tokens, with the push and cooled four times slower, and with a push that comes only after the heap has formed. Then the world is warmed to 0.27 and cools again. **Closest earlier experiment:** T16, without the push and with a pull of 0.25. Read with `lab/matter.py push`.
+
+"Usual lump" is the size of the lump in which a packet stands on average.
+
+**Predictions, written on 26 December 2026 before these worlds were played,** for the middle of six worlds, at heat 0.14:
+
+57. Without the push the largest lump has at least 80 of 100 packets.
+58. With the push the usual lump has 7 to 15 packets, and the largest at most 20.
+59. In the world four times larger the usual lump is at most 1.3 times as large with the push, and at least twice as large without it.
+60. Cooled four times slower, the usual lump with the push is at most 1.5 times as large.
+61. A heap that already stands breaks up when the push comes: in the end the usual lump is less than half of what it was before.
+62. Lumps last: of all pairs of packets that share a lump at least 70 of 100 still do in the end, while fewer than 70 of 100 agents are left.
+
+**What would refute the idea:** lumps grow with the world, or a heap that already stands does not break up. Then the many lumps are only heaps that had no time.

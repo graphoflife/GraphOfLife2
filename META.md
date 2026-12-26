@@ -18,6 +18,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **J. Is structure made, or left over?** We destroyed the network of living worlds and watched. Without fights it came back in eight laws of eight, in the fastest after 64 steps. With fights it came back in three laws of eight, and only one of those also grows with size. *(shown)*
 - **M. Healthy and diverse worlds.** One flow law gave 17 healthy worlds of 18, with some 40 kinds of lives. But only from 32 founders, never from the ring, and it fades with age. A world four times larger had 41 kinds instead of 42. *(shown)*
 - **A. Which laws grow?** Of 400 laws ten looked good at first. Longer runs and other starts left two, and later searches found a few more. Growth needed several rules together, and one of them, that only the largest piece lives on, cannot be followed by agents alone. *(shown)*
+- **T. Space, then matter.** Agents that divide and die with care, and pay for new links with old ones, keep up a space of three dimensions. All 13 worlds held while everybody was replaced 20 to 40 times, four of them grown from random tangles. But it is played outside our engine, with a cap on agents. None of our laws was shown to. *(shown)*
 
 ## Worth knowing
 
@@ -25,7 +26,6 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **K. Critical points.** Pieces of every size break off in four laws, as in a pile of sand. But a network tuned to a critical point has no more structure than chance. *(in part)*
 - **P. Rules of the older projects.** Most changed little. If a coalition counts heads instead of tokens, the richest agent stays small in 11 of 12 laws. *(shown)*
 - **S. Question everything.** Of 14 growing laws 13 also grow from the start of the first project. Of 19 laws we may have missed, none held up. In the first project's program, changing brains make worlds alike. *(in part)*
-- **T. Space, then matter.** Agents that divide and die with care, and pay for new links with old ones, keep up a space of three dimensions, even from a random tangle. Our own laws were not shown to. *(in part)*
 - **H. Two trades.** Agents that need each other's waste live side by side, though nobody can see a trade. The network keeps its shape. *(in part)*
 - **N. The first project again.** Of its six findings one came back clearly and two weakly. One came out differently, two gave no answer. *(in part)*
 - **E. Forecast.** Which laws make loops can be told from the rules without playing. Which laws grow cannot. *(in part)*
@@ -49,7 +49,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 
 ## Where we may be blind
 
-- Everybody acts at the same moment. Taking turns was never tried.
+- In our engine everybody acts at the same moment. Only the worlds of branch T take turns.
 - Tokens are always scarce, mostly three to nine for each agent.
 - "Structure" mostly means one measure. Others agree only in part. (S)
 

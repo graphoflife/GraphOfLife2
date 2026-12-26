@@ -5,12 +5,14 @@
     python3.12 lab/matter.py gentle [workers]  T11: the same with a gentle way of dying, and T4 once more with the space below read too
     python3.12 lab/matter.py careful [workers] T13: the same with careful dying and careful dividing
     python3.12 lab/matter.py strict [workers]  T16: the same with paid links and strict borders
+    python3.12 lab/matter.py push [workers]    T17: packets two steps apart push each other away. Plays what is missing and reads it
     python3.12 lab/matter.py                   T4: reads them, from notebook/data/matter.jsonl
 
 Tokens of three colours wander from agent to agent. Nothing is ever made or lost.
 - Two tokens of one colour never share a place. Different colours at one place hold together, each pair with strength 1.
   So a place with all three is **full**: a packet.
 - Two full places that are linked hold together with strength WEAK.
+- T17: two full places that are two steps apart push each other away with strength `push`.
 - A token wanders alone, or all that stand at one place move together. A move that breaks bonds happens the more seldom
   the colder the world is: with chance exp(-loss / heat).
 - In a living space agents die and divide, as in lab/tissue.py. What stood on the dead goes to its heir, or as near to it as there is room.
@@ -24,8 +26,8 @@ HEATS = (1.0, 0.5, 0.4, 0.33, 0.27, 0.2, 0.14, 0.1)
 
 
 class World:
-    def __init__(self, start, agents, share, seed, weak=WEAK, way="as in T3"):
-        self.luck, self.weak, self.way = random.Random(seed), weak, way
+    def __init__(self, start, agents, share, seed, weak=WEAK, way="as in T3", push=0.0):
+        self.luck, self.weak, self.way, self.push = random.Random(seed), weak, way, push
         self.free, self.agents = [], agents  # the free tokens for links, if links are paid for
         if way in ("careful", "strict"):
             self.near = next(tissue.careful(tissue.STARTS[start], agents, seed, 0, way == "strict"))[1]
@@ -49,6 +51,14 @@ class World:
     def friends(self, i, but=None):
         return sum(j != but and None not in self.has[j] for j in self.lists[i])
 
+    def pull(self, i, but=None):
+        """How strongly a full place at i is held by the full places near by. Those one step away pull, those two steps away push."""
+        pull = self.weak * self.friends(i, but)
+        if self.push:
+            near = self.near[i]
+            pull -= self.push * sum(j != but and None not in self.has[j] for j in set().union(*(self.near[j] for j in near)) - near - {i})
+        return pull
+
     def step(self, heat):
         """One token, or the whole place it stands on, tries to go to a neighbouring place."""
         luck = self.luck
@@ -61,7 +71,7 @@ class World:
             # All go together, into an empty place.
             if there != [None] * 3:
                 return
-            loss = self.weak * (self.friends(i) - self.friends(j, i)) if together == 3 else 0
+            loss = self.pull(i) - self.pull(j, i) if together == 3 else 0
             if loss <= 0 or luck.random() < math.exp(-loss / heat):
                 self.has[i], self.has[j] = there, here
                 for x in here:
@@ -73,9 +83,9 @@ class World:
         guests = 3 - there.count(None)
         loss = together - 1 - guests
         if together == 3:
-            loss += self.weak * self.friends(i)
+            loss += self.pull(i)
         if guests == 2:
-            loss -= self.weak * self.friends(j, i)
+            loss -= self.pull(j, i)
         if loss <= 0 or luck.random() < math.exp(-loss / heat):
             here[c], there[c], self.at[k] = None, k, j
 
@@ -167,6 +177,70 @@ class World:
         return sorted(out, reverse=True)
 
 
+    def groups(self):
+        """Which packets hang together: for each packet, given by its three tokens, the number of its lump."""
+        rest, out = {i: tuple(v) for i, v in self.has.items() if None not in v}, {}
+        while rest:
+            first, packet = rest.popitem()
+            wave, out[packet] = [first], first
+            while wave:
+                for j in self.lists[wave.pop()]:
+                    if j in rest:
+                        out[rest.pop(j)] = first
+                        wave.append(j)
+        return out
+
+
+def company(before, after):
+    """Of all pairs of packets that hung together before: the share that still does. None if there was no such pair."""
+    lumps = {}
+    for packet, lump in before.items():
+        lumps.setdefault(lump, []).append(packet)
+    pairs = [(a, b) for v in lumps.values() for k, a in enumerate(v) for b in v[:k]]
+    return sum(a in after and after[a] == after.get(b) for a, b in pairs) / len(pairs) if pairs else None
+
+
+def push_life(job):
+    """T17. Cools a world whose packets push each other away from two steps off. If `late`, it cools without the push first,
+    and then once more, from a middle heat on, with the push."""
+    start, agents, share, weak, alive, rounds, push, late, seed = job
+    w = World(start, agents, share, seed, weak, "strict", 0.0 if late else push)
+    out, debt = [], 0.0
+    for heat, on in [(h, False) for h in HEATS] + [(h, True) for h in HEATS if late and h <= 0.27]:
+        if on:
+            w.push = push
+        for r in range(rounds):
+            if r == rounds // 2:
+                before, young = w.groups(), set(w.all)
+            for _ in w.at:
+                w.step(heat)
+            debt += alive * agents
+            while debt >= 1:
+                w.turn()
+                debt -= 1
+        after = w.groups()
+        assert all(w.has[i][c] == k for k, (i, c) in enumerate(zip(w.at, w.colour))), "a token was lost"
+        out.append({"heat": heat, "late push": on, "packets": len(after), "of": len(w.at) // 3, "sizes": w.lumps(), "packets that last": len(set(after) & set(before)) / max(len(before), 1),
+                    "pairs that last": company(before, after), "agents that last": len(young & set(w.all)) / agents, "in a clean space": space.inside([(i, j) for i in w.near for j in w.near[i] if i < j])[1]})
+    return job, out
+
+
+PUSH = {"no push": ("4 pairs", 1500, 0.05, 0.5, 0.01, 150, 0.0, False), "push": ("4 pairs", 1500, 0.05, 0.5, 0.01, 150, 0.12, False),
+        "no push, 4 times larger": ("4 pairs", 6000, 0.05, 0.5, 0.01, 150, 0.0, False), "push, 4 times larger": ("4 pairs", 6000, 0.05, 0.5, 0.01, 150, 0.12, False),
+        "push, 4 times slower": ("4 pairs", 1500, 0.05, 0.5, 0.01, 600, 0.12, False), "push comes late": ("4 pairs", 1500, 0.05, 0.5, 0.01, 150, 0.12, True)}
+
+
+def report_push():
+    have = kept()
+    for kind, world in PUSH.items():
+        v = [have[("push", *world, s)] for s in range(51, 57) if ("push", *world, s) in have]
+        print(f"\n{kind}, {len(v)} worlds, middle values. Usual lump: the size of the lump in which a packet stands on average\n  heat  packets  usual lump (each world)            largest  lumps of 4 or more  packets that last  pairs that last  agents that last  clean")
+        for rows in zip(*v):
+            mid = lambda f: statistics.median(map(f, rows))
+            usual = lambda r: sum(s * s for s in r["sizes"]) / max(sum(r["sizes"]), 1)
+            print(f"{rows[0]['heat']:6.2f}{mid(lambda r: r['packets']):9.0f}{mid(usual):8.1f} ({' '.join(f'{usual(r):.0f}' for r in rows)}){mid(lambda r: max(r['sizes'], default=0)):12.0f}{mid(lambda r: sum(s >= 4 for s in r['sizes'])):12.1f}{mid(lambda r: r['packets that last']):19.2f}{mid(lambda r: r['pairs that last'] or 0):17.2f}{mid(lambda r: r['agents that last']):17.2f}{min(r['in a clean space'] for r in rows):10.3f}" + ("   push" if rows[0]["late push"] else ""))
+
+
 def cool(job):
     """At each heat: `rounds` rounds, in which every token is asked once and `alive` of all agents are replaced. Read in the second half."""
     start, agents, share, weak, alive, rounds, *dying, seed = job
@@ -224,6 +298,16 @@ if __name__ == "__main__":
                 print(f"\n{job[0]}, {job[1]} agents, {int(job[1] * job[2])} tokens of each colour, weak bond {job[3]}, {job[4]:.1%} of the agents replaced in each round\n  heat  in packets  packets that last  agents that last  in lumps  largest  lumps  largest by chance")
                 for r in out:
                     print(f"{r['heat']:6.2f}{r['in packets']:12.2f}{r['packets that last']:19.2f}{r['agents that last']:18.2f}{r['in lumps']:10.2f}{r['largest']:9}{r['lumps']:7}{r['largest by chance']:19}", flush=True)
+    elif "push" in sys.argv:
+        have = kept()
+        jobs = [(*world, s) for world in PUSH.values() for s in range(51, 57)]
+        jobs = sorted((j for j in jobs if ("push", *j) not in have), key=lambda j: -j[1] * j[5])
+        with ProcessPoolExecutor(int(sys.argv[2]) if len(sys.argv) > 2 else 2) as pool, open(STORE, "a") as f:
+            for done in as_completed([pool.submit(push_life, j) for j in jobs]):
+                job, out = done.result()
+                f.write(json.dumps({"world": ("push", *job), "readings": out}) + "\n")
+                f.flush()
+        report_push()
     else:
         if {"play", "gentle", "careful", "strict"} & set(sys.argv):
             have = kept()
