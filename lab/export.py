@@ -30,6 +30,21 @@ def ledger(db):
             db.execute("select branch, count(*), sum(seconds) from runs where state='done' group by branch order by branch")]
 
 
+def beside():
+    """Worlds of the first project's own algorithm are played beside the atlas: how many of each question are done."""
+    import again, memory, same
+    # While they run they stand in the folder of the branch that plays them.
+    def lines(name):
+        found = glob.glob(f"{atlas.ROOT}/notebook/data/{name}.jsonl") + glob.glob(f"{atlas.ROOT}/.claude/worktrees/*/notebook/data/{name}.jsonl")
+        return max(([json.loads(l) for l in open(p) if l.endswith("\n")] for p in found), key=len, default=[])
+    why = {"poor": ("N7g", "who holds a single token?"), "whole": ("N7f", "a network that cannot break"), "bidder": ("N7c", "the highest bidder, or a raffle?"), "minds": ("N7b", "do minds matter?"),
+           "lives": ("N7e", "do larger worlds live longer?"), "apart": ("N7d", "what if pieces that break off live on?"), "sizes": ("N7a", "how do size and shape follow the tokens?"), "rules": ("B5", "which rule gives structure to larger worlds?")}
+    done, asked = [r["part"] for r in lines("again")], [j[0] for j in again.jobs()]
+    return [{"branch": "S11", "why": "B1 and B2 in the old program and in ours", "done": len(lines("same")), "all": 2 * sum(map(len, same.SEEDS.values()))},
+            *({"branch": b, "why": w, "done": done.count(k), "all": asked.count(k)} for k, (b, w) in why.items()),
+            {"branch": "N8", "why": "does memory win?", "done": len(lines("memory")), "all": len(memory.WORLDS) * len(memory.SEEDS)}]
+
+
 def lab(db):
     def rows(where, note, limit=12):
         return [{"address": r["address"], "branch": r["branch"], "why": r["why"], "note": note(r)} for r in db.execute(f"select * from runs where {where} limit {limit}")]
@@ -39,7 +54,7 @@ def lab(db):
             "playing": rows("state='playing'", lambda r: f"{time.time() - r['started']:.0f} s"),
             "next": rows("state='waiting' order by rank, id", lambda r: f"{r['steps']:,}", 6),
             "last": rows("state='done' order by ended desc", lambda r: f"{ends.get(r['ending'], r['ending'])}, step {r['step']:,}, {r['seconds']:.1f} s", 10),
-            "ledger": ledger(db)}
+            "ledger": ledger(db), "beside": beside()}
 
 
 def compare(db):

@@ -106,6 +106,12 @@ def groups(part):
     return {k: ([w for w in v if w], len(v)) for k, v in want.items()}
 
 
+def played(part):
+    """The same, or nothing if no world of this question is done."""
+    g = groups(part)
+    return g if any(v[0] for v in g.values()) else None
+
+
 def lives(worlds):
     return [w for w in worlds if w["end"] == "asked"]
 
@@ -137,7 +143,7 @@ def tilt(worlds):
 
 def read():
     head = lambda text: print("\n" + text)
-    if any(v[0] for v in (g := groups("sizes")).values()):
+    if g := played("sizes"):
         head("a. Size and shape of B1, steps 500 to 600, middle worlds\n   tokens   worlds  agents (fewest, most)       agents per token  links per agent  in loops  clustering  inequality")
         x, agents, links = [], [], []
         for (_, t), (v, n) in g.items():
@@ -148,23 +154,23 @@ def read():
             print(f"{t:>9,}  {len(v)} of {n}  {statistics.median(size):8,.0f} ({min(size):,.0f}, {max(size):,.0f})   {statistics.median(size) / t:15.3f}  {mid(v, 'links_per_agent', 500):13.2f}  {mid(v, 'in_core', 500):9.2f}  {mid(v, 'clustering', 500):9.3f}  {mid(v, 'life.gini', 500):9.2f}")
         if len(set(x)) > 1:
             print(f"agents grow with exponent {power(x, agents):.2f}, links with {power(x, links):.2f}")
-    if any(v[0] for v in (g := groups("minds")).values()):
+    if g := played("minds"):
         head("b. Do minds matter? B1, 10,000 tokens, steps 500 to 3,000\n                       live      agents   spread of agents   spread of births   lived")
         for (kind, _), (v, n) in g.items():
             alive = lives(v)
             print(f"{kind:<20} {len(alive):>2} of {len(v)}/{n}  {mid(alive, 'life.size', 500):6,.0f}  {spread([middle(w, 'life.size', 500) for w in alive]):12.2f}  {spread([middle(w, 'life.births', 500) for w in alive]):15.2f}       {statistics.median([w['steps'] for w in v] or [0]):,.0f}")
-    if any(v[0] for v in (g := groups("bidder")).values()):
+    if g := played("bidder"):
         head("c. The highest bidder or a raffle? The simplest world, 10,000 tokens, 3,000 steps")
         for (kind, _), (v, n) in g.items():
             print(f"{kind:<30} {len(v) - len(lives(v)):>2} of {len(v)}/{n} died   agents {mid(lives(v), 'life.size', 500):6,.0f}   richest holds {mid(lives(v), 'life.richest', 2000):.3f}   inequality {mid(lives(v), 'life.gini', 2000):.2f}")
-    if any(v[0] for v in (g := groups("apart")).values()):
+    if g := played("apart"):
         head("d. Pieces that break off live on, 1,000 steps, the last look")
         for (kind, t), (v, n) in g.items():
             last = [w["looks"][-1] for w in v]
             if last:
                 m = lambda k: statistics.median(x[k] for x in last)
                 print(f"{kind:<6} {t:>7,} tokens  {len(v)}/{n}   agents {m('agents'):7,.0f}   largest piece {m('life.largest_piece'):.4f} (most {max(x['life.largest_piece'] for x in last):.4f})   alone {m('life.alone'):.2f}   under 1%: {sum(x['life.largest_piece'] < 0.01 for x in last)}")
-    if any(v[0] for v in (g := groups("lives")).values()):
+    if g := played("lives"):
         head("e. Do larger worlds live longer? The rules of G-E46, 3,000 steps")
         t, life = [], []
         for (_, tokens), (v, n) in g.items():
@@ -172,18 +178,18 @@ def read():
             print(f"{tokens:>7,} tokens  {len(lives(v))} of {len(v)}/{n} live   steps lived: {sorted(w['steps'] for w in v)}")
         if len(set(t)) > 1 and len(set(life)) > 1:
             print(f"rank correlation of tokens and life {statistics.correlation(ranks(t), ranks(life)):.2f}")
-    if any(v[0] for v in (g := groups("whole")).values()):
+    if g := played("whole"):
         head("f. A network that cannot break: B2, 5,000 tokens, steps 200 to 1,000\n                          worlds that miss a mark     what they miss       agents  links per agent  in loops  dimension  cut off a step")
         for (kind, _), (v, n) in g.items():
             missed = [breaks(w) for w in v]
             what = ", ".join(f"{k} {sum(k in m for m in missed)}" for k in ("dead", "agents cut off", "loops", "hub", "links") if any(k in m for m in missed))
             print(f"{kind:<24} {sum(map(bool, missed)):>2} of {len(v)}/{n}   {what:<40} {mid(lives(v), 'life.size', 200):6,.0f}  {mid(lives(v), 'links_per_agent', 200):8.2f}  {mid(lives(v), 'in_core', 200):8.2f}  {mid(lives(v), 'dimension', 200):8.2f}   {mid(lives(v), 'life.cut_off', 200):.5f}")
-    if any(v[0] for v in (g := groups("poor")).values()):
+    if g := played("poor"):
         head("g. Who holds a single token? B2, 10,000 tokens, steps 300 to 1,000")
         for (kind, _), (v, n) in g.items():
             print(f"{kind:<26} {len(lives(v)):>2} of {len(v)}/{n} live   a single token {mid(lives(v), 'life.single', 300):.2f}   agents {mid(lives(v), 'life.size', 300):6,.0f}   last death at step {max([w['steps'] for w in v if w['end'] == 'dead'], default=0)}")
-    base, g = groups("sizes"), groups("rules")
-    if any(v[0] for v in g.values()):
+    base = groups("sizes")
+    if g := played("rules"):
         head("B5. Clumping over that of the random twin, steps 500 to 600: middle of the worlds (0 for one that died)\n                                    12,800 (live)     51,200 (live)    rise   links per agent, in loops, agents at 51,200")
         for kind in CHANGED:
             v = [(base if kind == "as it is" else g)[(kind, t)][0] for t in TWO]
