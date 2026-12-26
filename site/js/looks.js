@@ -9,7 +9,13 @@ export const LOOKS = {
   deep: { name: 'Deep sea', inner: '#0a2233', outer: '#030a12', ramp: ['#2f5b86', '#2580ad', '#2bb3bd', '#86e6c6', '#f6fff2'], link: '#43768d', hot: '#ff8f6b', glow: 0.9 },
   aurora: { name: 'Aurora', inner: '#161a38', outer: '#05060f', ramp: ['#5b4fa8', '#8f5bd6', '#35a9c4', '#63e496', '#f6ffa6'], link: '#5a5f9a', hot: '#ff6f9f', glow: 1.1 },
   gold: { name: 'Gold leaf', inner: '#1f1811', outer: '#080604', ramp: ['#66553f', '#93693b', '#c48f4b', '#ecc681', '#fffaea'], link: '#7a664c', hot: '#6fd6ff', glow: 0.8 },
+  rainbow: { name: 'Rainbow', inner: '#17152a', outer: '#06060c', ramp: ['#7b4fe0', '#3d80f5', '#1cb9cf', '#3fd483', '#c3e34a', '#ffc13d', '#ff6a5e'], link: '#5d6390', hot: '#ffffff', glow: 0.9 },
+  neon: { name: 'Neon', inner: '#150a2a', outer: '#030108', ramp: ['#4a35ff', '#a32bff', '#ff2bbd', '#ff6242', '#ffea2e'], link: '#5b3fa8', hot: '#3dffd8', glow: 1.3 },
+  parrot: { name: 'Parrot', inner: '#07262b', outer: '#020b0e', ramp: ['#d0345f', '#ff7a3d', '#ffd23f', '#7be05a', '#3df0d8'], link: '#3f7f80', hot: '#ff9df5', glow: 0.9 },
+  peacock: { name: 'Peacock', inner: '#0c1a3f', outer: '#030714', ramp: ['#5a3fc0', '#1f7fe0', '#10bfae', '#8be04e', '#ffe75a'], link: '#41679c', hot: '#ff6fae', glow: 1 },
+  candy: { name: 'Candy', inner: '#2a1433', outer: '#0d0512', ramp: ['#5f7bff', '#a873ff', '#ff72cf', '#ff9a8a', '#ffe59a'], link: '#7f5c97', hot: '#74ffd0', glow: 1 },
   paper: { name: 'Ink on paper', inner: '#fffdf6', outer: '#efe5cf', ramp: ['#a9b8b8', '#5f9ca6', '#27698f', '#383a7c', '#8a1238'], link: '#8d8674', hot: '#e2470f', light: true },
+  confetti: { name: 'Confetti', inner: '#ffffff', outer: '#f1eef8', ramp: ['#ffb91f', '#ff7a45', '#ef3f86', '#8a35cc', '#1f3fb8'], link: '#a59fb8', hot: '#00a37a', light: true },
 };
 
 const css = name => {
