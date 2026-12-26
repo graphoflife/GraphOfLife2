@@ -10,9 +10,9 @@ closest: A12, A13, N1, N2, G-E07, G-E08
 - **Asked:** Which of our findings hang on something we never tested, first of all on the ring that worlds begin with?
 - **Found:** Growth does not hang on the ring: 13 of 14 laws also grow from the start of the first project. The ring hid loops, but mostly in worlds that freeze. None of 19 laws we may have thrown away wrongly holds up. The first project's own program gives its finding again: changing brains make worlds alike. Two claims had to be corrected, in trees B and N.
 - **Open:** Everybody still acts at the same moment, and tokens are still scarce.
-- **Stands:** Answered for now. Every experiment planned here is judged.
+- **Stands:** Open again: S11 plays the first program and a true copy of it.
 
-*Covers all up to S10. Updated on 25 December 2026.*
+*Covers all up to S11. Updated on 26 December 2026.*
 
 ## Question
 Which of our findings hang on something we never tested? And do the findings of the first Graph of Life come out again when its algorithm is really the same?
@@ -180,3 +180,18 @@ Played on 25 December 2026, read with `lab/original.py settled`. All 24 worlds l
 14. **S10. Held.** As it was, the spread is 0.21.
 
 **So the finding of the first project comes out again with new seeds.** But it needs time: in worlds of 200 iterations it was not there (S9). In our own engine it was not seen from either start (N2, S4). The programs differ in many ways: there every living brain changes, and brains are much larger. We did not test which of these makes the difference.
+
+## S11. Is our copy the same algorithm?
+**Why.** The author asked: can every world of the first Graph of Life be made here? **The honest answer was no.** We had said "all old rules can now be played", and that was wrong. Our laws have rules that are *like* the old ones. But there everybody acts twice in a step, once to give birth and once to play. Each choice comes from a net that works with real numbers, and neighbours write each other 8 or 30 numbers. No digits of ours give that.
+
+**Built on 26 December 2026:** the algorithm itself, in `engine/src/first.rs`, with the settings of B1 and B2 under their old names. `gol2 first "B2 valence=0 seed=3"` plays B2 without its limit on links.
+
+**Tested with the same luck** (`lab/same.py luck`): the old program writes down every random number it draws, and ours reads them. Seven worlds, both baselines and five mixtures of their rules, 12 to 130 steps. **After every step all agents, all tokens and all links are the same,** and so are 18 readings of how the agents live. *(Shown.)*
+
+**Now each with its own luck:** 10,000 tokens and 1,000 steps, 8 worlds of B1 and 8 of B2 in the old program (seeds 201 to 208), 24 of each in ours (seeds 301 to 324). **Closest earlier experiment:** S10, which played B1 in the old program only. Read with `lab/same.py`: 23 readings of the network and of what the agents do, taken at step 1,000 or over the last 100 steps.
+
+**Predictions, written on 26 December 2026 before these worlds were played:**
+
+15. **S11.** At most 2 of all readings together are further apart than chance gives in one of 100 cases.
+16. **S11.** In every world alive in either program the number of agents lies between half and twice the middle of the other program's worlds, in at least 9 of 10 cases.
+17. **S11.** Ours needs at most a tenth of the time.

@@ -1,6 +1,6 @@
 //! The lab's side of the engine. Every command prints plain JSON lines.
 
-use gol2::{groups::{self, Follower, Look}, law::{self, Spec}, measure::{self, Tally}, mind::{self, Mind, Side}, rng::{below, mix2}, structure::{self, known, Net, Reading}, world::World};
+use gol2::{first::{First, Luck, Rules}, groups::{self, Follower, Look}, law::{self, Spec}, measure::{self, Tally}, mind::{self, Mind, Side}, rng::{below, mix2}, structure::{self, known, Net, Reading}, world::World};
 use std::io::{BufRead, Write};
 use std::time::Instant;
 
@@ -111,6 +111,42 @@ fn from_input() -> Net {
     Net::from_edges(name.len(), &links)
 }
 
+/// The algorithm of the first Graph of Life (`first.rs`), read every so many steps.
+fn first(rules: Rules, steps: u64, every: u64) {
+    let start = Instant::now();
+    let name = format!("{} {}", rules.base, rules.changed.join(" "));
+    let (seed, tokens, mut w) = (rules.seed, rules.tokens, First::new(rules));
+    let mut done = 0;
+    while done < steps && !w.extinct() {
+        w.step();
+        done += 1;
+        if done % every == 0 || done == steps || w.extinct() { say(format!("{{\"step\":{done},\"readings\":{}}}", json(&read_first(&mut w)))); }
+    }
+    say(format!("{{\"end\":\"{}\",\"step\":{done},\"seconds\":{:.2},\"world\":\"{}\",\"tokens\":{tokens},\"seed\":{seed}}}", if w.extinct() { "dead" } else { "asked" }, start.elapsed().as_secs_f64(), name.trim()));
+}
+
+fn read_first(w: &mut First) -> Reading {
+    let net = Net::from_edges(w.size(), &w.places());
+    let mut r = structure::read(&net, 1);
+    r.extend(structure::read(&net.twin(1), 1).into_iter().map(|(k, v)| (format!("twin.{k}"), v)));
+    r.extend(w.readings().into_iter().map(|(k, v)| (format!("life.{k}"), v)));
+    r
+}
+
+/// Two files: the links the founders begin with, and the numbers the old program drew. Says the whole world after each step.
+fn first_from_tape(rules: Rules, steps: u64, links: &str, tape: &str) {
+    let text = std::fs::read_to_string(links).unwrap_or_else(|e| fail(format!("{links}: {e}")));
+    let links: Vec<(u32, u32)> = text.lines().filter_map(|l| l.split_once(' ')).map(|(a, b)| (a.parse().unwrap(), b.parse().unwrap())).collect();
+    let tape = std::fs::File::open(tape).unwrap_or_else(|e| fail(format!("{tape}: {e}")));
+    let mut w = First::with(rules, &links, Luck::Tape(Box::new(std::io::BufReader::new(tape))));
+    for step in 1..=steps {
+        w.step();
+        let held: Vec<String> = w.holdings().map(|(a, t)| format!("[{a},{t}]")).collect();
+        let links: Vec<String> = w.links().map(|(a, b)| format!("[{a},{b}]")).collect();
+        say(format!("{{\"step\":{step},\"tokens\":[{}],\"links\":[{}],\"readings\":{}}}", held.join(","), links.join(","), json(&w.readings())));
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let spec = |at: usize| Spec::parse(args.get(at).map_or("", |s| s)).unwrap_or_else(|e| fail(e));
@@ -134,6 +170,20 @@ fn main() {
                 let e = w.step();
                 tally.add(&e, w.agents());
                 if after == steps || (after >= 16 && after.is_power_of_two() && after.trailing_zeros() % 2 == 0) { read(&w, &tally, after); }
+            }
+        }
+        Some(what) if what.starts_with("first") => {
+            let rules = Rules::parse(args.get(1).map_or("", |s| s)).unwrap_or_else(|e| fail(e));
+            let (steps, text) = (number(&args, 2, 1000), |at: usize| args.get(at).unwrap_or_else(|| fail("a file is missing".into())));
+            match what {
+                "first" => first(rules, steps, number(&args, 3, 100).max(1)),
+                "first-tape" => first_from_tape(rules, steps, text(3), text(4)),
+                "first-links" => {
+                    let mut w = First::new(rules);
+                    for _ in 0..steps { if !w.extinct() { w.step(); } }
+                    for (a, b) in w.links() { say(format!("{a} {b}")); }
+                }
+                _ => fail("first, first-tape or first-links".into()),
             }
         }
         Some("name") => say(spec(1).text()),
@@ -239,6 +289,6 @@ fn main() {
                             1u32 << power, w.agents(), w.link_count, t / work.max(1) as f64, t / steps as f64 / (1u64 << power) as f64));
             }
         }
-        _ => fail("gol2 laws | run | deal | leave | name | state | links | minds | mistakes | groups | pieces | read | known | speed".into()),
+        _ => fail("gol2 laws | run | first | deal | leave | name | state | links | minds | mistakes | groups | pieces | read | known | speed".into()),
     }
 }
