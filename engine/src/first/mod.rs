@@ -131,6 +131,7 @@ struct View {
 /// What happened since the counts were last taken. Everything is a sum.
 #[derive(Clone, Copy, Debug, Default)]
 struct Counts {
+    steps: u64,
     agents: u64,
     players: u64,
     births: u64,
@@ -1285,6 +1286,7 @@ impl First {
         self.births();
         self.game();
         self.iteration += 1;
+        self.counts.steps += 1;
     }
 
     pub fn size(&self) -> usize { self.agents.len() }
@@ -1325,6 +1327,22 @@ impl First {
         self.links().fold(all, |h, (a, b)| mix2(h, (a as u64) << 32 | b as u64))
     }
 
+    /// How many agents each piece of the network has.
+    fn pieces(&self) -> Vec<usize> {
+        let (mut seen, mut all, mut next) = (vec![false; self.size()], vec![], vec![]);
+        for i in 0..self.size() {
+            if std::mem::replace(&mut seen[i], true) { continue; }
+            next.push(i);
+            let mut size = 0;
+            while let Some(k) = next.pop() {
+                size += 1;
+                for v in self.agents[k].near() { if !std::mem::replace(&mut seen[self.spot(v)], true) { next.push(self.spot(v)); } }
+            }
+            all.push(size);
+        }
+        all
+    }
+
     /// How the agents live: shares over the steps since the counts were last taken, and the state now.
     pub fn readings(&mut self) -> Vec<(String, f64)> {
         let c = std::mem::take(&mut self.counts);
@@ -1340,6 +1358,7 @@ impl First {
         kinds.sort_unstable();
         let common = kinds.chunk_by(|a, b| a == b).map(<[u32]>::len).max().unwrap_or(0);
         kinds.dedup();
+        let pieces = self.pieces();
         [
             ("births", part(c.births as f64, c.agents)), ("given", part(c.given, c.births)), ("child_links", part(c.child_links as f64, c.births)),
             ("handed", part(c.handed as f64, c.births)), ("starved", part(c.starved as f64, c.agents)), ("aged", part(c.aged as f64, c.agents)),
@@ -1349,6 +1368,8 @@ impl First {
             ("gini", uneven / (n * total)), ("richest", *held.last().unwrap_or(&0) as f64 / total), ("age", ages[ages.len() / 2] as f64),
             ("kinds", kinds.len() as f64 / n), ("commonest", common as f64 / n),
             ("most_links", self.agents.iter().map(|a| a.ties.len()).max().unwrap_or(0) as f64),
+            ("size", part(c.agents as f64, c.steps)), ("single", held.iter().filter(|&&t| t == 1).count() as f64 / n), ("alone", self.agents.iter().filter(|a| a.ties.is_empty()).count() as f64 / n),
+            ("pieces", pieces.len() as f64), ("largest_piece", pieces.iter().max().map_or(0.0, |&p| p as f64) / n),
         ].map(|(k, v)| (k.to_string(), v)).to_vec()
     }
 }

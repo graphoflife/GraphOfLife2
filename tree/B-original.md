@@ -10,9 +10,9 @@ closest: G-E08, G-S01, G-S02, G-S03
 - **Asked:** Do the worlds of the first Graph of Life get more structured with size, and which rule causes it?
 - **Found:** Yes, but less than we first said: from 12,800 to 409,600 tokens clumping rises about 4 times, not 7. Three small worlds had been low by luck. In our own law that is like it, growth comes when a child is linked to many, signals pass, winners take the tokens and links cost nothing.
 - **Open:** How steep the growth is. There are only three worlds for each larger size.
-- **Stands:** B1 and B2 stay. B3 and B4 used a law that is only like it, so they must be played again in the true copy (S11).
+- **Stands:** Running. B3 and B4 used a law that is only like it. B5 asks again in the first project's own algorithm (S11).
 
-*Covers all up to B4. Updated on 26 December 2026.*
+*Covers all up to B5. Updated on 26 December 2026.*
 
 ## Question
 Does the network of the original rules get more complex with the size of the world, and which of its rules causes that?
@@ -77,3 +77,16 @@ On 22 December 2026 the original law was played for 4,096 steps in the new engin
 
 ## Next
 A local rule for the original that spares the poor and still drops what holds nothing together.
+
+## B5. Which rule of the real algorithm gives structure to larger worlds?
+**Why.** B3 and B4 asked this with a law that is only like the original. Since S11 the algorithm itself is here.
+
+**Closest earlier experiment:** B3, which changed the digits of law 321213222 one by one. Here the settings of B1 itself are changed one by one, in worlds of 12,800 and 51,200 tokens, six of each, 600 steps (`lab/again.py`). Measured is clumping over that of the random twin, as in B2, over the last three looks. A world that died counts as 0.
+
+The eight changes: a raffle, no coalitions, no messages, no links handed over, neighbours of the dead join hands, tokens of the dead stay near, links cost tokens, and **local rules only**: no cull, neighbours join hands, tokens stay near. The last one takes the place of B4.
+
+**Predictions, written on 26 December 2026 before these worlds were played:**
+
+1. **B5a.** B1 as it is rises from 12,800 to 51,200 tokens, by 1.2 times or more.
+2. **B5b.** Without messages, and with links that cost tokens, larger worlds clump less than two thirds as much as B1. B3 found that signals and free links are needed.
+3. **B5c.** With local rules only the worlds live and clump at least two thirds as much as B1. So the cull is not needed.

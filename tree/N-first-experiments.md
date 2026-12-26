@@ -1,7 +1,7 @@
 ---
 id: N
 title: The first experiments again
-status: answered
+status: open
 choice: author
 recommendation: follow
 closest: G-E04, G-E05, G-E07, G-E08, G-E46, G-E79, G-E82, G-E85
@@ -10,9 +10,9 @@ closest: G-E04, G-E05, G-E07, G-E08, G-E46, G-E79, G-E82, G-E85
 - **Asked:** Do six findings of the first Graph of Life come out again in our engine?
 - **Found:** One clearly: without the rule that only the largest piece lives on, the world falls to dust. Two weakly: a raffle is safer than the highest bidder, and larger worlds live longer. One differs: here a world's size does not follow its tokens closely. Two gave no answer.
 - **Open:** Why changing brains make worlds alike in the first project's own program (S10), but not in our engine.
-- **Stands:** Open again. These six were played with a law that is only like the first project. Its algorithm itself is here now (S11), so they must be played again.
+- **Stands:** Running. These six used a law that is only like the first project. N7 plays them again with its own algorithm (S11).
 
-*Covers all up to N6. Updated on 26 December 2026.*
+*Covers all up to N7. Updated on 26 December 2026.*
 
 ## Question
 Do the most interesting findings of the first Graph of Life come out again in this engine?
@@ -93,3 +93,22 @@ Two of the largest worlds had been cut off by the lab's time limit, because the 
 
 ## Checked again
 **On 25 December 2026, in branch S.** N2 called itself the opposite of what the first project saw. That does not stand. From the start of the first project, a ring with shortcuts, worlds with changing minds spread by 0.63 and worlds with minds that never change by 0.53, which is about the same (S4). With its own program the first project's finding does come out again, once worlds are old enough (S10).
+
+## N7. The same findings in the first project's own algorithm
+**Why.** N1 to N6 and P2 used laws that are only *like* the first project's. Since S11 its own algorithm is here, link for link the same. So now these questions can be asked properly.
+
+**Closest earlier experiments:** N1 to N6 and P2 here, and the first project's own G-E08, G-E07, G-E79, G-E82, G-E46, G-E14 and G-E15. What is different: its real rules, its own recipes, new seeds (from 401), and in most parts more worlds than it had. Part b was played once more with the old program in S10, with 12 worlds of each kind.
+
+**Known before:** the algorithm is the same, so the old findings should come out again. What can fail is a finding that rested on too few worlds. While timing the recipes I saw one world of part d, one of part e and a small one without the cull, for 100 steps each.
+
+**Predictions, written on 26 December 2026 before these worlds were played** (`lab/again.py`, 394 worlds):
+
+1. **N7a, shape and size.** B1, 3,200 to 204,800 tokens, six worlds each, 600 steps. *Then:* exponents 1.00 and 1.04, 0.14 agents per token, 53 to 57% in loops. *Prediction:* agents grow with an exponent from 0.93 to 1.07, links with a larger one, 0.11 to 0.17 agents per token at every size, and more than half in loops from 51,200 tokens on.
+2. **N7b, minds.** B1, 10,000 tokens, 24 worlds each, 3,000 steps. *Then:* sizes spread 0.45 without change and 0.17 with it; worlds that decide by chance died within 3 steps. *Prediction:* the spread is at least twice as large without change, and every world by chance dies within 10 steps.
+3. **N7c, raffle or bidder.** The simplest world with two kinds of brain, 10,000 tokens, 12 worlds each, 3,000 steps. *Then:* 4 of 6 died with the highest bidder, none with a raffle. *Prediction:* at least 12 of 24 die with the highest bidder and at most 2 of 24 with a raffle.
+4. **N7d, without the cull.** B1 with 10,000 tokens (6 worlds) and the three rule sets of G-E82 with 30,000 (4 worlds each), 1,000 steps. *Then:* the largest piece had under 1% of the agents. *Prediction:* under 1% in at least 16 of 18 worlds, and more than half of the agents alone in each.
+5. **N7e, long lives.** The rules of G-E46, 2,500 to 40,000 tokens, 8 worlds each, 3,000 steps. *Then:* rank correlation 0.93, over 14 deaths in several kinds of world. *Prediction:* at least 0.5 for tokens and steps lived.
+6. **N7f, a network that cannot break.** B2, 5,000 tokens, 16 worlds each, 1,000 steps. A world passes if from step 200 on nobody is cut off, 80% are in loops, nobody is linked to more than 5% of all, and there are 1.5 to 6 links per agent. Its dimension is only shown, since ours is measured in another way. *Then:* 9 of 10 passed, and without any one rule 9 or 10 of 10 failed. *Prediction:* at least 14 of 16 pass with all rules. Without mending, and without the limit on links, at least 14 of 16 fail.
+7. **N7g, the poor.** B2, 10,000 tokens, 16 worlds each, 1,000 steps: agents with a single token. *Then:* 52%, with the last token kept 77%, with half kept 37%, without old age 84%, with children of any size 97%, and with nothing kept all worlds died within 47 steps. *Prediction:* each within 6 points of then, and with nothing kept all 16 die before step 100.
+
+**What is not in here:** N5, whether memory wins. The first project asked it with 200 rules written by hand in place of brains. Our copy cannot play these yet. They are being built, and get their own prediction (N8). Also left out are worlds of 409,600 tokens: one alone needs about 5 GB.
