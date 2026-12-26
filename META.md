@@ -18,7 +18,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **J. Is structure made, or left over?** We destroyed the network of living worlds and watched. Without fights it came back in eight laws of eight, in the fastest after 64 steps. With fights it came back in three laws of eight, and only one of those also grows with size. *(shown)*
 - **M. Healthy and diverse worlds.** One flow law gave 17 healthy worlds of 18, with some 40 kinds of lives. But only from 32 founders, never from the ring, and it fades with age. A world four times larger had 41 kinds instead of 42. *(shown)*
 - **A. Which laws grow?** Of 400 laws ten looked good at first. Longer runs and other starts left two, and later searches found a few more. Growth needed several rules together, and one of them, that only the largest piece lives on, cannot be followed by agents alone. *(shown)*
-- **T. Space, then matter.** Agents that divide and die with care, and pay for new links with old ones, keep up a space of three dimensions. All 13 worlds held while everybody was replaced 20 to 40 times, four of them grown from random tangles. But it is played outside our engine, with a cap on agents. None of our laws was shown to. *(shown)*
+- **T. Space, then matter.** Agents that divide and die with care, and pay for new links with old ones, keep up a space of three dimensions. All 13 worlds held while everybody was replaced 20 to 40 times. Tokens in it form packets, and packets form small lumps that outlive agents. But it is played outside our engine, with a cap on agents. *(shown)*
 
 ## Worth knowing
 

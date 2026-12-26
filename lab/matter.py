@@ -239,6 +239,9 @@ def report_push():
             mid = lambda f: statistics.median(map(f, rows))
             usual = lambda r: sum(s * s for s in r["sizes"]) / max(sum(r["sizes"]), 1)
             print(f"{rows[0]['heat']:6.2f}{mid(lambda r: r['packets']):9.0f}{mid(usual):8.1f} ({' '.join(f'{usual(r):.0f}' for r in rows)}){mid(lambda r: max(r['sizes'], default=0)):12.0f}{mid(lambda r: sum(s >= 4 for s in r['sizes'])):12.1f}{mid(lambda r: r['packets that last']):19.2f}{mid(lambda r: r['pairs that last'] or 0):17.2f}{mid(lambda r: r['agents that last']):17.2f}{min(r['in a clean space'] for r in rows):10.3f}" + ("   push" if rows[0]["late push"] else ""))
+        if v:
+            sizes = sorted(s for w in v for r in w if r["heat"] == 0.14 and r["late push"] == world[7] for s in r["sizes"] if s >= 4)
+            print(f"  heat 0.14, all worlds: {len(sizes)} lumps of 4 or more, the middle half of them have {sizes[len(sizes) // 4]} to {sizes[3 * len(sizes) // 4]} packets, the largest {sizes[-1]}")
 
 
 def cool(job):

@@ -8,9 +8,9 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 ---
 ## Summary
 - **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets that join?
-- **Found:** Yes to the network, outside our engine. Agents that divide like cells grow it from four pairs, or from a few random tangles. If they divide and die with care, and pay for new links with old ones, it stays clean and outlives all of its agents, for 20 to 40 ages. None of 6,698 of our own laws was shown to do it. Tokens in it form packets that outlive their agents, but most run into one heap.
-- **Open:** If packets also push each other away, do many lumps form that last?
-- **Stands:** Followed. T17 is being played.
+- **Found:** Yes to both, outside our engine. Agents that divide and die with care, and pay for new links with old ones, keep up a clean space while they are replaced 20 to 40 times. It can grow from a random tangle. Tokens in it form packets, and these run into heaps. If packets also push each other from two steps away, many small lumps form instead. They outlive the agents below them. None of 6,698 of our own laws was shown to make such a space.
+- **Open:** Do lumps join to something larger, like a crystal?
+- **Stands:** Followed.
 
 *Covers all up to T17. Updated on 26 December 2026.*
 
@@ -463,3 +463,19 @@ So a space that lasts seems to make a smaller heap than one that folds up. But t
 62. Lumps last: of all pairs of packets that share a lump at least 70 of 100 still do in the end, while fewer than 70 of 100 agents are left.
 
 **What would refute the idea:** lumps grow with the world, or a heap that already stands does not break up. Then the many lumps are only heaps that had no time.
+
+## Results of T17
+Played on 26 December 2026. All numbers are for heat 0.14.
+
+57. **T17. Wrong.** Without the push the largest lump has 62 of 100 packets, not 80. Mostly there are two heaps, not one.
+58. **T17. Held.** With the push the usual lump has 9.6 packets and the largest 14.
+59. **T17. Half right.** In the world four times larger the usual lump with the push has 9.5 packets, the same as before. Without the push it has 61 instead of 37. That is 1.6 times as many, not twice.
+60. **T17. Held.** Cooled four times slower, the usual lump has 11.2 packets instead of 9.6.
+61. **T17. Held.** Heaps that already stood break up when the push comes. The usual lump falls from 38 to 12.
+62. **T17. Held.** Of all pairs of packets that share a lump 87 of 100 still do in the end, and 56 of 100 agents are left.
+
+**So the idea stands: the push makes many small lumps, and their size does not come from the size of the world.** A world four times larger has four times as many lumps, not larger ones: 30 instead of 7.5. And it does not matter whether they grow from below or come from a broken heap.
+
+So there are now three levels, each made of the one below and lasting longer than the agents: a space, packets of three tokens, and lumps of packets.
+
+**What it does not say.** The lumps are of limited size, but they are **not equal**. With the push the middle half of all lumps of 4 or more has 6 to 11 packets in the large worlds, and the largest has 26. Packets still change from lump to lump: when 88 of 100 agents are replaced, 47 of 100 pairs are still together. And one pull and one push were tested, picked after a look at eight small worlds by hand. That a pull near by and a push from farther away make lumps is known in physics. New for us is that it also works in a space whose places die and are born.
