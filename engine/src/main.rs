@@ -115,22 +115,14 @@ fn from_input() -> Net {
 fn first(rules: Rules, steps: u64, every: u64) {
     let start = Instant::now();
     let name = format!("{} {}", rules.base, rules.changed.join(" "));
-    let (seed, tokens, mut w) = (rules.seed, rules.tokens, First::new(rules));
+    let (seed, tokens, mut w) = (rules.seed, rules.total_tokens, First::new(rules));
     let mut done = 0;
     while done < steps && !w.extinct() {
         w.step();
         done += 1;
-        if done % every == 0 || done == steps || w.extinct() { say(format!("{{\"step\":{done},\"readings\":{}}}", json(&read_first(&mut w)))); }
+        if done % every == 0 || done == steps || w.extinct() { say(format!("{{\"step\":{done},\"readings\":{}}}", json(&w.read_all()))); }
     }
     say(format!("{{\"end\":\"{}\",\"step\":{done},\"seconds\":{:.2},\"world\":\"{}\",\"tokens\":{tokens},\"seed\":{seed}}}", if w.extinct() { "dead" } else { "asked" }, start.elapsed().as_secs_f64(), name.trim()));
-}
-
-fn read_first(w: &mut First) -> Reading {
-    let net = Net::from_edges(w.size(), &w.places());
-    let mut r = structure::read(&net, 1);
-    r.extend(structure::read(&net.twin(1), 1).into_iter().map(|(k, v)| (format!("twin.{k}"), v)));
-    r.extend(w.readings().into_iter().map(|(k, v)| (format!("life.{k}"), v)));
-    r
 }
 
 /// Two files: the links the founders begin with, and the numbers the old program drew. Says the whole world after each step.
@@ -172,18 +164,23 @@ fn main() {
                 if after == steps || (after >= 16 && after.is_power_of_two() && after.trailing_zeros() % 2 == 0) { read(&w, &tally, after); }
             }
         }
+        // Every setting of the first Graph of Life, its values, and what the three baselines have.
+        Some("first-settings") => {
+            let of = ["gol-1", "B1", "B2"].map(|b| Rules::parse(b).unwrap().all());
+            for (k, (name, values, _)) in of[0].iter().enumerate() { say(format!("{{\"name\":\"{name}\",\"values\":{values:?},\"is\":{:?}}}", of.each_ref().map(|r| &r[k].2))); }
+        }
         Some(what) if what.starts_with("first") => {
             let rules = Rules::parse(args.get(1).map_or("", |s| s)).unwrap_or_else(|e| fail(e));
             let (steps, text) = (number(&args, 2, 1000), |at: usize| args.get(at).unwrap_or_else(|| fail("a file is missing".into())));
             match what {
                 "first" => first(rules, steps, number(&args, 3, 100).max(1)),
                 "first-tape" => first_from_tape(rules, steps, text(3), text(4)),
-                "first-links" => {
+                "first-links" | "first-state" => {
                     let mut w = First::new(rules);
                     for _ in 0..steps { if !w.extinct() { w.step(); } }
-                    for (a, b) in w.links() { say(format!("{a} {b}")); }
+                    if what == "first-state" { say(format!("{:016x}", w.fingerprint())); } else { for (a, b) in w.links() { say(format!("{a} {b}")); } }
                 }
-                _ => fail("first, first-tape or first-links".into()),
+                _ => fail("first, first-tape, first-links, first-state or first-settings".into()),
             }
         }
         Some("name") => say(spec(1).text()),

@@ -26,11 +26,11 @@ export function tip(about, fill) {
     onfocus: show, onblur: hide, onclick: show }, '?');
   return b;
 }
-const meaning = (title, about, options, now) => [el('b', {}, title), el('p', {}, about),
+export const meaning = (title, about, options, now) => [el('b', {}, title), el('p', {}, about),
   options && el('ul', {}, options.map(([v, name, does]) => el('li', { class: v === now ? 'now' : '' }, el('span', {}, `${v}  ${name}`), does)))];
 
 let ids = 0;
-const row = (name, control, mark) => { control.id = `rule${++ids}`; return el('div', { class: 'rule' }, el('label', { for: control.id }, name), mark, control); };
+export const row = (name, control, mark) => { control.id = `rule${++ids}`; return el('div', { class: 'rule' }, el('label', { for: control.id }, name), mark, control); };
 
 /** All menus for a world. `change` gets the new address; `fill` sets the menus to an address. */
 export function menus(change, { sizes = true } = {}) {

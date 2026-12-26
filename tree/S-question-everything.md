@@ -10,7 +10,7 @@ closest: A12, A13, N1, N2, G-E07, G-E08
 - **Asked:** Which of our findings hang on something we never tested, first of all on the ring that worlds begin with?
 - **Found:** Growth does not hang on the ring: 13 of 14 laws also grow from the start of the first project. The ring hid loops, but mostly in worlds that freeze. None of 19 laws we may have thrown away wrongly holds up. The first project's own program gives its finding again: changing brains make worlds alike. Two claims had to be corrected, in trees B and N.
 - **Open:** Everybody still acts at the same moment, and tokens are still scarce.
-- **Stands:** Open again: S11 plays the first program and a true copy of it.
+- **Stands:** Followed. S11: the first project's algorithm is here now, link for link. Long runs are being compared.
 
 *Covers all up to S11. Updated on 26 December 2026.*
 
@@ -36,7 +36,7 @@ The ring has fooled us before: of ten laws that seemed to grow, two were left (A
 |---|---|---|
 | a ring is a harmless start | it leaves one long loop, and long ways | A12 to A14, now S2 and S3 |
 | the first project's worlds grow by their rules | their founders had more links in larger worlds | S5, S8 |
-| our law 321213222 is the first Graph of Life | see the list below | S1, S4, S9, S10 |
+| our law 321213222 is the first Graph of Life | see the list below | S1, S4, S9, S10. **No, it is only like it: S11** |
 | three to six worlds are enough | medians of three have misled us | A13, A16, S8 |
 | the random twin is the right thing to compare with | a sparse twin falls into pieces | K |
 | clumping is structure | another ruler might name other laws | S6 |
@@ -184,9 +184,15 @@ Played on 25 December 2026, read with `lab/original.py settled`. All 24 worlds l
 ## S11. Is our copy the same algorithm?
 **Why.** The author asked: can every world of the first Graph of Life be made here? **The honest answer was no.** We had said "all old rules can now be played", and that was wrong. Our laws have rules that are *like* the old ones. But there everybody acts twice in a step, once to give birth and once to play. Each choice comes from a net that works with real numbers, and neighbours write each other 8 or 30 numbers. No digits of ours give that.
 
-**Built on 26 December 2026:** the algorithm itself, in `engine/src/first.rs`, with the settings of B1 and B2 under their old names. `gol2 first "B2 valence=0 seed=3"` plays B2 without its limit on links.
+**Built on 26 December 2026:** the algorithm itself, in `engine/src/first/`, with the settings of B1 and B2 under their old names. `gol2 first "B2 valence=0 seed=3"` plays B2 without its limit on links.
 
 **Tested with the same luck** (`lab/same.py luck`): the old program writes down every random number it draws, and ours reads them. Seven worlds, both baselines and five mixtures of their rules, 12 to 130 steps. **After every step all agents, all tokens and all links are the same,** and so are 18 readings of how the agents live. *(Shown.)*
+
+**Then every other setting,** later on the same day: all 70 that the old program has, under their old names and in every combination it allows. That is other games, islands, locks and keys, gifts, scouts, links that cost tokens, brains of -1, 0 and 1, and more. Each was played with the same luck as the old program, in 55 worlds of 1,000 to 6,000 tokens, together with the seven above. **All 55 are the same, link for link.** *(Shown.)* With no random numbers for the brains to see, this holds for some 50 steps only. Then neighbours who look alike get answers that differ in the 16th digit, and rounding decides.
+
+**What stays out:** five trial rules that the old program itself refuses (brains that grow new units, a price for each unit, and three senses), because the file with them is missing in its folder.
+
+**On the page World** they are found under "The first project". An address looks like `B2,valence=0,seed=3`.
 
 **Now each with its own luck:** 10,000 tokens and 1,000 steps, 8 worlds of B1 and 8 of B2 in the old program (seeds 201 to 208), 24 of each in ours (seeds 301 to 324). **Closest earlier experiment:** S10, which played B1 in the old program only. Read with `lab/same.py`: 23 readings of the network and of what the agents do, taken at step 1,000 or over the last 100 steps.
 

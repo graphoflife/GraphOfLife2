@@ -1,34 +1,28 @@
 # Every rule of the two older projects, and where it is now
 
-**This project should replace the first Graph of Life and OEE-Sandbox.** So here is the list of their rules, more than a hundred in all, put together where they do the same. Most were here already. Eight are new since 24 December 2026, and some were left out, with the reason.
+**Corrected on 26 December 2026.** This page said that most old rules were here. That was too much: our laws have rules *like* the old ones. Since today the first Graph of Life is here itself, with every setting. OEE-Sandbox is not: its rules below are still only like ours.
 
 ## The first Graph of Life
-| rule there | here |
-|---|---|
-| tokens that never change in number, one founder for so many tokens | yes: `t`, `-f32` |
-| Blotto on places, coalitions, the largest stake or a lottery | yes: C 3, D 0 to 2 |
-| no game at all | yes: C 0 |
-| brains that see wealth, the last deed, messages; larger brains | yes: minds 0 to 6. Messages are one signal, not 30 numbers |
-| parents hand links over; a child gets chosen links, or two links | yes: H 1 to 4 |
-| gifts | in part: P 1 gives a token to the poorest neighbour |
-| neighbours close the gap of the dead; only the largest piece lives on | yes: X 0 and X 2 |
-| unused links lapse, all of them or only those that are not needed | yes: L 2 |
-| links that hold a token | yes: K 1 |
-| links to strangers | yes: L 4 to 7, `-j` |
-| old age | **new:** `-a7` |
-| a smallest child | **new:** `-c10` |
-| home counts more, and a share stays at home | **new:** `-h1` |
-| a brain mixed from two | **new:** `-b1`, `-b2` |
-| brains change all the time, not only in copies | **new:** `-l8` |
-| tokens come in at one place | **new:** `-e1`, where food runs downhill |
-| a cap on links (8) | left out: a hand-made number. Tokens limit links here |
-| locks and keys | in part: minds of rules read looks (mind 7). The older rule started no arms race (G-E87) |
-| stakes pooled by family, agents that are islands of many places | left out: one family or one island took nearly the whole world (G-E78, G-E80) |
-| a coalition counted by heads | `-n1`, built on 24 December 2026 for P3 |
-| each brain inherits its own rate of mistakes | left out: it fell and worlds died, in both projects (G-E58, S-E058) |
-| tokens of the dead to the poorest, to newborns, to everybody | left out: not local. Here neighbours or heirs get them |
+**All 70 settings can be played, in every combination its own program allows.** They are on the page [World](#/world/B2,seed=1), under "The first project", each with a question mark that says what it means. How we know that they are the same is told on the page [The first project itself](#/notebook/the-first-project-itself).
+
+| settings about | how many | examples |
+|---|---|---|
+| size and start | 5 | tokens, founders, shortcuts on the ring |
+| the game | 11 | lottery, revolts, a limit for the rich, stakes of relatives, locks and keys |
+| births | 7 | smallest child, two parents, links handed over |
+| death and tokens | 9 | oldest age, who gets what the dead had, gifts, a spring |
+| links | 12 | the most links, unused links are cut, scouts, links that cost a token |
+| brains and what they see | 13 | size of the net, messages, memory of the last game |
+| mistakes in copies | 6 | how often, how much, an inherited rate |
+| islands | 7 | one agent on many places |
+
+In our own laws many of these have a relative, such as `-a7` for old age or `-n1` for a revolt that counts heads. These are simpler and faster, but not the same.
+
+**Left out:** five trial rules that the old program itself refuses, because the file with them is missing.
 
 ## OEE-Sandbox
+"Yes" means that our laws have a rule like it. No world of OEE-Sandbox was played here step for step.
+
 | rule there | here |
 |---|---|
 | matter that never changes, one unit for each link end | yes: always, and K 0 |

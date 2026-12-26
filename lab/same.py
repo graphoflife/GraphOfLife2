@@ -7,7 +7,7 @@
 
 The old folder is an archive. Its files are copied to a temporary folder first, and nothing is written to it.
 """
-import glob, json, math, os, shutil, statistics, subprocess, sys, tempfile
+import glob, json, math, os, shutil, statistics, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -32,7 +32,7 @@ class Life:
         c = self.c
         c["agents"] += birth["nodes_before"]
         c["players"] += game["nodes_before"]
-        for b in birth["decisions"]["births"]:
+        for b in birth["decisions"].get("births", []):
             c["births"] += 1
             c["given"] += b["invested"] / b["tokens_before"]
             c["child_links"] += len(b["links"])
@@ -41,14 +41,14 @@ class Life:
             c["starved"] += f["cleanup"]["starved"]
             c["aged"] += f["cleanup"]["aged"]
             c["cut_off"] += f["cleanup"]["orphaned"]
-        for w in game["decisions"]["winners"]:
+        for w in game["decisions"].get("winners", []):
             c["won"] += w["winner"] != w["node"]
             c["revolts"] += w.get("revolt", 0)
-        for a in game["decisions"]["allocations"]:
+        for a in game["decisions"].get("allocations", []):
             c["spreads"] += a["spread"]
             c["home"] += a["alloc"][0]
             c["staked"] += a["tokens"]
-        c["links_cut"] += len(game["decisions"]["pruned_edges"])
+        c["links_cut"] += len(game["decisions"].get("pruned_edges", []))
 
     def read(self, frame):
         c = self.c
@@ -74,23 +74,36 @@ class Taped:
     def __init__(self, seed):
         self.r, self.tape = REAL(seed), open("tape-%s" % sys.argv[2], "wb")
 
-    def note(self, kind, values, n=None):
+    def note(self, kind, values, of=0):
+        """Its kind, how many numbers, out of how many was picked, and the numbers."""
         v = np.ravel(np.asarray(values, dtype=float))
-        self.tape.write(struct.pack("<dd", kind, len(v) if n is None else n) + v.astype("<f8").tobytes())
+        self.tape.write(struct.pack("<ddd", kind, len(v), of) + v.astype("<f8").tobytes())
         return values
 
     def random(self, size=None): return self.note(1, self.r.random(size))
+    def random_sample(self, size=None): return self.note(1, self.r.random_sample(size))
     def uniform(self, a, b, size): return self.note(2, self.r.uniform(a, b, size=size))
-    def normal(self, a, b, size): return self.note(3, self.r.normal(a, b, size=size))
+    def normal(self, a, b, size=None): return self.note(3, self.r.normal(a, b, size=size))
+    def standard_normal(self, size): return self.note(3, self.r.standard_normal(size))
     def permutation(self, n): return self.note(5, self.r.permutation(n))
     def multinomial(self, n, p): return self.note(6, self.r.multinomial(n, p))
 
-    def choice(self, of):
-        # The tape holds which place was drawn, and as its length how many there were.
-        k = int(self.r.randint(len(of)))
-        v = np.zeros(len(of)); v[0] = k
-        self.note(4, v)
-        return of[k]
+    def randint(self, a, b=None, size=None):
+        if b is None:
+            return self.note(4, self.r.randint(a), a)
+        return self.note(9, self.r.randint(a, b, size=size))
+
+    def choice(self, of, size=None, replace=True, p=None):
+        if size is None and p is None:
+            # The tape holds which place was drawn.
+            return of[self.note(4, int(self.r.randint(len(of))), len(of))]
+        if size is None:
+            return self.note(4, self.r.choice(of, p=p), of)
+        if p is not None:
+            return self.note(7, self.r.choice(of, size=size, p=p), of)
+        if not replace:
+            return self.note(10, self.r.choice(of, size=size, replace=False), len(of))
+        return self.note(8, self.r.choice(of, size=size))
 
 
 REAL = np.random.RandomState
@@ -101,9 +114,8 @@ def world(job, taped=False):
     if taped:
         np.random.RandomState = Taped
         # Between equal rests the old program's sorting leaves the order open when there are more than 16. Here the first comes first.
-        sort, np.argsort = np.argsort, lambda a: sort(a, kind="stable")
-    w = GraphOfLife.new_world(cfg)
-    return w
+        sort, np.argsort = np.argsort, lambda a, **_: sort(a, kind="stable")
+    return GraphOfLife.new_world(cfg)
 '''
 
 LUCK = OLD_SIDE + '''
@@ -121,19 +133,62 @@ for step in range(1, job["steps"] + 1):
 w.rng.tape.close()
 '''
 
-# Settings, tokens, steps: both baselines, and each rule in which they differ on the other side of the fence.
+# Settings, tokens, steps. Both baselines, and then every setting of the old program away from where the baselines have it, a few in each world.
+SMALL = {"hidden_layers": [16], "message_amount": 4, "random_input_amount": 2}
+LINKS = {**SMALL, "valence": 0}
+def isles(**k): return {**SMALL, "islands": {"births": "joined", "stakes": "summed", "tokens": "node", "keeps": "nodes", "split": "changed", "mutation": "island", **k}}
 TWINS = [("B1", {}, 3000, 12), ("B2", {}, 6000, 130), ("B2", {"valence": 0, "prune_needs": 0}, 3000, 40), ("B2", {"max_age": 9, "birth_links": 1, "prune_needs": 1}, 4000, 60),
          ("B1", {"mend_on_death": True, "message_prepass": False, "hidden_layers": [16], "message_amount": 8}, 3000, 40),
          ("B2", {"allow_handover": True, "message_prepass": True, "mutate_on_replication": False, "keep_home": 0.0, "min_child": 1}, 3000, 40),
-         ("B1", {"incumbency": 1.5, "allow_revolutions": False, "hidden_layers": [16], "message_amount": 8}, 3000, 40)]
+         ("B1", {"incumbency": 1.5, "allow_revolutions": False, "hidden_layers": [16], "message_amount": 8}, 3000, 40),
+         # brains and what they see
+         ("gol-1", {}, 2000, 8), ("B1", {"brain_kind": "binary", **SMALL}, 2000, 40), ("B1", {"brain_kind": "binary", "hidden_layers": [20, 10], "brain_bits": 7, "mutation_sparsity": 0.3}, 2000, 30),
+         ("B2", {"brain_kind": "float", "hidden_activation": "tanh", "mutation_numbers": 30, "self_message": "largest"}, 2000, 60),
+         ("B2", {"inherited_step": True, "exchange_messages": False, "mutation_probability": 0.8}, 2000, 60), ("B1", {**SMALL, "random_decisions": True}, 2000, 30),
+         ("B2", {"mutation_noise_std": 0.0, "mutation_sparsity": 0.3}, 2000, 60),
+         # Without random inputs what like neighbours write to each other comes to the same number, and after some 50 steps the 16th digit decides between them.
+         ("B2", {"random_input_amount": 0}, 2000, 40),
+         ("B2", {"sense_time": True, "sense_last_game": True, "sense_gifts": True, "allow_gifting": True}, 2000, 60),
+         # births
+         ("B2", {"mix_at_birth": True, "child_floor": "neighbours", "min_child": 1}, 2000, 80), ("B2", {"mix_at_birth": True, "mix_mates": "parents", "mate_pays": True}, 2000, 80),
+         ("B2", {"mix_at_birth": True, "hidden_layers": [12, 8], "brain_kind": "float"}, 2000, 50), ("B2", {"buy_life": True, "max_age": 12}, 2000, 60),
+         # tokens
+         ("B1", {**SMALL, "allow_gifting": True, "prune_after": "both", "inactive_window": "iteration"}, 2000, 40), ("B1", {**SMALL, "prune_after": "reproduction", "redistribution": "by_tokens"}, 2000, 40),
+         ("B1", {**SMALL, "prune_after": "never", "redistribution": "poorest", "tokens_created_per_phase": 20}, 1500, 25), ("B2", {"redistribution": "newborns", "max_age": 15}, 2000, 60),
+         ("B2", {"redistribution": "parents", "max_age": 15}, 2000, 60), ("B2", {"redistribution": "children", "max_age": 15}, 2000, 60),
+         ("B2", {"redistribution": "local", "max_age": 15}, 2000, 60), ("B1", {**SMALL, "redistribution": "local", "cull": "largest"}, 2000, 40),
+         ("B2", {"source": "node", "sink": "agents", "tokens_created_per_phase": 150, "max_age": 20}, 2000, 60), ("B1", {**SMALL, "source": "node", "sink": "agents", "tokens_created_per_phase": 200}, 2000, 40),
+         # links
+         ("B2", {**LINKS, "link_token": True, "prune_needs": 0}, 4000, 60), ("B1", {**SMALL, "link_token": True, "allow_gifting": True}, 6000, 40),
+         ("B2", {**LINKS, "link_search": "jump", "link_token": True}, 4000, 50), ("B2", {"link_search": "walk", "link_consent": "forced"}, 2000, 60),
+         ("B2", {"link_search": "reach", "link_steering": "looking"}, 2000, 40), ("B1", {**SMALL, "link_search": "walk", "link_steering": "looking"}, 2000, 30),
+         ("B2", {"link_upkeep": "paid_or_used", "link_cut": "either", "prune_needs": 0}, 2000, 60), ("B2", {"link_upkeep": "paid_only", "upkeep_to": "estate", "link_cut": "both", "prune_needs": 0}, 2000, 60),
+         # the game
+         ("B2", {"contest": "lottery", "allow_revolutions": False}, 2000, 60), ("B2", {"revolt_tokens": "separate", "wealth_guard": "heads"}, 2000, 60),
+         ("B2", {"wealth_guard": "limit", "pool": "genotype"}, 2000, 60), ("B2", {"wealth_guard": "level", "pool": "family", "tag_rate": 0.2}, 2000, 60),
+         ("B2", {"locks": True}, 2000, 60), ("B1", {**SMALL, "locks": True, "cull": "off", "extinction_threshold": 0}, 2000, 40),
+         ("B2", {"allocation": "weakest_first"}, 1000, 25), ("B2", {"allocation": "strongest_first", "revolt_tokens": "separate"}, 1000, 25),
+         ("B2", {"allocation": "strongest_first", "contest": "lottery", "allow_revolutions": False, "keep_home": 0.0}, 1000, 20),
+         ("B2", {"game": False, "prune_after": "never", "max_age": 20, "prune_needs": 0}, 2000, 60), ("B1", {**SMALL, "game": False, "prune_after": "reproduction", "allow_gifting": True}, 2000, 30),
+         ("B1", {**SMALL, "network": "fixed", "prune_after": "never", "n_nodes": 60, "k_neighbors": 6}, 2000, 60),
+         # islands
+         ("B1", isles(), 2000, 40), ("B1", isles(births="mutant", stakes="alone", keeps="tokens", mutation="node"), 2000, 40),
+         ("B1", {**isles(births="always", tokens="island", split="chance", mutation="births"), "wealth_guard": "limit"}, 2000, 40),
+         ("B2", {**isles(births="always", tokens="island", stakes="alone", mutation="split"), "mutate_on_replication": False, "mix_at_birth": True}, 2000, 60),
+         ("B2", {**isles(births="mutant", tokens="island", split="chance", mutation="split"), "mutate_on_replication": False, "redistribution": "local", "revolt_tokens": "separate"}, 2000, 60)]
 
 
 def spell(base, tokens, seed, change):
     say = lambda v: "-".join(map(str, v)) if isinstance(v, list) else str(v).lower()
-    return " ".join([base, f"total_tokens={tokens}", f"seed={seed}", *(f"{k}={say(v)}" for k, v in change.items())])
+    flat = {}
+    for k, v in change.items():
+        flat.update({f"{k}_{x}": y for x, y in v.items()} if isinstance(v, dict) else {k: v})
+    return " ".join([base, f"total_tokens={tokens}", f"seed={seed}", *(f"{k}={say(v)}" for k, v in flat.items())])
 
 
 def settings(base):
+    if base == "gol-1":
+        return {}
     return json.load(open(f"{OLD}/book/experiments/{base}.json"))["settings"]
 
 
@@ -146,6 +201,7 @@ def copy_old(folder, script):
 
 
 def luck(workers=4, only=None):
+    begun = time.time()
     with tempfile.TemporaryDirectory() as folder:
         quiet = copy_old(folder, LUCK)
 
@@ -175,6 +231,7 @@ def luck(workers=4, only=None):
                 base, change, tokens, steps = TWINS[k]
                 wrong += why is not None
                 print(f"{'DIFFERS' if why else 'same   '} {spell(base, tokens, 100 + k, change)}: " + (why or f"{steps} steps, {agents} agents at the end, every token and link alike"), flush=True)
+        print(f"{wrong} of {len(only or TWINS)} worlds differ, {time.time() - begun:.0f} s")
         sys.exit(bool(wrong))
 
 
@@ -268,7 +325,7 @@ def read():
 
 if __name__ == "__main__":
     if "luck" in sys.argv:
-        luck(only=[int(x) for x in sys.argv[2:]])
+        luck(int(os.environ.get("WORKERS", 4)), [int(x) for x in sys.argv[2:]])
     elif "play" in sys.argv:
         play(int(sys.argv[2]) if len(sys.argv) > 2 else 4)
     else:

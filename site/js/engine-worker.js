@@ -41,8 +41,8 @@ onmessage = async ({ data }) => {
     const first = +(/-s(\d+)/.exec(data.slow)?.[1] ?? 1);
     let best = null;
     for (let seed = first; seed < first + 60 && !(best?.steps.length >= data.steps); seed++) {
-      const given = new TextEncoder().encode(data.slow.replace(/-s\d+/, `-s${seed}`)).slice(0, 256);
-      new Uint8Array(memory.buffer, gol.inbox(), 256).set(given);
+      const given = new TextEncoder().encode(data.slow.replace(/-s\d+/, `-s${seed}`)).slice(0, 2048);
+      new Uint8Array(memory.buffer, gol.inbox(), 2048).set(given);
       const n = gol.open(given.length, true);
       if (n < 0) { postMessage({ wrong: words(-n) }); return; }
       const address = words(n), beats = JSON.parse(words(gol.beats())), steps = [];
@@ -54,8 +54,8 @@ onmessage = async ({ data }) => {
   }
   if ('open' in data) {
     clearTimeout(timer);
-    const given = new TextEncoder().encode(data.open).slice(0, 256);
-    new Uint8Array(memory.buffer, gol.inbox(), 256).set(given);
+    const given = new TextEncoder().encode(data.open).slice(0, 2048);
+    new Uint8Array(memory.buffer, gol.inbox(), 2048).set(given);
     const n = gol.open(given.length, !!data.flat);
     open = n > 0;
     if (!open) { postMessage({ wrong: words(-n) }); return; }
@@ -69,7 +69,7 @@ onmessage = async ({ data }) => {
   if ('speed' in data) speed = data.speed;
   if ('playing' in data) { playing = data.playing; last = performance.now(); calm = 0; }
   if ('step' in data) { for (let k = 0; k < data.step; k++) { gol.step(1); if (gol.now() % 8 === 0) lives(); } calm = 0; draw(); }
-  if ('jump' in data) { while (gol.now() < data.jump && gol.still() < 64) gol.step(Math.min(16, data.jump - gol.now())); lives(); gol.relax(80); calm = 0; draw(); postMessage({ jumped: gol.now() }); }
+  if ('jump' in data) { let shown = performance.now(); while (gol.now() < data.jump && gol.still() < 64) { gol.step(Math.min(4, data.jump - gol.now())); if (performance.now() - shown > 1000) { gol.relax(1); draw(); shown = performance.now(); } } lives(); gol.relax(80); calm = 0; draw(); postMessage({ jumped: gol.now() }); }
   if ('read' in data) postMessage({ readings: JSON.parse(words(gol.read_all())), step: gol.now() });
   if ('state' in data) postMessage({ state: words(gol.fingerprint()), step: gol.now() });
   if ('level' in data) {

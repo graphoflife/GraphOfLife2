@@ -15,6 +15,17 @@ pub trait Near {
     fn each(&self, i: u32, f: impl FnMut(u32));
 }
 
+/// What is born and dies while it is drawn. A place may go to somebody else, a name never.
+pub trait Alive: Near {
+    fn places(&self) -> usize;
+    fn name(&self, i: u32) -> u64;
+}
+
+impl Alive for World {
+    fn places(&self) -> usize { self.id.len() }
+    fn name(&self, i: u32) -> u64 { self.id[i as usize] }
+}
+
 impl Near for World {
     fn everyone(&self) -> Vec<u32> { self.live.clone() }
     fn degree(&self, i: u32) -> usize { World::degree(self, i) }
@@ -56,36 +67,46 @@ impl Layout {
     pub fn new(flat: bool) -> Layout { Layout { flat, ..Layout::default() } }
 
     /// Newcomers start beside a neighbour that already has its place.
-    pub fn follow(&mut self, w: &World) {
-        let n = w.id.len();
+    pub fn follow(&mut self, w: &impl Alive) {
+        let (n, live) = (w.places(), w.everyone());
         self.at.resize(n, [0.0; 3]);
         self.speed.resize(n, [0.0; 3]);
         self.id.resize(n, 0);
         let first = self.heat == 0.0;
         if first {
             // The founders' ring, drawn as one.
-            let m = w.live.len() as f32;
+            let m = live.len() as f32;
             let r = m * 0.16 + 1.0;
-            for (k, &i) in w.live.iter().enumerate() {
+            for (k, &i) in live.iter().enumerate() {
                 let a = k as f32 / m * std::f32::consts::TAU;
-                let s = scatter(w.id[i as usize], 1.0);
+                let s = scatter(w.name(i), 1.0);
                 self.at[i as usize] = [r * a.cos() + s[0], r * a.sin() + s[1], if self.flat { 0.0 } else { s[2] }];
-                self.id[i as usize] = w.id[i as usize];
+                self.id[i as usize] = w.name(i);
             }
             self.heat = 1.0;
             return;
         }
-        for &i in &w.live {
+        for &i in &live {
             let u = i as usize;
-            if self.id[u] == w.id[u] { continue; }
-            let near = w.links[u].iter().map(|l| l.to as usize).find(|&j| self.id[j] == w.id[j]);
-            let s = scatter(mix2(w.id[u], 3), 1.5);
+            if self.id[u] == w.name(i) { continue; }
+            let mut near = None;
+            w.each(i, |j| if near.is_none() && self.id[j as usize] == w.name(j) { near = Some(j as usize); });
+            let s = scatter(mix2(w.name(i), 3), 1.5);
             let p = near.map_or([0.0; 3], |j| self.at[j]);
             self.at[u] = [p[0] + s[0], p[1] + s[1], if self.flat { 0.0 } else { p[2] + s[2] }];
             self.speed[u] = [0.0; 3];
-            self.id[u] = w.id[u];
+            self.id[u] = w.name(i);
         }
         self.heat = self.heat.max(0.35);
+    }
+
+    /// Where the living move up to fill the gaps of the dead: everybody keeps its spot, by name.
+    pub fn move_up(&mut self, w: &impl Alive) {
+        let was: std::collections::HashMap<u64, usize> = self.id.iter().enumerate().map(|(k, &id)| (id, k)).collect();
+        let from: Vec<Option<usize>> = (0..w.places() as u32).map(|i| was.get(&w.name(i)).copied()).collect();
+        let pick = |v: &[[f32; 3]]| from.iter().map(|k| k.map_or([0.0; 3], |k| v[k])).collect();
+        (self.at, self.speed) = (pick(&self.at), pick(&self.speed));
+        self.id = from.iter().map(|k| k.map_or(u64::MAX, |k| self.id[k])).collect();
     }
 
     /// A still network, laid out from a flat disc in one go.

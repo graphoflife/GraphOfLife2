@@ -230,3 +230,12 @@ th { color: var(--muted); font-weight: 500; white-space: nowrap; }
   .brand { font-size: 14px; letter-spacing: .06em; }
   .themes { gap: 5px; }
 }
+
+/* All settings of the first Graph of Life, in groups that open. */
+.settings details { border-top: 1px solid var(--border); padding: 7px 0; }
+.settings details[open] { padding-bottom: 2px; }
+.settings summary { cursor: pointer; color: var(--ivory); font-size: 13px; }
+.settings details[open] summary { margin-bottom: 8px; }
+.settings summary .note { color: var(--accent); margin-left: 4px; }
+.rule.changed label { color: var(--accent); }
+.settings .rule select { max-width: 100%; }

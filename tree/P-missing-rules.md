@@ -10,9 +10,9 @@ closest: G-E14, G-E15, G-E17, S-E032, S-E039
 - **Asked:** What do the rules of the two older projects do that were still missing here?
 - **Found:** Old age, mixed minds, infection and others change who thinks what and how often somebody is born, but not the shape of a world. One matters: if a coalition counts heads instead of tokens, nobody gets very rich, in 11 of the 12 laws where somebody did.
 - **Open:** Whether such worlds are also busier. That held for six picked laws, not for laws drawn by chance.
-- **Stands:** Finished. Not all old rules can be played, as we had said: see S11.
+- **Stands:** Finished for our laws. P2 must be played again: it was only like the first project's second baseline (S11).
 
-*Covers all up to P4. Updated on 25 December 2026.*
+*Covers all up to P4. Updated on 26 December 2026.*
 
 ## Question
 Which rules of the two older projects are not here yet, and what do they do to a world?
@@ -52,7 +52,7 @@ Six laws: three that were liked in the first round of the tournament (300123110,
 **In short:** these rules change who thinks what, and how often somebody is born. They do not change what a world looks like. The three liked laws stay of the liked kind in 76 of 78 worlds with a rule more. *(Too small to matter for the shape.)*
 
 ## P2. The second set of rules of the first Graph of Life
-Its author improved the first rules (B1) to a second set, B2, whose network cannot break. It can be played here now: 321212020 with small nets, `-a7 -c10 -h1` and one founder for 100 tokens. 16,384 tokens, 1,024 steps, ten worlds, and the same with each of the three rules taken out, and with all three taken out.
+Its author improved the first rules (B1) to a second set, B2, whose network cannot break. **Corrected on 26 December 2026:** this section played only something like it. B2 itself can be played since S11, and this must be played again there. What we played: 321212020 with small nets, `-a7 -c10 -h1` and one founder for 100 tokens. 16,384 tokens, 1,024 steps, ten worlds, and the same with each of the three rules taken out, and with all three taken out.
 
 **Not the same as then:** the tokens of the dead go to the neighbours, not to everybody. Agents die of old age by chance, not at 100 steps. And one copy in 4 has a mistake, not one in 5.
 

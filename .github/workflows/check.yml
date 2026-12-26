@@ -21,7 +21,7 @@ jobs:
         run: cargo test --release && cargo build --release
         working-directory: engine
       - name: The browser plays the same worlds
-        run: ./build.sh && node tests/same.mjs
+        run: ./build.sh && node tests/same.mjs && node tests/first.mjs
       - name: The sample programs follow the engine
         run: node tests/program.mjs
       - name: Loops are counted right

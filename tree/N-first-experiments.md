@@ -10,9 +10,9 @@ closest: G-E04, G-E05, G-E07, G-E08, G-E46, G-E79, G-E82, G-E85
 - **Asked:** Do six findings of the first Graph of Life come out again in our engine?
 - **Found:** One clearly: without the rule that only the largest piece lives on, the world falls to dust. Two weakly: a raffle is safer than the highest bidder, and larger worlds live longer. One differs: here a world's size does not follow its tokens closely. Two gave no answer.
 - **Open:** Why changing brains make worlds alike in the first project's own program (S10), but not in our engine.
-- **Stands:** Answered.
+- **Stands:** Open again. These six were played with a law that is only like the first project. Its algorithm itself is here now (S11), so they must be played again.
 
-*Covers all up to N6. Updated on 25 December 2026.*
+*Covers all up to N6. Updated on 26 December 2026.*
 
 ## Question
 Do the most interesting findings of the first Graph of Life come out again in this engine?
@@ -21,6 +21,8 @@ Do the most interesting findings of the first Graph of Life come out again in th
 **The author asked for it.** It is also a test of both projects. This engine was written from new, with whole numbers and tiny minds. A finding that comes out again belongs to the rules. One that does not belonged to the old program: to its larger brains, or to details nobody wrote down.
 
 The law is 321213222, the original. The mind is the large net (5) where nothing else is said, since worlds last longest with it (F3). One mistake in 16 copies.
+
+**Corrected on 26 December 2026:** law 321213222 is only like the first Graph of Life. Its algorithm itself is here since S11, with every setting. So these six experiments compare two different rules, and must be played again in the true copy. The list of what has no match here is out of date as well.
 
 ## What can be played again, and what not
 | first project | here |

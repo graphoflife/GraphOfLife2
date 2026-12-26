@@ -1,5 +1,7 @@
 # The first experiments again
 
+**Corrected on 26 December 2026:** the law we used here is only like the first Graph of Life, not the same. The same algorithm can be played since then, and these six will be played again with it. See [The first project itself](#/notebook/the-first-project-itself).
+
 This engine was written from new. Do the findings of the first Graph of Life come out again? We played six of its most interesting experiments once more, under the original law. **One came out as before. Two point the same way, but less clearly. Two gave no answer. One came out differently.**
 
 | question | first Graph of Life | here | the same? |

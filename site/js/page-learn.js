@@ -6,7 +6,7 @@ import { parts, program, rules } from './explain.js';
 import { Slow, happened } from './slow.js';
 
 const SMALL = { t: 96, f: 12, d: 0 }, STEPS = 24;
-const PICKS = [[BASELINE, 'The original Graph of Life'], ['402313050-g0-m3-u4-t4096-s2-e8-v1', 'Springs and veins: food in rivers'], ['323102000-g0-m2-u4-t4096-s1-n1', 'Heads count: two together beat the richest'], ['101103201-g8-m2-u4-t4096-s2', 'Rock, paper, scissors on links'], ['212303300-g0-m3-u4-t4096-s2', 'Blotto on links, a lottery'], ['321303221-g0-m3-u4-t4096-s2', 'Blotto on places'], ['301303101-g0-m1-u4-t4096-s1', 'The simplest minds'], ['000303010-g0-m2-u4-t4096-s1', 'No contest at all'], ['403103220-g0-m2-u4-t4096-s1', 'Food that runs downhill'], ['403204300-g0-m3-u4-t4096-s1-w7-y6', 'Two trades that feed each other']];
+const PICKS = [[BASELINE, 'Close to the first Graph of Life'], ['402313050-g0-m3-u4-t4096-s2-e8-v1', 'Springs and veins: food in rivers'], ['323102000-g0-m2-u4-t4096-s1-n1', 'Heads count: two together beat the richest'], ['101103201-g8-m2-u4-t4096-s2', 'Rock, paper, scissors on links'], ['212303300-g0-m3-u4-t4096-s2', 'Blotto on links, a lottery'], ['321303221-g0-m3-u4-t4096-s2', 'Blotto on places'], ['301303101-g0-m1-u4-t4096-s1', 'The simplest minds'], ['000303010-g0-m2-u4-t4096-s1', 'No contest at all'], ['403103220-g0-m2-u4-t4096-s1', 'Food that runs downhill'], ['403204300-g0-m3-u4-t4096-s1-w7-y6', 'Two trades that feed each other']];
 const IDEA = [
   ['A network', 'Every point is an agent. It knows only the agents it is linked to.'],
   ['Tokens', 'Agents hold tokens. Tokens are food, money and power in one, and their number never changes.'],
