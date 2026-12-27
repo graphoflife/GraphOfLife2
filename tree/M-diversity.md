@@ -10,7 +10,7 @@ closest: G-E38, G-E17, S-E029
 - **Asked:** Which worlds are healthy, and which hold many kinds of lives?
 - **Found:** Healthy worlds are rare: none in 276 laws at first. The best, 403204300-w7, gave 17 healthy worlds of 18 with about 42 kinds of lives, but only from 32 founders, and it fades with age. Variety lasts in 11 of 12 laws. But it does not grow: four times the room gave 41 kinds instead of 42.
 - **Open:** What would let a larger world hold more ways to live.
-- **Stands:** Running. M6 looks for healthy worlds among all settings, with the rules of both projects mixed.
+- **Stands:** Running. M6 looks for healthy worlds among all settings, with the rules of both projects mixed. Tree U asks again from scratch.
 
 *Covers all up to M6. Updated on 27 December 2026.*
 

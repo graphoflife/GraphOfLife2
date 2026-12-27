@@ -32,7 +32,7 @@ def ledger(db):
 
 def beside():
     """Worlds of the first project's own algorithm are played beside the atlas: how many of each question are done."""
-    import again, healthy, memory, same
+    import again, fresh, healthy, memory, same
     # While they run they stand in the folder of the branch that plays them.
     def lines(name):
         found = glob.glob(f"{atlas.ROOT}/notebook/data/{name}.jsonl") + glob.glob(f"{atlas.ROOT}/.claude/worktrees/*/notebook/data/{name}.jsonl")
@@ -43,7 +43,8 @@ def beside():
     return [{"branch": "S11", "why": "B1 and B2 in the old program and in ours", "done": len(lines("same")), "all": 2 * sum(map(len, same.SEEDS.values()))},
             *({"branch": b, "why": w, "done": done.count(k), "all": asked.count(k)} for k, (b, w) in why.items()),
             {"branch": "N8", "why": "does memory win?", "done": len(lines("memory")), "all": len(memory.WORLDS) * len(memory.SEEDS)},
-            {"branch": "M6", "why": "healthy worlds among all settings?", "done": len(lines("healthy")), "all": len(healthy.jobs())}]
+            {"branch": "M6", "why": "healthy worlds among all settings?", "done": len(lines("healthy")), "all": len(healthy.jobs())},
+            {"branch": "U1", "why": "do large brains make other worlds?", "done": len(lines("fresh-brains")), "all": fresh.asked()}]
 
 
 def lab(db):

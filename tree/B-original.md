@@ -10,9 +10,9 @@ closest: G-E08, G-S01, G-S02, G-S03
 - **Asked:** Do the worlds of the first Graph of Life get more structured with size, and which rule causes it?
 - **Found:** Yes, but less than we first said: from 12,800 to 409,600 tokens clumping rises about 4 times, not 7. Three small worlds had been low by luck. In our own law that is like it, growth comes when a child is linked to many, signals pass, winners take the tokens and links cost nothing.
 - **Open:** How steep the growth is. There are only three worlds for each larger size.
-- **Stands:** Running. B3 and B4 used a law that is only like it. B5 asks again in the first project's own algorithm (S11).
+- **Stands:** Running. B3 and B4 used a law that is only like it. B5 asks again in the first project's own algorithm (S11). Mixed worlds: see tree U.
 
-*Covers all up to B5. Updated on 26 December 2026.*
+*Covers all up to B5. Updated on 27 December 2026.*
 
 ## Question
 Does the network of the original rules get more complex with the size of the world, and which of its rules causes that?

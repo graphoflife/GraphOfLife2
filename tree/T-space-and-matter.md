@@ -10,9 +10,9 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 - **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets that join?
 - **Found:** Yes to both, outside our engine. Agents that divide and die with care, and pay for new links with old ones, keep up a clean space while they are replaced 20 to 40 times. It can grow from a random tangle. Tokens in it form packets, and these run into heaps. If packets also push each other from two steps away, many small lumps form instead. They outlive the agents below them. None of 6,698 of our own laws was shown to make such a space.
 - **Open:** Do lumps form a pattern, like a crystal?
-- **Stands:** Followed. T18 is running.
+- **Stands:** T18 waits. Next: tree U.
 
-*Covers all up to T18. Updated on 26 December 2026.*
+*Covers all up to T18. Updated on 27 December 2026.*
 
 ## Question
 Is there a simple rule from which a large network grows that is a space, without a centre, and does not fall apart when links are cut? Can lasting packets form in it, and join to larger ones?

@@ -10,7 +10,7 @@ closest: A12, A13, N1, N2, G-E07, G-E08
 - **Asked:** Which of our findings hang on something we never tested, first of all on the ring that worlds begin with?
 - **Found:** Growth does not hang on the ring: 13 of 14 laws also grow from the start of the first project. The ring hid loops, but mostly in worlds that freeze. None of 19 laws we may have thrown away wrongly holds up. The first project's own program gives its finding again: changing brains make worlds alike. Two claims had to be corrected, in trees B and N.
 - **Open:** Everybody still acts at the same moment, and tokens are still scarce.
-- **Stands:** Followed. S11: the first project’s algorithm plays here, link for link, and mixes with our rules.
+- **Stands:** Followed. S11: the first project’s algorithm plays here, link for link, and mixes with ours: tree U.
 
 *Covers all up to S11. Updated on 27 December 2026.*
 

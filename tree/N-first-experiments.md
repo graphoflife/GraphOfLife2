@@ -10,7 +10,7 @@ closest: G-E04, G-E05, G-E07, G-E08, G-E46, G-E79, G-E82, G-E85
 - **Asked:** Do findings of the first Graph of Life come out again?
 - **Found:** Yes, if we play its own algorithm. All seven we asked about came back in 394 worlds: agents grow in step with tokens, brains that change make worlds alike, a raffle is safer than the highest bidder, larger worlds live longer, and only the rule that drops broken-off pieces keeps a world from falling to dust. In our own law, which is only like it, just one of six had come back clearly.
 - **Open:** Why brains that change make worlds alike there, but not under our own law.
-- **Stands:** Running. N8 asks whether memory wins.
+- **Stands:** Running. N8 asks whether memory wins. Mixed worlds: see tree U.
 
 *Covers all up to N8. Updated on 27 December 2026.*
 

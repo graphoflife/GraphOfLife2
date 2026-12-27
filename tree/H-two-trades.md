@@ -10,9 +10,9 @@ closest: A-24, A-25, A-26
 - **Asked:** What happens if agents have two trades, and the waste of one is the food of the other?
 - **Found:** Both trades last in all 96 worlds, and live side by side, though nobody can see a trade: who has no neighbour of the other trade starves. It is clear in two laws of four. The network does not get more structured, and there are no more kinds of lives.
 - **Open:** More than two trades, and trades that arise by themselves.
-- **Stands:** Answered. It can be built on.
+- **Stands:** Answered. It can be built on. Searched our own laws only: tree U asks again.
 
-*Covers all up to H1. Updated on 25 December 2026.*
+*Covers all up to H1. Updated on 27 December 2026.*
 
 ## Question
 Does a second kind of token, which agents need but cannot make, build new structure?

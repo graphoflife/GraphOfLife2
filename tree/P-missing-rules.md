@@ -10,7 +10,7 @@ closest: G-E14, G-E15, G-E17, S-E032, S-E039
 - **Asked:** What do the rules of the two older projects do that were still missing here?
 - **Found:** Old age, mixed minds, infection and others change who thinks what and how often somebody is born, but not the shape of a world. One matters: if a coalition counts heads instead of tokens, nobody gets very rich, in 11 of the 12 laws where somebody did.
 - **Open:** Whether such worlds are also busier. That held for six picked laws, not for laws drawn by chance.
-- **Stands:** Finished. P2 was only like the first project's second baseline. Played with its own algorithm, the old findings came back almost to the number (N7).
+- **Stands:** Finished. P2 was only like the first project's second baseline. Played with its own algorithm, the old findings came back almost to the number (N7). Searched our own laws only: tree U asks again.
 
 *Covers all up to P4. Updated on 27 December 2026.*
 

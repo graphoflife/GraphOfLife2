@@ -40,6 +40,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **L. Seen from afar:** five laws of 14 look the same at every level. *(shown)*
 - **O. Beautiful worlds:** the author liked nearly trees with a few loops. *(a hint)*
 - **Q. Minds that grow:** rules pile up, but agents can pay for only a few. *(not shown)*
+- **U. From scratch:** all questions again, in worlds drawn by chance from the rules of both projects. *(under way)*
 
 ## What turned out wrong
 
@@ -50,6 +51,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 
 ## Where we may be blind
 
+- Most branches searched only our own laws. The rules of both projects can be mixed now, and nearly all mixtures are unknown. (U)
 - In our engine everybody acts at the same moment. Only the worlds of branch T take turns.
 - Tokens are always scarce, mostly three to nine for each agent.
 - "Structure" mostly means one measure. Others agree only in part. (S)
