@@ -195,6 +195,8 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 **What we learn.** `G-E17` saw rich worlds fade. Here they do not, except where agents stopped dying. But the middle worlds stay below 60 kinds, also when they are longer or larger. In 311203222, the law with the most kinds, the single worlds differ widely, from 4 to 64.
 
 ## M6. All settings, both projects mixed
+*The worlds are named by their numbers since the afternoon of 27 December 2026. The draw is the same. 47 of the 581 are a little different since then: brains no longer carry a question that nobody asks (tree S). One of them had been played, and it is played again.*
+
 **Why.** Since 27 December 2026 each part of a step can follow the rules of either project. Most of these worlds nobody has ever seen. The author picked this search.
 
 **Closest earlier experiments:** M1, which drew 200 of our own laws, and `G-E38`, which drew 50 worlds of the first project. Neither found a healthy one. New here: the rules of both are mixed, and brains with real numbers are among them.

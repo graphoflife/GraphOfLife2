@@ -8,12 +8,12 @@ Our laws were made to be simple and fast. An agent acts once in a step and picks
 
 ## What is here now
 
-The algorithm itself, with all 70 settings under their old names, in every combination the old program allows. On the page [World](#/world/B2,seed=1) begin with B1 or B2 and change what you like. Some worlds to begin with:
+The algorithm itself, with all 70 settings under their old names, in every combination the old program allows. On the page [World](#/world/500030480-m8-t10000-s1-o1-Ci1.5k0.3-B01l2c10-X1a100-Ln2v8-M110h16w8p0.2) begin with B1 or B2 and change what you like. Some worlds to begin with:
 
-- `B1,seed=1`: the plain first Graph of Life, with large brains. It plays slowly.
-- `B2,seed=1`: its second baseline, whose network cannot break.
-- `B2,valence=0,seed=1`: the same without a limit on links.
-- `B2,contest=lottery,allow_revolutions=off,seed=1`: chance decides who wins a place.
+- B1, `500030480-m8-t10000-s1-o1-M1w30p0.2`: the plain first Graph of Life, with large brains. It plays slowly.
+- B2, `500030480-m8-t10000-s1-o1-Ci1.5k0.3-B01l2c10-X1a100-Ln2v8-M110h16w8p0.2`: its second baseline, whose network cannot break.
+- `500030480-m8-t10000-s1-o1-Ci1.5k0.3-B01l2c10-X1a100-Ln2-M110h16w8p0.2`: B2 without a limit on links.
+- `500030480-m8-t10000-s1-o1-C10i1.5k0.3-B01l2c10-X1a100-Ln2v8-M110h16w8p0.2`: chance decides who wins a place.
 
 ## How we know that it is the same
 
@@ -73,13 +73,13 @@ Under our own law, which only looks like this one, most of these findings had no
 
 ## One engine for all worlds
 
-At first the first project's algorithm stood beside our laws, as an engine of its own. Since 27 December 2026 both are one. A world is one line of text: a start, then what is different from it.
+At first the first project's algorithm stood beside our laws, as an engine of its own. Since 27 December 2026 both are one. A world is one number, and it names every setting that is not the usual one.
 
 A step has six parts: what is contested, when a child is born, what happens at a death, how links move, which minds decide, and what comes first. **Each part can follow the rules of either project.** So there are worlds now that neither project could make:
 
-- `B2,minds=4,seed=1`: B2 with our small neural nets in place of its brains. It plays some ten times faster.
-- `B2,contested=food,seed=1`: B2 without fights. Food runs downhill, as in our quietest laws.
-- `321213222,deaths=estate,mend_on_death=on,seed=1`: one of our laws, where the dead are treated as in the first project.
+- `500030480-m4-u4-t10000-s1-o1-Ci1.5k0.3-B11l2c10-X1a100-Ln2v8`: B2 with our small neural nets in place of its brains. It plays some ten times faster.
+- `402030480-m8-t10000-s1-o1-Ck0.3-B01l2c10-X1a100-Ln2v8-M110h16w8p0.2`: B2 without fights. Food runs downhill, as in our quietest laws.
+- `321213422-m2-u4-t4096-s1-X1`: one of our laws, where the dead are treated as in the first project.
 
 Some rules only look alike in the two projects. Then both are there, under different names. Where two rules do not go together, the engine refuses and says why.
 

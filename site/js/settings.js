@@ -170,8 +170,11 @@ for (const v of ['weakest_first', 'strongest_first']) WITH[`allocation=${v}`] = 
 for (const [k, v] of [['link_steering', 'looking'], ['link_consent', 'forced']]) WITH[`${k}=${v}`] = { link_search: 'walk' };
 for (const [name, , values] of GROUPS.find(g => g[0] === 'Islands')[1].slice(1)) for (const [v] of values.slice(1)) WITH[`${name}=${v}`] = { ...WITH['islands=on'], ...WITH[`${name}=${v}`], islands: 'on' };
 
-/** A world of one of these has nothing of the first project: only such worlds have nine digits, a page of their own in Learn and a place in the atlas. */
-export const isLaw = address => /^\d{9}(-[a-z]\d+)*$/.test(address || '');
+/** How to read the number of a world. */
+export const numbered = () => tip('The number of a world', () => [...meaning('The number of a world', 'Every world has one number, and it says everything: the same number gives the same world on every computer. You need not learn it. The menus below write it for you, and the question mark beside each menu says where its value stands.', null),
+  el('p', {}, el('b', {}, 'The first nine digits'), ' are the law: what is contested, who wins, where lost tokens go, what else passes, when a child is born, its links, who dies, how links move, what a link costs. A 5 in the first place, a 3 in the fifth, a 4 in the seventh and an 8 in the eighth stand for the rules of the first project.'),
+  el('p', {}, el('b', {}, 'Small letters'), ' are our other settings: m the mind, u how often children change, t the tokens, s the seed.'),
+  el('p', {}, el('b', {}, 'Capital letters'), ' are the settings of the first project in blocks: S the start, C the contest, B births, X deaths, L links, M minds, I islands. Behind each stand digits for its menus, then letters for its amounts. What has its usual value is left out.')]);
 
 /** The same world with one setting changed. What must change with it is wished for too, and the engine leaves out what has no meaning any more. */
 export function changed(address, is, name, value) {
@@ -214,7 +217,7 @@ export function menus(change) {
       const s = el('select', { onchange: () => change(changed(address, now.is, name, s.value)) },
         ours ? [el('optgroup', { label: FIRST }, option(values[0])), el('optgroup', { label: 'Ours' }, values.slice(1).map(option))] : values.map(option));
       const does = values.some(v => v[2]) && values.map(([v, t, d]) => [v, t, d ?? '']);
-      const r = row(label, s, tip(label, () => [...meaning(label.replace(/^[A-Z] {2}/, ''), about, does ? does.map(([v, t, d]) => [v, '', `${t}. ${d}`]) : null, s.value), el('p', {}, 'In an address: ', el('code', {}, `${name}=${s.value}`))]));
+      const r = row(label, s, tip(label, () => [...meaning(label.replace(/^[A-Z] {2}/, ''), about, does ? does.map(([v, t, d]) => [v, '', `${t}. ${d}`]) : null, s.value), el('p', {}, 'In the number: ', now.is[name][3])]));
       return { name, r, set: () => {
         const [v, matters, differs] = now.is[name];
         if (![...s.options].some(o => o.value === v)) s.append(el('option', { value: v }, v));
@@ -232,13 +235,13 @@ export function menus(change) {
       all.hidden = rows.every(r => r.r.hidden);
     } };
   });
-  return { all: [row('Begin with', start, tip('The start', () => meaning('The start', 'Every world is a start, and what is different from it. One of our laws: small minds, no settings but the nine digits. B1 and B2 are the two worlds from which the first project began its experiments. B1 is the plain algorithm. B2 has 13 settings changed, chosen so that worlds last. From each start you can reach any world.'))), said, ...groups.map(g => g.all)],
+  return { all: [row('Begin with', start, tip('The start', () => meaning('The start', 'Every world is a start, and what is different from it. One of our laws: small minds, and all rules are ours. B1 and B2 are the two worlds from which the first project began its experiments. B1 is the plain algorithm. B2 has 13 settings changed, chosen so that worlds last. From each start you can reach any world.'))), said, ...groups.map(g => g.all)],
     get is() { return now?.is; },
     fill: (a, told) => {
       address = a; now = told;
       const law = /^\d/.test(now.start), k = Object.values(now.is).filter(v => v[2]).length;
       start.value = law ? 'law' : now.start;
-      said.textContent = now.ours ? 'Purely one of our laws, so nine digits are its name.' : k ? `${k} setting${k > 1 ? 's' : ''} changed from ${law ? `our law ${now.start.slice(0, 9)}` : now.start}.` : `This is ${now.start} itself.`;
+      said.textContent = now.ours ? 'All rules are ours.' : k ? `${k} setting${k > 1 ? 's' : ''} changed from ${law ? `our law ${now.start.slice(0, 9)}` : now.start}.` : `This is ${now.start} itself.`;
       for (const g of groups) g.set();
     } };
 }

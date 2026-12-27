@@ -3,7 +3,7 @@
 **Corrected on 26 December 2026.** This page said that most old rules were here. That was too much: our laws have rules *like* the old ones. Since today the first Graph of Life is here itself, with every setting. OEE-Sandbox is not: its rules below are still only like ours.
 
 ## The first Graph of Life
-**All 70 settings can be played, in every combination its own program allows.** They are on the page [World](#/world/B2,seed=1), under "The first project", each with a question mark that says what it means. How we know that they are the same is told on the page [The first project itself](#/notebook/the-first-project-itself).
+**All 70 settings can be played, in every combination its own program allows.** They are on the page [World](#/world/500030480-m8-t10000-s1-o1-Ci1.5k0.3-B01l2c10-X1a100-Ln2v8-M110h16w8p0.2), under "The first project", each with a question mark that says what it means. How we know that they are the same is told on the page [The first project itself](#/notebook/the-first-project-itself).
 
 | settings about | how many | examples |
 |---|---|---|

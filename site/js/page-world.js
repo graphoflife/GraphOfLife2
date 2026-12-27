@@ -2,7 +2,7 @@
 import { LiveWorld, ENDS } from './world.js';
 import { views, seg } from './views.js';
 import { BASELINE } from './law.js';
-import { menus, chance, isLaw, SETTINGS } from './settings.js';
+import { menus, chance, numbered, SETTINGS } from './settings.js';
 import { el, number } from './dom.js';
 
 const SPEEDS = [1, 2, 4, 8, 16, 32, 64, 128, 256];
@@ -56,7 +56,7 @@ export function show(page, [given]) {
   const box = el('div', { class: 'panel settings' }, el('h2', {}, 'The rules'), rules.all);
   page.append(
     el('div', { class: 'head' }, el('h1', {}, 'World')),
-    el('form', { class: 'address', onsubmit: e => { e.preventDefault(); go(field.value.trim()); } }, field,
+    el('form', { class: 'address', onsubmit: e => { e.preventDefault(); go(field.value.trim()); } }, field, numbered(),
       el('button', { class: 'main' }, 'Open'),
       el('button', { type: 'button', title: 'The same rules with other luck', onclick: () => known && go(`${address};seed=${+known.is.seed[0] + 1}`) }, 'Next seed'),
       el('button', { type: 'button', title: 'Change one rule by chance', onclick: () => { trying = 8; anyChange(); } }, 'Change one rule')),
@@ -85,7 +85,7 @@ export function show(page, [given]) {
     known = told;
     rules.fill(address, told);
     view.trades(trades());
-    const law = isLaw(address), learn = document.getElementById('toLearn');
+    const law = told.ours, learn = document.getElementById('toLearn');
     learn.hidden = !law;
     if (law) learn.href = `#/learn/${address}`;
     document.getElementById('toStructure').href = `#/structure/${address}`;

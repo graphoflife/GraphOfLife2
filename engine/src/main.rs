@@ -114,7 +114,7 @@ fn from_input() -> Net {
 /// The algorithm of the first Graph of Life (`rules.rs`), read every so many steps.
 fn first(rules: Rules, steps: u64, every: u64) {
     let start = Instant::now();
-    let name = format!("{} {}", rules.base, rules.changed.join(" "));
+    let name = rules.text();
     let (seed, tokens, mut w) = (rules.seed, rules.total_tokens, World::of(rules));
     let mut done = 0;
     while done < steps && !w.over() {
@@ -217,6 +217,10 @@ fn main() {
             }
         }
         Some("name") => say(rules(1).text()),
+        // The numbers of many worlds, one for each line of the standard input.
+        Some("names") => for line in std::io::stdin().lock().lines().map_while(Result::ok) { say(Rules::fitted(&line).map_or_else(|why| format!("no world: {why}"), |r| r.text())); },
+        // The same world in words: the closest start and what is different from it.
+        Some("words") => say(rules(1).words()),
         // Which project's rules play each part of a step.
         Some("parts") => {
             let p = rules(1).parts;

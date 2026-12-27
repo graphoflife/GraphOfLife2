@@ -37,7 +37,20 @@ KEEP = ("agents links links_per_agent top_hub clustering in_core distance dimens
         "life.largest_piece life.births life.starved life.aged life.cut_off life.won life.gini life.richest life.age life.kinds life.commonest").split()
 
 
+def numbers(texts):
+    """The numbers of many worlds that are written in words."""
+    out = subprocess.run([GOL2, "names"], input="\n".join(texts), capture_output=True, text=True, check=True).stdout.split("\n")[:len(texts)]
+    assert not [x for x in out if x.startswith("no world")], out
+    return out
+
+
 def jobs():
+    """The jobs with the number of each world."""
+    all_jobs = list(recipes())
+    return [(*j[:3], n, *j[4:]) for j, n in zip(all_jobs, numbers([j[3] for j in all_jobs]))]
+
+
+def recipes():
     """Which question, which kind, tokens, address, steps, how often it is read. The short questions come first."""
     def many(part, kind, base, tokens, change, seeds, steps, every):
         for s in seeds:

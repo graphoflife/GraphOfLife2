@@ -9,6 +9,7 @@ The old folder is an archive. Its files are copied to a temporary folder first, 
 """
 import glob, json, math, os, shutil, statistics, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from again import numbers
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAIN = HERE.split("/.claude/")[0]
@@ -292,7 +293,7 @@ def play(workers):
                 print(job, out.stderr[-600:], file=sys.stderr, flush=True)
                 return None
             lines = [json.loads(x) for x in out.stdout.splitlines()]
-            return {"program": program, "base": base, "seed": seed, "end": lines[-1]["end"], "steps": lines[-1]["step"], "seconds": lines[-1]["seconds"], "looks": lines[:-1]}
+            return {"program": program, "base": base, "address": numbers([spell(base, TOKENS, seed, {})])[0], "seed": seed, "end": lines[-1]["end"], "steps": lines[-1]["step"], "seconds": lines[-1]["seconds"], "looks": lines[:-1]}
         for done in as_completed([pool.submit(one, j) for j in jobs]):
             if done.result():
                 f.write(json.dumps(done.result()) + "\n")

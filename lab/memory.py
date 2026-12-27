@@ -7,6 +7,7 @@ Twelve sets of rules, as the first project drew them for its third round. One li
 """
 import json, os, statistics, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
+from again import numbers
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GOL2 = os.environ.get("GOL2", f"{HERE}/engine/target/release/gol2")
@@ -29,6 +30,10 @@ WORLDS = {
 }
 
 
+def recipe(world, seed):
+    return f"B1,{WORLDS[world]},total_tokens={TOKENS},seed={seed}"
+
+
 def rows():
     return [json.loads(l) for l in open(STORE)] if os.path.exists(STORE) else []
 
@@ -38,13 +43,14 @@ def play(workers):
 
     def one(job):
         world, seed = job
-        out = subprocess.run(["nice", "-n", "19", GOL2, "first-dealt", f"B1,{WORLDS[world]},total_tokens={TOKENS},seed={seed}", str(GROW), str(STEPS), "50"], capture_output=True, text=True)
+        address = numbers([recipe(world, seed)])[0]
+        out = subprocess.run(["nice", "-n", "19", GOL2, "first-dealt", address, str(GROW), str(STEPS), "50"], capture_output=True, text=True)
         if out.returncode:
             print(job, out.stderr[-600:], file=sys.stderr, flush=True)
             return
         *looks, end = [json.loads(x) for x in out.stdout.splitlines()]
         with lock, open(STORE, "a") as f:
-            f.write(json.dumps({"world": world, "seed": seed, **end, "looks": looks}) + "\n")
+            f.write(json.dumps({"world": world, "address": address, "seed": seed, **end, "looks": looks}) + "\n")
     with ThreadPoolExecutor(workers) as pool:
         list(pool.map(one, [(w, s) for s in SEEDS for w in WORLDS if (w, s) not in have]))
 

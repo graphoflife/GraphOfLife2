@@ -194,9 +194,11 @@ Played on 25 December 2026, read with `lab/original.py settled`. All 24 worlds l
 
 **What stays out:** its other rules written by hand (raiders, hoarders and masks over a brain), and five trial rules that the old program itself refuses (brains that grow new units, a price for each unit, and three senses), because the file with them is missing in its folder.
 
-**On the page World** begin with B1 or B2. An address looks like `B2,valence=0,seed=3`.
+**On the page World** begin with B1 or B2. Its number there is `500030480-m8-t10000-s1-o1-Ci1.5k0.3-B01l2c10-X1a100-Ln2v8-M110h16w8p0.2`.
 
-**One engine since 27 December 2026.** Until then the copy stood beside our own laws. Now one line of text names any world, and each of six parts of a step can follow the rules of either project, as in `B2,contested=food,seed=3`. The 61 worlds of the old program are still the same link for link, and so are 240 worlds of our engine before the change. Nobody has studied the mixed worlds yet.
+**One engine since 27 December 2026.** Until then the copy stood beside our own laws. Now one number names any world, and each of six parts of a step can follow the rules of either project, as in `402030480-m8-t10000-s3-o1-Ck0.3-B01l2c10-X1a100-Ln2v8-M110h16w8p0.2`, which is B2 with food in place of fights. The 61 worlds of the old program are still the same link for link, and so are 240 worlds of our engine before the change. Nobody has studied the mixed worlds yet.
+
+**One number for every setting, also since 27 December 2026.** At first a mixed world was named in words. Now its number holds all settings of both projects, and all records carry it. We played 1,396 worlds twice, from words and from the number (`lab/names.py`): no link differs. The first try failed in 64 worlds, because brains also carried a question that nobody asked. That is mended, and 47 of the 581 worlds of M6 are a little different by it. Only one of them had been played, and it is played again.
 
 **Now each with its own luck:** 10,000 tokens and 1,000 steps, 8 worlds of B1 and 8 of B2 in the old program (seeds 201 to 208), 24 of each in ours (seeds 301 to 324). **Closest earlier experiment:** S10, which played B1 in the old program only. Read with `lab/same.py`: 23 readings of the network and of what the agents do, taken at step 1,000 or over the last 100 steps.
 
