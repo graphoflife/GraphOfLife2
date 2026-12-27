@@ -52,7 +52,7 @@ export class LiveWorld {
     this.worker = new Worker(new URL('./engine-worker.js', import.meta.url), { type: 'module' });
     this.worker.onmessage = ({ data }) => {
       if (data.draw) { this.last = data.draw; this.paint(); this.on.draw?.(data.draw); }
-      for (const name of ['opened', 'wrong', 'lives', 'readings', 'jumped', 'state']) if (name in data) this.on[name]?.(data[name], data.step);
+      for (const name of ['opened', 'wrong', 'lives', 'readings', 'jumped', 'state']) if (name in data) this.on[name]?.(data[name], name === 'opened' ? data.settings : data.step);
       if ('level' in data) this.on.level?.(data);
     };
     this.worker.onerror = e => this.on.wrong?.(e.message || 'The engine could not start.');

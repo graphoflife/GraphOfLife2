@@ -181,7 +181,7 @@ TWINS = [("B1", {}, 3000, 12), ("B2", {}, 6000, 130), ("B2", {"valence": 0, "pru
          ("B1", {**isles(births="always", tokens="island", split="chance", mutation="births"), "wealth_guard": "limit"}, 2000, 40),
          ("B2", {**isles(births="always", tokens="island", stakes="alone", mutation="split"), "mutate_on_replication": False, "mix_at_birth": True}, 2000, 60),
          ("B2", {**isles(births="mutant", tokens="island", split="chance", mutation="split"), "mutate_on_replication": False, "redistribution": "local", "revolt_tokens": "separate"}, 2000, 60)]
-# From here on every founder has one of the 200 rules written by hand (engine/src/first/hand.rs) instead of a brain.
+# From here on every founder has one of the 200 rules written by hand (engine/src/world/hand.rs) instead of a brain.
 BY_HAND = len(TWINS)
 MANY = {"n_nodes": 100, "sense_last_game": True}
 TWINS += [("B1", MANY, 3000, 60), ("B2", {**MANY, "allow_gifting": True, "link_cut": "either", "prune_needs": 0}, 3000, 100),

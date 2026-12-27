@@ -1,22 +1,45 @@
-// The settings of the first Graph of Life in simple words. The engine plays them (engine/src/first), under the same names.
-// Its worlds have an address of their own: a baseline, then what is different from it, as in B2,max_age=50,seed=3.
+// All settings of all worlds in simple words, in one list. The engine plays them under the same names (engine/src/rules.rs).
+// An address is a start, then what is different from it: B2,max_age=50,seed=3. One of our laws has a short one with nine digits.
+// Which values a world has, and which of them matter there, the engine says itself.
 import { el } from './dom.js';
+import { DIGITS, MINDS, MORE, GAMES } from './law.js';
 import { row, tip, meaning } from './rules.js';
 
-export const BASES = { B1: 'B1, large brains', B2: 'B2, small brains and 13 more rules', 'gol-1': 'gol-1, before all baselines' };
+export const STARTS = { law: 'one of our laws', B1: 'B1, large brains', B2: 'B2, small brains', 'gol-1': 'gol-1, before B1' };
+const LAW = '321213222-g0-m3-u4';
 const YES = [['off', 'no'], ['on', 'yes']];
 const n = (...v) => v.map(x => [String(x), Number(x).toLocaleString('en-US')]);
+/** A digit of our laws as a setting: the same question and options, under words. */
+const digit = (letter, name, words, also) => {
+  const [, question, options, about, does] = DIGITS.find(d => d[0] === letter);
+  const own = words.map((w, k) => [w, options[k], does[k]]);
+  return [name, `${letter}  ${question}`, also ? [also, ...own] : own, about];
+};
+const more = (key, name, label, values) => [name, label, values, MORE[key][1].replace(/ In an address this is the part .*$/, '')];
+const FIRST = 'The first project';
 
-/** Groups of settings: name, title, values with a word for each, and what is meant. */
+/** The parts of a step. Each is played by one rule, of either project. */
+const PARTS = ['How a step goes', [
+  digit('C', 'contested', ['nothing', 'moves', 'links', 'places', 'food'], ['shares', 'places, by stakes in any shares', 'Everybody divides its tokens as it likes between its own place and those of its neighbours, and says how much of a stake is a revolt. This is the game of the first project. Its settings appear below.']),
+  digit('B', 'births', ['enough', 'choice', 'win'], ['shares', 'whenever a parent gives enough', 'Everybody gives a child as many tokens as it likes, and says yes or no to each link of the child. Who gives nothing has none.']),
+  digit('X', 'deaths', ['join_hands', 'one_heir', 'largest_piece', 'no_passage'], ['estate', 'as the settings below say', 'Age, the gap, broken-off pieces and what the dead leave each have a setting of their own.']),
+  digit('L', 'links', ['stay', 'step_on', 'cut', 'step_on_and_cut', 'buy', 'buy_and_step_on', 'buy_and_cut', 'buy_step_on_and_cut'], ['lapse', 'links that nothing passed lapse', 'When and which ones, whether they cost something and whether agents look for new ones is said by the settings below.']),
+  ['minds', 'Mind', [['brain', 'brain with real numbers', 'A neural net that looks at every neighbour and answers with numbers, so it can divide its tokens in any shares. Its size and what it sees are set below.'], ...MINDS.map((m, i) => [String(i), m, MORE.m[2][i]])], MORE.m[1]],
+  ['round', 'What comes first', [['births_first', 'births', 'First the births, then the dead are cleared away. Then the contest, and again the dead.'], ['contest_first', 'the contest', 'First the contest, then the births, then links move. The dead are cleared away once, at the end.']], 'Both projects have births, a contest and deaths in every step. They only differ in the order.'],
+]];
+
+/** Groups of settings: name, title, values with a word for each and sometimes what it does, and what is meant. */
 export const GROUPS = [
-  ['Size and start', [
+  ['Size', [
     ['total_tokens', 'Tokens', n(1000, 2000, 5000, 10000, 20000, 40000, 100000), 'All tokens there are. Large worlds play more slowly.'],
-    ['n_nodes', 'Founders', [['0', 'one for every 100 tokens'], ...n(50, 200, 500, 1000)], 'How many agents the world starts with. They share the tokens.'],
-    ['k_neighbors', 'Links of a founder', [['0', '4, more in large worlds'], ...n(4, 6, 10, 20)], 'The founders stand on a ring, and each is linked to so many of its nearest.'],
-    ['rewire_p', 'Shortcuts on the ring', [['0', 'none'], ['0.05', '5 of 100 links'], ['0.2', '20 of 100 links'], ['0.5', 'half of the links'], ['1', 'all links']], 'So many links of the ring lead to somebody drawn by chance instead.'],
-    ['extinction_threshold', 'A world is over with', [['0', 'nobody'], ['5', '5 agents'], ['20', '20 agents'], ['50', '50 agents']], 'With so few agents or fewer the world stops.'],
   ]],
-  ['The game', [
+  PARTS,
+  ['The contest', [
+    digit('D', 'winner', ['larger', 'lottery', 'coalition']),
+    digit('F', 'lost', ['back', 'winner', 'ground', 'neighbours']),
+    more('g', 'game_of_moves', 'Game on each link', Array.from({ length: 51 }, (_, i) => [String(i), GAMES[i] ? `${i}  ${GAMES[i]}` : String(i)])),
+    more('h', 'home_counts', 'Home counts more', [['0', 'no'], ['1', 'yes']]),
+    more('n', 'heads_count', 'A coalition counts heads', [['0', 'no, tokens'], ['1', 'yes']]),
     ['game', 'Is there a game?', YES, 'In the game everybody stakes its tokens on its own place and on those of its neighbours. Who wins a place puts a copy of its brain there. Without the game there are only births and deaths.'],
     ['allocation', 'How tokens are staked', [['full', 'all at once'], ['weakest_first', 'one by one, all who have some'], ['strongest_first', 'one by one, the richest first']], 'One by one means: agents look at the board again before every token. That is much slower.'],
     ['contest', 'Who wins a place', [['largest', 'the largest stake'], ['lottery', 'a lottery']], 'In the lottery, twice the stake is twice the chance. Then there are no revolts.'],
@@ -29,7 +52,16 @@ export const GROUPS = [
     ['tag_rate', 'A new family begins', [['0', 'never'], ['0.05', '5 of 100 changed brains'], ['0.2', '20 of 100 changed brains'], ['1', 'every changed brain']], 'Used only if families add up their stakes.'],
     ['locks', 'Locks and keys', YES, 'Every brain carries a lock and a key, and both can change. An agent can stake only on places whose lock its key opens.'],
   ]],
+  ['Food that runs downhill', [
+    ['wear', 'Tokens wear off', [['3', '1 in 8 each step'], ['5', '1 in 32 each step'], ['6', '1 in 64 each step'], ['8', '1 in 256 each step']], 'Food is not eaten up for ever: in each step every token falls to the ground with this chance, and can be found again. What is not renewed is lost, so nobody can only sit on what it has.'],
+    more('y', 'trades', 'Two trades', [['0', 'no, one food for all'], ['4', 'yes, 1 child in 16 changes'], ['6', 'yes, 1 child in 64 changes'], ['8', 'yes, 1 child in 256 changes'], ['63', 'yes, for ever']]),
+    more('e', 'springs', 'Springs', [['0', 'none'], ['1', 'one'], ['8', '8'], ['64', '64']]),
+    more('v', 'veins', 'Links grow with use, like veins', [['0', 'no'], ['1', 'yes']]),
+  ]],
   ['Births', [
+    digit('H', 'child_links', ['parent', 'handed_over', 'one_more', 'many', 'chosen']),
+    more('b', 'two_parents', 'Two parents', [['0', 'no, one'], ['1', 'and any neighbour'], ['2', 'and the richest neighbour']]),
+    more('c', 'least_child', 'The smallest child', [['0', 'one token'], ['5', '5 tokens'], ['10', '10 tokens'], ['20', '20 tokens']]),
     ['min_child', 'The smallest child', [['1', '1 token'], ['5', '5 tokens'], ['10', '10 tokens'], ['20', '20 tokens']], 'Who wants to give less than this has no child.'],
     ['child_floor', 'A child must also have', [['fixed', 'nothing more'], ['neighbours', 'as much as the middle neighbour']], 'With the second rule no child starts poorer than most agents around it.'],
     ['birth_links', 'Links to neighbours of the parent', n(0, 1, 2, 3, 5), 'A child is linked to its parent and to so many of the parent’s neighbours, drawn by chance. The parent’s brain can add more links. With 0 the brain alone decides.'],
@@ -39,6 +71,7 @@ export const GROUPS = [
     ['mate_pays', 'The second parent pays too', YES, 'It gives the child as many tokens as the first one, as far as it can.'],
   ]],
   ['Death and tokens', [
+    more('a', 'die_by_chance', 'Old age', [['0', 'no'], ['5', '1 in 32 dies in a step'], ['7', '1 in 128 dies in a step'], ['9', '1 in 512 dies in a step']]),
     ['max_age', 'The oldest age', [['0', 'no limit'], ['20', '20 steps'], ['50', '50 steps'], ['100', '100 steps'], ['300', '300 steps']], 'At this age an agent dies, however rich it is.'],
     ['buy_life', 'The old can pay to live on', YES, 'One token for each step beyond the oldest age.'],
     ['redistribution', 'What the dead had goes to', [['uniform', 'anybody, by chance'], ['by_tokens', 'the rich, by what they have'], ['poorest', 'the poorest'], ['newborns', 'the newborn'], ['parents', 'the new parents'], ['children', 'their children'], ['local', 'their neighbours']], 'Tokens of the dead are never lost.'],
@@ -50,6 +83,8 @@ export const GROUPS = [
     ['sink', 'Everybody pays to live', [['off', 'no'], ['agents', 'one token a step']], 'These tokens leave the world. It needs new ones, or it runs dry.'],
   ]],
   ['Links', [
+    digit('K', 'link_cost', ['room', 'locked', 'nothing']),
+    digit('P', 'passes', ['nothing', 'tokens', 'signals', 'both']),
     ['prune_after', 'Unused links are cut', [['blotto', 'after the game'], ['reproduction', 'after the births'], ['both', 'after both'], ['never', 'never']], 'A link is unused if no token went over it.'],
     ['inactive_window', 'Unused means', [['phase', 'in this phase'], ['iteration', 'in the last two phases']], 'A step has two phases, births and game.'],
     ['prune_needs', 'A link is cut only if', [['0', 'it is unused'], ['1', 'its ends also share a neighbour'], ['2', 'its ends also share 2 neighbours'], ['3', 'its ends also share 3 neighbours']], 'So a cut never tears the network apart.'],
@@ -79,6 +114,9 @@ export const GROUPS = [
     ['sense_gifts', 'Sees gifts', YES, 'What the two gave each other last time. Used only with gifts.'],
   ]],
   ['Mistakes in copies', [
+    more('u', 'mistakes', 'A copied mind changes', [['63', 'never'], ['2', 'one time in 4'], ['3', 'one time in 8'], ['4', 'one time in 16'], ['5', 'one time in 32'], ['6', 'one time in 64'], ['8', 'one time in 256']]),
+    more('l', 'living_minds', 'Living minds change', [['0', 'no, only copies do'], ['6', '1 in 64 in a step'], ['8', '1 in 256 in a step'], ['10', '1 in 1,024 in a step']]),
+    more('i', 'catch_minds', 'Losers catch the winner’s mind', [['0', 'no'], ['1', '1 time in 2'], ['3', '1 time in 8'], ['6', '1 time in 64']]),
     ['mutate_on_replication', 'A brain changes', [['off', 'at birth and after every game'], ['on', 'only when it is copied']], 'The second is how genes work.'],
     ['mutation_probability', 'How often', [['0', 'never'], ['0.05', '5 of 100 times'], ['0.2', '20 of 100 times'], ['0.5', 'half of the times'], ['1', 'always']], 'The chance that a brain changes at all.'],
     ['mutation_sparsity', 'How many of its numbers', [['0', 'none'], ['0.01', '1 of 100'], ['0.1', '10 of 100'], ['0.3', '30 of 100']], 'If it changes, so many of its numbers do.'],
@@ -95,23 +133,26 @@ export const GROUPS = [
     ['islands_split', 'The brain of the other part', [['changed', 'always changes'], ['chance', 'changes now and then']], 'As often as other brains do.'],
     ['islands_mutation', 'When else brains change', [['island', 'after a game, the whole island'], ['node', 'after a game, one place, which leaves'], ['births', 'only at births'], ['split', 'only when an island is cut']], 'All places of an island always have the same brain.'],
   ]],
+  ['Start', [
+    ['founders', 'Founders', [['0', 'one for every 4 tokens'], ...n(3, 32, 100, 1000)], 'How many agents the world starts with. They share the tokens.'],
+    more('q', 'ring_links', 'Links at the start', [['0', '2, a ring'], ['4', '4'], ['10', '10']]),
+    more('p', 'ring_moved', 'Shortcuts at the start', [['0', 'none'], ['20', '20 of 100 links'], ['100', 'all links by chance']]),
+    ['rival', 'Every second founder has another mind', [['none', 'no'], ...MINDS.map((m, i) => [String(i), m])], 'Two kinds of minds start side by side. Which one spreads?'],
+    ['n_nodes', 'Founders', [['0', 'one for every 100 tokens'], ...n(50, 200, 500, 1000)], 'How many agents the world starts with. They share the tokens.'],
+    ['k_neighbors', 'Links of a founder', [['0', '4, more in large worlds'], ...n(4, 6, 10, 20)], 'The founders stand on a ring, and each is linked to so many of its nearest.'],
+    ['rewire_p', 'Shortcuts on the ring', [['0', 'none'], ['0.05', '5 of 100 links'], ['0.2', '20 of 100 links'], ['0.5', 'half of the links'], ['1', 'all links']], 'So many links of the ring lead to somebody drawn by chance instead.'],
+    ['extinction_threshold', 'A world is over with', [['0', 'nobody'], ['5', '5 agents'], ['20', '20 agents'], ['50', '50 agents']], 'With so few agents or fewer the world stops.'],
+  ]],
+  ['Trials', [
+    ['trial', 'Another rule on trial', [['0', 'none'], ['1', 'a piece that breaks off is tied on again'], ['2', 'its tokens stay where it broke off'], ['3', 'a link that may not go makes its ends one'], ['4', 'who hangs on one link is taken in'], ['5', 'who stands in no triangle is taken in'], ['6', 'the same, and its neighbours join hands'],
+      ['8', 'chance picks with whom, the mind how many'], ['9', 'pieces that break off live on'], ['10', 'the same, and who is alone meets a stranger'], ['11', 'the two trades are names only'], ['12', 'nobody has looks']], 'Rules that were tried in single experiments. Each goes only with some of the others. The branches A, C, H, I and Q on the page Research tree say what came of them.'],
+    ['strangers_meet', 'Everybody meets anybody', [['0', 'no'], ...[16, 64, 256, 1024].map(v => [String(v), `with a chance of ${v} in 65,536`])], 'In each step every agent meets one other out of all with this chance, and the two are linked. It goes with trial 9.'],
+    ['crumbs', 'Small pieces die', [['0', 'no'], ...[2, 8, 32].map(v => [String(v), `with ${v} agents or fewer`])], 'A piece that breaks off dies if it is that small. It goes with trial 9.'],
+  ]],
 ];
 export const SETTINGS = new Map(GROUPS.flatMap(g => g[1].map(s => [s[0], s])));
 
-/** What the baselines have. `node tests/first.mjs` compares this with the engine. */
-const FROZEN = {
-  total_tokens: '10000', n_nodes: '0', k_neighbors: '0', rewire_p: '0.2', extinction_threshold: '20', game: 'on', allocation: 'full', contest: 'largest', allow_revolutions: 'on', revolt_tokens: 'both', wealth_guard: 'off',
-  incumbency: '1', keep_home: '0', pool: 'off', tag_rate: '0', locks: 'off', min_child: '1', child_floor: 'fixed', birth_links: '0', allow_handover: 'on', mix_at_birth: 'off', mix_mates: 'any', mate_pays: 'off', max_age: '0', buy_life: 'off',
-  redistribution: 'uniform', mend_on_death: 'off', cull: 'largest', allow_gifting: 'off', tokens_created_per_phase: '0', source: 'off', sink: 'off', prune_after: 'blotto', inactive_window: 'phase', prune_needs: '0', valence: '0', link_cut: 'off',
-  link_search: 'off', link_steering: 'random', link_consent: 'mutual', link_token: 'off', link_upkeep: 'off', upkeep_to: 'end', network: 'free', brain_kind: 'float', brain_bits: '16', hidden_layers: '50-45-40-35-30', hidden_activation: 'sigmoid',
-  random_decisions: 'off', exchange_messages: 'on', message_prepass: 'on', message_amount: '5', self_message: 'own', random_input_amount: '5', sense_time: 'off', sense_last_game: 'off', sense_gifts: 'off', mutate_on_replication: 'off',
-  mutation_probability: '0.5', mutation_sparsity: '0.1', mutation_noise_std: '0.2', mutation_numbers: '0', inherited_step: 'off', islands: 'off', islands_births: 'joined', islands_stakes: 'summed', islands_tokens: 'node', islands_keeps: 'nodes',
-  islands_split: 'changed', islands_mutation: 'island',
-};
-const B1 = { ...FROZEN, brain_kind: 'float16', message_amount: '30', mutation_probability: '0.2' };
-export const HAVE = { 'gol-1': FROZEN, B1, B2: { ...B1, hidden_layers: '16', message_amount: '8', message_prepass: 'off', allow_handover: 'off', mutate_on_replication: 'on', incumbency: '1.5', birth_links: '2', mend_on_death: 'on', prune_needs: '2', valence: '8', keep_home: '0.3', max_age: '100', min_child: '10' } };
-
-/** Rules that go together. Who chooses the first gets the others too, for without them there is no such world. */
+/** Rules of the first project that go together. Who chooses the first gets the others too, for without them there is no such world. */
 const NO_REVOLT = { allow_revolutions: 'off', revolt_tokens: 'both' }, WHOLE = { allocation: 'full' };
 const WITH = {
   'contest=lottery': NO_REVOLT, 'allow_revolutions=on': { contest: 'largest' }, 'allow_revolutions=off': { revolt_tokens: 'both' }, 'revolt_tokens=separate': { allow_revolutions: 'on', contest: 'largest' },
@@ -121,6 +162,7 @@ const WITH = {
   'allow_gifting=off': { sense_gifts: 'off' }, 'sense_gifts=on': { allow_gifting: 'on' }, 'link_upkeep=off': { upkeep_to: 'end' }, 'upkeep_to=estate': { link_upkeep: 'paid_or_used' },
   'brain_kind=binary': { hidden_activation: 'sigmoid', inherited_step: 'off', mutation_numbers: '0' }, 'inherited_step=on': { mutation_numbers: '0' }, 'islands=on': { mutate_on_replication: 'off', pool: 'off', tag_rate: '0', locks: 'off', mix_at_birth: 'off', mix_mates: 'any', mate_pays: 'off', ...WHOLE },
   'mutate_on_replication=on': { islands: 'off' }, 'islands_births=joined': { islands_mutation: 'island' }, 'islands_mutation=births': { islands_births: 'mutant' }, 'islands_mutation=split': {},
+  'minds=brain': { hidden_layers: '16', message_amount: '8', message_prepass: 'off' },
   'game=off': { prune_after: 'reproduction', wealth_guard: 'off', pool: 'off', tag_rate: '0', islands: 'off', source: 'off', sink: 'off', locks: 'off', network: 'free', ...WHOLE }, 'game=on': { prune_after: 'blotto' },
   'network=fixed': { game: 'on', prune_after: 'never', link_cut: 'off', link_search: 'off', link_steering: 'random', link_consent: 'mutual', link_upkeep: 'off', upkeep_to: 'end', link_token: 'off', islands: 'off', max_age: '0', buy_life: 'off', allow_gifting: 'off', sense_gifts: 'off', mix_at_birth: 'off', mix_mates: 'any', mate_pays: 'off', source: 'off', sink: 'off', tokens_created_per_phase: '0' },
 };
@@ -128,67 +170,75 @@ for (const v of ['weakest_first', 'strongest_first']) WITH[`allocation=${v}`] = 
 for (const [k, v] of [['link_steering', 'looking'], ['link_consent', 'forced']]) WITH[`${k}=${v}`] = { link_search: 'walk' };
 for (const [name, , values] of GROUPS.find(g => g[0] === 'Islands')[1].slice(1)) for (const [v] of values.slice(1)) WITH[`${name}=${v}`] = { ...WITH['islands=on'], ...WITH[`${name}=${v}`], islands: 'on' };
 
-export const isFirst = address => /^(gol-1|B1|B2)(,|\s|$)/.test(address || '');
+/** A world of one of these has nothing of the first project: only such worlds have nine digits, a page of their own in Learn and a place in the atlas. */
+export const isLaw = address => /^\d{9}(-[a-z]\d+)*$/.test(address || '');
 
-export function parseFirst(address) {
-  const [base, ...rest] = address.trim().split(/[,\s]+/);
-  const a = { base, seed: 1, is: { ...HAVE[base] } };
-  for (const w of rest) { const k = w.indexOf('='), name = w.slice(0, k), v = w.slice(k + 1); if (name === 'seed') a.seed = +v; else { a.is[name] = v; if (name.startsWith('islands_')) a.is.islands = 'on'; } }
-  return a;
-}
-/** Only what differs from the baseline is written down. */
-export const textFirst = a => [a.base, ...different(a).map(k => `${k}=${a.is[k]}`), `seed=${a.seed}`].join(',');
-export const different = a => Object.keys(a.is).filter(k => a.is[k] !== HAVE[a.base][k] && !(k.startsWith('islands_') && a.is.islands !== 'on'));
-/** The same world with one setting changed, and what must change with it. */
-export function changed(a, name, value) {
-  const is = { ...a.is, [name]: value, ...WITH[`${name}=${value}`] };
-  if (name === 'tag_rate' && value !== '0') Object.assign(is, { pool: 'family', islands: 'off', ...WHOLE });
-  if (name === 'mutation_numbers' && value !== '0') Object.assign(is, { inherited_step: 'off', brain_kind: is.brain_kind === 'binary' ? 'float16' : is.brain_kind });
-  if ((name === 'inherited_step' && value === 'on' || name === 'hidden_activation' && value === 'tanh') && is.brain_kind === 'binary') is.brain_kind = 'float16';
-  if (name === 'buy_life' && value === 'on' && is.max_age === '0') is.max_age = '100';
-  if (name === 'source' && value === 'node' && is.tokens_created_per_phase === '0') is.tokens_created_per_phase = '100';
-  if (is.contest === 'lottery' && is.wealth_guard === 'heads' || is.allow_revolutions === 'off' && is.wealth_guard === 'heads') is.wealth_guard = 'off';
-  if (is.islands === 'on' && is.islands_births === 'joined') Object.assign(is, { mix_at_birth: 'off', mix_mates: 'any', mate_pays: 'off', islands_mutation: is.islands_mutation === 'births' ? 'island' : is.islands_mutation });
-  return { ...a, is };
-}
-/** One setting changed by chance, from those that do not make a world larger or slower. */
-export function chance(a) {
-  const names = [...SETTINGS.keys()].filter(k => !['total_tokens', 'n_nodes', 'allocation', 'hidden_layers', 'message_amount', 'extinction_threshold', 'tokens_created_per_phase', 'sink', 'random_decisions', 'network', 'game'].includes(k) && !(k.startsWith('islands_') && a.is.islands !== 'on'));
-  const name = names[Math.floor(Math.random() * names.length)], other = SETTINGS.get(name)[2].filter(v => v[0] !== a.is[name]);
-  return [changed(a, name, other[Math.floor(Math.random() * other.length)][0]), name];
+/** The same world with one setting changed. What must change with it is wished for too, and the engine leaves out what has no meaning any more. */
+export function changed(address, is, name, value) {
+  const at = k => is[k]?.[0], wish = { [name]: value, ...WITH[`${name}=${value}`] };
+  if (name === 'tag_rate' && value !== '0') Object.assign(wish, { pool: 'family', islands: 'off', ...WHOLE });
+  if (name === 'mutation_numbers' && value !== '0') Object.assign(wish, { inherited_step: 'off' }, at('brain_kind') === 'binary' && { brain_kind: 'float16' });
+  if ((name === 'inherited_step' && value === 'on' || name === 'hidden_activation' && value === 'tanh') && at('brain_kind') === 'binary') wish.brain_kind = 'float16';
+  if (name === 'buy_life' && value === 'on' && at('max_age') === '0') wish.max_age = '100';
+  if (name === 'source' && value === 'node' && at('tokens_created_per_phase') === '0') wish.tokens_created_per_phase = '100';
+  const will = k => wish[k] ?? at(k);
+  if ((will('contest') === 'lottery' || will('allow_revolutions') === 'off') && will('wealth_guard') === 'heads') wish.wealth_guard = 'off';
+  if (will('islands') === 'on' && will('islands_births') === 'joined') Object.assign(wish, { mix_at_birth: 'off', mix_mates: 'any', mate_pays: 'off' }, will('islands_mutation') === 'births' && { islands_mutation: 'island' });
+  // Small minds answer fewer questions than a brain.
+  if (will('minds') !== 'brain' && will('births') === 'shares') Object.assign(wish, { allow_handover: 'off', allow_gifting: 'off', sense_gifts: 'off', link_search: 'off', link_steering: 'random', link_consent: 'mutual', link_upkeep: 'off', upkeep_to: 'end', link_cut: 'off' });
+  if (will('minds') !== 'brain' && will('contested') === 'shares') Object.assign(wish, WHOLE, { pool: 'off', tag_rate: '0', locks: 'off' });
+  // Only what is another value now, and what this world will read.
+  const parts = ['contested', 'births', 'deaths', 'links', 'minds', 'round'];
+  const list = Object.entries(wish).filter(([k, v]) => k === name || is[k] && at(k) !== v);
+  return `${address};${list.sort(([a], [b]) => parts.includes(b) - parts.includes(a)).map(([k, v]) => `${k}=${v}`).join(',')}`;
 }
 
-/** The menus: which baseline, then all settings in groups that can be opened. */
-export function firstMenus(change) {
-  let now = null;
-  const base = el('select', { onchange: () => change(`${base.value},total_tokens=${now.is.total_tokens},seed=${now.seed}`) }, Object.entries(BASES).map(([k, t]) => el('option', { value: k }, t)));
+/** One setting changed by chance, from those that matter and do not make a world larger or slower. */
+export function chance(address, is) {
+  const slow = ['total_tokens', 'n_nodes', 'founders', 'allocation', 'hidden_layers', 'message_amount', 'extinction_threshold', 'tokens_created_per_phase', 'sink', 'random_decisions', 'network', 'game', 'trial', 'strangers_meet', 'crumbs', 'rival'];
+  const names = [...SETTINGS.keys()].filter(k => !slow.includes(k) && is[k]?.[1] && !(k === 'minds' && is.round[0] === 'births_first'));
+  const name = names[Math.floor(Math.random() * names.length)], other = SETTINGS.get(name)[2].filter(v => v[0] !== is[name][0]);
+  return [changed(address, is, name, other[Math.floor(Math.random() * other.length)][0]), name];
+}
+
+/** The menus: where to start, then all settings in groups that can be opened. Only those that matter in this world are shown. */
+export function menus(change) {
+  let now = null, address = '';
+  const start = el('select', { onchange: () => change(`${start.value === 'law' ? LAW : start.value};total_tokens=${now.is.total_tokens[0]},seed=${now.is.seed[0]}`) }, Object.entries(STARTS).map(([k, t]) => el('option', { value: k }, t)));
   const said = el('p', { class: 'note' });
   const groups = GROUPS.map(([title, list]) => {
-    const many = el('span', { class: 'note' });
+    const many = el('span', { class: 'note' }), always = title === 'Size' || title === PARTS[0];
     const rows = list.map(([name, label, values, about]) => {
-      const s = el('select', { onchange: () => change(textFirst(changed(now, name, s.value))) }, values.map(([v, t]) => el('option', { value: v }, t)));
-      const r = row(label, s, tip(label, () => [...meaning(label, about), el('p', {}, 'In an address: ', el('code', {}, `${name}=${s.value}`))]));
+      const option = ([v, t]) => el('option', { value: v }, t);
+      const ours = title === PARTS[0] && name !== 'round';
+      const s = el('select', { onchange: () => change(changed(address, now.is, name, s.value)) },
+        ours ? [el('optgroup', { label: FIRST }, option(values[0])), el('optgroup', { label: 'Ours' }, values.slice(1).map(option))] : values.map(option));
+      const does = values.some(v => v[2]) && values.map(([v, t, d]) => [v, t, d ?? '']);
+      const r = row(label, s, tip(label, () => [...meaning(label.replace(/^[A-Z] {2}/, ''), about, does ? does.map(([v, t, d]) => [v, '', `${t}. ${d}`]) : null, s.value), el('p', {}, 'In an address: ', el('code', {}, `${name}=${s.value}`))]));
       return { name, r, set: () => {
-        const v = now.is[name];
+        const [v, matters, differs] = now.is[name];
         if (![...s.options].some(o => o.value === v)) s.append(el('option', { value: v }, v));
         s.value = v;
-        r.classList.toggle('changed', different(now).includes(name));
-        r.hidden = name.startsWith('islands_') && now.is.islands !== 'on';
+        r.classList.toggle('changed', differs);
+        r.hidden = !matters;
       } };
     });
-    return { all: el('details', {}, el('summary', {}, title, many), rows.map(r => r.r)), set: () => {
+    const inside = rows.map(r => r.r);
+    const all = always ? el('div', { class: 'always' }, title !== 'Size' && el('h3', {}, title), ...inside) : el('details', {}, el('summary', {}, title, many), ...inside);
+    return { all, set: () => {
       for (const r of rows) r.set();
-      const k = different(now).filter(d => rows.some(r => r.name === d)).length;
+      const k = rows.filter(r => now.is[r.name][2]).length;
       many.textContent = k ? ` ${k} changed` : '';
+      all.hidden = rows.every(r => r.r.hidden);
     } };
   });
-  groups[1].all.open = true;
-  return { all: [row('Begin with', base, tip('Baselines', () => meaning('Baselines', 'The first project began every experiment with one of these worlds, and changed a few settings. B1 is the plain algorithm. B2 has 13 settings changed, chosen so that worlds last longer.'))), said, ...groups.map(g => g.all)],
-    fill: address => {
-      now = parseFirst(address);
-      base.value = now.base;
-      const k = different(now).filter(d => d !== 'total_tokens').length;
-      said.textContent = k ? `${k} setting${k > 1 ? 's' : ''} changed from ${now.base}.` : `This is ${now.base} itself.`;
+  return { all: [row('Begin with', start, tip('The start', () => meaning('The start', 'Every world is a start, and what is different from it. One of our laws: small minds, no settings but the nine digits. B1 and B2 are the two worlds from which the first project began its experiments. B1 is the plain algorithm. B2 has 13 settings changed, chosen so that worlds last. From each start you can reach any world.'))), said, ...groups.map(g => g.all)],
+    get is() { return now?.is; },
+    fill: (a, told) => {
+      address = a; now = told;
+      const law = /^\d/.test(now.start), k = Object.values(now.is).filter(v => v[2]).length;
+      start.value = law ? 'law' : now.start;
+      said.textContent = now.ours ? 'Purely one of our laws, so nine digits are its name.' : k ? `${k} setting${k > 1 ? 's' : ''} changed from ${law ? `our law ${now.start.slice(0, 9)}` : now.start}.` : `This is ${now.start} itself.`;
       for (const g of groups) g.set();
     } };
 }

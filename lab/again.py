@@ -1,4 +1,4 @@
-"""N7 and B5: the experiments of the first Graph of Life once more, with its own algorithm (engine/src/first) and its own recipes.
+"""N7 and B5: the experiments of the first Graph of Life once more, with its own algorithm (engine/src/world) and its own recipes.
 
     python3.12 lab/again.py play [workers]   plays what is missing, one large world beside the others
     python3.12 lab/again.py                  reads what there is

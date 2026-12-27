@@ -1,6 +1,6 @@
 //! The lab's side of the engine. Every command prints plain JSON lines.
 
-use gol2::{first::{hand, First, Luck, Rules}, groups::{self, Follower, Look}, law::{self, Spec}, measure::{self, Tally}, mind::{self, Mind, Side}, rng::{below, mix2}, structure::{self, known, Net, Reading}, world::World};
+use gol2::{groups::{self, Follower, Look}, law::{self, Spec}, measure::{self, Tally}, mind::{self, Mind, Side}, rng::{below, mix2}, rules::{Rules, OURS}, structure::{self, known, Net, Reading}, world::{hand, Luck, World}};
 use std::io::{BufRead, Write};
 use std::time::Instant;
 
@@ -25,17 +25,17 @@ fn number(args: &[String], at: usize, or: u64) -> u64 {
 
 /// Plays a world and reads it at every doubling of its age, until it is dead,
 /// still, or as old as asked.
-fn run(spec: Spec, steps: u64) {
+fn run(rules: Rules, steps: u64) {
     let start = Instant::now();
-    let mut w = World::new(spec);
+    let (address, tokens, mut w) = (rules.text(), rules.total_tokens, World::of(rules));
     let mut tally = Tally::default();
     let mut look = 1;
     let end = loop {
         let e = w.step();
         tally.add(&e, w.agents());
         tally.count(&w.dropped);
-        let end = if w.agents() < 8 { Some("dead") }
-            else if w.link_count > 2 * spec.tokens { Some("too many links") }
+        let end = if w.over() { Some("dead") }
+            else if w.link_count > 2 * tokens { Some("too many links") }
             else if tally.still >= 64 { Some("still") }
             else if w.step >= steps { Some("asked") }
             else { None };
@@ -48,13 +48,13 @@ fn run(spec: Spec, steps: u64) {
         if let Some(why) = end { break why; }
     };
     say(format!("{{\"end\":\"{end}\",\"step\":{},\"seconds\":{:.3},\"state\":\"{:016x}\",\"address\":\"{}\"}}",
-                w.step, start.elapsed().as_secs_f64(), w.fingerprint(), spec.text()));
+                w.step, start.elapsed().as_secs_f64(), w.fingerprint(), address));
 }
 
 /// Plays a world and reads it every so many steps, not only at the end.
-fn watch(spec: Spec, steps: u64, every: u64) {
-    let (mut w, mut tally) = (World::new(spec), Tally::default());
-    while w.step < steps && w.agents() >= 8 {
+fn watch(rules: Rules, steps: u64, every: u64) {
+    let (mut w, mut tally) = (World::of(rules), Tally::default());
+    while w.step < steps && !w.over() {
         let e = w.step();
         tally.add(&e, w.agents());
         if w.step % every == 0 {
@@ -111,36 +111,36 @@ fn from_input() -> Net {
     Net::from_edges(name.len(), &links)
 }
 
-/// The algorithm of the first Graph of Life (`first.rs`), read every so many steps.
+/// The algorithm of the first Graph of Life (`rules.rs`), read every so many steps.
 fn first(rules: Rules, steps: u64, every: u64) {
     let start = Instant::now();
     let name = format!("{} {}", rules.base, rules.changed.join(" "));
-    let (seed, tokens, mut w) = (rules.seed, rules.total_tokens, First::new(rules));
+    let (seed, tokens, mut w) = (rules.seed, rules.total_tokens, World::of(rules));
     let mut done = 0;
-    while done < steps && !w.extinct() {
+    while done < steps && !w.over() {
         w.step();
         done += 1;
-        if done % every == 0 || done == steps || w.extinct() { say(format!("{{\"step\":{done},\"readings\":{}}}", json(&w.read_all()))); }
+        if done % every == 0 || done == steps || w.over() { say(format!("{{\"step\":{done},\"readings\":{}}}", json(&w.first_all()))); }
     }
-    say(format!("{{\"end\":\"{}\",\"step\":{done},\"seconds\":{:.2},\"world\":\"{}\",\"tokens\":{tokens},\"seed\":{seed}}}", if w.extinct() { "dead" } else { "asked" }, start.elapsed().as_secs_f64(), name.trim()));
+    say(format!("{{\"end\":\"{}\",\"step\":{done},\"seconds\":{:.2},\"world\":\"{}\",\"tokens\":{tokens},\"seed\":{seed}}}", if w.over() { "dead" } else { "asked" }, start.elapsed().as_secs_f64(), name.trim()));
 }
 
 /// Two files: the links the founders begin with, and the numbers the old program drew. Says the whole world after each step.
 /// A world plays on its own for some steps. Then everybody gets one of the 200 rules written by hand, all brains remember the last game, and it goes on.
 fn first_dealt(rules: Rules, before: u64, steps: u64, every: u64) {
     let start = Instant::now();
-    let (all, mut w) = (hand::all(), First::new(rules));
+    let (all, mut w) = (hand::all(), World::of(rules));
     let mut alone = 0;
-    while alone < before && !w.extinct() { w.step(); alone += 1; }
-    let grown = w.size();
-    if !w.extinct() {
+    while alone < before && !w.over() { w.step(); alone += 1; }
+    let grown = w.agents();
+    if !w.over() {
         (w.r.sense_last_game, w.r.extinction_threshold) = (true, 0);
         w.deal(&all, None);
         for step in 0..=steps {
             if step > 0 { w.step(); }
             let many = w.share_of(&all);
-            let last = w.size() == 0 || many.iter().filter(|&&n| n > 0).count() < 2;
-            if step % every == 0 || step == steps || last { say(format!("{{\"step\":{step},\"agents\":{},\"links\":{},\"rules\":{many:?}}}", w.size(), w.links().count())); }
+            let last = w.agents() == 0 || many.iter().filter(|&&n| n > 0).count() < 2;
+            if step % every == 0 || step == steps || last { say(format!("{{\"step\":{step},\"agents\":{},\"links\":{},\"rules\":{many:?}}}", w.agents(), w.ties().count())); }
             if last { break; }
         }
     }
@@ -151,26 +151,28 @@ fn first_from_tape(rules: Rules, steps: u64, links: &str, tape: &str, hands: Opt
     let text = std::fs::read_to_string(links).unwrap_or_else(|e| fail(format!("{links}: {e}")));
     let links: Vec<(u32, u32)> = text.lines().filter_map(|l| l.split_once(' ')).map(|(a, b)| (a.parse().unwrap(), b.parse().unwrap())).collect();
     let tape = std::fs::File::open(tape).unwrap_or_else(|e| fail(format!("{tape}: {e}")));
-    let mut w = First::with(rules, &links, Luck::Tape(Box::new(std::io::BufReader::new(tape))));
+    let mut w = World::with(rules, &links, Luck::Tape(Box::new(std::io::BufReader::new(tape))));
     if let Some(from) = hands {
-        let (all, n) = (hand::all(), w.size());
+        let (all, n) = (hand::all(), w.agents());
         w.deal(&(0..n).map(|i| all[(7 * i + from) % all.len()]).collect::<Vec<_>>(), Some((0..n).collect()));
     }
     for step in 1..=steps {
         w.step();
         let held: Vec<String> = w.holdings().map(|(a, t)| format!("[{a},{t}]")).collect();
-        let links: Vec<String> = w.links().map(|(a, b)| format!("[{a},{b}]")).collect();
-        say(format!("{{\"step\":{step},\"tokens\":[{}],\"links\":[{}],\"readings\":{}}}", held.join(","), links.join(","), json(&w.readings())));
+        let links: Vec<String> = w.ties().map(|(a, b)| format!("[{a},{b}]")).collect();
+        say(format!("{{\"step\":{step},\"tokens\":[{}],\"links\":[{}],\"readings\":{}}}", held.join(","), links.join(","), json(&w.first_readings())));
     }
 }
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    let rules = |at: usize| Rules::fitted(args.get(at).map_or("", |s| s)).unwrap_or_else(|e| fail(e));
+    // Some commands know only our own laws.
     let spec = |at: usize| Spec::parse(args.get(at).map_or("", |s| s)).unwrap_or_else(|e| fail(e));
     match args.first().map(String::as_str) {
         Some("laws") => law::all_laws().iter().for_each(|l| say(l.text())),
-        Some("run") => run(spec(1), number(&args, 2, 4096)),
-        Some("watch") => watch(spec(1), number(&args, 2, 4096), number(&args, 3, 256)),
+        Some("run") => run(rules(1), number(&args, 2, 4096)),
+        Some("watch") => watch(rules(1), number(&args, 2, 4096), number(&args, 3, 256)),
         // Plays a world, deals its links out again by chance (or leaves them), and plays on as long: does the structure come back?
         Some(how @ ("deal" | "leave")) => {
             let (spec, steps) = (spec(1), number(&args, 2, 4096));
@@ -194,6 +196,11 @@ fn main() {
             let of = ["gol-1", "B1", "B2"].map(|b| Rules::parse(b).unwrap().all());
             for (k, (name, values, _)) in of[0].iter().enumerate() { say(format!("{{\"name\":\"{name}\",\"values\":{values:?},\"is\":{:?}}}", of.each_ref().map(|r| &r[k].2))); }
         }
+        // The settings that are ours: the words for their values, and what a world of B2 and one of our laws have.
+        Some("our-settings") => {
+            let of = ["B2", "321213222,contested=shares"].map(|b| Rules::parse(b).unwrap());
+            for o in &OURS { say(format!("{{\"name\":\"{}\",\"values\":{:?},\"read_by\":{:?},\"is\":{:?}}}", o.name, o.words, o.read_by, of.each_ref().map(|r| r.say_ours(o)))); }
+        }
         Some(what) if what.starts_with("first") => {
             let rules = Rules::parse(args.get(1).map_or("", |s| s)).unwrap_or_else(|e| fail(e));
             let (steps, text) = (number(&args, 2, 1000), |at: usize| args.get(at).unwrap_or_else(|| fail("a file is missing".into())));
@@ -202,21 +209,21 @@ fn main() {
                 "first-tape" => first_from_tape(rules, steps, text(3), text(4), args.get(5).and_then(|x| x.parse().ok())),
                 "first-dealt" => first_dealt(rules, steps, number(&args, 3, 500), number(&args, 4, 50).max(1)),
                 "first-links" | "first-state" => {
-                    let mut w = First::new(rules);
-                    for _ in 0..steps { if !w.extinct() { w.step(); } }
-                    if what == "first-state" { say(format!("{:016x}", w.fingerprint())); } else { for (a, b) in w.links() { say(format!("{a} {b}")); } }
+                    let mut w = World::of(rules);
+                    for _ in 0..steps { if !w.over() { w.step(); } }
+                    if what == "first-state" { say(format!("{:016x}", w.fingerprint())); } else { for (a, b) in w.ties() { say(format!("{a} {b}")); } }
                 }
                 _ => fail("first, first-dealt, first-tape, first-links, first-state or first-settings".into()),
             }
         }
-        Some("name") => say(spec(1).text()),
+        Some("name") => say(rules(1).text()),
         Some("state") => {
-            let mut w = World::new(spec(1));
+            let mut w = World::of(rules(1));
             for _ in 0..number(&args, 2, 100) { w.step(); }
             say(format!("{:016x}", w.fingerprint()));
         }
         Some("links") => {
-            let mut w = World::new(spec(1));
+            let mut w = World::of(rules(1));
             for _ in 0..number(&args, 2, 4096) { w.step(); }
             for (a, b) in w.net().edges() { say(format!("{a} {b}")); }
         }

@@ -10,9 +10,9 @@ closest: A12, A13, N1, N2, G-E07, G-E08
 - **Asked:** Which of our findings hang on something we never tested, first of all on the ring that worlds begin with?
 - **Found:** Growth does not hang on the ring: 13 of 14 laws also grow from the start of the first project. The ring hid loops, but mostly in worlds that freeze. None of 19 laws we may have thrown away wrongly holds up. The first project's own program gives its finding again: changing brains make worlds alike. Two claims had to be corrected, in trees B and N.
 - **Open:** Everybody still acts at the same moment, and tokens are still scarce.
-- **Stands:** Followed. S11: the first project's algorithm is here now, link for link, and long runs agree too.
+- **Stands:** Followed. S11: the first project’s algorithm plays here, link for link, and mixes with our rules.
 
-*Covers all up to S11. Updated on 26 December 2026.*
+*Covers all up to S11. Updated on 27 December 2026.*
 
 ## Question
 Which of our findings hang on something we never tested? And do the findings of the first Graph of Life come out again when its algorithm is really the same?
@@ -184,17 +184,19 @@ Played on 25 December 2026, read with `lab/original.py settled`. All 24 worlds l
 ## S11. Is our copy the same algorithm?
 **Why.** The author asked: can every world of the first Graph of Life be made here? **The honest answer was no.** We had said "all old rules can now be played", and that was wrong. Our laws have rules that are *like* the old ones. But there everybody acts twice in a step, once to give birth and once to play. Each choice comes from a net that works with real numbers, and neighbours write each other 8 or 30 numbers. No digits of ours give that.
 
-**Built on 26 December 2026:** the algorithm itself, in `engine/src/first/`, with the settings of B1 and B2 under their old names. `gol2 first "B2 valence=0 seed=3"` plays B2 without its limit on links.
+**Built on 26 December 2026:** the algorithm itself, with the settings of B1 and B2 under their old names. `gol2 first "B2 valence=0 seed=3"` plays B2 without its limit on links.
 
 **Tested with the same luck** (`lab/same.py luck`): the old program writes down every random number it draws, and ours reads them. Seven worlds, both baselines and five mixtures of their rules, 12 to 130 steps. **After every step all agents, all tokens and all links are the same,** and so are 18 readings of how the agents live. *(Shown.)*
 
 **Then every other setting,** later on the same day: all 70 that the old program has, under their old names and in every combination it allows. That is other games, islands, locks and keys, gifts, scouts, links that cost tokens, brains of -1, 0 and 1, and more. Each was played with the same luck as the old program, in 55 worlds of 1,000 to 6,000 tokens, together with the seven above. **All 55 are the same, link for link.** *(Shown.)* With no random numbers for the brains to see, this holds for some 20 to 50 steps only (we first wrote 50, but two more worlds parted after 22 and 24). Then neighbours who look alike get answers that differ in the 16th digit, and rounding decides.
 
-**Also the rules written by hand,** added in the evening. The first project let 200 simple rules play in place of brains (G-E84, G-E85). They are here now too (`engine/src/first/hand.rs`), and six worlds full of them were the same link for link. For that we had to add up numbers in the same order as the old program does.
+**Also the rules written by hand,** added in the evening. The first project let 200 simple rules play in place of brains (G-E84, G-E85). They are here now too (`engine/src/world/hand.rs`), and six worlds full of them were the same link for link. For that we had to add up numbers in the same order as the old program does.
 
 **What stays out:** its other rules written by hand (raiders, hoarders and masks over a brain), and five trial rules that the old program itself refuses (brains that grow new units, a price for each unit, and three senses), because the file with them is missing in its folder.
 
-**On the page World** they are found under "The first project". An address looks like `B2,valence=0,seed=3`.
+**On the page World** begin with B1 or B2. An address looks like `B2,valence=0,seed=3`.
+
+**One engine since 27 December 2026.** Until then the copy stood beside our own laws. Now one line of text names any world, and each of six parts of a step can follow the rules of either project, as in `B2,contested=food,seed=3`. The 61 worlds of the old program are still the same link for link, and so are 240 worlds of our engine before the change. Nobody has studied the mixed worlds yet.
 
 **Now each with its own luck:** 10,000 tokens and 1,000 steps, 8 worlds of B1 and 8 of B2 in the old program (seeds 201 to 208), 24 of each in ours (seeds 301 to 324). **Closest earlier experiment:** S10, which played B1 in the old program only. Read with `lab/same.py`: 23 readings of the network and of what the agents do, taken at step 1,000 or over the last 100 steps.
 

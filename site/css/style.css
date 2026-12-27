@@ -231,7 +231,7 @@ th { color: var(--muted); font-weight: 500; white-space: nowrap; }
   .themes { gap: 5px; }
 }
 
-/* All settings of the first Graph of Life, in groups that open. */
+/* All settings of a world, in groups that open. */
 .settings details { border-top: 1px solid var(--border); padding: 7px 0; }
 .settings details[open] { padding-bottom: 2px; }
 .settings summary { cursor: pointer; color: var(--ivory); font-size: 13px; }
@@ -239,3 +239,5 @@ th { color: var(--muted); font-weight: 500; white-space: nowrap; }
 .settings summary .note { color: var(--accent); margin-left: 4px; }
 .rule.changed label { color: var(--accent); }
 .settings .rule select { max-width: 100%; }
+.settings .always { border-top: 1px solid var(--border); padding: 9px 0 3px; }
+.settings h3 { margin: 0 0 8px; font-size: 13px; font-weight: normal; color: var(--ivory); }

@@ -59,7 +59,7 @@ onmessage = async ({ data }) => {
     const n = gol.open(given.length, !!data.flat);
     open = n > 0;
     if (!open) { postMessage({ wrong: words(-n) }); return; }
-    postMessage({ opened: words(n) });
+    postMessage({ opened: words(n), settings: JSON.parse(words(gol.settings())) });
     gol.relax(data.settle ?? 60);
     lives();
     calm = 0; owed = 0; last = performance.now();

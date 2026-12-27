@@ -18,7 +18,45 @@ impl World {
         }
         net
     }
-}
+
+    /// The network, its random twin and the lives, under the names the first project gave them.
+    pub fn first_all(&mut self) -> Reading {
+        let net = self.net();
+        let mut r: Reading = structure::read(&net, 1);
+        r.extend(structure::read(&net.twin(1), 1).into_iter().map(|(k, v)| (format!("twin.{k}"), v)));
+        r.extend(self.first_readings().into_iter().map(|(k, v)| (format!("life.{k}"), v)));
+        r
+    }
+
+    /// How the agents live: shares over the steps since the counts were last taken, and the state now.
+    pub fn first_readings(&mut self) -> Vec<(String, f64)> {
+        let c = self.take_counts();
+        let n = self.live.len().max(1) as f64;
+        let part = |a: f64, b: u64| a / b.max(1) as f64;
+        let mut held: Vec<u32> = self.live.iter().map(|&i| self.tokens[i as usize]).collect();
+        held.sort_unstable();
+        let total: f64 = held.iter().map(|&t| t as f64).sum();
+        let uneven: f64 = held.iter().enumerate().map(|(i, &t)| (2.0 * i as f64 - n + 1.0) * t as f64).sum();
+        let mut ages: Vec<u32> = self.live.iter().map(|&i| self.step as u32 - self.born[i as usize]).collect();
+        ages.sort_unstable();
+        let mut kinds: Vec<u64> = self.live.iter().map(|&i| self.minds[i as usize].name).collect();
+        kinds.sort_unstable();
+        let common = kinds.chunk_by(|a, b| a == b).map(<[u64]>::len).max().unwrap_or(0);
+        kinds.dedup();
+        let pieces = self.net().largest().1;
+        [
+            ("births", part(c.births as f64, c.agents)), ("given", part(c.given, c.births)), ("child_links", part(c.child_links as f64, c.births)),
+            ("handed", part(c.handed as f64, c.births)), ("starved", part(c.starved as f64, c.agents)), ("aged", part(c.aged as f64, c.agents)),
+            ("cut_off", part(c.cut_off as f64, c.agents)), ("won", part(c.won as f64, c.players)), ("revolts", part(c.revolts as f64, c.players)),
+            ("spreads", part(c.spreads as f64, c.players)), ("home", part(c.home as f64, c.staked)), ("links_cut", part(c.links_cut as f64, c.players)),
+            ("gifts", part(c.gifts as f64, c.agents)), ("strangers", part(c.strangers as f64, c.agents)),
+            ("gini", uneven / (n * total)), ("richest", *held.last().unwrap_or(&0) as f64 / total), ("age", ages[ages.len() / 2] as f64),
+            ("kinds", kinds.len() as f64 / n), ("commonest", common as f64 / n),
+            ("most_links", self.live.iter().map(|&i| self.degree(i)).max().unwrap_or(0) as f64),
+            ("size", part(c.agents as f64, c.steps)), ("single", held.iter().filter(|&&t| t == 1).count() as f64 / n), ("alone", self.live.iter().filter(|&&i| self.degree(i) == 0).count() as f64 / n),
+            ("pieces", pieces.len() as f64), ("largest_piece", pieces.iter().max().map_or(0.0, |&p| p as f64) / n),
+        ].map(|(k, v)| (k.to_string(), v)).to_vec()
+    }}
 
 /// What happened since the last look, added up.
 #[derive(Clone, Copy, Debug, Default)]
@@ -131,7 +169,7 @@ pub fn lives(w: &World, tally: &Tally) -> Reading {
     let lives: Vec<u64> = facts.iter().map(|f| double(f[0]) << 16 | double(f[1]) << 8 | double(f[2])).collect();
     put("life_kinds", kinds_and_bits(&lives).1.exp2());
 
-    // Strategies: only the entries that are read count.
+    // Strategies: only the entries that are read count. A brain has its own name.
     let read = &w.usage.read;
     let names: Vec<u64> = w.live.iter().map(|&i| w.usage.name(&w.minds[i as usize], 1)).collect();
     let (kinds, bits) = kinds_and_bits(&names);
@@ -240,7 +278,7 @@ pub fn all(w: &World, tally: &Tally, twin: bool) -> Reading {
     let luck = mix2(w.spec.seed, 0x5EE);
     let mut out: Reading = vec![];
     // A network in pieces is read by its largest piece alone. The lives are those of all.
-    if w.spec.apart() {
+    if w.may_part() {
         let all = net.len().max(1) as f64;
         let alone = w.live.iter().filter(|&&i| w.degree(i) == 0).count() as f64;
         let (piece, mut sizes) = net.largest();

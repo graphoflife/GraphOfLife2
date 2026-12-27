@@ -1,7 +1,7 @@
 //! Rules written by hand that sit where a brain sits: they see what a brain sees and answer what a brain answers.
 //! These are the 200 rules of the first project's `gol_strategies.py`: its hundred without a memory, then its hundred that remember the last game.
 
-use super::rules::{Heads, Pool, Rules, GIVE, LINK, LINK_MODE, STAKE, STAKE_MODE};
+use crate::rules::{Heads, Pool, Rules, GIVE, LINK, LINK_MODE, STAKE, STAKE_MODE};
 
 /// Each rule is one choice from each part: when it has a child, whom the child is linked to, where it stakes, whom it gives to, which links it cuts, whether it revolts.
 const PARTS: [&[&str]; 6] = [

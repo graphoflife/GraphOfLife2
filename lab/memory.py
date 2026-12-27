@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GOL2 = os.environ.get("GOL2", f"{HERE}/engine/target/release/gol2")
 STORE = f"{HERE}/notebook/data/memory.jsonl"
-NAMES = open(f"{HERE}/engine/src/first/hands.txt").read().split()
+NAMES = open(f"{HERE}/engine/src/world/hands.txt").read().split()
 TOKENS, GROW, STEPS, SEEDS = 30000, 500, 500, range(501, 504)
 WORLDS = {
     "91": "message_amount=8,message_prepass=off,self_message=largest,hidden_activation=tanh,hidden_layers=50-50-50-50,mutation_sparsity=0.3,n_nodes=600,allow_revolutions=off,allow_gifting=on,mix_at_birth=on,mix_mates=parents,redistribution=newborns,link_search=jump",

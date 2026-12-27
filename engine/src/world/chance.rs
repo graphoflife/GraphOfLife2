@@ -1,4 +1,4 @@
-//! Chance for the first Graph of Life: our own, or read from a tape on which the old program wrote every number it drew.
+//! Chance for the rules of the first Graph of Life: our own, or read from a tape on which the old program wrote every number it drew.
 
 use crate::rng::{below, mix};
 use std::io::Read;
@@ -7,7 +7,7 @@ use std::io::Read;
 #[derive(Clone, Copy, Debug)]
 pub enum Draw { Unit = 1, Noise, Normal, Pick, Order, Deal, Which, Side, Coin, Some }
 
-pub enum Luck { Own(u64), Tape(Box<dyn Read>) }
+pub enum Luck { Own(u64), Tape(Box<dyn Read + Send>) }
 
 fn next(at: &mut u64) -> u64 {
     *at = at.wrapping_add(1);
@@ -26,7 +26,14 @@ fn read(tape: &mut dyn Read, kind: Draw, n: usize, of: usize) -> Vec<f64> {
     all.collect()
 }
 
+impl Clone for Luck {
+    fn clone(&self) -> Luck { match self { Luck::Own(at) => Luck::Own(*at), Luck::Tape(_) => panic!("a tape is read only once") } }
+}
+
 impl Luck {
+    /// Luck for one of our own rules. The old program never asked for this.
+    pub fn number(&mut self) -> u64 { match self { Luck::Own(at) => next(at), Luck::Tape(_) => panic!("the old program had no small minds") } }
+
     pub fn unit(&mut self) -> f64 { match self { Luck::Own(at) => fresh(at), Luck::Tape(t) => read(t, Draw::Unit, 1, 0)[0] } }
 
     pub fn units(&mut self, n: usize) -> Vec<f64> { match self { Luck::Own(at) => (0..n).map(|_| fresh(at)).collect(), Luck::Tape(t) => read(t, Draw::Unit, n, 0) } }

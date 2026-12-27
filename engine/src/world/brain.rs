@@ -1,8 +1,8 @@
 //! The brains of the first Graph of Life: nets with real numbers, with real numbers of half the size, or with -1, 0 and 1.
 
 use super::hand::Hand;
-use super::luck::Luck;
-use super::rules::{Curve, Kind, Rules};
+use super::Luck;
+use crate::rules::{Curve, Kind, Rules};
 
 /// Rounds to a number of half the usual size, as the first project keeps its weights.
 pub fn half(x: f64) -> f32 {
@@ -24,7 +24,7 @@ impl Number for f64 {
     fn keep(x: f64) -> f64 { x }
 }
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, PartialEq, Debug)]
 struct Layer<T> {
     from: usize,
     to: usize,
@@ -33,12 +33,12 @@ struct Layer<T> {
     b: Vec<T>,
 }
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 enum Net { Small(Vec<Layer<f32>>), Full(Vec<Layer<f64>>) }
 
 macro_rules! with { ($net:expr, $layers:ident => $do:expr) => { match $net { Net::Small($layers) => $do, Net::Full($layers) => $do } } }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct Brain {
     pub name: u32,
     /// How many numbers a mistake changes, where brains inherit that.

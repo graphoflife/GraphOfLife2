@@ -11,6 +11,7 @@
 
 use crate::law::{self, Law};
 use crate::rng::{below, mix2};
+use crate::world::Brain;
 use std::sync::Arc;
 
 /// Towards a neighbour: (poorer, equal, richer) x (what it last did to me) x (its signal).
@@ -49,6 +50,10 @@ pub const WIDE: u8 = 6;
 /// in its own rules, so rules are about rules (tree Q).
 pub const RULES: u8 = 7;
 pub const LAST: u8 = RULES;
+/// A neural net with numbers, as in the first Graph of Life (`world/brain.rs`).
+/// It answers for every neighbour anew. Before each of our rules asks, its
+/// answers are written into its table, so the rules need not know about it.
+pub const BRAIN: u8 = 8;
 
 pub type Table = [u8; ENTRIES];
 
@@ -200,6 +205,7 @@ pub struct Mind {
     pub yes: [u64; 2],
     pub net: Option<Arc<Net>>,
     pub rules: Option<Arc<Rules>>,
+    pub brain: Option<Arc<Brain>>,
     /// Changes since the founder, in entries that are read and that are not.
     pub changed_read: u32,
     pub changed_unread: u32,
@@ -231,6 +237,7 @@ pub struct Use {
 impl Use {
     /// A name for what a mind does: the same for all that answer alike.
     pub fn name(&self, mind: &Mind, start: u64) -> u64 {
+        if mind.kind == BRAIN { return crate::rng::mix(mind.name); }
         let mut h = (0..ENTRIES).filter(|&k| self.read[k]).fold(start, |h, k| mix2(h, mind.table[k] as u64));
         if let Some(rules) = &mind.rules {
             for r in &rules.list { h = mix2(h, u64::from_le_bytes([r.rich, r.last, r.bits, r.len, r.deed, 1, 0, 0])); }
@@ -353,8 +360,10 @@ impl Net {
 }
 
 impl Mind {
+    pub fn of_brain(brain: Arc<Brain>) -> Mind { Mind { kind: BRAIN, table: [0; ENTRIES], yes: [0; 2], net: None, rules: None, name: brain.name as u64, brain: Some(brain), changed_read: 0, changed_unread: 0 } }
+
     pub fn founder(kind: u8, luck: u64, usage: &Use) -> Mind {
-        let mut mind = Mind { kind, table: [0; ENTRIES], yes: [0; 2], net: None, rules: None, changed_read: 0, changed_unread: 0, name: mix2(luck, 77) };
+        let mut mind = Mind { kind, table: [0; ENTRIES], yes: [0; 2], net: None, rules: None, brain: None, changed_read: 0, changed_unread: 0, name: mix2(luck, 77) };
         if (NET..=WIDE).contains(&kind) {
             let (inputs, hidden) = shape(kind);
             let weights = (0..(inputs + OUTPUTS) * hidden).map(|i| below(mix2(luck, i as u64), 7) as i8 - 3).collect();

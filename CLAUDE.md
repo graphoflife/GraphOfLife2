@@ -9,7 +9,7 @@ Read `CHARTER.md` first: it holds the goal and what counts as a finding. `KNOWN.
 - `lab/organic.py` searches for worlds with wide loops, long ways and no hubs (O3 in tree O).
 - `lab/missing.py` plays the rules of the two older projects that were built last, and springs, veins and head counts (tree P to R).
 - `lab/original.py` runs the program of the first Graph of Life itself, from a copy, and `lab/start.py` asks what hangs on the start (tree S).
-- `engine/src/first/` is the algorithm of the first Graph of Life itself, with all its settings under their old names (`rules.rs`), not one of our laws. `lab/same.py` compares it with the old program: `luck` gives both the same luck, `play` each its own (tree S11). `lab/portrait.py` draws networks of both side by side. `site/js/first.js` holds the settings in simple words for the page World; `node tests/first.mjs` compares them with the engine.
+- `engine/src/rules.rs` is the one string that says which world is played, for our laws and for the first Graph of Life, whose settings stand there under their old names. `engine/src/world/` holds the parts of a step (`contest`, `births`, `links`, `deaths`, `look`, `food`), each with our rules and those of the first project side by side: `Parts` says which are played. `lab/same.py` compares the first project's rules with the old program: `luck` gives both the same luck, `play` each its own (tree S11). `lab/portrait.py` draws networks of both side by side. `site/js/settings.js` holds all settings in simple words for the page World; `node tests/settings.mjs` compares them with the engine and tries every choice.
 - `lab/space.py` says whether a network is a space and of how many dimensions. `lab/tissue.py` grows worlds by dividing like cells, outside the engine (`strict` is its best rule so far), `lab/matter.py` lets tokens form packets in such a world and packets form lumps (`push`), and `lab/cores.py` searches our own laws for a core of three dimensions (tree T).
 - `build.sh` builds the engine for the browser into `site/`. `lab/export.py` writes what the site shows, `lab/server.py` serves it on this computer (port 8020).
 - `site/js/page-compare.js` shows two worlds side by side and asks which one is liked more (tree O). The choices made on this computer go to the table `votes` of the database and are never published. `lab/beauty.py` chooses the worlds and reads the choices.
@@ -24,9 +24,11 @@ Read `CHARTER.md` first: it holds the goal and what counts as a finding. `KNOWN.
 - Cargo is at `~/.cargo/bin/cargo` and not on the PATH. Test: `cd engine && ~/.cargo/bin/cargo test --release`.
 - Python is `/usr/bin/python3.12`. `python3` is another version, without numpy.
 - One world: `engine/target/release/gol2 run 321213222-g0-m3-u4-t4096-s1 1024`.
-- One world of the first Graph of Life: `engine/target/release/gol2 first B2,valence=0,seed=3 1000`. It begins with `B1`, `B2` or `gol-1`, then what is different. `lab/again.py` plays its experiments again (tree N7, B5), `lab/memory.py` lets its 200 rules written by hand play in place of brains (tree N8). After a change in `engine/src/first/`: `python3.12 lab/same.py luck`.
+- Every command takes any world: `gol2 run B2,contested=food,seed=3 1000`. `gol2 first B2,valence=0,seed=3 1000` gives the readings under the names of the first project. `lab/again.py` plays its experiments again (tree N7, B5), `lab/memory.py` lets its 200 rules written by hand play in place of brains (tree N8). After a change in `engine/src/world/`: `python3.12 lab/same.py luck` (4 minutes, no world may differ).
 
 ## An address
+
+Any world: a start (`B1`, `B2`, `gol-1` or one of our laws), then settings, as `B2,contested=food,total_tokens=5000,seed=3`. Six settings say who plays a part: `round`, `contested`, `births`, `links`, `deaths`, `minds`. Their first value is the first project's rule (`births_first`, `shares`, `shares`, `lapse`, `estate`, `brain`), the others are ours. `gol2 our-settings` and `gol2 first-settings` list all names and values. A setting that nothing reads is refused. A `;` in place of a `,` means a wish: what does not fit it any more is left out. A world that is purely one of our laws has only its short address:
 
 `LAW-gG-mM-uU-tT-sS`, for example `321213222-g8-m2-u4-t4096-s1`. The law has nine digits, C D F P B H X L K:
 

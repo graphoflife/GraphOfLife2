@@ -251,30 +251,55 @@ impl Spec {
         let digits: Vec<u8> = parts.next().unwrap_or("").bytes().map(|b| b.wrapping_sub(b'0')).collect();
         let digits: [u8; DIGITS] = digits.try_into().map_err(|_| format!("a law has {DIGITS} digits"))?;
         let law = Law::from_digits(digits).ok_or("a digit of the law is too large")?;
-        let mut spec = Spec { law, game: games::ROCK_PAPER_SCISSORS, mind: 2, mu: 4, tokens: 4096, seed: 1, trial: 0, founders: 0, rival: None, wear: WEAR, meet: 0, crumb: 0, trades: 0, more: [0; MORE.len()] };
+        let mut spec = Spec { law, ..Spec::plain() };
         for part in parts {
             let (key, value) = part.split_at(part.chars().next().map_or(0, char::len_utf8));
-            let number: u64 = value.parse().map_err(|_| format!("not a number: {part}"))?;
-            match key {
-                "g" => spec.game = number as u16,
-                "m" => spec.mind = number as u8,
-                "u" => spec.mu = number as u8,
-                "t" => spec.tokens = number as u32,
-                "s" => spec.seed = number,
-                "d" => spec.trial = number as u8,
-                "f" => spec.founders = number as u32,
-                "w" => spec.wear = number.min(255) as u8,
-                "j" => spec.meet = number.min(u32::MAX as u64) as u32,
-                "k" => spec.crumb = number.min(u32::MAX as u64) as u32,
-                "y" => spec.trades = number.min(255) as u8,
-                "r" => spec.rival = Some(number.min(255) as u8),
-                _ => {
-                    let k = MORE.iter().position(|m| m.0 == key).ok_or(format!("unknown part: {part}"))?;
-                    if number > MORE[k].1 as u64 { return Err(format!("{key} goes up to {}", MORE[k].1)); }
-                    spec.more[k] = number as u8;
-                }
+            spec.set(key, value.parse().map_err(|_| format!("not a number: {part}"))?)?;
+        }
+        spec.checked()
+    }
+
+    /// Our baseline, before anything is set.
+    pub fn plain() -> Spec {
+        Spec { law: Law::from_digits([3, 2, 1, 2, 1, 3, 2, 2, 2]).unwrap(), game: games::ROCK_PAPER_SCISSORS, mind: 2, mu: 4, tokens: 4096, seed: 1, trial: 0, founders: 0, rival: None, wear: WEAR, meet: 0, crumb: 0, trades: 0, more: [0; MORE.len()] }
+    }
+
+    /// Sets what a letter of the address stands for.
+    pub fn set(&mut self, key: &str, number: u64) -> Result<(), String> {
+        match key {
+            "g" => self.game = number as u16,
+            "m" => self.mind = number.min(255) as u8,
+            "u" => self.mu = number.min(255) as u8,
+            "t" => self.tokens = number.min(u32::MAX as u64) as u32,
+            "s" => self.seed = number,
+            "d" => self.trial = number.min(255) as u8,
+            "f" => self.founders = number.min(u32::MAX as u64) as u32,
+            "w" => self.wear = number.min(255) as u8,
+            "j" => self.meet = number.min(u32::MAX as u64) as u32,
+            "k" => self.crumb = number.min(u32::MAX as u64) as u32,
+            "y" => self.trades = number.min(255) as u8,
+            "r" => self.rival = Some(number.min(255) as u8),
+            _ => {
+                let k = MORE.iter().position(|m| m.0 == key).ok_or(format!("unknown part: {key}{number}"))?;
+                if number > MORE[k].1 as u64 { return Err(format!("{key} goes up to {}", MORE[k].1)); }
+                self.more[k] = number as u8;
             }
         }
+        Ok(())
+    }
+
+    /// What a letter of the address stands for now.
+    pub fn get(&self, key: &str) -> u64 {
+        match key {
+            "g" => self.game as u64, "m" => self.mind as u64, "u" => self.mu as u64, "t" => self.tokens as u64, "s" => self.seed, "d" => self.trial as u64, "f" => self.founders as u64,
+            "w" => self.wear as u64, "j" => self.meet as u64, "k" => self.crumb as u64, "y" => self.trades as u64, "r" => self.rival.map_or(u64::MAX, |r| r as u64),
+            _ => MORE.iter().position(|m| m.0 == key).map_or(0, |k| self.more[k] as u64),
+        }
+    }
+
+    /// The same in its plain form, or what is wrong with it.
+    pub fn checked(self) -> Result<Spec, String> {
+        let spec = self;
         if spec.game as usize >= games::COUNT { return Err("no such game".into()); }
         if spec.mind.max(spec.rival.unwrap_or(0)) > crate::mind::LAST { return Err("no such mind".into()); }
         if spec.mu > 63 { return Err("the rate is 1 in 2^u, u up to 63".into()); }

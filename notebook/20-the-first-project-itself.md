@@ -8,7 +8,7 @@ Our laws were made to be simple and fast. An agent acts once in a step and picks
 
 ## What is here now
 
-The algorithm itself, with all 70 settings under their old names, in every combination the old program allows. On the page [World](#/world/B2,seed=1) choose "The first project" and change what you like. Some worlds to begin with:
+The algorithm itself, with all 70 settings under their old names, in every combination the old program allows. On the page [World](#/world/B2,seed=1) begin with B1 or B2 and change what you like. Some worlds to begin with:
 
 - `B1,seed=1`: the plain first Graph of Life, with large brains. It plays slowly.
 - `B2,seed=1`: its second baseline, whose network cannot break.
@@ -55,4 +55,16 @@ The first two are being played since the evening of 26 December 2026.
 2. **B5.** Change one setting at a time, and see which one makes larger worlds more structured.
 3. **M6.** Search all the settings for healthy worlds with many kinds of lives. The first project looked at 50 and found none.
 
-One thing is still not possible: to mix both kinds of rules in one world, such as springs and veins from here with the brains from there.
+## One engine for all worlds
+
+At first the first project's algorithm stood beside our laws, as an engine of its own. Since 27 December 2026 both are one. A world is one line of text: a start, then what is different from it.
+
+A step has six parts: what is contested, when a child is born, what happens at a death, how links move, which minds decide, and what comes first. **Each part can follow the rules of either project.** So there are worlds now that neither project could make:
+
+- `B2,minds=4,seed=1`: B2 with our small neural nets in place of its brains. It plays some ten times faster.
+- `B2,contested=food,seed=1`: B2 without fights. Food runs downhill, as in our quietest laws.
+- `321213222,deaths=estate,mend_on_death=on,seed=1`: one of our laws, where the dead are treated as in the first project.
+
+Some rules only look alike in the two projects. Then both are there, under different names. Where two rules do not go together, the engine refuses and says why.
+
+Nothing old has changed by this. 240 worlds of the engine before, and 61 worlds of the old program, came out the same, link for link. What the mixed worlds are like is not known yet. We have only checked that no token is lost and no link broken, in some 1,300 of them.

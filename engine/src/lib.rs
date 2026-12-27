@@ -1,5 +1,5 @@
 pub mod deal;
-pub mod first;
+pub mod rules;
 pub mod games;
 pub mod law;
 pub mod mind;
