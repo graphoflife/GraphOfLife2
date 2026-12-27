@@ -43,13 +43,13 @@ No address of ours has changed its meaning. So whatever we found out about our o
 | S2 to S9 | stay |
 | B3, B4 | must be played again: which rule makes larger worlds more structured? |
 | N1 to N4, N6, P2 | were played again: the findings come back, see below |
-| N5 | is being played again: does memory win? |
+| N5 | was played again as N8: memory does not win, as then |
 
 So nine experiments of some hundred must be played again, and no branch starts from zero.
 
 ## Do its findings come back?
 
-**Yes, all seven we asked about.** We played 394 worlds with new seeds, most parts with more worlds than the first project had.
+**Yes, all eight we asked about.** We played 430 worlds with new seeds, most parts with more worlds than the first project had.
 
 | finding | then | now |
 |---|---|---|
@@ -61,6 +61,7 @@ So nine experiments of some hundred must be played again, and no branch starts f
 | larger worlds live longer, rank correlation | 0.93 | 0.87 |
 | worlds of B2 that never break | 9 of 10 | 16 of 16 |
 | agents with a single token in B2 | 52% | 53% |
+| agents that remember the last game, where half were dealt | 25% | 23% |
 
 Three details came out differently. Small worlds of 3,200 tokens are fuller than larger ones, and half of them died. B2 holds together without a limit on links in 10 of 16 worlds, so that rule helps but is not needed. And if half of all tokens must stay at home, 46% of the agents are poor, not 37%.
 
@@ -68,8 +69,7 @@ Under our own law, which only looks like this one, most of these findings had no
 
 ## What comes next
 
-1. **N8** is being played. Does memory win?
-2. **M6.** Search all the settings for healthy worlds with many kinds of lives. The first project looked at 50 and found none.
+1. **M6.** Search all the settings for healthy worlds with many kinds of lives. The first project looked at 50 and found none.
 
 ## One engine for all worlds
 

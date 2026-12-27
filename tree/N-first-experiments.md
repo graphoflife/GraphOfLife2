@@ -8,9 +8,9 @@ closest: G-E04, G-E05, G-E07, G-E08, G-E46, G-E79, G-E82, G-E85
 ---
 ## Summary
 - **Asked:** Do findings of the first Graph of Life come out again?
-- **Found:** Yes, if we play its own algorithm. All seven we asked about came back in 394 worlds: agents grow in step with tokens, brains that change make worlds alike, a raffle is safer than the highest bidder, larger worlds live longer, and only the rule that drops broken-off pieces keeps a world from falling to dust. In our own law, which is only like it, just one of six had come back clearly.
+- **Found:** Yes, if we play its own algorithm. All eight we asked about came back: memory does not win, agents grow in step with tokens, brains that change make worlds alike, a raffle is safer than the highest bidder, larger worlds live longer, and only the rule that drops broken-off pieces keeps a world from falling to dust. In our own law, which is only like it, just one of six had come back clearly.
 - **Open:** Why brains that change make worlds alike there, but not under our own law.
-- **Stands:** Running. N8 asks whether memory wins. Mixed worlds: see tree U.
+- **Stands:** Answered for the first project's own rules. Mixed worlds: tree U.
 
 *Covers all up to N8. Updated on 27 December 2026.*
 
@@ -147,3 +147,20 @@ Two of the largest worlds had been cut off by the lab's time limit, because the 
 
 1. **N8a.** Rules that remember end with 0.15 to 0.35 of the agents over all deals. A world without agents counts as 0.
 2. **N8b.** They hold more than half in at most 3 of the 12 worlds.
+
+**Result, 27 December 2026.** All 36 deals are played, and no world died out.
+
+1. **N8a. Held.** Rules that remember hold 0.23 of the agents over all deals, where half were dealt. Then it was 0.25.
+2. **N8b. Held.** They hold more than half in 2 of 12 worlds. Then it was also 2 of 12.
+
+| | then | now |
+|---|---|---|
+| share of the agents that remember | 0.25 | 0.23 |
+| worlds where they hold more than half | 2 of 12 | 2 of 12 |
+| deals | 24 | 36 |
+
+**Read afterwards, not foreseen:**
+- 11 of the 36 deals end with fewer than 50 agents. There, luck decides much. Without them memory holds 0.32, and more than half in 2 of 9 worlds. So the finding does not come from these alone, but nine worlds are few.
+- Two choices do well. Agents that spread their stake over all neighbours were 0.10 and end with 0.54, or 0.35 without the 11 small deals. Agents that have a child once they own more than the middle of their neighbours were 0.25 and end with 0.56, or 0.66.
+
+**What it cannot tell:** these rules remember only the last game, and people wrote them. Brains that learn to use a longer memory were not tested.
