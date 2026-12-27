@@ -68,7 +68,7 @@ Under our own law, which only looks like this one, most of these findings had no
 
 ## What comes next
 
-1. **N8 and B5** are being played. Does memory win? And which rule makes larger worlds more structured?
+1. **N8** is being played. Does memory win?
 2. **M6.** Search all the settings for healthy worlds with many kinds of lives. The first project looked at 50 and found none.
 
 ## One engine for all worlds

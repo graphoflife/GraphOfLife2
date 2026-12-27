@@ -8,11 +8,11 @@ closest: F1, M6, S11
 ---
 ## Summary
 - **Asked:** What do we find if every question is asked once more, over all settings of both projects, and nothing is taken over from the old answers?
-- **Found:** Nothing yet. First comes what makes worlds slow. For the same number of agents, no setting costs as much time as large brains.
+- **Found:** Large brains make the same worlds as small ones, in 200 worlds drawn by chance (U1). They cost over five times as much time, so small ones play from now on. Our own small net is not the same: it changes single worlds much more than luck does.
 - **Open:** Everything. The old branches stay as they are, but as records: most of them searched only our own laws.
-- **Stands:** Running. U1 asks whether large brains make other worlds than small ones. If not, small ones play from then on.
+- **Stands:** Running. U2 asks how small and how short a world may be and still tell the truth.
 
-*Covers all up to U1. Updated on 27 December 2026.*
+*Covers all up to U2. Updated on 27 December 2026.*
 
 ## Why
 Since 27 December 2026 one engine plays every mixture of the rules of both projects. Before, most branches looked only at our own laws. A "we did not find it" there says nothing about the mixtures. The author asked for a new start of all branches, and from scratch, because old answers would lead us to the same places again.
@@ -56,7 +56,7 @@ There is one world for each setting, so small differences are not to be trusted.
 ## U1. Do large brains make other worlds?
 **Closest earlier experiments:** F1, which compared nets of two sizes under our own laws, and N7c, which played the raffle of the first project with a large and a small brain. New here: worlds of all mixtures, drawn by chance, and luck measured beside it.
 
-**Played** (`lab/fresh.py`): 100 worlds that have brains, with 4,096 tokens and 1,024 steps. Each is played four ways: with the first project's full brain, with one layer of 16 cells, with that small brain and another seed, and with our own small net in place of a brain. Our net can play only 66 of the 100, because some rules ask what only a brain can answer.
+**Played** (`lab/fresh.py`): 100 worlds that have brains, with 4,096 tokens and 1,024 steps. Each is played four ways: with the first project's full brain, with one layer of 16 cells, with that small brain and another seed, and with our own small net in place of a brain. Our net can play only some of them, because some rules ask what only a brain can answer.
 
 **Read at the end:** agents, births, inequality, kinds of lives, links for each agent, share of agents in loops, how many neighbours are linked, and the steps between two agents. A world lives if it has 50 agents or more. For each reading all worlds are put in order, from place 0 to place 1. The **shift** is how much higher a world stands with the other brain. **Apart** is how far two ways to play a world lie from each other.
 
@@ -68,6 +68,44 @@ There is one world for each setting, so small differences are not to be trusted.
 3. **U1c.** Large and small are not farther apart than two small ones by 0.05 or more, in any reading.
 4. **U1d.** Our own net is another matter: at least one reading shifts by 0.1 or more.
 
-**After the first 100 worlds, 27 December 2026:** only 31 lived in all three ways, fewer than the 40 set above. So 100 more are drawn by the same rules, and the verdict waits for them.
+**After the first 100 worlds, 27 December 2026:** only 31 lived in all three ways, fewer than the 40 set above. So 100 more were drawn by the same rules.
+
+**Result, 27 December 2026.** All 200 worlds are played, 733 runs. 84 of them live in all three ways.
+
+| | shift, large against small | apart, large and small | apart by luck | shift, our net | apart, our net |
+|---|---|---|---|---|---|
+| agents | -0.02 | 0.08 | 0.09 | -0.01 | 0.13 |
+| births | -0.03 | 0.06 | 0.04 | -0.07 | 0.15 |
+| inequality | +0.01 | 0.11 | 0.08 | +0.07 | 0.20 |
+| kinds of lives | -0.05 | 0.11 | 0.10 | -0.04 | 0.16 |
+| links for each agent | -0.00 | 0.09 | 0.10 | -0.02 | 0.15 |
+| share in loops | -0.00 | 0.08 | 0.09 | -0.01 | 0.13 |
+| neighbours that are linked | -0.01 | 0.08 | 0.09 | -0.03 | 0.14 |
+| steps between two agents | +0.01 | 0.09 | 0.10 | +0.02 | 0.16 |
+
+1. **U1a. Held.** 104 worlds live with large brains, 99 and 101 with small ones.
+2. **U1b. Held.** The largest shift is 0.05: a little fewer kinds of lives with large brains. That is more than luck gives, but too small to matter by the marks set before.
+3. **U1c. Held.** Large and small are farther apart than two small ones by 0.03 at most.
+4. **U1d. Failed.** With our own net no reading shifts by 0.1. But single worlds change much more than by luck: births lie 0.11 farther apart, inequality 0.12. They change in both directions, so the middle hides it. By the marks set for large brains, that is a big influence.
+
+**What follows.** Small brains with one layer of 16 cells play from now on. A world took 41 seconds in the middle with the large brain and 7 with the small one. Our own net takes less than one second, but it cannot stand in for a brain. It stays one of the kinds of mind that are drawn.
 
 **What it cannot tell:** whether large brains matter in larger worlds or after many more steps. So U2 looks at both.
+
+## U2. How small and how short may a world be?
+**Closest earlier experiments:** M3 and K4, which played picked laws in several sizes. New here: worlds of all mixtures, drawn by chance, and the question itself. We do not ask whether a reading grows. We ask whether small worlds put the rules in the same order as large ones.
+
+**Played** (`lab/small.py`): 100 new drawn worlds, with every kind of mind. Brains have 16 cells.
+- With 1,024, 4,096 and 16,384 tokens, and with 4,096 tokens once more with another seed. All for 4,096 steps, and read also at step 1,024.
+- The first 40 of them that have brains also with 16,384 tokens and the first project's large brain, and once more with the small one and another seed, for 1,024 steps. So we see whether large brains matter in larger worlds.
+
+**The mark.** For each of the eight readings of U1 the worlds are put in order. **Alike** is how well two orders agree (rank correlation: 1 is the same order, 0 is no relation). A size tells the truth in a reading if its order agrees with that at 16,384 tokens by 0.8 or more. In the same way step 1,024 must agree with step 4,096. Only worlds that live in both count. A size or a length is **good enough** if it tells the truth in at least six of the eight readings. The other readings then need the larger world. The two worlds of 4,096 tokens that differ only in luck show what can be reached at all. If they agree by less than 0.8 in a reading, that reading cannot judge and is left out, and three quarters of the others must pass. If more than four are left out, 100 more worlds are drawn. Which worlds live is told beside it. For large brains the marks of U1 hold.
+
+**Prediction, written on 27 December 2026 before these worlds were played:**
+1. **U2a.** 4,096 tokens are good enough.
+2. **U2b.** 1,024 tokens are not.
+3. **U2c.** Of the 100 worlds at least 10 more live with 16,384 tokens than with 1,024.
+4. **U2d.** 1,024 steps are good enough, at 4,096 tokens.
+5. **U2e.** With 16,384 tokens large brains still have no big influence.
+
+**What it cannot tell:** whether something *grows* with size. A question about growth always needs several sizes.

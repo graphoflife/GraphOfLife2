@@ -56,28 +56,34 @@ def asked():
     return sum(a is not None for four in json.load(open(CHOSEN)) for a in four.values())
 
 
-def rows():
-    return [json.loads(l) for l in open(STORE) if l.endswith("\n")] if os.path.exists(STORE) else []
+def rows(store=STORE):
+    return [json.loads(l) for l in open(store) if l.endswith("\n")] if os.path.exists(store) else []
 
 
 def play(workers):
-    have, lock = {r["address"] for r in rows()}, threading.Lock()
-    todo = [(k, a) for four in json.load(open(CHOSEN)) for k, a in four.items() if a and a not in have]
+    run([(k, a, STEPS) for four in json.load(open(CHOSEN)) for k, a in four.items() if a], workers, STORE, PATIENCE)
+
+
+def run(jobs, workers, store, patience, also=()):
+    """Plays what is missing: kind, address, steps. The readings at the last step are kept, and those at the steps in `also`."""
+    have, lock = {(r["address"], r.get("steps", STEPS)) for r in rows(store)}, threading.Lock()
+    todo = [j for j in jobs if j[1:] not in have]
     print(len(todo), "worlds to play", flush=True)
 
     def one(job):
-        kind, address = job
-        line = {"kind": kind, "address": address}
+        kind, address, steps = job
+        line = {"kind": kind, "address": address, "steps": steps}
         try:
-            out = subprocess.run(["nice", "-n", "19", healthy.GOL2, "run", address, str(STEPS)], capture_output=True, text=True, timeout=PATIENCE)
+            out = subprocess.run(["nice", "-n", "19", healthy.GOL2, "run", address, str(steps)], capture_output=True, text=True, timeout=patience)
             if out.returncode:
                 print(job, out.stderr[-600:], file=sys.stderr, flush=True)
                 return
             *looks, end = [json.loads(x) for x in out.stdout.splitlines()]
             line |= {"end": end["end"], "step": end["step"], "seconds": end["seconds"], "readings": looks[-1]["readings"] if looks else {}}
+            if also: line["before"] = {str(x["step"]): x["readings"] for x in looks if x["step"] in also}
         except subprocess.TimeoutExpired:
-            line |= {"end": "too slow", "step": None, "seconds": PATIENCE, "readings": {}}
-        with lock, open(STORE, "a") as f:
+            line |= {"end": "too slow", "step": None, "seconds": patience, "readings": {}}
+        with lock, open(store, "a") as f:
             f.write(json.dumps(line) + "\n")
     with ThreadPoolExecutor(workers) as pool:
         list(pool.map(one, todo))
@@ -91,29 +97,33 @@ def read():
     seen = {r["address"]: r for r in rows()}
     fours = [{k: seen.get(a) for k, a in four.items()} for four in json.load(open(CHOSEN))]
     for other in ("large", "our net"):
-        have = [f for f in fours if f[other] and f["small"] and f["small again"]]
-        if not have:
-            continue
-        slow = sum("too slow" in (f[k]["end"] for k in (other, "small", "small again")) for f in have)
-        have = [f for f in have if "too slow" not in (f[k]["end"] for k in (other, "small", "small again"))]
-        lives = {k: sum(alive(f[k]) for f in have) for k in ("small", "small again", other)}
-        print(f"\n{other} against small: {len(have)} worlds, {slow} left out as too slow. Alive at the end: " + ", ".join(f"{k} {n}" for k, n in lives.items())
-              + f". Seconds in the middle: {statistics.median(f['small']['seconds'] for f in have):.1f} small, {statistics.median(f[other]['seconds'] for f in have):.1f} {other}")
-        both = [f for f in have if all(alive(f[k]) for k in (other, "small", "small again"))]
-        if len(both) < 10:
-            print("too few worlds live in all three"); continue
-        print(f"{len(both)} live in all three. Places from 0 to 1 among all of them:  shift   sure to    apart   apart by luck")
-        for key, label in READ.items():
-            v = {k: [f[k]["readings"].get(key) or 0 for f in both] for k in (other, "small", "small again")}
-            every = sorted(x for l in v.values() for x in l)
-            place = lambda x: (sum(y < x for y in every) + sum(y <= x for y in every)) / 2 / len(every)
-            p = {k: list(map(place, l)) for k, l in v.items()}
-            # Against the mean of the two small ones, so that luck counts half.
-            shift = [a - (b + c) / 2 for a, b, c in zip(p[other], p["small"], p["small again"])]
-            sure = 2 * statistics.stdev(shift) / math.sqrt(len(shift))
-            apart = statistics.mean((abs(a - b) + abs(a - c)) / 2 for a, b, c in zip(p[other], p["small"], p["small again"]))
-            luck = statistics.mean(abs(b - c) for b, c in zip(p["small"], p["small again"]))
-            print(f"  {label:<56}{statistics.mean(shift):+7.3f}  ± {sure:.3f}  {apart:7.3f}  {luck:7.3f}{'  BIG' if abs(statistics.mean(shift)) >= 0.1 or apart - luck >= 0.05 else ''}")
+        compare([f for f in fours if f[other] and f["small"] and f["small again"]], other)
+
+
+def compare(have, other):
+    """How far worlds played in one way lie from the small ones, against how far two small ones lie apart."""
+    if not have:
+        return
+    slow = sum("too slow" in (f[k]["end"] for k in (other, "small", "small again")) for f in have)
+    have = [f for f in have if "too slow" not in (f[k]["end"] for k in (other, "small", "small again"))]
+    lives = {k: sum(alive(f[k]) for f in have) for k in ("small", "small again", other)}
+    print(f"\n{other} against small: {len(have)} worlds, {slow} left out as too slow. Alive at the end: " + ", ".join(f"{k} {n}" for k, n in lives.items())
+          + f". Seconds in the middle: {statistics.median(f['small']['seconds'] for f in have):.1f} small, {statistics.median(f[other]['seconds'] for f in have):.1f} {other}")
+    both = [f for f in have if all(alive(f[k]) for k in (other, "small", "small again"))]
+    if len(both) < 10:
+        print("too few worlds live in all three"); return
+    print(f"{len(both)} live in all three. Places from 0 to 1 among all of them:  shift   sure to    apart   apart by luck")
+    for key, label in READ.items():
+        v = {k: [f[k]["readings"].get(key) or 0 for f in both] for k in (other, "small", "small again")}
+        every = sorted(x for l in v.values() for x in l)
+        place = lambda x: (sum(y < x for y in every) + sum(y <= x for y in every)) / 2 / len(every)
+        p = {k: list(map(place, l)) for k, l in v.items()}
+        # Against the mean of the two small ones, so that luck counts half.
+        shift = [a - (b + c) / 2 for a, b, c in zip(p[other], p["small"], p["small again"])]
+        sure = 2 * statistics.stdev(shift) / math.sqrt(len(shift))
+        apart = statistics.mean((abs(a - b) + abs(a - c)) / 2 for a, b, c in zip(p[other], p["small"], p["small again"]))
+        luck = statistics.mean(abs(b - c) for b, c in zip(p["small"], p["small again"]))
+        print(f"  {label:<56}{statistics.mean(shift):+7.3f}  ± {sure:.3f}  {apart:7.3f}  {luck:7.3f}{'  BIG' if abs(statistics.mean(shift)) >= 0.1 or apart - luck >= 0.05 else ''}")
 
 
 if __name__ == "__main__":

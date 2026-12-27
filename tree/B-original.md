@@ -8,9 +8,9 @@ closest: G-E08, G-S01, G-S02, G-S03
 ---
 ## Summary
 - **Asked:** Do the worlds of the first Graph of Life get more structured with size, and which rule causes it?
-- **Found:** Yes, but less than we first said: from 12,800 to 409,600 tokens clumping rises about 4 times, not 7. Three small worlds had been low by luck. In our own law that is like it, growth comes when a child is linked to many, signals pass, winners take the tokens and links cost nothing.
-- **Open:** How steep the growth is. There are only three worlds for each larger size.
-- **Stands:** Running. B3 and B4 used a law that is only like it. B5 asks again in the first project's own algorithm (S11). Mixed worlds: see tree U.
+- **Found:** Yes, but less than we first said: from 12,800 to 409,600 tokens clumping rises about 4 times, not 7. B5 changed the rules of the real algorithm one by one. Without the rule that drops broken-off pieces the world is dust. No other single rule was shown to make the structure. In our own law that is like it, signals and free links had been needed.
+- **Open:** How steep the growth is, and what a raffle or coalitions do to it. Six worlds scatter too much.
+- **Stands:** Answered for the first project's own rules. Mixed worlds: tree U.
 
 *Covers all up to B5. Updated on 27 December 2026.*
 
@@ -90,3 +90,23 @@ The eight changes: a raffle, no coalitions, no messages, no links handed over, n
 1. **B5a.** B1 as it is rises from 12,800 to 51,200 tokens, by 1.2 times or more.
 2. **B5b.** Without messages, and with links that cost tokens, larger worlds clump less than two thirds as much as B1. B3 found that signals and free links are needed.
 3. **B5c.** With local rules only the worlds live and clump at least two thirds as much as B1. So the cull is not needed.
+
+**Result, 27 December 2026.** All 96 worlds are played, and B1 itself comes from N7a. The numbers are the middle of six worlds. A 1 means: no more clumping than in a random network with the same links.
+
+| | 12,800 tokens | 51,200 tokens | the six worlds at 51,200 |
+|---|---|---|---|
+| B1 as it is | 2.4 | 2.7 | 1.5 to 8.3 |
+| a raffle | 1.2 | 1.8 | 1.2 to 3.9 |
+| no coalitions | 2.0 | 4.0 | 0.6 to 15.0 |
+| no messages | 2.1 | 2.5 | 1.1 to 3.9 |
+| no links handed over | 2.0 | 2.2 | 1.3 to 4.2 |
+| neighbours of the dead join hands | 1.9 | 2.9 | 2.1 to 7.6 |
+| tokens of the dead stay near | 0 | 0 | all died, by step 392 at the latest |
+| local rules only | 1.0 | 1.0 | 1.0 to 1.2 |
+| links cost tokens | 1.1 | 2.9 | 1.7 to 5.3 |
+
+1. **B5a. Failed.** The rise is 1.15 times, foreseen was 1.2 or more. Six worlds scatter so much that this step alone says little. Over the whole range the growth is clear: 0.4 at 3,200 tokens and 6.3 at 204,800.
+2. **B5b. Failed.** Without messages the larger worlds clump 0.9 times as much as B1, and with links that cost tokens as much as B1. So what B3 found in our own law does not hold in the real algorithm.
+3. **B5c. Failed.** With local rules only the worlds live, but as dust: 99% of the agents hold one token and nearly none has a link. So the rule that drops broken-off pieces is needed here, as N7 found in another way.
+
+**What it means.** None of the other rules was shown to make the structure. Whether a raffle weakens it, or coalitions hold it back, stays open: the worlds scatter too much. If the tokens of the dead stay near while broken-off pieces are still dropped, the worlds simply die.

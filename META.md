@@ -6,7 +6,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 
 ## What several branches agree on
 
-1. **What agents live on matters more than how clever they are.** Larger minds, other games and chosen partners changed little. Food, springs and the rules for birth and death changed a lot. (C, D, F, I, R)
+1. **What agents live on matters more than how clever they are.** Larger minds, other games and chosen partners changed little. Food, springs and the rules for birth and death changed a lot. (C, D, F, I, R, U)
 2. **Without fights, structure is alive.** Where food runs downhill, it is made again and again. Where agents fight, it is mostly built once and then stands. (I, J)
 3. **Structure can grow with size, variety does not.** Of 14 laws picked for growth, 8 still grow at 262,144 tokens. But four times the room brings hardly any new kinds of lives. (K, M, R)
 4. **From near a tangle, from afar a tree.** Loops are small, and far regions hang together by few links. Large parts can break off at once. (K, L)
@@ -28,11 +28,12 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **S. Question everything.** Of 14 growing laws 13 also grow from the start of the first project. In that project's program, changing brains make worlds alike. Its algorithm now plays here too, link for link the same. *(in part)*
 - **H. Two trades.** Agents that need each other's waste live side by side, though nobody can see a trade. The network keeps its shape. *(in part)*
 - **N. The first project again.** In its own algorithm all seven findings we asked about came back: larger worlds live longer, a raffle is safer, brains that change make worlds alike. In our law most did not. *(shown)*
+- **U. From scratch.** All questions are asked again, in worlds drawn by chance from the rules of both projects. First answer: large brains make the same worlds as small ones, in 200 worlds. *(shown)*
 - **E. Forecast.** Which laws make loops can be told from the rules without playing. Which laws grow cannot. *(in part)*
 
 ## In one line
 
-- **B. The first Graph of Life:** its larger worlds clump more, but about half as much as we first said. *(in part)*
+- **B. The first Graph of Life:** its larger worlds clump more, and only one rule was shown to be needed. *(in part)*
 - **C. Links by choice:** whom a mind links with was not shown to matter. *(not shown)*
 - **D. Other games:** 45 of 51 differ by no more than luck. *(not shown)*
 - **F. Larger minds:** no difference that counts, and no winner. *(not shown)*
@@ -40,7 +41,6 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **L. Seen from afar:** five laws of 14 look the same at every level. *(shown)*
 - **O. Beautiful worlds:** the author liked nearly trees with a few loops. *(a hint)*
 - **Q. Minds that grow:** rules pile up, but agents can pay for only a few. *(not shown)*
-- **U. From scratch:** all questions again, in worlds drawn by chance from the rules of both projects. *(under way)*
 
 ## What turned out wrong
 
