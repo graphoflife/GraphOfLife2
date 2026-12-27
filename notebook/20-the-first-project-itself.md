@@ -42,18 +42,34 @@ No address of ours has changed its meaning. So whatever we found out about our o
 | P1, P3, P4 | stay, as results about our laws |
 | S2 to S9 | stay |
 | B3, B4 | must be played again: which rule makes larger worlds more structured? |
-| N1 to N6 | must be played again: do the findings of the first project come out again? |
-| P2 | must be played again: what do the rules of B2 do? |
+| N1 to N4, N6, P2 | were played again: the findings come back, see below |
+| N5 | is being played again: does memory win? |
 
 So nine experiments of some hundred must be played again, and no branch starts from zero.
 
-## What we plan
+## Do its findings come back?
 
-The first two are being played since the evening of 26 December 2026.
+**Yes, all seven we asked about.** We played 394 worlds with new seeds, most parts with more worlds than the first project had.
 
-1. **N7 and N8.** The six findings, and the rules of B2, in the true copy and with more worlds than the first project had.
-2. **B5.** Change one setting at a time, and see which one makes larger worlds more structured.
-3. **M6.** Search all the settings for healthy worlds with many kinds of lives. The first project looked at 50 and found none.
+| finding | then | now |
+|---|---|---|
+| agents grow in step with tokens, exponent | 1.00 | 1.01 |
+| sizes spread more where brains never change | 0.45 against 0.17 | 0.45 against 0.11 |
+| worlds that die if the highest bidder wins | 4 of 6 | 19 of 24 |
+| worlds that die if there is a raffle | 0 of 12 | 0 of 24 |
+| largest piece if broken-off pieces live on | under 1% | 0.07% or less |
+| larger worlds live longer, rank correlation | 0.93 | 0.87 |
+| worlds of B2 that never break | 9 of 10 | 16 of 16 |
+| agents with a single token in B2 | 52% | 53% |
+
+Three details came out differently. Small worlds of 3,200 tokens are fuller than larger ones, and half of them died. B2 holds together without a limit on links in 10 of 16 worlds, so that rule helps but is not needed. And if half of all tokens must stay at home, 46% of the agents are poor, not 37%.
+
+Under our own law, which only looks like this one, most of these findings had not come back. So the two are different worlds. All numbers are on the [Tree](#/tree), branch N.
+
+## What comes next
+
+1. **N8 and B5** are being played. Does memory win? And which rule makes larger worlds more structured?
+2. **M6.** Search all the settings for healthy worlds with many kinds of lives. The first project looked at 50 and found none.
 
 ## One engine for all worlds
 

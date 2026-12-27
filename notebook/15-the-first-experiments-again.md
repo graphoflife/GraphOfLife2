@@ -1,6 +1,6 @@
 # The first experiments again
 
-**Corrected on 26 December 2026:** the law we used here is only like the first Graph of Life, not the same. The same algorithm can be played since then, and these six will be played again with it. See [The first project itself](#/notebook/the-first-project-itself).
+**Corrected on 27 December 2026:** the law we used here is only like the first Graph of Life. We have now played its own algorithm, and there **five of these six findings come back, and two more about its second set of rules.** The sixth, memory, is still running. The numbers are on the page [The first project itself](#/notebook/the-first-project-itself). What follows is still true, but only about our own law.
 
 This engine was written from new. Do the findings of the first Graph of Life come out again? We played six of its most interesting experiments once more, under the original law. **One came out as before. Two point the same way, but less clearly. Two gave no answer. One came out differently.**
 

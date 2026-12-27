@@ -7,12 +7,12 @@ recommendation: follow
 closest: G-E04, G-E05, G-E07, G-E08, G-E46, G-E79, G-E82, G-E85
 ---
 ## Summary
-- **Asked:** Do six findings of the first Graph of Life come out again in our engine?
-- **Found:** One clearly: without the rule that only the largest piece lives on, the world falls to dust. Two weakly: a raffle is safer than the highest bidder, and larger worlds live longer. One differs: here a world's size does not follow its tokens closely. Two gave no answer.
-- **Open:** Why changing brains make worlds alike in the first project's own program (S10), but not in our engine.
-- **Stands:** Running. These six used a law that is only like the first project. N7 and N8 play them again with its own algorithm (S11).
+- **Asked:** Do findings of the first Graph of Life come out again?
+- **Found:** Yes, if we play its own algorithm. All seven we asked about came back in 394 worlds: agents grow in step with tokens, brains that change make worlds alike, a raffle is safer than the highest bidder, larger worlds live longer, and only the rule that drops broken-off pieces keeps a world from falling to dust. In our own law, which is only like it, just one of six had come back clearly.
+- **Open:** Why brains that change make worlds alike there, but not under our own law.
+- **Stands:** Running. N8 asks whether memory wins.
 
-*Covers all up to N8. Updated on 26 December 2026.*
+*Covers all up to N8. Updated on 27 December 2026.*
 
 ## Question
 Do the most interesting findings of the first Graph of Life come out again in this engine?
@@ -112,6 +112,29 @@ Two of the largest worlds had been cut off by the lab's time limit, because the 
 7. **N7g, the poor.** B2, 10,000 tokens, 16 worlds each, 1,000 steps: agents with a single token. *Then:* 52%, with the last token kept 77%, with half kept 37%, without old age 84%, with children of any size 97%, and with nothing kept all worlds died within 47 steps. *Prediction:* each within 6 points of then, and with nothing kept all 16 die before step 100.
 
 **What is not in here:** N5, whether memory wins. The first project asked it with 200 rules written by hand in place of brains. Our copy could not play these when this was written. They have their own part below (N8). Also left out are worlds of 409,600 tokens: one alone needs about 5 GB.
+
+**Results, 27 December 2026** (`lab/again.py`, all 394 worlds, middle values). In its own algorithm **every one of the seven findings comes back in its main point.** Three predictions missed in one detail.
+
+| | what | then | now |
+|---|---|---|---|
+| a | agents grow with tokens, exponent | 1.00 | 1.01 |
+| | links grow, exponent | 1.04 | 1.08 |
+| b | spread of world sizes: minds that never change, minds that do | 0.45, 0.17 | 0.45, 0.11 |
+| c | worlds that died: highest bidder, raffle | 4 of 6, 0 of 12 | 19 of 24, 0 of 24 |
+| d | largest piece without the cull | under 1% | 0.07% or less |
+| e | rank correlation of tokens and life | 0.93 | 0.87 |
+| f | worlds that pass with all rules of B2 | 9 of 10 | 16 of 16 |
+| g | agents with a single token in B2 | 52% | 53% |
+
+1. **N7a. Failed in one part.** The exponents hold, and 59 to 62% of the agents are in loops from 12,800 tokens on. But small worlds are fuller than I said: 0.19 agents per token at 3,200 tokens, and only 3 of those 6 worlds lived. From 12,800 tokens on it is 0.13 to 0.14. *(Shown from there on.)*
+2. **N7b. Held.** Sizes spread 4 times as much where minds never change. All 24 worlds that decide by chance were dead after 2 steps. *(Shown.)*
+3. **N7c. Held.** 19 of 24 worlds died with the highest bidder, none of 24 with a raffle. *(Shown.)*
+4. **N7d. Held.** Under 1% in 18 of 18 worlds, and nearly everybody is alone. *(Shown.)*
+5. **N7e. Held.** None of 16 worlds with 5,000 tokens or fewer lived 3,000 steps, but 7 of 8 with 40,000 did. *(Shown.)*
+6. **N7f. Failed in one part.** All 16 worlds pass with all the rules, and none of 16 without mending. But without a limit on links 10 of 16 still pass. So the limit is useful there, not needed. Links that end when unused, no links at birth, and links handed over break 16, 16 and 14 of 16. *(Shown.)*
+7. **N7g. Failed in one part.** 53% with all the rules, 77% with only the last token kept, 81% without old age, 97% with children of any size. With nothing kept all 16 were dead by step 49. But with half of the tokens kept at home it is 46%, not 37%. *(Shown.)*
+
+**What this means for N1 to N4 and N6.** There one finding came out differently and two were weak. That was not the engine and not luck: our law 321213222 is another world, though it looks alike. Above all, evolution makes worlds alike in the first project's algorithm, and not in ours.
 
 ## N8. Does memory win? With the first project's own 200 rules
 **Why.** N5 asked this with our own minds, and 36 of 48 worlds died. The first project had asked it with 200 simple rules written by hand: a hundred that see only the present, and a hundred that remember the last game. These rules are in our engine since today, link for link the same as there (S11).
