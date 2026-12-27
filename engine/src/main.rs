@@ -221,6 +221,8 @@ fn main() {
         Some("names") => for line in std::io::stdin().lock().lines().map_while(Result::ok) { say(Rules::fitted(&line).map_or_else(|why| format!("no world: {why}"), |r| r.text())); },
         // The same world in words: the closest start and what is different from it.
         Some("words") => say(rules(1).words()),
+        // Every setting with its value, whether this world reads it, whether it is unusual, and where it stands in the number.
+        Some("settings") => say(rules(1).told()),
         // Which project's rules play each part of a step.
         Some("parts") => {
             let p = rules(1).parts;

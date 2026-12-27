@@ -1,6 +1,6 @@
 # Meta-analysis
 
-What all {branches} research branches say together, on at most three pages. {worlds} worlds were played for them. A branch gets more room if it is more telling, not if it is newer. The letters name the branches of the [Tree](#/tree). Last weighed on 27 December 2026.
+What all {branches} research branches say together, on at most three pages. {worlds} worlds were played for them. A branch gets more room if it is more telling, not if it is newer. The letters name the branches of the [Tree](#/tree). Last weighed on 28 December 2026.
 
 **In short:** simple rules can build a network, repair it and keep it awake. But in no law we tested does a larger world hold clearly more kinds of lives. So nothing open-ended has been seen.
 
@@ -28,7 +28,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **S. Question everything.** Of 14 growing laws 13 also grow from the start of the first project. In that project's program, changing brains make worlds alike. Its algorithm now plays here too, link for link the same. *(in part)*
 - **H. Two trades.** Agents that need each other's waste live side by side, though nobody can see a trade. The network keeps its shape. *(in part)*
 - **N. The first project again.** In its own algorithm all eight findings we asked about came back: larger worlds live longer, a raffle is safer, memory does not win. In our law most did not. *(shown)*
-- **U. From scratch.** All questions are asked again, in worlds drawn by chance from the rules of both projects. First answer: large brains make the same worlds as small ones, in 200 worlds. *(shown)*
+- **U. From scratch.** All questions are asked again, in worlds drawn by chance from the rules of both projects. Small brains make the same worlds as large ones, and small worlds rank the rules as larger ones do. *(shown)*
 - **E. Forecast.** Which laws make loops can be told from the rules without playing. Which laws grow cannot. *(in part)*
 
 ## In one line

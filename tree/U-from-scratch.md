@@ -8,11 +8,11 @@ closest: F1, M6, S11
 ---
 ## Summary
 - **Asked:** What do we find if every question is asked once more, over all settings of both projects, and nothing is taken over from the old answers?
-- **Found:** Large brains make the same worlds as small ones, in 200 worlds drawn by chance (U1). They cost over five times as much time, so small ones play from now on. Our own small net is not the same: it changes single worlds much more than luck does.
-- **Open:** Everything. The old branches stay as they are, but as records: most of them searched only our own laws.
-- **Stands:** Running. U2 asks how small and how short a world may be and still tell the truth.
+- **Found:** In worlds drawn by chance, large brains make the same worlds as small ones (U1). Worlds with 4,096 tokens put the rules in the same order as worlds with 16,384, and 1,024 steps are enough for a first look (U2). With 1,024 tokens most worlds die.
+- **Open:** Everything else. The old branches stay as they are, but as records: most of them searched only our own laws.
+- **Stands:** Running. U3 plays 1,000 worlds drawn by chance and asks which settings decide what they become.
 
-*Covers all up to U2. Updated on 27 December 2026.*
+*Covers all up to U3. Updated on 28 December 2026.*
 
 ## Why
 Since 27 December 2026 one engine plays every mixture of the rules of both projects. Before, most branches looked only at our own laws. A "we did not find it" there says nothing about the mixtures. The author asked for a new start of all branches, and from scratch, because old answers would lead us to the same places again.
@@ -109,3 +109,49 @@ There is one world for each setting, so small differences are not to be trusted.
 5. **U2e.** With 16,384 tokens large brains still have no big influence.
 
 **What it cannot tell:** whether something *grows* with size. A question about growth always needs several sizes.
+
+**Result, 28 December 2026.** All 480 runs are played, and none was too slow. The numbers say how well two orders agree.
+
+| | 1,024 tokens | 4,096 tokens | by luck | 1,024 steps |
+|---|---|---|---|---|
+| worlds that live in both | 16 | 41 | 39 | 44 |
+| agents | 0.80 | 0.90 | 0.93 | 0.95 |
+| births | 0.83 | 0.98 | 0.83 | 0.91 |
+| inequality | 0.86 | 0.88 | 0.89 | 0.89 |
+| kinds of lives | 0.58 | 0.96 | 0.92 | 0.85 |
+| links for each agent | 0.89 | 0.87 | 0.87 | 0.92 |
+| share in loops | 0.79 | 0.90 | 0.91 | 0.95 |
+| neighbours that are linked | 0.89 | 0.89 | 0.84 | 0.91 |
+| steps between two agents | 0.50 | 0.79 | 0.74 | 0.72 |
+
+By luck, the steps between two agents agree by 0.74 only. So this reading cannot judge and is left out, as set before. Six of the other seven must pass.
+
+1. **U2a. Held.** With 4,096 tokens all seven pass.
+2. **U2b. Held,** but barely: with 1,024 tokens five of seven pass, and the share in loops misses by 0.01.
+3. **U2c. Held.** 46 worlds live with 16,384 tokens, 44 with 4,096 and 20 with 1,024.
+4. **U2d. Held.** With 1,024 steps all seven pass.
+5. **U2e. Held,** on few worlds. The largest shift is 0.04, and large and small brains are farther apart than luck by 0.03 at most. 19 worlds live with large brains, 17 and 17 with small ones. But only 16 live in all three ways. So a shift of 0.1 is not ruled out for every reading.
+
+**Read afterwards, not foreseen:** steps 1,024 and 4,096 come from one and the same run, so they share their luck. That makes U2d easier than it should be. Between two runs with different seeds, births agree by 0.71 and 0.82, and all other readings but the steps between agents by 0.78 to 0.91. And a small short world (4,096 tokens, 1,024 steps) agrees with a large long one (16,384 tokens, 4,096 steps) by 0.71 to 0.90 in these seven readings. Births and inequality agree least.
+
+**What follows.** First looks are played with 4,096 tokens for 1,024 steps. What stands out there is played again larger and longer, above all if it is about births or inequality.
+
+## U3. The shared draw: which settings decide what a world becomes?
+**Closest earlier experiments:** E1 to E8, which asked which digits of our own laws make loops, and M6, which draws half of its settings around older worlds. New here: all settings of both projects, a neutral draw, and a second half of worlds that checks the first.
+
+**Played** (`lab/shared.py`): 1,000 new worlds, drawn as in U1 with every kind of mind, 4,096 tokens, 1,024 steps, one seed each.
+
+**Read at the end:** three things. Does the world live, with 50 agents or more? How many times more does it clump than its random twin (the charter's question, for A, B, E and I)? How many kinds of lives does it hold (for M)? The other old questions, about groups, critical points, far parts and space, take more computing time. They get the living worlds of this same draw later.
+
+**How a setting is judged.** Each value of a setting is compared with all other values of it, but only among worlds that read this setting at all. A value **seems to matter** if the first 500 worlds show a difference of three times its own error. It is **confirmed** if the other 500 show the same direction with twice the error. Each value needs 15 worlds on each side. For the last two readings the living worlds are put in order, from place 0 to place 1.
+
+**Prediction, written on 28 December 2026 before these worlds were played:**
+1. **U3a.** 40% to 55% of the worlds live.
+2. **U3b.** The largest confirmed difference in living comes from one of the six parts of a step, not from another setting.
+3. **U3c.** At most 10 of the 78 settings are confirmed to matter for living.
+4. **U3d.** At most one living world in five clumps twice as much as its twin.
+5. **U3e.** Fewer than one living world in a hundred meets all five lines for a healthy world (branch M).
+
+**The judging was tried first on made-up results** with these same worlds. Where only chance decided, nothing was confirmed in 40 tries. A planted difference of 0.3 in living was found in 19 of 20.
+
+**What it cannot tell:** some settings only come together with others, so a difference may belong to the other one. What is confirmed here is only a hint. Then each drawn world must be played twice, with and without that value. And growth needs several sizes: that comes next, with the living worlds of this draw.
