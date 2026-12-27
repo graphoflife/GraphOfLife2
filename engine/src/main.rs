@@ -217,6 +217,12 @@ fn main() {
             }
         }
         Some("name") => say(rules(1).text()),
+        // Which project's rules play each part of a step.
+        Some("parts") => {
+            let p = rules(1).parts;
+            let who = |first: bool| if first { "first" } else { "ours" };
+            say(format!("{{\"round\":\"{}\",\"contested\":\"{}\",\"births\":\"{}\",\"links\":\"{}\",\"deaths\":\"{}\",\"minds\":\"{}\"}}", who(p.round), who(p.contested), who(p.births), who(p.links), who(p.deaths), who(p.minds)));
+        }
         Some("state") => {
             let mut w = World::of(rules(1));
             for _ in 0..number(&args, 2, 100) { w.step(); }

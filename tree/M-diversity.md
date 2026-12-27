@@ -10,9 +10,9 @@ closest: G-E38, G-E17, S-E029
 - **Asked:** Which worlds are healthy, and which hold many kinds of lives?
 - **Found:** Healthy worlds are rare: none in 276 laws at first. The best, 403204300-w7, gave 17 healthy worlds of 18 with about 42 kinds of lives, but only from 32 founders, and it fades with age. Variety lasts in 11 of 12 laws. But it does not grow: four times the room gave 41 kinds instead of 42.
 - **Open:** What would let a larger world hold more ways to live.
-- **Stands:** Followed. The open question is one of the main ones of the project.
+- **Stands:** Running. M6 looks for healthy worlds among all settings, with the rules of both projects mixed.
 
-*Covers all up to M5. Updated on 25 December 2026.*
+*Covers all up to M6. Updated on 27 December 2026.*
 
 ## Question
 Is there a law that agents can follow whose worlds are healthy and hold many kinds of lives side by side?
@@ -193,3 +193,28 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 3. **Held.** None of the 144 worlds is healthy. Most miss "has room" and "uneven": they are rich inside, but shaped like a random network, or everybody owns about the same.
 
 **What we learn.** `G-E17` saw rich worlds fade. Here they do not, except where agents stopped dying. But the middle worlds stay below 60 kinds, also when they are longer or larger. In 311203222, the law with the most kinds, the single worlds differ widely, from 4 to 64.
+
+## M6. All settings, both projects mixed
+**Why.** Since 27 December 2026 each part of a step can follow the rules of either project. Most of these worlds nobody has ever seen. The author picked this search.
+
+**Closest earlier experiments:** M1, which drew 200 of our own laws, and `G-E38`, which drew 50 worlds of the first project. Neither found a healthy one. New here: the rules of both are mixed, and brains with real numbers are among them.
+
+**Played** (`lab/healthy.py`): one world of each, seed 901, 16,384 tokens, 2,048 steps.
+
+- **400 worlds drawn by chance.** Each of the six parts of a step follows either project with even chances. One other setting in three is drawn anew.
+- **124 worlds beside B2,** the first project's second baseline: every single change of one setting, and B2 itself.
+- **57 worlds beside 403204300-w7 from 32 founders,** the healthiest world of M4 and M5, in the same way.
+
+**The lines for healthy stay as they are.** M2 found that they let worlds of a few giants pass, and other branches found worlds that look rich but have stopped. So two more marks are set now, before anything is played. A world is **good** if it is healthy, its richest agent holds at most 2% of all tokens, and in each step at least 1 agent in 1,000 has a child.
+
+**What is left out:** rules that make or take tokens, worlds without a game or with a fixed network, tokens staked one by one, islands with other than their usual settings, trials of single experiments, and brains with more than 32 units in a layer. A world that needs more than 30 minutes is stopped and counted as too slow. Where every brain has its own name, the mark "as many kinds of mind as two" is met by itself.
+
+**Seen before the prediction:** how long five worlds take, among them B2, B2 with our small nets and B2 with food, for 256 to 2,048 steps, but not their readings. And on the days before, sixteen mixed worlds of 6,000 tokens: how many agents, links, births and deaths they had.
+
+**Prediction, written on 27 December 2026 before these worlds were played:**
+1. **M6a.** At least a quarter of the 400 drawn worlds die out or end with fewer than 100 agents.
+2. **M6b.** At most 4 of the 400 are healthy, and at most 2 are good.
+3. **M6c.** Beside B2 at most 12 of 124 are healthy, and the line missed most often there is "has room".
+4. **M6d.** No world that lives holds more than 70 kinds of lives. In M3 no middle of six worlds was above 56.
+
+**What follows:** one seed finds candidates, no more. The best are then played with six new seeds, larger and longer, and that gets a prediction of its own.
