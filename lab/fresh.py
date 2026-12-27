@@ -1,6 +1,7 @@
 """Branch U: every question once more from scratch, over all settings. Worlds are drawn by chance, never picked from an older result.
 
     python3.12 lab/fresh.py choose           U1: draws the worlds and writes them to notebook/data/fresh-brains-chosen.json. Done once
+    python3.12 lab/fresh.py more             U1: draws 100 more, as the plan asks if fewer than 40 live in all three ways. Done once
     python3.12 lab/fresh.py play [workers]   U1: plays them, one line for each world in notebook/data/fresh-brains.jsonl
     python3.12 lab/fresh.py                  U1: does the size of a brain matter?
 """
@@ -37,9 +38,9 @@ def draw(luck, options, brains):
     return world
 
 
-def choose():
-    luck, options, chosen = random.Random(1001), healthy.options(), []
-    while len(chosen) < WORLDS:
+def choose(chosen=(), seed=1001):
+    luck, options, chosen, most = random.Random(seed), healthy.options(), list(chosen), len(chosen) + WORLDS
+    while len(chosen) < most:
         world, seed = draw(luck, options, True), 5000 + len(chosen)
         four = {}
         for kind, change in KINDS.items():
@@ -118,4 +119,4 @@ def read():
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "read"
     if what == "play": play(int(sys.argv[2]) if len(sys.argv) > 2 else 4)
-    else: {"choose": choose, "read": read}[what]()
+    else: {"choose": choose, "more": lambda: choose(json.load(open(CHOSEN))[:WORLDS], 1002), "read": read}[what]()

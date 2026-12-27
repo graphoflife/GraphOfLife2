@@ -68,4 +68,6 @@ There is one world for each setting, so small differences are not to be trusted.
 3. **U1c.** Large and small are not farther apart than two small ones by 0.05 or more, in any reading.
 4. **U1d.** Our own net is another matter: at least one reading shifts by 0.1 or more.
 
+**After the first 100 worlds, 27 December 2026:** only 31 lived in all three ways, fewer than the 40 set above. So 100 more are drawn by the same rules, and the verdict waits for them.
+
 **What it cannot tell:** whether large brains matter in larger worlds or after many more steps. So U2 looks at both.
