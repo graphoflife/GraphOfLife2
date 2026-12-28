@@ -5,6 +5,7 @@ import { BASELINE } from './law.js';
 import { chance, beside } from './settings.js';
 import { menus, numbered } from './menus.js';
 import { limiting } from './limits.js';
+import { afloat } from './afloat.js';
 import { el, number } from './dom.js';
 
 const SPEEDS = [1, 2, 4, 8, 16, 32, 64, 128, 256];
@@ -18,10 +19,11 @@ export function show(page, [given]) {
   const field = el('input', { value: address, 'aria-label': 'The number of a world', spellcheck: 'false' });
   const wrong = el('p', { class: 'wrong', role: 'alert' });
   const play = el('button', { class: 'main', onclick: () => run(!playing) }, 'Pause');
+  const small = el('button', { type: 'button', title: 'Pause', 'aria-label': 'Pause', onclick: () => run(!playing) }, '❚❚');
   const speed = el('input', { type: 'range', min: '0', max: String(SPEEDS.length - 1), value: '3', 'aria-label': 'Steps a second' });
   const speedText = el('span', { class: 'note' }, '8 steps a second');
   speed.addEventListener('input', () => { const s = SPEEDS[speed.value]; speedText.textContent = `${s} step${s > 1 ? 's' : ''} a second`; world.tell({ speed: s }); });
-  const run = on => { playing = on; play.textContent = on ? 'Pause' : 'Play'; world.tell({ playing: on }); };
+  const run = on => { playing = on; play.textContent = on ? 'Pause' : 'Play'; small.textContent = on ? '❚❚' : '▶'; small.title = on ? 'Pause' : 'Play'; small.setAttribute('aria-label', small.title); world.tell({ playing: on }); };
 
   const turn = el('button', { 'aria-pressed': 'false', title: 'Turns the network slowly', onclick: () => { const on = world.graph.spin = !world.graph.spin; turn.setAttribute('aria-pressed', String(on)); } }, 'Turn');
   const limits = limiting(), rules = menus(go, { limits });
@@ -70,17 +72,21 @@ export function show(page, [given]) {
     drawer.postMessage(limits.now());
   } }, '⚄ Random world');
   const view = views([world], [stage]);
-  const box = el('div', { class: 'panel settings' }, el('h2', {}, 'The rules'), limits.list, rules.all);
-  page.append(
-    el('div', { class: 'head' }, el('h1', {}, 'World')),
+  const box = el('div', { class: 'settings' }, el('h2', {}, 'The rules'), el('div', { class: 'before' }, rules.first, limits.list), el('div', { class: 'columns' }, rules.columns()));
+  // The number and its buttons stay at the top, whatever is read further down.
+  const top = el('div', { class: 'top' },
     el('form', { class: 'address', onsubmit: e => { e.preventDefault(); go(field.value.trim()); } }, field, numbered(),
       el('button', { class: 'main' }, 'Open'),
       any,
       el('button', { type: 'button', title: 'The same rules with other luck', onclick: () => known && go(`${address};seed=${+known.is.seed[0] + 1}`) }, 'Next seed'),
       el('button', { type: 'button', title: 'Change one rule by chance', onclick: () => { trying = 8; anyChange(); } }, 'Change one rule')),
-    wrong,
+    wrong);
+  const float = afloat(stage, top, [small]);
+  page.append(
+    el('div', { class: 'head' }, el('h1', {}, 'World')),
+    top,
     el('div', { class: 'desk' },
-      el('div', {}, stage,
+      el('div', {}, float.perch,
         el('div', { class: 'row controls' },
           el('div', { class: 'row' }, play, el('button', { onclick: () => { run(false); world.tell({ step: 1 }); } }, 'One step'), el('button', { onclick: () => { told.textContent = 'Playing on to step ' + (now + 1000) + ' …'; world.tell({ jump: now + 1000 }); } }, 'Skip 1,000 steps'), speed, speedText),
           el('div', { class: 'row' }, seg([[false, '3D'], [true, '2D']], false, f => { flat = f; go(address); }),
@@ -91,8 +97,8 @@ export function show(page, [given]) {
         el('div', { class: 'row controls' }, view.looks, view.legend),
         view.means),
       el('div', { class: 'side' },
-        el('div', { class: 'panel sparks' }, sparks.map(s => s.all)),
-        box)));
+        el('div', { class: 'panel sparks' }, sparks.map(s => s.all)))),
+    box);
 
   world.graph.steer(i => { const a = world.pickAt(i); told.textContent = a ? `${number(a.tokens)} tokens, ${a.links} links, born ${number(a.age)} steps ago, this mind for ${number(a.mindAge)}${trades() ? `, ${ENDS.trades[a.trade]}` : ''}` : ''; });
 
@@ -129,5 +135,5 @@ export function show(page, [given]) {
   go(address);
   const draw = () => { world.graph.draw(); frame = requestAnimationFrame(draw); };
   frame = requestAnimationFrame(draw);
-  return () => { cancelAnimationFrame(frame); removeEventListener('themechange', view.wear); drawer?.terminate(); world.close(); };
+  return () => { cancelAnimationFrame(frame); removeEventListener('themechange', view.wear); drawer?.terminate(); float.close(); world.close(); };
 }

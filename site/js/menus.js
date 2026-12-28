@@ -39,11 +39,11 @@ function menu(row, state, change, limits) {
 export function menus(change, { size = true, limits = null } = {}) {
   const state = { is: null, address: '' };
   const start = el('select', { onchange: () => start.value && change(size ? `${start.value};total_tokens=${state.is.total_tokens[0]},seed=${state.is.seed[0]}` : start.value) }, el('option', { value: '' }, 'choose a world'), STARTS.map(([k, t]) => el('option', { value: k }, t)));
-  const groups = GROUPS.map(({ title, main, more }) => {
+  const groups = GROUPS.map(({ title, column, main, more }) => {
     const draw = list => list.filter(r => size || !['total_tokens', 'founders'].includes(r.id)).map(r => menu(r, state, change, limits));
     const top = draw(main), rest = draw(more), many = el('span', { class: 'note' });
     const details = el('details', {}, el('summary', {}, main.length ? 'Details' : title, many), rest.map(m => m.r));
-    return { all: el('section', {}, main.length > 0 && el('h3', {}, title), top.map(m => m.r), details), set: () => {
+    return { column, all: el('section', {}, main.length > 0 && el('h3', {}, title), top.map(m => m.r), details), set: () => {
       for (const m of top) m.set();
       const now = rest.map(m => m.set()), shut = now.filter(x => x.shut), set = now.filter(x => x.unusual).length;
       const reasons = new Set(shut.map(x => x.shut)), all = shut.length === now.length;
@@ -51,7 +51,10 @@ export function menus(change, { size = true, limits = null } = {}) {
       details.classList.toggle('locked', all);
     } };
   });
-  return { all: [size && line('Begin with', start, tip('Worlds to begin with', () => meaning('Worlds to begin with', 'A few worlds that are unlike each other. Take one and change it with the menus below. Every world can be reached from every other one.'))), ...groups.map(g => g.all)].filter(Boolean),
+  const first = size && line('Begin with', start, tip('Worlds to begin with', () => meaning('Worlds to begin with', 'A few worlds that are unlike each other. Take one and change it with the menus below. Every world can be reached from every other one.')));
+  return { all: [first, ...groups.map(g => g.all)].filter(Boolean), first,
+    /** The groups in columns, for the page World. */
+    columns: () => [...new Set(GROUPS.map(g => g.column))].sort().map(c => el('div', { class: 'column' }, groups.filter(g => g.column === c).map(g => g.all))),
     fill: (address, told) => {
       Object.assign(state, { address, is: told.is });
       start.value = '';

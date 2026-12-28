@@ -109,9 +109,9 @@ const LEAVES = only('a child of an island has one parent', [['islands', 'off'], 
 const parts = [['0.01', 'about 1 of 100'], ['0.1', 'about 10 of 100'], ['0.3', 'about 30 of 100']];
 const REAL = only('not for −1, 0 and 1', ['!brain_kind', 'binary']);
 
-/** Groups: a title, the main questions that are always in sight, and the details that can be opened. */
+/** Groups: a title, the column it stands in on the page World, the main questions that are always in sight, and the details that can be opened. */
 export const GROUPS = [
-  { title: 'The world and its steps', main: [
+  { title: 'The world and its steps', column: 0, main: [
     one('total_tokens', 'Tokens', n(1000, 2000, 4096, 5000, 10000, 16384, 20000, 40000, 65536, 100000), 'All tokens there are. Every living agent holds at least one, so there can never be more agents than tokens. Large worlds play more slowly.'),
     one('round', 'Phases of a step', [['contest_first', 'one: contest, then births', 'The contest, then the births, then links move. Only then are the dead cleared away. So children are born into a network in which those who just lost everything still stand.'], ['births_first', 'two: births first, then contest', 'First the births, and the dead are cleared away. Then the contest, links move, and the dead are cleared away again. So parents never meet the dead of the last contest. Some rules exist only with two phases, such as islands and links that hold a token.'], ['births_only', 'only births, without a contest', 'The contest is left out. Nothing is contested, and births are of any size, and links and deaths are “custom”.']], 'Births and contest take turns either way, so which of them begins matters only at the very start. What stays different is what happens between them: whether the dead are cleared away once in a step, or after each phase.'),
   ], more: [
@@ -121,7 +121,7 @@ export const GROUPS = [
     one('network', 'The network', [['free', 'changes', 'Agents are born and die, and links come and go.'], ['fixed', 'never changes', 'Nobody is born or dies and no link moves. Only the contest is left: tokens and minds move over the network of the start. A place without tokens stays, empty, until somebody takes it.']], 'With the second, all menus about births, deaths and links are locked.'),
     one('extinction_threshold', 'The world is over with', [['0', 'nobody left'], ['5', '5 agents or fewer'], ['20', '20 agents or fewer'], ['50', '50 agents or fewer']], 'Then the world stops.'),
   ] },
-  { title: 'The contest', main: [
+  { title: 'The contest', column: 1, main: [
     question('C', { shares: NO_RULES }), question('D', { coalition: only('only on places', ['!contested', 'links']) }),
     question('F', { back: only('not here', ['!contested', 'moves', 'food']), winner: only('nobody wins here', ['!contested', 'food']) }),
   ], more: [
@@ -139,13 +139,13 @@ export const GROUPS = [
     ], 'If relatives stake together, the side with the most tokens takes the place. It goes to its owner if that is its own side, and else to the largest staker of the side. Brains see who is on their side.'),
     one('locks', 'Locks and keys', YES('An agent can stake only on places whose lock its key opens. Every key opens half of all possible locks. When a brain changes, its lock or its key changes too. So a lock that is common becomes a target, and a rare one is a shelter.', 'Everybody can stake on every neighbour.'), 'Every brain carries a lock and a key.'),
   ] },
-  { title: 'Food, springs and trades', main: [], more: [
+  { title: 'Food, springs and trades', column: 1, main: [], more: [
     one('wear', 'Tokens wear off', [['3', '1 in 8 each step'], ['5', '1 in 32 each step'], ['6', '1 in 64 each step'], ['7', '1 in 128 each step'], ['8', '1 in 256 each step']], 'In each step every token that somebody holds falls to the ground with this chance and is food again. So nobody can only sit on what it has. Unused links go just as rarely.'),
     one('springs', 'Springs', [['0', 'none', 'What wears off becomes food where it falls.'], ['1', 'one'], ['8', '8'], ['64', '64']], 'All that wears off, anywhere, comes up again at a few places, as rain feeds springs. If the agent at a spring dies, its richest neighbour gets the spring.'),
     one('veins', 'Links grow with use, like veins', YES('A link carries as much food in a step as it is wide, over every link that leads down. One that is full grows wider by one. One that is not grows narrower now and then. The picture shows wide links thicker. Slime moulds find short ways like this.', 'From each place one token of food runs to the lowest neighbour in a step.'), 'How much food a link can carry.'),
     one('trades', 'Two trades', [['0', 'no, one food for all'], ['4', 'yes, 1 child in 16 changes'], ['6', 'yes, 1 child in 64 changes'], ['8', 'yes, 1 child in 256 changes'], ['63', 'yes, for ever', 'A child always has the trade of its parent.']], 'With yes every agent has one of two trades, and there are two kinds of food. What wears off one trade is food for the other trade only. So neither can live alone. A child has the trade of its parent, and now and then the other one. The colour Trades shows who has which.'),
   ] },
-  { title: 'Births', main: [
+  { title: 'Births', column: 2, main: [
     question('B', { win: FIGHT }),
     joint('links_of_child', 'Which links does it get?', ['child_links', 'allow_handover'], [
       ...['parent', 'handed_over', 'one_more', 'many', 'chosen'].map(w => [w, text('H', w), text('H', w, 2), { child_links: w }, { when: small }]),
@@ -166,7 +166,7 @@ export const GROUPS = [
     one('parent_keeps', 'A parent keeps a token', YES('A parent always keeps at least one token.', 'A parent can give away all it has, and dies of it.'), 'Whether a birth can kill the parent.'),
     one('child_floor', 'A child must also have', [['fixed', 'nothing more', 'Only the smallest child counts.'], ['neighbours', 'as much as the middle neighbour', 'If the child would get less than the middle one of the parent’s neighbours has, it is not born. So no child starts poorer than most agents around it.']], 'A second lower bound for what a child is born with.'),
   ] },
-  { title: 'Deaths', main: [question('X')], more: [
+  { title: 'Deaths', column: 3, main: [question('X')], more: [
     joint('old_age', 'Dying although one has tokens', ['die_by_chance', 'max_age'], [
       ...[['0', 'never', 'Only those die who have no token left.'], ['5', 'by chance, 1 in 32 in a step'], ['7', 'by chance, 1 in 128 in a step'], ['9', 'by chance, 1 in 512 in a step']].map(([v, t, d]) => [`chance ${v}`, t, d, { die_by_chance: v }, { when: is => !estate(is) }]),
       ...[['0', 'never', 'Only those die who have no token left.'], ['20', 'at the age of 20 steps'], ['50', 'at the age of 50 steps'], ['100', 'at the age of 100 steps'], ['300', 'at the age of 300 steps']].map(([v, t, d]) => [`age ${v}`, t, d, { max_age: v }, { when: estate }]),
@@ -176,7 +176,7 @@ export const GROUPS = [
     one('cull', 'Pieces that break off', [['largest', 'die, the largest lives on', 'All agents outside the largest piece die, however rich they are. This looks at the whole network at once. No agent could know it from where it stands.'], ['off', 'live on', 'Each piece lives on by itself.']], 'What happens if the network falls apart.'),
     one('redistribution', 'What the dead had goes to', [['uniform', 'anybody, by chance', 'Every living agent has the same chance at every token.'], ['by_tokens', 'the rich, by what they have', 'Who has twice as much has twice the chance at every token.'], ['poorest', 'the poorest', 'The poorest are filled up to one level, as high as it reaches.'], ['newborns', 'the newborn', 'All children born in this step share it. Without any it goes to anybody.'], ['parents', 'the new parents', 'All who had a child in this step share it. Without any it goes to anybody.'], ['children', 'their children', 'The living children of the dead one share it. Without any it goes to anybody.'], ['local', 'their neighbours', 'It runs over the links to the nearest agents that live.']], 'Tokens of the dead are never lost.'),
   ] },
-  { title: 'Links', main: [question('L'), question('K', {
+  { title: 'Links', column: 4, main: [question('L'), question('K', {
     room: only('links are free in this mix of rules', NOT_ALL), locked: only('needs stakes, and another mix of rules', ['contested', 'links', 'places', 'shares'], NOT_ALL), nothing: CUTTING, held: NO_RULES,
   })], more: [
     one('valence', 'The most links of an agent', [['0', 'no limit', 'A few agents can become very large hubs.'], ...n(4, 6, 8, 16, 32)], 'Who has so many links gets no more by choice and has no child. Links that come by chance at a birth or close a gap are made all the same.'),
@@ -207,7 +207,7 @@ export const GROUPS = [
     one('link_steering', 'The walk is led by', [['random', 'chance', 'Each step goes to any neighbour of where the walk stands.'], ['looking', 'the brain', 'The brain looks at all neighbours of where the walk stands, and goes to the one it would like best.']], 'Which way the walk goes.'),
     one('link_consent', 'The new link needs', [['mutual', 'a yes from both', 'The stranger’s brain is asked too.'], ['forced', 'a yes from the searcher', 'The stranger is not asked.']], 'Who must agree.'),
   ] },
-  { title: 'Tokens and signals between neighbours', main: [question('P', { signals: HEARS, both: HEARS })], more: [
+  { title: 'Tokens and signals between neighbours', column: 4, main: [question('P', { signals: HEARS, both: HEARS })], more: [
     joint('gifts', 'Gifts', ['allow_gifting', 'sense_gifts'], [
       ['no', 'no', 'Tokens go to others only by the other rules.', { allow_gifting: 'off', sense_gifts: 'off' }],
       ['yes', 'yes', 'In each step a brain says which part of its tokens it gives away, and to which neighbours. A gift also keeps a link in use.', { allow_gifting: 'on', sense_gifts: 'off' }],
@@ -220,7 +220,7 @@ export const GROUPS = [
     ], 'If births come first a step has two phases, else one.'),
     one('sink', 'Everybody pays to live', [['off', 'no'], ['agents', 'one token a step', 'After each contest everybody loses one token, and it leaves the world. Who has none left dies. The world needs new tokens, or it runs dry.']], 'Whether tokens leave the world.'),
   ] },
-  { title: 'Minds', main: [
+  { title: 'Minds', column: 5, main: [
     one('minds', 'What does a mind know?', [...MINDS.map(([m, does], i) => [String(i), m, does, i === 3 ? only('needs signals', ['passes', 'signals', 'both']) : i === 7 ? only('needs a contest, but not of any size', ['!contested', 'nothing', 'food', 'shares']) : undefined]), ['brain', 'brain with real numbers', 'A neural net that looks at every neighbour in turn and answers all questions with numbers, so it can divide its tokens in any shares. Its size and what it sees are set below.']], 'A mind is a list of answers, one for each situation it can tell apart. Nobody trains it. It is copied, now and then with a mistake, and what survives, survives.'),
   ], more: [
     one('hidden_layers', 'Size of a brain', [['16', 'one layer of 16 units'], ['32', 'one layer of 32'], ['16-16', 'two layers of 16'], ['50-45', 'two layers, of 50 and 45'], ['50-45-40-35-30', 'five layers, of 50 to 30']], 'What a brain sees goes through these layers before it answers. Large brains take much more time.'),
@@ -230,7 +230,7 @@ export const GROUPS = [
     one('random_decisions', 'Brains are ignored', YES('All answers come from chance instead. Brains are still copied and still change, but nobody asks them. A test: what looks the same with this rule was not done by the brains.', 'Brains decide.'), 'A test of what brains are good for.'),
     one('rival', 'Every second founder has another mind', [['none', 'no', 'All founders have the same kind of mind.'], ...MINDS.map((m, i) => [String(i), m[0], '', only('is their own kind or needs more', ['!minds', String(i)], ...i === 3 ? [['passes', 'signals', 'both']] : i === 7 ? [['!contested', 'nothing', 'food', 'shares']] : [])])], 'Two kinds of minds start side by side, and children have the kind of their parent. Which one spreads?'),
   ] },
-  { title: 'What a brain sees and says', main: [], more: [
+  { title: 'What a brain sees and says', column: 5, main: [], more: [
     joint('messages', 'Messages', ['exchange_messages', 'message_prepass'], [
       ['no', 'no', 'Brains read only zeros.', { exchange_messages: 'off', message_prepass: 'off' }],
       ['late', 'yes, read in the next phase', 'A brain writes while it decides. The others read it one phase later.', { exchange_messages: 'on', message_prepass: 'off' }],
@@ -242,7 +242,7 @@ export const GROUPS = [
     one('sense_time', 'Sees the time', YES('It sees whether this is the phase of births or of the contest, and its own age.', 'It cannot tell the two phases apart but by its messages.'), 'What a brain knows of time.'),
     one('sense_last_game', 'Sees the last contest', YES('It sees what it had before it, what it and each neighbour staked on each other, and who took whose place.', 'It sees only how things are now.'), 'What a brain knows of the past.'),
   ] },
-  { title: 'How minds change', main: [
+  { title: 'How minds change', column: 5, main: [
     joint('change', 'How often does a copy change?', ['mistakes', 'mutation_probability'], [
       ...[['63', 'never'], ['2', '1 time in 4'], ['3', '1 time in 8'], ['4', '1 time in 16'], ['5', '1 time in 32'], ['6', '1 time in 64'], ['8', '1 time in 256']].map(([v, t]) => [`small ${v}`, t, '', { mistakes: v }, { when: is => !brain(is) }]),
       ...[['0', 'never'], ['0.05', '5 times in 100'], ['0.2', '20 times in 100'], ['0.5', 'half of the times'], ['1', 'always']].map(([v, t]) => [`brain ${v}`, t, '', { mutation_probability: v }, { when: brain }]),
@@ -259,7 +259,7 @@ export const GROUPS = [
     one('living_minds', 'Living minds change too', [['0', 'no'], ['6', '1 in 64 in a step'], ['8', '1 in 256 in a step'], ['10', '1 in 1,024 in a step']], 'The mind of a living agent changes with this chance in each step, without being copied.'),
     one('catch_minds', 'Losers catch the winner’s mind', [['0', 'no'], ['1', '1 time in 2'], ['3', '1 time in 8'], ['6', '1 time in 64']], 'Who loses takes over the mind of the one it lost most to, with this chance. So a mind can spread and nobody has to die.'),
   ] },
-  { title: 'Islands', main: [], more: [
+  { title: 'Islands', column: 0, main: [], more: [
     one('islands', 'Islands', YES('An agent can live on several linked places at once, with one brain for all. Its places do not fight each other.', 'Every place has a mind of its own.'), 'Whether several places can be one agent.'),
     one('islands_births', 'A child', [['joined', 'joins the island', 'It is one more place of its parent’s island.'], ['mutant', 'leaves it if its brain changed', 'Then it begins an island of its own.'], ['always', 'always leaves it', 'Every child begins an island of its own.']], 'Where a child belongs.'),
     one('islands_stakes', 'Stakes of one island on a place', [['summed', 'add up', 'So a large island wins by many small stakes.'], ['alone', 'count alone', 'The largest single stake wins the place for its island.']], 'How the places of one island attack together.'),
@@ -268,7 +268,7 @@ export const GROUPS = [
     one('islands_split', 'The brain of the other part', [['changed', 'always changes'], ['chance', 'changes now and then', 'As often as other brains do.']], 'It gets a copy of the brain of the island it was cut from.'),
     one('islands_mutation', 'When else brains change', [['island', 'after a contest, the whole island', 'And at births.'], ['node', 'after a contest, one place, which leaves', 'And at births.'], ['births', 'only at births'], ['split', 'only when an island is cut']], 'All places of an island always have the same brain.'),
   ] },
-  { title: 'Trials of single rules', main: [], more: [
+  { title: 'Trials of single rules', column: 0, main: [], more: [
     one('trial', 'Another rule on trial', [['0', 'none', 'The rules above, as they are.'],
       ...[['1', 'a piece that breaks off is tied on again', 'It is linked again at the place where it broke off.', 'largest_piece'], ['2', 'its tokens stay where it broke off', 'The piece dies, but its tokens go to those it broke off from, not to anybody.', 'largest_piece'], ['3', 'a link that may not go makes its ends one', 'If a cut would break the network, the poorer end goes into the richer.', 'one_heir'], ['4', 'who hangs on one link is taken in', 'By the neighbour it hangs on.', 'one_heir'],
         ['5', 'who stands in no triangle is taken in', 'If it is poorer than all its neighbours. The richest of them takes it in.', 'one_heir'], ['6', 'the same, and its neighbours join hands', 'It dies, and its neighbours share its tokens.', 'join_hands']].map(([v, t, d, x]) => [v, t, d, only(`needs “${text('X', x)}”`, ['deaths', x])]),
