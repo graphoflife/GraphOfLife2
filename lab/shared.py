@@ -70,6 +70,8 @@ def read():
     living = [w for w in have if fresh.alive(w[2])]
     print(f"{len(have)} of {len(chosen)} worlds are played, {sum(w[2]['seconds'] for w in have) / 3600:.1f} hours. How they ended: {dict(collections.Counter(w[2]['end'] for w in have))}")
     print(f"{len(living)} live, {len(living) / max(1, len(have)):.0%}")
+    dust = [w[2] for w in have if fresh.dust(w[2])]
+    if dust: print(f"{len(dust)} are dust: at least 50 agents are left, {statistics.median(r['readings']['all_agents'] for r in dust):.0f} in the middle, but no piece has 50. {sum(r['end'] == 'asked' for r in dust)} of them were played to the end")
     if len(living) < 50:
         return
     ratio = [x for w in living if (x := over(w[2]["readings"])) is not None]

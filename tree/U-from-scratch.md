@@ -7,10 +7,10 @@ recommendation: follow
 closest: F1, M6, S11
 ---
 ## Summary
-- **Asked:** What do we find if every question is asked again, over all settings?
-- **Found:** In drawn worlds, large brains make the same worlds as small ones (U1). Small worlds rank the rules as large ones do (U2). Half of all worlds live, mostly by the rule that only the largest piece lives on (U3). One living world in five clumps more when four times larger (U4). Never cutting unused links brings no health (U5). Of 13 single rules 7 show a difference (U6). Structure is made again in 13 of 23 worlds, and no group outlives its members (U7).
+- **Asked:** What if every question is asked again, over all settings?
+- **Found:** Large brains make the same worlds as small ones (U1). Small worlds rank the rules as large ones do (U2). Half of all worlds live, mostly by the rule that only the largest piece lives on (U3). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, cutting only safe ones keeps worlds alive (U9). Of 13 single rules 7 show a difference (U6). Structure is made again in 13 of 23 worlds (U7).
 - **Open:** Whether growth goes on, and whether variety can grow.
-- **Stands:** Running: U9. Then U10 to U14, and U8 last.
+- **Stands:** Running: U12. Then U13, U14, U11, U10 and U8.
 
 *Covers all up to U14. Updated on 28 December 2026.*
 
@@ -23,6 +23,7 @@ Since 27 December 2026 one engine plays every mixture of all settings, and since
 3. **Luck is measured too.** The same world with another seed says how far two worlds are apart by chance alone.
 4. **What counts is written down before a run.** Old results are compared only when a new one is in.
 5. **What looks good in one draw is played again** with new seeds, larger and longer, before we say so.
+6. **A world lives** if it goes on and its largest piece has 50 agents or more. A world of many tiny pieces is dust and does not live.
 
 We cannot forget what we know. The predictions still come from somebody who has seen the old results. The draw and the marks do not.
 
@@ -51,7 +52,7 @@ Then the questions about a single rule. We let chance choose their order, so tha
 | M, health and variety | yes for drawn worlds (M6, U3); M7 and M8 stayed near B2; whether variety grows is waiting (U10) |
 | A, B, I, growth | first look done (U4); without the rule that sees the whole network (U11) and larger (U8) are waiting |
 | E, forecasts | waiting (U12) |
-| links that are cut | yes (U5); strict against mild cuts are waiting (U9) |
+| links that are cut | yes (U5, U9) |
 | C, D, H, P, Q, R, S, single rules | yes, all in one run of pairs (U6); three questions it left open are waiting (U13) |
 | G, J, K, L, T | yes: one set of worlds, looked at in five ways (U7) |
 | N, the first experiments | most repeat fixed recipes, so there is nothing to draw; the one open finding is waiting (U14) |
@@ -174,7 +175,7 @@ By luck, the steps between two agents agree by 0.74 only. So this reading cannot
 
 **Result, 28 December 2026.** 999 of the 1,000 worlds are played. One cannot start: it has too few tokens to pay for the links of its start.
 
-1. **U3a. Held.** 499 live, 50%. 153 died out, 82 stopped changing, 72 grew too many links, and 193 shrank to fewer than 50 agents.
+1. **U3a. Held.** 499 live, 50%. 153 died out, 82 stopped changing, 72 grew too many links, and in 193 no piece had 50 agents at the end.
 2. **U3b. Failed.** The largest confirmed difference does not come from one of the six parts, but from what happens to pieces that break off.
 3. **U3c. Held.** 4 settings are confirmed.
 4. **U3d. Held.** 71 of the 499 living worlds clump twice as much as their twin, 14%.
@@ -197,7 +198,7 @@ By luck, the steps between two agents agree by 0.74 only. So this reading cannot
 **Read once more on 28 December 2026,** when settings that had stood in two lists became one. For what lives nothing changed. For kinds of lives a second value is confirmed now: where agents keep nothing at home, there are more kinds. Nobody foresaw it, so it counts as a hint only.
 
 **Read afterwards, not foreseen:**
-- Without the rule about pieces, 62% of the worlds do not die. They shrink to fewer than 50 agents. That is another end than the dust of B5 and N7.
+- Without the rule about pieces many worlds fall to dust: in 203 of these 487 worlds at least 50 agents are left, 1,701 in the middle, but no piece has 50. This is the end that B5 and N7 found too. **Corrected on 28 December 2026.** Before, we said here that these worlds shrink, and that this is another end than dust. That was wrong: our reading "agents" counts only the largest piece.
 - Clumping in one small world is mostly luck. In U2 two worlds with 4,096 tokens that differ only in their seed agree by 0.60, and 4 of 38 would pass as "growing" from one seed to the other. So "nothing confirmed" does not mean that nothing matters.
 
 ## U4. Which worlds get more structure when they are larger?
@@ -434,7 +435,29 @@ So the strict cut kills many worlds, and the mild cut seems to save some. Togeth
 5. **U9e.** Strict cuts keep worlds awake: where a world lives with both, there are more births with strict cuts than with mild ones, and this is shown.
 6. **U9f.** At most 5 of the 996 runs end healthy.
 
-**What it cannot tell:** only worlds are asked in which the cutting of links has settings of its own (`links=lapse`), about half of all. "Mild" stands for one shared neighbour, not for two or three. And a world with 50 agents in many small pieces counts as living.
+**What it cannot tell:** only worlds are asked in which the cutting of links has settings of its own (`links=lapse`), about half of all. "Mild" stands for one shared neighbour, not for two or three. And a world with 50 agents in many small pieces counts as living. (This last sentence was wrong. Only the largest piece counts.)
+
+**Result, 28 December 2026** (all 996 worlds, 3.3 hours of computing):
+
+| worlds that live | strict | mild | never | mild against strict, in its own errors |
+|---|---|---|---|---|
+| all 400 | 117 | 259 | | +11.0, shown |
+| the 196 that also exist without cuts | 52 | 121 | 93 | |
+| the 213 in which broken-off pieces die | 108 | 156 | | +5.7, shown |
+| the 187 in which they live on | 9 | 103 | | +9.6, shown |
+
+1. **U9a. Held.** 154 worlds live only with mild cuts, 12 only with strict ones.
+2. **U9b. Held.** 60 worlds live only without cuts, 19 only with strict ones: 4.6 errors.
+3. **U9c. Failed.** Strict cuts do not only kill where broken-off pieces die. Where these live on, the harm is even larger.
+4. **U9d. Held.** Mild cuts are not worse than none. They are better, and this is shown: 32 worlds live only with mild cuts, 4 only without any (4.7 errors). Without cuts 31 of 196 worlds end with too many links, with mild cuts 6.
+5. **U9e. Held.** Where a world lives with both, 0.155 children are born for each agent and step with strict cuts, and 0.034 with mild ones: 8.5 errors.
+6. **U9f. Held.** One of the 996 is healthy, with mild cuts.
+
+**What it means.** The strict cut breaks the network, whatever happens to the pieces afterwards. Where they die, the whole world often dies out. Where they live on, it falls to dust: in 161 of 187 worlds many agents are left, 2,405 in the middle, but nearly all stand alone or in tiny pieces. So a rule that spares the links which hold the network together keeps more than twice as many worlds alive. Agents can follow it by themselves: they only have to know whether they share a neighbour.
+
+**But life with mild cuts is quieter,** also shown: fewer births, tokens more equal, no large hubs, and only 35% of the agents in loops, against 56% with strict cuts and 64% without any (the last in other worlds). We think that this is because links between common neighbours are the first to go, and they are what makes small loops. That was not tested.
+
+**Read afterwards, not foreseen:** without cuts, worlds clump more than with mild ones (6.1 errors). So each of the three has its price: strict cuts cost life, mild ones loops, and none lets some worlds drown in links.
 
 ## The next line of experiments
 Planned on 28 December 2026. The lab plays them by itself, the short ones first: U7, U9, U12, U13, U14, U11, U10, U8. U8 comes last because it takes longer than all others together, and none of them needs its result. All worlds are drawn as in U3. Differences are read as in U5: **shown** means at least three of its own errors. The reading was tried on made-up results: where only chance decided, nothing was shown, and planted differences were found.
@@ -467,7 +490,9 @@ Planned on 28 December 2026. The lab plays them by itself, the short ones first:
 3. **U11c.** Between joined hands and the whole view no difference in living is shown.
 4. **U11d.** At least 8 of the 160 seem to grow with joined hands. So growth does not need the whole view.
 
-**What it cannot tell:** links that are cut can still break the network, in all three ways. There is one seed for each world, so "seems to grow" is only a hint. And a world of many small pieces counts as living if it has 50 agents.
+**What it cannot tell:** links that are cut can still break the network, in all three ways. There is one seed for each world, so "seems to grow" is only a hint.
+
+**Corrected on 28 December 2026, before these worlds were played:** here stood that many small pieces count as living. That was wrong. Only the largest piece counts, and it needs 50 agents. The predictions are unchanged.
 
 ## U12. Can we tell from the rules alone what becomes of a world?
 **Closest earlier experiments:** E1 to E8, which forecast loops in our own laws only. The charter asks for it: predict from the rules alone. New here: all settings, and four forecasts for each of 400 new worlds, written down before they are played.

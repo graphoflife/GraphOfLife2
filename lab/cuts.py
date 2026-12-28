@@ -3,12 +3,13 @@
     python3.12 lab/cuts.py choose           draws the worlds and writes them to notebook/data/fresh-cuts-chosen.json. Done once
     python3.12 lab/cuts.py play [workers]   plays them, one line for each world in notebook/data/fresh-cuts.jsonl
     python3.12 lab/cuts.py                  each two ways compared: over all worlds, where pieces that break off die, and where they live on
+    python3.12 lab/cuts.py lost             how the worlds end that do not live
 
 `strict` cuts every unused link, `mild` only those whose two ends share a neighbour, so that no cut breaks the network, `never` cuts none.
 The worlds of one draw have the same start and the same seed, and differ in this one rule only. Where links cost nothing something must cut them, so there
 `never` does not exist and only the other two are played.
 """
-import collections, json, os, random, sys
+import collections, json, os, random, statistics, sys
 from concurrent.futures import ThreadPoolExecutor
 import fresh, healthy, pairs, variety
 
@@ -82,7 +83,24 @@ def read():
         print(f"\n{a}: {len(rows)} worlds, {sum(r['end'] == 'too many links' for r in rows)} end with too many links, {sum(fresh.alive(r) and not variety.missed(r['readings']) for r in rows)} healthy")
 
 
+def lost():
+    """How the worlds end that do not live, and which worlds are healthy."""
+    seen = {r["address"]: r for r in fresh.rows(STORE)}
+    every = [(w, dies(w["strict"])) for w in json.load(open(CHOSEN)) if all(a in seen for a in w.values() if a)]
+    for kind, title in ((True, "pieces that break off die"), (False, "pieces that break off live on")):
+        for way in WAYS:
+            mine = [seen[w[way]] for w, d in every if d == kind and w[way]]
+            gone = [r for r in mine if not fresh.alive(r)]
+            fallen = [r["readings"] for r in gone if fresh.dust(r)]
+            print(f"{title}, {way}: {len(mine)} worlds, {len(gone)} do not live; {len(fallen)} of these are dust, in the middle with {statistics.median([r['all_agents'] for r in fallen] or [0]):.0f} agents and a largest piece of {statistics.median([r['agents'] for r in fallen] or [0]):.0f}; without any link {sum(r['agents'] <= 1 for r in fallen)}")
+    for w, _ in every:
+        for way, a in w.items():
+            if a and fresh.alive(seen[a]) and not variety.missed(seen[a]["readings"]):
+                r = seen[a]["readings"]
+                print(f"healthy, {way}: {a}, agents {r['agents']}, births {r['births']:.4f}, kinds of lives {r['life_kinds']:.1f}, links {2 * r['links_per_agent']:.1f}; the other ways: " + ", ".join(f"{o} {seen[b]['end']} {seen[b]['readings'].get('agents', 0)}" for o, b in w.items() if b and o != way))
+
+
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "read"
     if what == "play": fresh.run(jobs(), int(sys.argv[2]) if len(sys.argv) > 2 else 4, STORE, PATIENCE)
-    else: {"choose": choose, "read": read}[what]()
+    else: {"choose": choose, "read": read, "lost": lost}[what]()

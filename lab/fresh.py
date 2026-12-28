@@ -89,7 +89,14 @@ def run(jobs, workers, store, patience, also=()):
         list(pool.map(one, todo))
 
 
+def dust(row):
+    """Whether agents are left, but none of their pieces has 50. The reading `agents` counts the largest piece only, `all_agents` everybody."""
+    r = row["readings"]
+    return row["end"] in ("asked", "still") and r.get("agents", 0) < 50 <= r.get("all_agents", 0)
+
+
 def alive(row):
+    """The world goes on, and its largest piece has 50 agents or more."""
     return row["end"] == "asked" and row["readings"].get("agents", 0) >= 50
 
 

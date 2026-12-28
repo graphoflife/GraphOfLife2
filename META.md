@@ -28,7 +28,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **S. Question everything.** Of 14 growing laws 13 also grow from the start of the first project. In that project's program, changing brains make worlds alike. Its algorithm now plays here too, link for link the same. *(in part)*
 - **H. Two trades.** Agents that need each other's waste live side by side, though nobody can see a trade. But there is room for fewer agents. *(in part)*
 - **N. The first project again.** In its own algorithm all eight findings we asked about came back: larger worlds live longer, a raffle is safer, memory does not win. In our law most did not. *(shown)*
-- **U. From scratch.** All questions again, in worlds drawn by chance from all settings. One in five clumps more when four times larger. Of 13 single rules 7 showed a difference. *(in part)*
+- **U. From scratch.** All questions again, in worlds drawn by chance from all settings. If every unused link is cut, most fall to dust or die. If those are spared that hold the network together, twice as many live. *(shown)*
 - **E. Forecast.** Which laws make loops can be told from the rules without playing. Which laws grow cannot. *(in part)*
 
 ## In one line
