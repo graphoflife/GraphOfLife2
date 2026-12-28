@@ -148,6 +148,8 @@ struct More {
     island: u32,
     /// Where the scout of this agent stands, if it is out.
     scout: u32,
+    /// How many links it has walked, where walking is free.
+    walked: u32,
     /// Of the last game, for brains that remember it: tokens before it, who took this place, who staked how much here.
     before: u32,
     taker: u32,
@@ -1518,11 +1520,60 @@ mod tests {
     #[test]
     fn all_rules_go_together_4() { mixtures(3) }
 
+    /// Whoever looks for strangers pays the agents on the way, or its tokens only say how far it gets.
+    #[test]
+    fn a_walk_costs_tokens_or_is_only_bounded_by_them() {
+        for (how, pays, scouts) in [("walk", true, true), ("jump", true, false), ("reach", false, false), ("roam", false, true), ("explore", true, false), ("explore_free", false, false)] {
+            let mut w = World::of(Rules::parse(&format!("B2 total_tokens=3000 link_search={how}")).unwrap());
+            for _ in 0..25 { w.step(); }
+            let mut moved = false;
+            for _ in 0..12 {
+                let before: Vec<u32> = w.live.iter().map(|&i| w.tokens[i as usize]).collect();
+                let all = w.live.iter().map(|&i| (w.number[i as usize], 1)).collect();
+                w.search(all, &mut Look::default());
+                w.check().unwrap();
+                moved |= before != w.live.iter().map(|&i| w.tokens[i as usize]).collect::<Vec<_>>();
+                if how == "roam" { for &i in &w.live { assert!(w.more[i as usize].walked <= w.tokens[i as usize], "a free scout went too far"); } }
+            }
+            assert_eq!(moved, pays, "{how}");
+            assert_eq!(w.live.iter().any(|&i| w.more[i as usize].scout != NONE), scouts, "{how}");
+        }
+    }
+
+    /// A walk that looks around goes at most as far as the tokens of the agent say, ends with the first link, and only the paid one moves tokens.
+    #[test]
+    fn a_walk_that_looks_around_ends_with_its_tokens_or_with_a_link() {
+        for (how, pays) in [("explore", true), ("explore_free", false)] {
+            let (mut found, mut spent, mut longest) = (0, 0, 0);
+            for seed in 1..9 {
+                let mut w = World::of(Rules::parse(&format!("B2 total_tokens=3000 link_search={how} link_consent=mutual seed={seed}")).unwrap());
+                for _ in 0..20 { w.step(); }
+                let view = w.view();
+                let all: Vec<u32> = w.live.iter().map(|&i| w.number[i as usize]).collect();
+                for u in all {
+                    let (had, links) = (w.held(u), w.links[w.spot(u)].len());
+                    let steps = w.explore(u, &view, &mut Look::default());
+                    let (has, now) = (w.held(u), w.links[w.spot(u)].len());
+                    assert!(steps <= if pays { had - 1 } else { had } && has >= 1, "{how}: {steps} steps with {had} tokens");
+                    // Whoever comes by its own home pays itself.
+                    assert!(if pays { has <= had && had - has <= steps } else { has == had }, "{how}: {had} tokens became {has} in {steps} steps");
+                    assert!(now - links <= 1, "more than one link");
+                    found += now - links;
+                    spent += had - has;
+                    longest = longest.max(steps);
+                }
+                w.check().unwrap();
+            }
+            assert!(found > 0 && longest > 1 && (spent > 0) == pays, "{how}: {found} found, {spent} spent, {longest} steps at most");
+        }
+    }
+
     #[test]
     fn the_rules_of_the_first_project_keep_their_tokens() {
         for text in ["B1 total_tokens=1500 founders=40", "B2 total_tokens=3000", "B2 total_tokens=3000 valence=0 prune_needs=0", "B1 total_tokens=2000 founders=40 max_age=9 mend_on_death=on",
                      "B2 total_tokens=3000 redistribution=local mend_on_death=off", "B2 total_tokens=3000 redistribution=children allow_gifting=on link_search=walk", "B2 total_tokens=3000 redistribution=poorest wealth_guard=level locks=on",
-                     "B2 total_tokens=3000 link_cost=held redistribution=parents"] {
+                     "B2 total_tokens=3000 link_cost=held redistribution=parents", "B2 total_tokens=3000 link_search=roam", "B2 total_tokens=3000 link_cost=held link_search=roam link_consent=forced",
+                     "B2 total_tokens=3000 link_search=explore link_steering=looking", "B2 total_tokens=3000 link_cost=held link_search=explore valence=0", "B2 total_tokens=3000 link_search=explore_free link_consent=forced"] {
             let mut w = World::of(Rules::parse(text).unwrap());
             for _ in 0..40 {
                 w.step();

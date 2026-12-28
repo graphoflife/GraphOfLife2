@@ -207,7 +207,9 @@ impl World {
             if self.r.link_search != Search::Off && tokens > given {
                 let purse = tokens - given;
                 let mut steps = (share_of_first(l.mean(self.first.heads.seek, all), l.mean(self.first.heads.seek + 1, all)) * purse as f64).floor() as u32;
-                if self.r.link_search == Search::Walk { steps = steps.min(1); }
+                if matches!(self.r.link_search, Search::Walk | Search::Roam) { steps = steps.min(1); }
+                // Who explores only says whether it goes. How far it can get is a matter of what it has.
+                if matches!(self.r.link_search, Search::Explore | Search::ExploreFree) { steps = (l.mean(self.first.heads.seek, all) > l.mean(self.first.heads.seek + 1, all)) as u32; }
                 if steps > 0 { searches.insert(me, steps.min(purse)); }
             }
         }

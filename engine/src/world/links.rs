@@ -241,19 +241,32 @@ impl World {
         }
     }
 
+    /// Agents look for strangers: in one go (`Jump`, `Reach`), or with a scout that takes one step in a turn (`Walk`, `Roam`).
+    /// With `Jump` and `Walk` every step costs a token, which the agent there gets. With `Reach` and `Roam` the tokens
+    /// of an agent only say how far it can get. A free scout that has gone so far begins anew at home.
+    /// `Explore` and `ExploreFree` are walks in one go that look around at every step, see `explore`.
     pub(super) fn search(&mut self, mut searches: BTreeMap<u32, u32>, l: &mut Look) {
-        let walk = self.r.link_search == Search::Walk;
+        let walk = matches!(self.r.link_search, Search::Walk | Search::Roam);
         if walk { for &i in &self.live { let i = i as usize; if self.more[i].scout != NONE { searches.entry(self.number[i]).or_insert(0); } } }
         if searches.is_empty() { return; }
         let view = self.view();
-        let pays = self.r.link_search != Search::Reach;
+        if matches!(self.r.link_search, Search::Explore | Search::ExploreFree) {
+            for u in searches.into_keys() { self.explore(u, &view, l); }
+            return;
+        }
+        let pays = matches!(self.r.link_search, Search::Walk | Search::Jump);
         for (u, steps) in searches {
             let mut here = if walk && self.lives(self.more[self.spot(u)].scout) { self.more[self.spot(u)].scout } else { u };
+            if self.r.link_search == Search::Roam {
+                let at = self.spot(u);
+                if here == u || steps > 0 && self.more[at].walked >= self.held(u) { here = u; self.more[at].walked = 0; }
+            }
             let steps = if pays { steps.min(self.held(u).saturating_sub(1)) } else { steps };
             for _ in 0..steps {
                 let Some(next) = self.search_step(u, here, &view, l) else { break };
                 here = next;
                 if pays { *self.purse(u) -= 1; *self.purse(here) += 1; }
+                if self.r.link_search == Search::Roam { let at = self.spot(u); self.more[at].walked += 1; }
             }
             let at = self.spot(u);
             self.more[at].scout = NONE;
@@ -265,6 +278,28 @@ impl World {
             if agreed && !self.full(u) && !self.full(here) { self.make_link(u, here); }
             self.first.counts.strangers += self.linked(u, here) as u64;
         }
+    }
+
+    /// Walks from home, at most as many links as it has tokens. At every step it looks at who is there: if that is a
+    /// stranger it likes, and the stranger agrees, they are linked and the walk is over. With `Explore` each step costs a
+    /// token, which the agent there gets, but never the last one. With `ExploreFree` nobody pays. Returns the steps it went.
+    pub(super) fn explore(&mut self, u: u32, view: &View, l: &mut Look) -> u32 {
+        let pays = self.r.link_search == Search::Explore;
+        let most = if pays { self.held(u).saturating_sub(1) } else { self.held(u) };
+        let mut here = u;
+        for step in 1..=most {
+            let Some(next) = self.search_step(u, here, view, l) else { return step - 1 };
+            here = next;
+            if pays { *self.purse(u) -= 1; *self.purse(here) += 1; }
+            if self.full(u) { return step; }
+            if here == u || self.linked(u, here) || self.full(here) || !self.would_link(u, here, view, l) { continue; }
+            if self.r.link_consent != Consent::Forced && !self.would_link(here, u, view, l) { continue; }
+            if self.make_link(u, here) {
+                self.first.counts.strangers += 1;
+                return step;
+            }
+        }
+        most
     }
 
     pub(super) fn search_step(&mut self, u: u32, here: u32, view: &View, l: &mut Look) -> Option<u32> {

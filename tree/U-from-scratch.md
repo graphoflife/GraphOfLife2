@@ -10,7 +10,7 @@ closest: F1, M6, S11
 - **Asked:** What do we find if every question is asked once more, over all settings, without the old answers?
 - **Found:** In drawn worlds, large brains make the same worlds as small ones (U1). Worlds of 4,096 tokens rank the rules as worlds of 16,384 do (U2). Of 1,000 such worlds half live (U3). This hangs most on the rule that only the largest piece lives on. About one living world in five clumps more when four times larger, but larger worlds hold no more kinds of lives (U4).
 - **Open:** Whether growth goes on. Whether cutting unused links matters.
-- **Stands:** Running: U5. Then U6 (single rules), U7 (G, J, K, L, T) and U8 (growth).
+- **Stands:** Running: U5, with 100 more pairs. Then U6 (single rules), U7 (G, J, K, L, T) and U8 (growth).
 
 *Covers all up to U8. Updated on 28 December 2026.*
 
@@ -255,6 +255,8 @@ The 40 others are needed because luck alone lets some worlds pass, as seen above
 3. **U5c.** Kinds of lives become fewer, but the shift is smaller than 0.1.
 4. **U5d.** Who lives does not hang on this rule: no difference is shown.
 5. **U5e.** At most 3 of all 400 worlds are healthy.
+
+**On the way, 28 December 2026:** of the first 200 pairs only 65 live in both ways. That is fewer than 80, so 100 more are drawn, as planned. It is judged when they are played.
 
 **What it cannot tell:** what happens in larger or older worlds, and which of the rules around B2 make "never cut" work there.
 

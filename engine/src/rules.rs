@@ -57,7 +57,7 @@ choices! {
     ChildFloor { Fixed = "fixed", Neighbours = "neighbours" }
     Mates { Any = "any", Parents = "parents" }
     SelfMessage { Own = "own", Largest = "largest" }
-    Search { Off = "off", Jump = "jump", Walk = "walk", Reach = "reach" }
+    Search { Off = "off", Jump = "jump", Walk = "walk", Reach = "reach", Roam = "roam", Explore = "explore", ExploreFree = "explore_free" }
     Steering { Random = "random", Looking = "looking" }
     Consent { Mutual = "mutual", Forced = "forced" }
     Upkeep { Off = "off", PaidOrUsed = "paid_or_used", PaidOnly = "paid_only" }

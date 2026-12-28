@@ -37,7 +37,10 @@ const WHOLE_RULE = only('needs five other rules, see the ?', ['contested', 'shar
 const ISLANDS = only('only with islands', ['islands', 'on']);
 const PIECES = only('only with trial 9', ['trial', '9']);
 const CUT = only('unused links are never cut here', [['!prune_after', 'never'], ['allow_gifting', 'on']]);
-const SEARCH = only('only if agents look for strangers', ['link_search', 'walk', 'jump', 'reach']);
+/** How agents look for strangers, and whether a step costs a token, is one setting of the engine but two questions. Each way has two values: paid, and free. */
+const WALKS = [['explore', 'explore_free'], ['walk', 'roam'], ['jump', 'reach']];
+const SEARCH = only('only if agents look for strangers', ['link_search', ...WALKS.flat()]);
+const UNPAID = is => WALKS.some(w => w[1] === at(is, 'link_search')), PAID = is => !UNPAID(is), goes = k => is => WALKS[k].includes(at(is, 'link_search'));
 
 /** What each setting needs, in the order in which it is asked for. A setting that is not named here always means something. */
 export const LOCKS = {
@@ -188,7 +191,19 @@ export const GROUPS = [
       ['always estate', 'always; it goes to all', 'Only a link that was paid for stays, used or not. The token goes the same way as those of the dead.', { link_upkeep: 'paid_only', upkeep_to: 'estate' }],
     ], 'Each brain says for which of its links it pays one token in a step. One end is enough. Links nobody paid for go when unused links are cut, so this does little if they never are.'),
     one('link_cut', 'Brains can cut links', [['off', 'no'], ['either', 'if one end wants it', 'One of the two is enough.'], ['both', 'if both ends want it', 'Both must say so in the same step.']], 'Each brain is asked about each of its links in every step. This comes on top of the links that are cut because nobody used them.'),
-    one('link_search', 'Agents look for strangers', [['off', 'no', 'New links come only with births and at the gaps of the dead.'], ['walk', 'by a scout, one step a turn', 'An agent has a scout that goes one link further in each step it pays for. When the brain likes who is there, a link is proposed and the scout comes home.'], ['jump', 'by a walk in one go', 'The walk goes as many links far as the brain pays tokens for, all in one step. At its end a link is proposed.'], ['reach', 'by a walk that costs nothing', 'As far as with a jump, but nothing is paid. So the rich reach further.']], 'A walk goes from neighbour to neighbour. Each step costs one token, which the agent there gets. At its end two agents can be linked that were strangers.'),
+    joint('link_search', 'Agents look for strangers', ['link_search'], [
+      ['off', 'no', 'New links come only with births and at the gaps of the dead.', { link_search: 'off' }],
+      ...[['by a walk that looks around', 'The brain says whether to go. Then the walk goes from neighbour to neighbour, at most as many steps as the agent has tokens. After each step it looks at who is there. The first stranger that it likes, and that agrees, is linked to it, and the walk is over.'],
+        ['by a scout, one link a turn', 'An agent has a scout that goes one link further in a turn. When the brain likes who is there, a link is proposed and the scout comes home.'],
+        ['by a walk that looks at its end', 'The brain says beforehand how much of what the agent has left the walk is worth. It goes so many links far, all in one step, and only then looks at who is there.']]
+        .flatMap(([t, d], k) => WALKS[k].map((v, free) => [v, t, d, { link_search: v }, { when: free ? UNPAID : PAID }])),
+    ], 'A walk goes from neighbour to neighbour, and two agents can be linked that were strangers. Whether a step costs a token says the next menu.'),
+    { ...joint('walk_costs', 'A step of the walk', ['link_search'], ['Nobody pays anything. The walk may take as many steps as the agent has tokens. So the rich reach further.',
+      'Nobody pays anything. The scout can get as many links far as its agent has tokens. If it has found nobody by then, it begins anew at home. So the rich reach further.',
+      'Nobody pays anything. The walk gets as far as it would if it had to be paid. So the rich reach further.'].flatMap((d, k) => [
+      [`${WALKS[k][0]} pays`, 'must be paid with a token', 'The agent the walk comes to gets it, and the searcher loses it. The tokens also limit how far it can go, for the last one is never paid.', { link_search: WALKS[k][0] }, { when: goes(k) }],
+      [`${WALKS[k][1]} free`, 'is free; tokens limit how far', d, { link_search: WALKS[k][1] }, { when: goes(k) }]]),
+    'Either way an agent can go only as many steps as it has tokens for. The question is whether it loses them.'), needs: SEARCH },
     one('link_steering', 'The walk is led by', [['random', 'chance', 'Each step goes to any neighbour of where the walk stands.'], ['looking', 'the brain', 'The brain looks at all neighbours of where the walk stands, and goes to the one it would like best.']], 'Which way the walk goes.'),
     one('link_consent', 'The new link needs', [['mutual', 'a yes from both', 'The stranger’s brain is asked too.'], ['forced', 'a yes from the searcher', 'The stranger is not asked.']], 'Who must agree.'),
   ] },
@@ -275,6 +290,7 @@ export const chosen = (row, is) => listed(row, is).find(o => Object.entries(o.gi
 const asked = (row, is) => { const names = new Set(listed(row, is).flatMap(o => Object.keys(o.gives))); return row.names.filter(k => names.has(k)); };
 /** Why a menu means nothing in this world, if so: a few words, and what would have to be chosen. */
 export function locked(row, is) {
+  if (row.needs && !met(row.needs, is)) return { say: row.needs.say, how: how(row.needs, is) };
   const names = asked(row, is), why = names.map(k => unmet(LOCKS[k], is));
   return why.some(w => !w) ? null : { say: why[0].say, how: how(why[0], is) };
 }
@@ -290,7 +306,7 @@ function how(rule, is) {
   const say = c => {
     if (c.test) return c.how;
     const no = c[0][0] === '!', name = no ? c[0].slice(1) : c[0], row = ROWS.find(r => r.names.includes(name));
-    const words = c.slice(1).map(v => `“${(row.options.find(o => o.gives[name] === v) || { text: v }).text}”`).join(' or ');
+    const words = [...new Set(c.slice(1).map(v => `“${(row.options.find(o => o.gives[name] === v) || { text: v }).text}”`))].join(' or ');
     return `choose ${no ? 'something other than ' : ''}${words} under “${row.label.replace('?', '')}”`;
   };
   const open = rule.all.map(c => Array.isArray(c[0]) ? c.some(x => holds(x, is)) ? '' : c.map(say).join(', or ') : holds(c, is) ? '' : say(c)).filter(Boolean);
@@ -322,6 +338,8 @@ export function changed(address, is, gives) {
   if (will('islands') === 'on' && will('islands_births') === 'joined') Object.assign(wish, SINGLE, will('islands_mutation') === 'births' && { islands_mutation: 'island' });
   // Small minds answer fewer questions than a brain.
   if (will('minds') !== 'brain' && will('births') === 'shares') Object.assign(wish, { allow_handover: 'off', allow_gifting: 'off', sense_gifts: 'off', link_search: 'off', link_steering: 'random', link_consent: 'mutual', link_upkeep: 'off', upkeep_to: 'end', link_cut: 'off' });
+  // Whether to look for strangers is asked when children are born by shares.
+  if (will('births') !== 'shares') Object.assign(wish, { link_search: 'off', link_steering: 'random', link_consent: 'mutual' });
   if (will('minds') !== 'brain' && will('contested') === 'shares') Object.assign(wish, FULL, ALONE);
   // Only what is another value now. What was chosen stands first.
   return `${address};${Object.entries(wish).filter(([k, v]) => k in gives || is[k] && at(k) !== v).map(([k, v]) => `${k}=${v}`).join(',')}`;
@@ -339,6 +357,6 @@ export function chance(address, is) {
 export function beside(before, is, { row, option }) {
   const out = Object.entries(option.gives).some(([k, v]) => is[k][0] !== v), now = chosen(row, is);
   if (out) return `“${row.label}”: “${option.text}” does not go with the other rules here. It stays “${now?.text ?? asked(row, is).map(k => is[k][0]).join(', ')}”.`;
-  const others = before ? ROWS.filter(r => r !== row && !locked(r, before) && !locked(r, is)).map(r => [r, chosen(r, before), chosen(r, is)]).filter(([, a, b]) => a !== b && b) : [];
+  const others = before ? ROWS.filter(r => r !== row && !locked(r, before) && !locked(r, is)).map(r => [r, chosen(r, before), chosen(r, is)]).filter(([, a, b]) => b && a?.text !== b.text) : [];
   return others.length ? `Changed with it: ${others.map(([r, , b]) => `“${r.label.replace('?', '')}” is now “${b.text}”`).join(', ')}.` : '';
 }
