@@ -32,7 +32,7 @@ def ledger(db):
 
 def beside():
     """Worlds of the first project's own algorithm are played beside the atlas: how many of each question are done."""
-    import again, bigger, fresh, healthy, memory, pairs, same, shared, small, stays
+    import again, bigger, fresh, healthy, memory, pairs, same, shared, singles, small, stays
     # While they run they stand in the folder of the branch that plays them.
     def lines(name):
         found = glob.glob(f"{atlas.ROOT}/notebook/data/{name}.jsonl") + glob.glob(f"{atlas.ROOT}/.claude/worktrees/*/notebook/data/{name}.jsonl")
@@ -50,6 +50,7 @@ def beside():
             {"branch": "M7", "why": "are the healthy worlds healthy as laws, or by luck?", "done": len(lines("healthy-again")), "all": len(stays.jobs())},
             {"branch": "U4", "why": "which worlds get more structure when they are larger?", "done": len(lines("fresh-bigger")), "all": len(bigger.jobs())},
             {"branch": "U5", "why": "does it matter whether unused links are cut?", "done": len(lines("fresh-pairs")), "all": len(pairs.jobs())},
+            {"branch": "U6", "why": "the single rules of seven branches, asked again together", "done": len(lines("fresh-singles")), "all": len({j[1] for j in singles.jobs()})},
             {"branch": "M8", "why": "do the healthy worlds stay healthy when larger?", "done": len(lines("healthy-larger")), "all": len(stays.larger())}]
 
 

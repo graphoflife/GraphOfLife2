@@ -10,9 +10,9 @@ closest: F1, M6, S11
 - **Asked:** What do we find if every question is asked once more, over all settings, and nothing is taken over from the old answers?
 - **Found:** In worlds drawn by chance, large brains make the same worlds as small ones (U1). Worlds of 4,096 tokens rank the rules as worlds of 16,384 do (U2). Of 1,000 such worlds half live (U3). What decides this most is the old rule that only the largest piece lives on: 59% live with it, 24% without. No setting was confirmed to make structure.
 - **Open:** Which worlds get more structure when they are larger. Whether cutting unused links matters.
-- **Stands:** Running. U4 plays living worlds four times larger, U5 worlds with and without cutting.
+- **Stands:** Running. U4 plays larger worlds. U5 (cutting) and U6 (single rules) wait in the lab.
 
-*Covers all up to U5. Updated on 28 December 2026.*
+*Covers all up to U6. Updated on 28 December 2026.*
 
 ## Why
 Since 27 December 2026 one engine plays every mixture of all settings, and since 28 December they stand in one list. Before, most branches looked only at a small part of it: the 115,648 laws. A "we did not find it" there says nothing about the rest. The author asked for a new start of all branches, and from scratch, because old answers would lead us to the same places again.
@@ -51,7 +51,7 @@ Then the questions about a single rule. We let chance choose their order, so tha
 | M, health and variety | yes for drawn worlds (M6, U3); M7 and M8 stayed near B2 |
 | A, B, E, I, growth | running (U4) |
 | links that are cut | next (U5) |
-| C, D, H, P, Q, R, S, single rules | not yet: next after U5, all in one run of pairs (U6) |
+| C, D, H, P, Q, R, S, single rules | waiting in the lab: all in one run of pairs (U6), after U5 |
 | G, J, K, L, T | not yet: they measure the shared draw in new ways, after U6 |
 | N, the first experiments | they repeat fixed recipes, so there is nothing to draw |
 | O, beauty | waits for the author |
@@ -237,3 +237,39 @@ The 40 others are needed because luck alone lets some worlds pass, as seen above
 5. **U5e.** At most 3 of all 400 worlds are healthy.
 
 **What it cannot tell:** what happens in larger or older worlds, and which of the rules around B2 make "never cut" work there.
+
+## U6. The single rules of seven branches, asked together
+**Closest earlier experiments:** C1, D1, F1 to F3, H1, P1 to P4, Q1, R1 to R3 and S1, which asked these questions of our own laws, mostly of laws that had been picked. New here: worlds drawn by chance from all settings, a new draw for each question, and each world played twice so that only one rule differs.
+
+**Played** (`lab/singles.py`): 13 questions and one yardstick, 4,200 worlds with 4,096 tokens and 1,024 steps. The yardstick is the same world with another seed: it shows how often luck alone would look like a finding. A world is drawn again if the question means nothing in it, or if a second rule would have to change.
+
+| branch | question | the two ways | pairs | drawn for them |
+|---|---|---|---|---|
+| U | the same world with another seed | a seed / another | 150 | 150 |
+| C | does it matter whom a parent chooses for its child? | chosen / by chance, always with `child_links=chosen` | 150 | 670 |
+| D | does it matter if the larger stake always wins? | larger / lottery | 150 | 276 |
+| D | does it matter which small game is played on a link? | game 8 / game 20, always with `contested=moves` | 150 | 150 |
+| F | does it matter if a mind can do more than one thing? | fixed / remembers | 150 | 195 |
+| H | what do two trades change? | one / two, always with `contested=food` | 150 | 151 |
+| P | what does death of old age change? | never / at 100 | 150 | 382 |
+| P | what do two parents change? | one / two | 150 | 168 |
+| P | what if a coalition counts heads? | tokens / heads, always with `winner=coalition` | 150 | 262 |
+| Q | do minds that can grow make other worlds? | remembers / can grow | 150 | 702 |
+| R | what if food comes up at 8 places only? | everywhere / 8 springs, always with `contested=food` | 150 | 159 |
+| R | what if links grow wider with use? | no veins / veins, always with `contested=food` | 150 | 151 |
+| S | does it matter how the first network looks? | thin ring / mixed ring | 150 | 150 |
+| S | does it matter if births come before the contest? | contest / births | 150 | 183 |
+
+**How it is read:** as U5. Of the pairs that live in both ways, nine readings are compared by their places from 0 to 1. A difference is **shown** if the mean shift is at least three times its own error. Who lives is compared with the same mark.
+
+**Prediction, written on 28 December 2026 before these worlds were played:**
+1. **U6a.** The yardstick shows at most one difference.
+2. **U6b.** (C) It is not shown that it matters whom a parent chooses.
+3. **U6c.** (D) The lottery makes tokens more equal, and this is shown. Which small game is played shows nothing.
+4. **U6d.** (F, Q) A mind that remembers makes other worlds than one with a fixed move, in at least one reading. Minds that can grow show nothing.
+5. **U6e.** (H) Two trades do not bring more kinds of lives.
+6. **U6f.** (P) Death of old age brings more births, and this is shown. Two parents show nothing. If a coalition counts heads, tokens are more equal, and this is shown.
+7. **U6g.** (R) With 8 springs there are more births, and this is shown. Veins show nothing.
+8. **U6h.** (S) The first network shows no difference in clumping, room or share in loops. The order of births and contest shows nothing.
+
+**What it cannot tell:** each question has few pairs, so only clear differences can be seen: "nothing shown" does not mean "no effect". Growth with size is not asked, since all worlds are small. And one form of each rule stands for all its forms, such as 8 springs for any number.
