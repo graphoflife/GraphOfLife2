@@ -29,7 +29,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **H. Two trades.** Agents that need each other's waste live side by side, though nobody can see a trade. But there is room for fewer agents. *(in part)*
 - **N. The first project again.** In its own algorithm all eight findings we asked about came back: larger worlds live longer, a raffle is safer, memory does not win. In our law most did not. *(shown)*
 - **U. From scratch.** All questions again, in worlds drawn by chance from all settings. If every unused link is cut, most fall to dust or die. If those are spared that hold the network together, twice as many live. *(shown)*
-- **E. Forecast.** Which laws make loops can be told from the rules without playing. Which laws grow cannot. *(in part)*
+- **E. Forecast.** The rules alone tell for 71 of 100 new worlds whether they live. Another seed of the same world tells 90. So fate lies mostly in the rules. Which laws grow could not be told. *(shown)*
 
 ## In one line
 

@@ -8,9 +8,9 @@ closest: F1, M6, S11
 ---
 ## Summary
 - **Asked:** What if every question is asked again, over all settings?
-- **Found:** Large brains make the same worlds as small ones (U1). Small worlds rank the rules as large ones do (U2). Half of all worlds live, mostly by the rule that only the largest piece lives on (U3). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, cutting only safe ones keeps worlds alive (U9). Of 13 single rules 7 show a difference (U6). Structure is made again in 13 of 23 worlds (U7).
+- **Found:** Large brains make the same worlds as small ones (U1). Small worlds rank the rules as large ones do (U2). Half of all worlds live, mostly by the rule that only the largest piece lives on (U3). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, cutting only safe ones keeps worlds alive (U9). Of 13 single rules 7 show a difference (U6). For 71% of new worlds the rules alone tell whether they live (U12).
 - **Open:** Whether growth goes on, and whether variety can grow.
-- **Stands:** Running: U12. Then U13, U14, U11, U10 and U8.
+- **Stands:** Running: U13. Then U14, U11, U10 and U8.
 
 *Covers all up to U14. Updated on 28 December 2026.*
 
@@ -51,7 +51,7 @@ Then the questions about a single rule. We let chance choose their order, so tha
 | F, minds | in part: large brains against small ones and our net (U1) |
 | M, health and variety | yes for drawn worlds (M6, U3); M7 and M8 stayed near B2; whether variety grows is waiting (U10) |
 | A, B, I, growth | first look done (U4); without the rule that sees the whole network (U11) and larger (U8) are waiting |
-| E, forecasts | waiting (U12) |
+| E, forecasts | yes (U12) |
 | links that are cut | yes (U5, U9) |
 | C, D, H, P, Q, R, S, single rules | yes, all in one run of pairs (U6); three questions it left open are waiting (U13) |
 | G, J, K, L, T | yes: one set of worlds, looked at in five ways (U7) |
@@ -515,6 +515,29 @@ Planned on 28 December 2026. The lab plays them by itself, the short ones first:
 4. **U12d.** Structure stays the hardest: for clumping, less than 68%.
 
 **What it cannot tell:** why a rule helps. And two worlds with the same rules differ by luck, so no forecast can reach 100%.
+
+**Result, 28 December 2026** (all 400 worlds, 1.6 hours of computing):
+
+| | right order, foreseen from old worlds | right order in the new worlds | so good is another seed of the same world |
+|---|---|---|---|
+| who lives | 80% | 77% (73 to 82) | 90% |
+| births | 75% | 75% (72 to 78) | 90% |
+| kinds of lives | 67% | 71% (67 to 74) | 85% |
+| clumping over the twin | 64% | 67% (63 to 71) | 74% |
+
+The numbers in brackets hold in 95 of 100 cases. The last column was read afterwards, from the 150 worlds that U6 played with two seeds.
+
+1. **U12a. Held.** 77% of the pairs are in the right order for who lives.
+2. **U12b. Held.** 283 of 400 worlds, 71%, are told right as living or not. Always saying the same would be right for 53%.
+3. **U12c. Held.** 75% for births.
+4. **U12d. Held.** 67% for clumping, the least of the four.
+
+**What it means.** Much of what becomes of a world can be told from its rules, without playing it. The forecast also knows how sure it is: where it said that at most one world in five lives, 10% did, and where it said at least four in five, 79% did.
+
+**Read afterwards, not foreseen** (`lab/fate.py few`):
+- **Fate is mostly in the rules, not in luck.** The same world with another seed meets the same end in 90% of all cases. The forecast tells 71% right. So it finds about half of what could be known, and the rest must lie in how rules act together.
+- **Four settings do most of it.** Whether an unused link is cut only when that is safe, when a child is born, what happens to the links of the dead, and whether only the largest piece lives on: these alone give 71% of the pairs. All settings together give 77%.
+- **Clumping in small worlds is much luck.** Another seed gives only 74%, so the forecast with 67% is not far from what is possible at this size. This says nothing about growth.
 
 ## U13. Three questions that U6 left open
 **Closest earlier experiment:** U6. Each question has 150 drawn worlds, played in two ways (`lab/later.py`), 900 worlds in all.

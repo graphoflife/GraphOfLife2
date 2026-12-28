@@ -4,6 +4,7 @@
     python3.12 lab/fate.py choose           draws new worlds and writes them with their forecasts to notebook/data/fresh-fate-chosen.json. Done once
     python3.12 lab/fate.py play [workers]   plays them, one line for each world in notebook/data/fresh-fate.jsonl
     python3.12 lab/fate.py                  compares forecasts and worlds
+    python3.12 lab/fate.py few              how good that is, against another seed and against forecasts from a few settings
 
 The forecast adds up one number for each answer a world gives, and in the larger form also one for each two answers of the six large questions.
 """
@@ -159,7 +160,37 @@ def read():
                 if in_.any(): print(f"    said {low:.0%} to {low + 0.2:.0%}: {in_.sum():3} worlds, {y[in_].mean():.0%} live")
 
 
+def few():
+    """How good is that? Against the same world with another seed, and with only a few settings to go by. Read after the result."""
+    seen = {r["address"]: r for r in fresh.rows(singles.STORE)}
+    two = [[seen[a] for a in p] for p in json.load(open(singles.CHOSEN))["luck"] if all(a in seen for a in p)]
+    print(f"the same world with another seed: {len(two)} pairs")
+    print(f"  lives: {sum(fresh.alive(a) == fresh.alive(b) for a, b in two) / len(two):.1%} told right, {right([float(fresh.alive(a)) for a, _ in two], [float(fresh.alive(b)) for _, b in two]):.3f} of the pairs in the right order")
+    both = [p for p in two if all(map(fresh.alive, p))]
+    for what in list(ASKED)[1:]:
+        v = [x for p in both if None not in (x := [ASKED[what](r["readings"]) for r in p])]
+        print(f"  {what}: {right([a for a, _ in v], [b for _, b in v]):.3f}, {len(v)} pairs")
+    told, rows, _ = known()
+    options, seen = healthy.options(), {r["address"]: r for r in fresh.rows(STORE)}
+    new = [seen[c["address"]] for c in json.load(open(CHOSEN)) if c["address"] in seen]
+    with ThreadPoolExecutor(3) as pool: theirs = list(pool.map(lambda r: answers(r["address"], options), new))
+    for what in ASKED:
+        (some, y), (his, z) = wanted(what, rows), wanted(what, new)
+        mine, them, yes = [told[i] for i in some], [theirs[i] for i in his], what == "lives"
+        left, used, line = sorted({s for t in mine for s in t}), [], []
+        # Settings are taken one after the other, each time the one that helps most on the old worlds. The new ones only judge.
+        for _ in range(5):
+            def score(names_used, a=mine, b=mine, w=y):
+                cut = lambda l: [{s: v for s, v in t.items() if s in names_used} for t in l]
+                names = columns(cut(a), False)
+                return right(say(table(cut(b), names, False), fit(table(cut(a), names, False), y, 30, yes), yes)[::1 if b is not mine else 5], w[::1 if b is not mine else 5])
+            best = max(left, key=lambda s: score(used + [s]))
+            used.append(best); left.remove(best)
+            line.append(f"{best} {score(used, mine, them, z):.3f}")
+        print(f"{what}, new worlds with one setting more each time: " + ", ".join(line), flush=True)
+
+
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "read"
     if what == "play": fresh.run(jobs(), int(sys.argv[2]) if len(sys.argv) > 2 else 4, STORE, PATIENCE)
-    else: {"learn": learn, "choose": choose, "read": read}[what]()
+    else: {"learn": learn, "choose": choose, "read": read, "few": few}[what]()
