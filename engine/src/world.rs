@@ -1568,6 +1568,23 @@ mod tests {
         }
     }
 
+    /// Where links cost nothing and all unused ones are cut, only those stay over which something went, also if the network breaks there.
+    #[test]
+    fn free_links_go_if_nothing_went_over_them() {
+        for text in ["C5D2P0-B3h1-X4c1-L8K2-M8g1h16-R1f1:100l6p20-T3000", "C3D2F1P0-B1H3-X0-L8K2-M3-T3000", "C3D2F1P2-B1H3-X2-L8K2-M3-T3000", "C5D2P2-B1H3-X0-L8K2-M4-T3000"] {
+            let mut w = World::of(Rules::parse(text).unwrap());
+            assert_eq!(w.law.cost, law::FREE, "{text}");
+            let mut more = false;
+            for _ in 0..60 {
+                if w.live.len() < 3 { break; }
+                w.step();
+                if let Err(e) = w.check() { panic!("{text} at step {}: {e}", w.step); }
+                more |= w.live.iter().any(|&i| w.links[i as usize].len() > w.tokens[i as usize] as usize);
+            }
+            assert!(more, "{text}: nobody ever has more links than tokens");
+        }
+    }
+
     #[test]
     fn the_rules_of_the_first_project_keep_their_tokens() {
         for text in ["B1 total_tokens=1500 founders=40", "B2 total_tokens=3000", "B2 total_tokens=3000 valence=0 prune_needs=0", "B1 total_tokens=2000 founders=40 max_age=9 mend_on_death=on",

@@ -467,7 +467,9 @@ mod tests {
     fn a_wish_is_fitted_in() {
         for (wish, world) in [("B2,prune_needs=0;links=stay,seed=3", "B2,links=stay,seed=3"), ("B2;seed=2", "B2,seed=2"), ("gol-1;contested=food", "gol-1,contested=food"), ("C4y6F2P0-B1H2-X2-L4K0-M4;contested=nothing", "C0P0-B1H2-X2-L4K0-M4"),
             ("C3D2F1P2-B1H3-X2-L2K2-M4;contested=shares,links=lapse", "C5D2P2-B1H3-X2-L8K2-M4"), ("C5i2D2P2-B1H3-X2-L2K2-M4;contested=places", "C3i2D2F1P2-B1H3-X2-L2K2-M4"),
-            ("B2;contested=nothing,round=births_only,prune_after=births", "B2,contested=nothing,round=births_only,prune_after=births"), ("B2,link_cost=held;contested=food", "B2,contested=food")] {
+            ("B2;contested=nothing,round=births_only,prune_after=births", "B2,contested=nothing,round=births_only,prune_after=births"), ("B2,link_cost=held;contested=food", "B2,contested=food"),
+            // Links may be free where unused ones are cut, also if that is set by itself. If they are never cut, an agent needs room for each.
+            ("C3D2F1P2-B1H3-X0-L2K2-M3;links=lapse", "C3D2F1P2-B1H3-X0-L8K2-M3"), ("C3D2F1P2-B1H3-X0-L8K2-M3;prune_after=never", "C3D2F1P2-B1H3-X0-L8K0-M3,prune_after=never"), ("C3D2F1P2-B1H3-X0-L8K2-M3;contested=food", "C4F1P2-B1H3-X0-L8K0-M3")] {
             assert_eq!(name(wish), name(world), "{wish}");
         }
     }

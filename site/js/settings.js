@@ -100,7 +100,7 @@ const CUTS = ['cut', 'step_on_and_cut', 'buy_and_cut', 'buy_step_on_and_cut'], B
 const FIGHT = only('needs a contest', ['!contested', 'nothing', 'food']), TWO = only('needs births first', ['round', 'births_first']);
 const HEARS = only('needs a mind that is asked about links', [['!contested', 'food'], ['births', 'shares'], ['child_links', 'chosen'], ['links', ...BUYS]]);
 const NOT_ALL = { test: is => !allLarge(is), how: 'choose another kind of contest, births, links or deaths than “of any size” or “set by itself”' };
-const CUTTING = only('something must cut unused links', { test: is => allLarge(is) || CUTS.includes(at(is, 'links')), how: 'let unused links be cut under “How do links move”' });
+const CUTTING = only('something must cut unused links', { test: is => allLarge(is) || CUTS.includes(at(is, 'links')) || at(is, 'links') === 'lapse' && at(is, 'prune_after') !== 'never', how: 'let unused links be cut' });
 /** Founders have a token for each link, unless births come first, and there must be enough others to be linked with. */
 const founders = is => { const f = at(is, 'founders'), all = +at(is, 'total_tokens'); return f.startsWith('1:') ? Math.max(3, Math.floor(all / +f.slice(2))) : +f; };
 const ENOUGH = v => only('needs founders with more tokens', { test: is => v < founders(is) && (at(is, 'round') !== 'contest_first' || v <= at(is, 'total_tokens') / founders(is)), how: 'let there be fewer agents at the start, so that each has a token for every link, but more agents than links' });

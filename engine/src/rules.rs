@@ -245,8 +245,12 @@ impl Rules {
         if let Some(why) = r.wrong().or_else(|| r.unlike()) { return Err(why.into()); }
         r.quiet();
         r.fold();
+        // Links may cost nothing where something cuts the unused ones. That is so too where the moving of links is set by itself, unless they are never cut.
+        // Where food runs, unused links go too slowly for that.
+        let p = r.parts;
+        let free = r.spec.law.cost == law::FREE && p.links && !(p.contested && p.births && p.deaths) && r.prune_after != PruneAfter::Never && !r.spec.law.flows();
         // Between the parts of one project nothing of ours is asked for.
-        if r.parts != Parts::FIRST { let mind = r.spec.mind; if r.parts.minds { r.spec.mind = if r.spec.rival == Some(2) { 4 } else { 2 }; } r.spec = r.spec.checked()?; if r.parts.minds { r.spec.mind = mind; } }
+        if r.parts != Parts::FIRST { let mind = r.spec.mind; if r.parts.minds { r.spec.mind = if r.spec.rival == Some(2) { 4 } else { 2 }; } r.spec = r.spec.checked()?; if r.parts.minds { r.spec.mind = mind; } if free { r.spec.law.cost = law::FREE; } }
         Ok(self)
     }
 
