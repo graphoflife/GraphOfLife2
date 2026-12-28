@@ -8,7 +8,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 
 1. **What agents live on matters more than how clever they are.** Larger minds, other games and chosen partners changed little. Food, springs and the rules for birth and death changed a lot. (C, D, F, I, R, U)
 2. **Without fights, structure is alive.** Where food runs downhill, it is made again and again. Where agents fight, it is mostly built once and then stands. (I, J)
-3. **Structure can grow with size, variety does not.** Of 14 laws picked for growth, 8 still grow at 262,144 tokens. But four times the room brings hardly any new kinds of lives. (K, M, R)
+3. **Structure can grow with size, variety does not.** Of 14 laws picked for growth, 8 still grow at 262,144 tokens. But larger worlds hold hardly more kinds of lives, also in 479 worlds drawn by chance. (K, M, R, U)
 4. **From near a tangle, from afar a tree.** Loops are small, and far regions hang together by few links. Large parts can break off at once. (K, L)
 5. **The start leaves traces.** Some growth was only the ring a world began with, and that ring kept other laws from making loops, though few of those stay alive. Healthy worlds need the right beginning. (A, M, S)
 
@@ -28,7 +28,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **S. Question everything.** Of 14 growing laws 13 also grow from the start of the first project. In that project's program, changing brains make worlds alike. Its algorithm now plays here too, link for link the same. *(in part)*
 - **H. Two trades.** Agents that need each other's waste live side by side, though nobody can see a trade. The network keeps its shape. *(in part)*
 - **N. The first project again.** In its own algorithm all eight findings we asked about came back: larger worlds live longer, a raffle is safer, memory does not win. In our law most did not. *(shown)*
-- **U. From scratch.** All questions are asked again, in worlds drawn by chance from all settings. Whether they live hangs most on the rule that only the largest piece lives on. Large brains change little. *(in part)*
+- **U. From scratch.** All questions again, in worlds drawn by chance from all settings. They live mostly by the rule that only the largest piece lives on. One in five clumps more when four times larger. *(in part)*
 - **E. Forecast.** Which laws make loops can be told from the rules without playing. Which laws grow cannot. *(in part)*
 
 ## In one line

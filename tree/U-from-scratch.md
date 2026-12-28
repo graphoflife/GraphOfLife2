@@ -7,12 +7,12 @@ recommendation: follow
 closest: F1, M6, S11
 ---
 ## Summary
-- **Asked:** What do we find if every question is asked once more, over all settings, and nothing is taken over from the old answers?
-- **Found:** In drawn worlds, large brains make the same worlds as small ones (U1). Worlds of 4,096 tokens rank the rules as worlds of 16,384 do (U2). Of 1,000 such worlds half live (U3). What decides this most is the old rule that only the largest piece lives on: 59% live with it, 24% without. No setting was confirmed to make structure.
-- **Open:** Which worlds get more structure when they are larger. Whether cutting unused links matters.
-- **Stands:** Running. U4 plays larger worlds. U5, U6 (single rules) and U7 (G, J, K, L, T) wait.
+- **Asked:** What do we find if every question is asked once more, over all settings, without the old answers?
+- **Found:** In drawn worlds, large brains make the same worlds as small ones (U1). Worlds of 4,096 tokens rank the rules as worlds of 16,384 do (U2). Of 1,000 such worlds half live (U3). This hangs most on the rule that only the largest piece lives on. About one living world in five clumps more when four times larger, but larger worlds hold no more kinds of lives (U4).
+- **Open:** Whether growth goes on. Whether cutting unused links matters.
+- **Stands:** Running: U5. Then U6 (single rules), U7 (G, J, K, L, T) and U8 (growth).
 
-*Covers all up to U7. Updated on 28 December 2026.*
+*Covers all up to U8. Updated on 28 December 2026.*
 
 ## Why
 Since 27 December 2026 one engine plays every mixture of all settings, and since 28 December they stand in one list. Before, most branches looked only at a small part of it: the 115,648 laws. A "we did not find it" there says nothing about the rest. The author asked for a new start of all branches, and from scratch, because old answers would lead us to the same places again.
@@ -49,7 +49,7 @@ Then the questions about a single rule. We let chance choose their order, so tha
 |---|---|
 | F, minds | in part: large brains against small ones and our net (U1) |
 | M, health and variety | yes for drawn worlds (M6, U3); M7 and M8 stayed near B2 |
-| A, B, E, I, growth | running (U4) |
+| A, B, E, I, growth | first look done (U4); what grew is played larger at the end of the line (U8) |
 | links that are cut | next (U5) |
 | C, D, H, P, Q, R, S, single rules | waiting in the lab: all in one run of pairs (U6), after U5 |
 | G, J, K, L, T | waiting in the lab: one set of worlds, looked at in five ways (U7), after U6 |
@@ -218,6 +218,26 @@ The 40 others are needed because luck alone lets some worlds pass, as seen above
 
 **What it cannot tell:** whether growth goes on. Earlier claims fell because of short runs, few seeds and the start. So whatever grows again here gets six seeds, 4,096 steps and 65,536 tokens, and the charter asks that this size is predicted first.
 
+**Result, 28 December 2026** (`lab/bigger.py`, all 1,249 worlds, 17 hours of computing):
+
+| | worlds | grow again with three new seeds |
+|---|---|---|
+| seem to grow at the first look | 85 of 499, 17% | 46, 54% |
+| 40 of the others, drawn by chance | 40 | 5, 13% |
+
+1. **U4a. Held.** The middle world clumps 1.09 times as much over its twin when it is four times larger.
+2. **U4b. Held.** 17% seem to grow at the first look.
+3. **U4c. Failed.** 46 of 85 grow again, more than half. At most a third was foreseen.
+4. **U4d. Failed.** 5 of the 40 others grow, and at most 4 were foreseen.
+
+**What it means.** Most drawn worlds do not get more structured with size. But the first look tells much more than luck: 54% against 13%. If the 40 stand for all others, about one living world in five grows from 4,096 to 16,384 tokens. That is more than I thought. It is one step in size only, with young worlds, so it is **no claim of growth** yet.
+
+**Read afterwards, not foreseen:**
+- Not all of this is what we look for. Of the 51 worlds that grew twice, 14 have an agent that is linked with more than 5% of the others. 21 have no such hub, are awake and have at least 80% of their agents in loops.
+- They are of all kinds. Every answer to what is contested is among them, and every kind of mind that was left among the living worlds.
+- **Larger worlds hold no more kinds of lives.** In the 479 worlds that live in both sizes the middle rise is 1.04, and in those that grew twice it is 1.08. This was known for picked laws (tree M). Now it holds in the middle of worlds drawn from all settings.
+- 3 of the 479 are healthy.
+
 ## U5. Does it matter whether unused links are cut?
 **Closest earlier experiments:** M7 and M8, where never cutting made worlds near B2 healthy, and U3, where worlds with other rules for links were not played in pairs. New here: worlds drawn by chance, each played twice, and only this one rule differs.
 
@@ -292,3 +312,19 @@ The 40 others are needed because luck alone lets some worlds pass, as seen above
 5. **U7e.** (K) At most 1 world in 20 shows both signs.
 
 **What it cannot tell:** 1,024 steps are short, so slow worlds may still be filling up when their links are dealt out. Many networks are too small to be merged often. And K has only two sizes here, where K1 had three.
+
+## U8. Do the worlds that grew twice go on?
+**Closest earlier experiments:** U4, which found them, and A1 to A3, where of ten growing laws two were left after longer runs, new seeds and another start. New here: they come from a draw over all settings.
+
+**Played** (`lab/grown.py`): all 51 worlds that grew twice in U4, none left out, and 10 of the 35 that were played beside them and did not, drawn by chance. Each with 16,384 and with 65,536 tokens, six new seeds, 4,096 steps: 732 worlds.
+
+**A world goes on growing** if the middle of its six large worlds clumps at least twice as much as its twin, and at least 1.4 times as much over its twin as with 16,384 tokens. A world that does not live counts as 0.
+
+**Prediction, written on 28 December 2026 before these worlds were played:**
+1. **U8a.** At most 20 of the 51 go on growing.
+2. **U8b.** At least 5 of them do.
+3. **U8c.** At most 8 go on growing without a hub (nobody linked with more than 5% of the others), awake (at least 1 birth for 1,000 agents and step) and with 80% of the agents in loops.
+4. **U8d.** Of the 10 others at most 2 go on.
+5. **U8e.** Kinds of lives do not grow: among the worlds that live in both sizes, the middle rise is less than 1.2.
+
+**What it cannot tell:** whether growth goes on without limit. A world that passes must have its next size foreseen, 262,144 tokens, before we claim it.
