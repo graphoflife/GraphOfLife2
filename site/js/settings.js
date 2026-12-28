@@ -48,8 +48,8 @@ export const GROUPS = [
     ['least_child', 'The smallest child', [['1', '1 token'], ['5', '5 tokens'], ['10', '10 tokens'], ['20', '20 tokens']], 'A child is born with at least so many tokens. Who has no more than that, or wants to give less, has no child.'],
     ['parent_keeps', 'A parent keeps a token', YES, 'Then no parent can give away all it has and die of it.'],
     ['child_floor', 'A child must also have', [['fixed', 'nothing more'], ['neighbours', 'as much as the middle neighbour']], 'With the second rule no child starts poorer than most agents around it.'],
-    ['birth_links', 'Links to neighbours of the parent', n(0, 1, 2, 3, 5), 'A child is linked to its parent and to so many of the parent’s neighbours, drawn by chance. The parent’s brain can add more links. With 0 the brain alone decides.'],
-    ['allow_handover', 'Parents hand links over', YES, 'The parent’s brain can give some of its own links to the child.'],
+    ['allow_handover', 'Can the parent give its links away?', [['off', 'no, it only copies them'], ['on', 'yes, it copies or gives away each']], 'The parent’s brain is asked about each of its neighbours. It can always copy a link: then parent and child are both linked to that neighbour. With yes it is asked a second question for each: whether to give the link away. Then the child has it and the parent does not any more. If it says yes to both, the link is given away.'],
+    ['birth_links', 'Links the child gets by chance', [['0', 'none, the brain alone chooses'], ['1', 'its parent and 1 neighbour of it'], ['2', 'its parent and 2 neighbours of it'], ['3', 'its parent and 3 neighbours of it'], ['5', 'its parent and 5 neighbours of it']], 'Nobody chooses these. The child is linked to its parent for certain, and to so many of the parent’s neighbours, drawn by chance. After that the parent’s brain can add more. With none the brain chooses every link, also whether the child is linked to the parent itself.'],
     ['mate_pays', 'The second parent pays too', YES, 'It gives the child as many tokens as the first one, as far as it can.'],
   ]],
   ['Death and tokens', [

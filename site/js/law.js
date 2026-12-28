@@ -30,14 +30,14 @@ export const QUESTIONS = [
     ['enough', 'with enough for two', 'As soon as an agent could put two tokens on each link and on its own place. The child gets half.'],
     ['choice', 'by choice, with one token or half', 'The mind decides: none, a child with one token, or one with half of all tokens.'],
     ['win', 'after a win', 'Who gained tokens in this step gives half of the gain to a child.'],
-    ['shares', 'by choice, with any number of tokens', 'The mind says how large a part of its tokens a child would get, and says yes or no to each link of the child. Who gives nothing has none.'],
+    ['shares', 'by choice, with any number of tokens', 'The mind says how large a part of its tokens a child would get, and for each of its neighbours whether the child is linked to it too. Whether it can also give links away, and which links come by chance, stands under Births. Who gives nothing has no child.'],
   ], 'A child always gets its tokens from its parent, and a copy of the parent’s mind that may hold a mistake.'],
   ['H', 'child_links', 'Which links does it get?', [
     ['parent', 'its parent', 'Only the parent.'],
     ['handed_over', 'half of its parent’s', 'Each of the parent’s other links is handed over with a chance of one half. The parent loses them.'],
     ['one_more', 'one neighbour’s too', 'The parent and one of the parent’s neighbours. That makes a triangle.'],
     ['many', 'as many as it has room for', 'The parent and as many of the parent’s neighbours as the child has tokens for.'],
-    ['chosen', 'those the parent chooses', 'The parent’s mind says yes or no to each of its neighbours. The child is linked to those with a yes, as far as it has tokens for them.'],
+    ['chosen', 'those the parent chooses', 'The parent’s mind says yes or no to each of its neighbours. The child is linked to those with a yes, as far as it has tokens for them. The parent keeps its own links.'],
   ], 'The child is always linked to its parent. This says who else it meets. Without more links than one, no loops can form.'],
   ['X', 'deaths', 'What if an agent dies?', [
     ['join_hands', 'neighbours join hands', 'Its neighbours are linked to each other, one to the next, so the network stays whole.'],
