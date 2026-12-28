@@ -8,9 +8,9 @@ closest: G-E82, S-E057, I1, O1
 ---
 ## Summary
 - **Asked:** What happens if food comes up at a few springs only, and links grow wider with use, like veins?
-- **Found:** Still worlds wake up. 12 of 24 laws are busy instead of 4, none stops being busy, and 23 have more kinds of lives. Four laws stay awake for 16,384 steps. Springs alone starve worlds, also those drawn by chance, and veins alone show nothing there (U6).
+- **Found:** Still worlds wake up. 12 of 24 laws are busy instead of 4, none stops being busy, and 23 have more kinds of lives. Four laws stay awake for 16,384 steps. In worlds drawn by chance springs alone starve many (U6). Springs with veins do not, and bring more births and more kinds of lives, but larger hubs (U13).
 - **Open:** Variety still does not grow with the land, and the networks are no more tangled than before.
-- **Stands:** Rests. A good base for other branches. U6 did not ask for both rules together.
+- **Stands:** Rests. A good base for other branches. Holds over all settings (U13).
 
 *Covers all up to R3. Updated on 28 December 2026.*
 

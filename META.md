@@ -22,7 +22,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 
 ## Worth knowing
 
-- **R. Springs and veins.** Food from a few springs, and links that widen with use, keep 12 of 24 laws busy instead of 4. In 23 of 24 there are more kinds of lives. *(shown)*
+- **R. Springs and veins.** Food from a few springs, and links that widen with use, keep 12 of 24 laws busy instead of 4. In drawn worlds they also bring more births and kinds of lives, but larger hubs. *(shown)*
 - **K. Critical points.** Pieces of every size break off in four laws, as in a pile of sand. But a network tuned to a critical point has no more structure than chance. *(in part)*
 - **P. Rules like those of the older projects.** Most changed little. If a coalition counts heads instead of tokens, nobody gets very rich, and more worlds live. Old age brings many births, but kills some worlds. *(shown)*
 - **S. Question everything.** Of 14 growing laws 13 also grow from the start of the first project. In that project's program, changing brains make worlds alike. Its algorithm now plays here too, link for link the same. *(in part)*
@@ -35,7 +35,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 
 - **B. The first Graph of Life:** its larger worlds clump more, and only one rule was shown to be needed. *(in part)*
 - **C. Links by choice:** whom a mind links with was not shown to matter. *(not shown)*
-- **D. Other games:** most are alike, but where a move can never lose, worlds are quieter. *(in part)*
+- **D. Other games:** most are alike, but where a move can never lose, worlds are quieter. *(shown)*
 - **F. Larger minds:** no difference that counts, and no winner. *(not shown)*
 - **G. Groups:** they fall apart before their members are replaced, also in drawn worlds. *(shown)*
 - **L. Seen from afar:** five laws of 14 look the same at every level, and 15 of 41 drawn networks. *(shown)*

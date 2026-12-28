@@ -8,9 +8,9 @@ closest: A-05, Z-R5, Z-F03, G-E07
 ---
 ## Summary
 - **Asked:** Do larger or better minds make other worlds?
-- **Found:** Not shown for size: a small and a large net give the same worlds, and seeing more does not help. No kind of mind beats the others when they share a world. In our own laws a mind that always does the same gives another world than one that remembers. In worlds drawn by chance this was not shown (U6). Worlds of the original law live longer when the mind is a net.
-- **Open:** Why nets keep a world alive longer than lists of answers.
-- **Stands:** Rests. Asked again over all settings in U1 and U6.
+- **Found:** Not shown for size: a small and a large net give the same worlds, and seeing more does not help. No kind of mind beats the others when they share a world. In our own laws a mind that always does the same gives another world than one that remembers. In worlds drawn by chance this was not shown (U6). Worlds of the original law live longer when the mind is a net. Drawn worlds do not, and hold fewer kinds of lives with it (U13).
+- **Open:** Why nets help the original law.
+- **Stands:** Rests. Asked again over all settings in U1, U6 and U13.
 
 *Covers all up to F3. Updated on 28 December 2026.*
 

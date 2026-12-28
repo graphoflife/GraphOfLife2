@@ -8,9 +8,9 @@ closest: F1, M6, S11
 ---
 ## Summary
 - **Asked:** What if every question is asked again, over all settings?
-- **Found:** Large brains make the same worlds as small ones (U1). Small worlds rank the rules as large ones do (U2). Half of all worlds live, mostly by the rule that only the largest piece lives on (U3). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, cutting only safe ones keeps worlds alive (U9). Of 13 single rules 7 show a difference (U6). For 71% of new worlds the rules alone tell whether they live (U12).
+- **Found:** Large brains make the same worlds as small ones (U1). Small worlds rank rules as large ones do (U2). Half of all worlds live, mostly by the rule that only the largest piece lives on (U3). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, cutting only safe ones keeps worlds alive (U9). Of 13 single rules 7 show a difference (U6). Springs with veins wake worlds (U13). For 71% of new worlds the rules alone tell whether they live (U12).
 - **Open:** Whether growth goes on, and whether variety can grow.
-- **Stands:** Running: U13. Then U14, U11, U10 and U8.
+- **Stands:** Running: U14. Then U11, U10 and U8.
 
 *Covers all up to U14. Updated on 28 December 2026.*
 
@@ -53,7 +53,7 @@ Then the questions about a single rule. We let chance choose their order, so tha
 | A, B, I, growth | first look done (U4); without the rule that sees the whole network (U11) and larger (U8) are waiting |
 | E, forecasts | yes (U12) |
 | links that are cut | yes (U5, U9) |
-| C, D, H, P, Q, R, S, single rules | yes, all in one run of pairs (U6); three questions it left open are waiting (U13) |
+| C, D, H, P, Q, R, S, single rules | yes, all in one run of pairs (U6); three questions it left open too (U13) |
 | G, J, K, L, T | yes: one set of worlds, looked at in five ways (U7) |
 | N, the first experiments | most repeat fixed recipes, so there is nothing to draw; the one open finding is waiting (U14) |
 | O, beauty | waits for the author |
@@ -552,6 +552,24 @@ The numbers in brackets hold in 95 of 100 cases. The last column was read afterw
 3. **U13c.** With a safe move there are fewer births, and this is shown.
 4. **U13d.** With a safe move there are fewer kinds of lives, and this is shown.
 5. **U13e.** No difference in living is shown between list and net.
+
+**Result, 28 December 2026** (all 900 worlds, 1.5 hours of computing). Of the 150 worlds of each question so many live, and so much is shown where both live, in its own errors:
+
+| | live | shown |
+|---|---|---|
+| springs with veins, against even land | 86 against 88 | births +5.0, kinds of lives +3.3, largest hub +5.4 |
+| one move never loses, against all can lose | 74 against 75 | births −3.1, kinds of lives −3.1 |
+| small net, against a list of answers | 73 against 78 | kinds of lives −3.1 |
+
+1. **U13a. Failed.** Springs with veins do not kill: 9 worlds live only on even land, 7 only with springs and veins.
+2. **U13b. Failed.** They bring more births, and this is shown. So the finding of tree R does hold over all settings.
+3. **U13c. Held.** With a safe move there are fewer births.
+4. **U13d. Held.** With a safe move there are fewer kinds of lives.
+5. **U13e. Held.** 12 worlds live only with a list, 7 only with a net: 1.1 errors.
+
+**What it means.** Springs alone starve worlds (U6), but veins make up for it, and then worlds are busier and hold more kinds of lives: 19.7 in the middle, against 16.6. The price is larger hubs. And a safe move makes a world quieter, as we thought in U6: who has found it can no longer be beaten.
+
+**Read afterwards, not foreseen:** a game with a safe move also has fewer pairs of moves in which somebody wins at all, 3.8 of 6 against 5.2. That is not the reason. In the 36 worlds where both games are nearly alike in this, the safe move still brings fewer births (4.0 errors) and fewer kinds of lives (3.6 errors).
 
 ## U14. Do minds that change make worlds alike?
 **Closest earlier experiments:** N2 and S9. In the first project's program, worlds with changing brains came out more alike than worlds whose brains never change. In our own law this did not come back. New here: all settings.

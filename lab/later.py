@@ -150,6 +150,22 @@ def u13_read(c, seen):
         have = [[seen[a] for a in p] for p in two if all(a in seen for a in p)]
         print(f"\n== {q}: {len(have)} of {len(two)} pairs are played")
         if all(any(fresh.alive(p[k]) for p in have) for k in (0, 1)): pairs.compare(have, tuple(U13[q][2](random.Random(0))))
+        both = [p for p in have if all(map(fresh.alive, p))]
+        if q == "land": print(f"  awake, with at least 1 birth for 1,000 agents and step: {[sum(p[k]['readings']['births'] >= 0.001 for p in both) for k in (0, 1)]} of {len(both)}")
+        if q == "safe moves": decided(have, both)
+
+
+def decided(have, both):
+    """A game with a safe move has fewer pairs of moves in which somebody wins. Is that the reason, and not the safe move?"""
+    table, game = games(), lambda r: int(healthy.told(r["address"])["game_of_moves"][0])
+    wins = lambda r: sum(abs(x) for row in table[game(r)] for x in row) // 2
+    count = [(wins(a), wins(b), a, b) for a, b in both]
+    print(f"  pairs of moves with a winner, of 6: {statistics.mean(c[0] for c in count):.1f} where all can lose, {statistics.mean(c[1] for c in count):.1f} with a safe move")
+    for title, some in (("at most one pair fewer with the safe move", [c for c in count if c[0] - c[1] <= 1]), ("at least two fewer", [c for c in count if c[0] - c[1] >= 2])):
+        for label in ("births", "life_kinds"):
+            place = shared.places([r["readings"][label] for *_, a, b in some for r in (a, b)])
+            shift = [y - x for x, y in zip(place[::2], place[1::2])]
+            print(f"    {title}: {len(some)} worlds, {label} shift by {statistics.mean(shift):+.3f}, {statistics.mean(shift) / pairs.error(shift):+.1f} errors")
 
 
 # U14
