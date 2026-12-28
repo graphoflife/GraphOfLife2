@@ -67,13 +67,15 @@ fn watch(rules: Rules, steps: u64, every: u64) {
 
 /// Plays a world and follows its dense groups from one step to another. First a
 /// line for each group whose members were all replaced, then all readings.
-fn follow(spec: Spec, from: u64, until: u64, every: u64, strong: u32) {
+fn follow(rules: Rules, from: u64, until: u64, every: u64, strong: u32) {
     const TWINS: u64 = 8;
     let start = Instant::now();
-    let mut w = World::new(spec);
-    while w.step < from && w.agents() >= 8 { w.step(); }
+    let text = rules.text();
+    let mut w = World::of(rules);
+    while w.step < from && !w.over() { w.step(); }
+    let early: std::collections::HashSet<u64> = w.live.iter().map(|&i| w.id[i as usize]).collect();
     let mut f = Follower::new(strong);
-    while w.step < until && w.agents() >= 8 {
+    while w.step < until && !w.over() {
         let mut changed = false;
         for _ in 0..every {
             let e = w.step();
@@ -93,9 +95,9 @@ fn follow(spec: Spec, from: u64, until: u64, every: u64, strong: u32) {
     let mut r = f.read();
     let n = w.agents() as f64;
     r.push(("agents".into(), n));
-    r.push(("replaced".into(), w.live.iter().filter(|&&i| w.born[i as usize] as u64 > from).count() as f64 / n.max(1.0)));
+    r.push(("replaced".into(), w.live.iter().filter(|&&i| !early.contains(&w.id[i as usize])).count() as f64 / n.max(1.0)));
     say(format!("{{\"address\":\"{}\",\"from\":{from},\"step\":{},\"triangles\":{strong},\"seconds\":{:.1},\"state\":\"{:016x}\",\"readings\":{}}}",
-                spec.text(), w.step, start.elapsed().as_secs_f64(), w.fingerprint(), json(&r)));
+                text, w.step, start.elapsed().as_secs_f64(), w.fingerprint(), json(&r)));
 }
 
 /// Reads a network from standard input: one link a line, as two whole numbers.
@@ -176,16 +178,15 @@ fn main() {
         Some("watch") => watch(rules(1), number(&args, 2, 4096), number(&args, 3, 256)),
         // Plays a world, deals its links out again by chance (or leaves them), and plays on as long: does the structure come back?
         Some(how @ ("deal" | "leave")) => {
-            let (spec, steps) = (spec(1), number(&args, 2, 4096));
-            if spec.apart() { fail("the links of a network in pieces are not dealt out".into()); }
-            let mut w = World::new(spec);
+            let steps = number(&args, 2, 4096);
+            let mut w = World::of(rules(1));
             let mut tally = Tally::default();
             let read = |w: &World, tally: &Tally, after: u64| say(format!("{{\"after\":{after},\"readings\":{}}}", json(&measure::all(w, tally, true))));
-            while w.step < steps && w.agents() >= 8 { let e = w.step(); tally.add(&e, w.agents()); }
+            while w.step < steps && !w.over() { let e = w.step(); tally.add(&e, w.agents()); }
             read(&w, &tally, 0);
-            if how == "deal" && w.agents() >= 8 { w.deal_links(spec.seed); }
+            if how == "deal" && !w.over() { let seed = w.spec.seed; w.deal_links(seed); }
             for after in 1..=steps {
-                if w.agents() < 8 { break; }
+                if w.over() { break; }
                 if after == 1 { tally = Tally::default(); }
                 let e = w.step();
                 tally.add(&e, w.agents());
@@ -273,7 +274,7 @@ fn main() {
             say(format!("{{\"mind\":{kind},\"mistakes_heard\":{:.3},\"answers_changed_when_heard\":{:.3}}}", heard as f64 / minds as f64, share / heard.max(1) as f64));
         },
         // Follows every dense group between two steps. See `groups.rs`.
-        Some("groups") => follow(spec(1), number(&args, 2, 4096), number(&args, 3, 8192), number(&args, 4, 1).max(1), number(&args, 5, 2) as u32),
+        Some("groups") => follow(rules(1), number(&args, 2, 4096), number(&args, 3, 8192), number(&args, 4, 1).max(1), number(&args, 5, 2) as u32),
         // Every piece dropped by "only the largest piece lives on": how many of each size, and their tokens.
         Some("pieces") => {
             let mut w = World::new(spec(1));

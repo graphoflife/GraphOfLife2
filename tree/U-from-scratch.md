@@ -8,11 +8,11 @@ closest: F1, M6, S11
 ---
 ## Summary
 - **Asked:** What do we find if every question is asked once more, over all settings, and nothing is taken over from the old answers?
-- **Found:** In worlds drawn by chance, large brains make the same worlds as small ones (U1). Worlds of 4,096 tokens rank the rules as worlds of 16,384 do (U2). Of 1,000 such worlds half live (U3). What decides this most is the old rule that only the largest piece lives on: 59% live with it, 24% without. No setting was confirmed to make structure.
+- **Found:** In drawn worlds, large brains make the same worlds as small ones (U1). Worlds of 4,096 tokens rank the rules as worlds of 16,384 do (U2). Of 1,000 such worlds half live (U3). What decides this most is the old rule that only the largest piece lives on: 59% live with it, 24% without. No setting was confirmed to make structure.
 - **Open:** Which worlds get more structure when they are larger. Whether cutting unused links matters.
-- **Stands:** Running. U4 plays larger worlds. U5 (cutting) and U6 (single rules) wait in the lab.
+- **Stands:** Running. U4 plays larger worlds. U5, U6 (single rules) and U7 (G, J, K, L, T) wait.
 
-*Covers all up to U6. Updated on 28 December 2026.*
+*Covers all up to U7. Updated on 28 December 2026.*
 
 ## Why
 Since 27 December 2026 one engine plays every mixture of all settings, and since 28 December they stand in one list. Before, most branches looked only at a small part of it: the 115,648 laws. A "we did not find it" there says nothing about the rest. The author asked for a new start of all branches, and from scratch, because old answers would lead us to the same places again.
@@ -52,7 +52,7 @@ Then the questions about a single rule. We let chance choose their order, so tha
 | A, B, E, I, growth | running (U4) |
 | links that are cut | next (U5) |
 | C, D, H, P, Q, R, S, single rules | waiting in the lab: all in one run of pairs (U6), after U5 |
-| G, J, K, L, T | not yet: they measure the shared draw in new ways, after U6 |
+| G, J, K, L, T | waiting in the lab: one set of worlds, looked at in five ways (U7), after U6 |
 | N, the first experiments | they repeat fixed recipes, so there is nothing to draw |
 | O, beauty | waits for the author |
 
@@ -273,3 +273,22 @@ The 40 others are needed because luck alone lets some worlds pass, as seen above
 8. **U6h.** (S) The first network shows no difference in clumping, room or share in loops. The order of births and contest shows nothing.
 
 **What it cannot tell:** each question has few pairs, so only clear differences can be seen: "nothing shown" does not mean "no effect". Growth with size is not asked, since all worlds are small. And one form of each rule stands for all its forms, such as 8 springs for any number.
+
+## U7. Five looks at the same worlds: groups, left over or made, critical points, from afar, space
+**Closest earlier experiments:** G1 and G2, J1 and J2, K1, L1 and T6. They looked at our own laws, mostly at laws that grow. New here: worlds drawn by chance from all settings, and the same worlds for all five questions. The engine had to learn to follow groups and to deal out links in worlds of every mixture. Older worlds read as before.
+
+**Played** (`lab/remaining.py`): 120 worlds, drawn by chance from the 479 that live in U3 and also with 16,384 tokens in U4. Each has 16,384 tokens and 1,024 steps. The marks are those of the old branches:
+- **J, left over or made:** the links are dealt out again, and the world plays 1,024 steps more. The same world is also left alone. Asked are worlds that clump more than their twin and keep at least half of that when left alone. The structure is **made again** if half of it or more comes back, and **left over** if less than a quarter does.
+- **G, groups:** every dense group is followed for 512 steps. A world has **groups that outlive their members** if that holds for at least a tenth of all looks at groups, and there are more than twice as many groups as by chance. Asked are worlds in which half of the agents were replaced.
+- **L, from afar:** neighbours are merged into one agent, again and again. A world **looks the same** if the links for each agent drift by at most 0.1.
+- **T, space:** the core of the network is read. It is a space of three dimensions if it has 300 agents or more, room and walk are within a half of 3, and it holds when 30% of its links are torn.
+- **K, critical points:** no new world. All 479 are read with 4,096 and with 16,384 tokens. Signs are pieces that break off and are at least 1.5 times as large in the larger world, and regions that differ at least 1.2 times as much there.
+
+**Prediction, written on 28 December 2026 before these worlds were played.** Nothing of K was read in U4 before. The program was tried on six worlds that are not in the draw.
+1. **U7a.** (J) In at least half of the worlds that can be asked, the structure is made again.
+2. **U7b.** (G) At most 3 worlds have groups that outlive their members.
+3. **U7c.** (L) Fewer than a quarter of the networks look the same from afar. More than half drift at least 0.1 less than their twins.
+4. **U7d.** (T) No world has a core of three dimensions.
+5. **U7e.** (K) At most 1 world in 20 shows both signs.
+
+**What it cannot tell:** 1,024 steps are short, so slow worlds may still be filling up when their links are dealt out. Many networks are too small to be merged often. And K has only two sizes here, where K1 had three.
