@@ -44,7 +44,7 @@ export const QUESTIONS = [
     ['one_heir', 'one heir takes its links', 'Its richest neighbour is linked to all the others. So the network stays whole.'],
     ['largest_piece', 'only the largest piece lives on', 'Its links vanish. If the network falls apart, all but the largest piece die, and their tokens fall on the others by chance. This looks at the whole network at once, so it is not local.'],
     ['no_passage', 'one heir; who is only a passage goes too', 'As with one heir. Besides, who hangs on one link is taken in by that neighbour. And who has two links to two strangers, and is poorer than both, dies: the two are linked and share its tokens.'],
-    ['estate', 'custom: you choose in the menus below', 'The other answers are ready-made. With this one you put a death together yourself. It opens these menus under “Details”: whether agents die of old age, whether the neighbours of the dead join hands, what happens to pieces that break off, and who gets the tokens of the dead.'],
+    ['estate', 'custom: choose in the menus below', 'The other answers are ready-made. With this one you put a death together yourself. It opens these menus under “Details”: whether agents die of old age, whether the neighbours of the dead join hands, what happens to pieces that break off, and who gets the tokens of the dead.'],
   ], 'An agent without tokens dies. This says how its gap is closed, and who else must go.'],
   ['L', 'links', 'How do links move?', [
     ['stay', 'never', 'Links come and go only with births and deaths.'],
