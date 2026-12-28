@@ -9,10 +9,10 @@ closest: G-E04, G-E05, G-E07, G-E08, G-E46, G-E79, G-E82, G-E85
 ## Summary
 - **Asked:** Do findings of the first Graph of Life come out again?
 - **Found:** Yes, if we play its own algorithm. All eight we asked about came back: memory does not win, agents grow in step with tokens, brains that change make worlds alike, a raffle is safer than the highest bidder, larger worlds live longer, and only the rule that drops broken-off pieces keeps a world from falling to dust. In our own law, which is only like it, just one of six had come back clearly.
-- **Open:** Why brains that change make worlds alike there, but not under our own law.
+- **Open:** Whether changing brains make worlds alike everywhere. In drawn worlds it was missed by a hair (U14).
 - **Stands:** Answered for the first project's own rules. Mixed worlds: tree U.
 
-*Covers all up to N8. Updated on 27 December 2026.*
+*Covers all up to N8. Updated on 28 December 2026.*
 
 ## Question
 Do the most interesting findings of the first Graph of Life come out again in this engine?

@@ -205,15 +205,23 @@ def u14_read(c, seen):
     both = [h for h in have if all(sum(map(fresh.alive, h[w])) >= 3 for w in U14)]
     print(f"  at least 3 of 4 live in both ways: {len(both)}. How far worlds with the same rules lie apart, in places from 0 to 1:\n  {'':<26}  never  change   closer together in   shift in its errors")
     if len(both) < 20: print("  too few"); return
+    every = [[] for _ in both]
     for label, value in SPREAD.items():
         cells = [(i, w, v) for i, h in enumerate(both) for w in U14 for r in h[w] if fresh.alive(r) and (v := value(r["readings"])) is not None]
         by = collections.defaultdict(list)
         for (i, w, _), p in zip(cells, shared.places([v for *_, v in cells])): by[i, w].append(p)
-        two = [[statistics.stdev(by[i, w]) for w in U14] for i in range(len(both)) if all(len(by[i, w]) >= 3 for w in U14)]
+        kept = [i for i in range(len(both)) if all(len(by[i, w]) >= 3 for w in U14)]
+        two = [[statistics.stdev(by[i, w]) for w in U14] for i in kept]
+        for i, (a, b) in zip(kept, two): every[i].append(b - a)
         # The plain error: spreads are far smaller than 1, so the floor in `pairs.error` would hide even clear differences.
         shifts = [b - a for a, b in two]
         z = statistics.mean(shifts) / (statistics.stdev(shifts) / math.sqrt(len(shifts)) or 1) if len(shifts) > 1 else 0.0
-        if len(two) >= 20: print(f"  {label:<26}{statistics.mean(a for a, _ in two):7.3f} {statistics.mean(b for _, b in two):7.3f}   never {sum(a < b for a, b in two):3}, change {sum(a > b for a, b in two):3}   {z:+.1f}{'   SHOWN' if abs(z) >= pairs.SURE else ''}")
+        if len(two) >= 20: print(f"  {label:<26}{statistics.mean(a for a, _ in two):7.3f} {statistics.mean(b for _, b in two):7.3f}   never {sum(a < b for a, b in two):3}, change {sum(a > b for a, b in two):3}   {z:+.2f}{'   SHOWN' if abs(z) >= pairs.SURE else ''}")
+    # Read after the result: all six readings in one, and brains apart from small minds.
+    brain = [healthy.parts(h["never"][0]["address"])["minds"] == "brain" for h in both]
+    for title, some in (("all worlds", [True] * len(both)), ("brains", brain), ("small minds", [not b for b in brain])):
+        mean = [statistics.mean(e) for e, s in zip(every, some) if s]
+        print(f"  all six readings in one, {title}: {len(mean)} draws, closer together with change in {sum(m < 0 for m in mean)}, shift {statistics.mean(mean):+.3f}, {statistics.mean(mean) / (statistics.stdev(mean) / math.sqrt(len(mean))):+.2f} errors")
 
 
 CHOOSE, JOBS, READ = ({q: globals()[f"{q.lower()}_{what}"] for q in ("U10", "U11", "U13", "U14")} for what in ("choose", "jobs", "read"))

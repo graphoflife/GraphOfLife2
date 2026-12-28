@@ -10,7 +10,7 @@ closest: F1, M6, S11
 - **Asked:** What if every question is asked again, over all settings?
 - **Found:** Large brains make the same worlds as small ones (U1). Small worlds rank rules as large ones do (U2). Half of all worlds live, mostly by the rule that only the largest piece lives on (U3). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, cutting only safe ones keeps worlds alive (U9). Of 13 single rules 7 show a difference (U6). Springs with veins wake worlds (U13). For 71% of new worlds the rules alone tell whether they live (U12).
 - **Open:** Whether growth goes on, and whether variety can grow.
-- **Stands:** Running: U14. Then U11, U10 and U8.
+- **Stands:** Running: U11. Then U10 and U8.
 
 *Covers all up to U14. Updated on 28 December 2026.*
 
@@ -55,7 +55,7 @@ Then the questions about a single rule. We let chance choose their order, so tha
 | links that are cut | yes (U5, U9) |
 | C, D, H, P, Q, R, S, single rules | yes, all in one run of pairs (U6); three questions it left open too (U13) |
 | G, J, K, L, T | yes: one set of worlds, looked at in five ways (U7) |
-| N, the first experiments | most repeat fixed recipes, so there is nothing to draw; the one open finding is waiting (U14) |
+| N, the first experiments | most repeat fixed recipes, so there is nothing to draw; the one open finding is not shown, but nearly (U14) |
 | O, beauty | waits for the author |
 
 M7 and M8 were a detour. They followed good worlds near B2, while most branches had not begun again. So single rules are now asked all together.
@@ -581,3 +581,21 @@ The numbers in brackets hold in 95 of 100 cases. The last column was read afterw
 2. **U14b.** No difference in living is shown.
 
 **What it cannot tell:** 1,024 steps may be too few for minds to become good at something.
+
+**Result, 28 December 2026** (all 960 worlds, 1.9 hours of computing). In 48 of the 120 draws at least three of four seeds live in both ways. So far do worlds with the same rules lie apart, in places from 0 to 1:
+
+| | minds never change | minds change | in its own errors |
+|---|---|---|---|
+| inequality | 0.112 | 0.068 | −2.99 |
+| kinds of lives | 0.117 | 0.092 | −1.95 |
+| agents | 0.094 | 0.069 | −1.93 |
+| births | 0.070 | 0.055 | −1.34 |
+| clumping over the twin | 0.100 | 0.085 | −1.18 |
+| links for each agent | 0.059 | 0.060 | +0.19 |
+
+1. **U14a. Held,** but by a hair. No reading reaches three errors. Inequality comes to 2.99.
+2. **U14b. Held.** 237 of 480 worlds live without change and 228 with it: 1.1 errors.
+
+**What it means.** *Not shown within the budget,* and that is not the same as no effect. Only 48 draws could be read, and five of the six readings lean the way the first project saw it.
+
+**Read afterwards, not foreseen:** with all six readings in one, worlds with changing minds are closer together in 34 of 48 draws (2.6 errors). Where the mind is a brain, it is 15 of 18 (2.5 errors), with small minds 19 of 30 (1.2 errors). The first project had brains too. So this is a hint that needs a test of its own, with brains only and more draws.
