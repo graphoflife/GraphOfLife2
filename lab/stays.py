@@ -3,12 +3,19 @@
     python3.12 lab/stays.py choose           takes them from the results of M6 and writes them to notebook/data/healthy-again-chosen.json. Done once
     python3.12 lab/stays.py play [workers]   plays them, one line for each world in notebook/data/healthy-again.jsonl
     python3.12 lab/stays.py                  reads what there is
+    python3.12 lab/stays.py larger           M8: reads three of those that are healthy as laws, in worlds four times larger
+    python3.12 lab/stays.py play-larger [workers]   plays them, one line for each world in notebook/data/healthy-larger.jsonl
 """
 import collections, json, statistics, sys
 import fresh, healthy
 
 CHOSEN, STORE = (f"{healthy.HERE}/notebook/data/healthy-again{x}" for x in ("-chosen.json", ".jsonl"))
 SEEDS, STEPS, EARLIER, RICHEST, PATIENCE = range(911, 917), 4096, (1024, 2048), 4, 7200
+
+# M8: two plain versions of B2 whose links are never cut, and the healthy world that lies farthest from B2.
+LARGER, SIZE, NEW = f"{healthy.HERE}/notebook/data/healthy-larger.jsonl", 65536, range(921, 927)
+THREE = ("500030480-m8-t16384-s901-o1-Ci1.5k0.3-B01l2c10-X1a100-L3n2v8-M110h16w8p0.2", "500030440-m8-t16384-s901-o1-Ci1.5k0.3-B01l2c10-X1a100-Lv8-M110h16w8p0.2",
+         "500030440-m8-t16384-s901-C011k0.3-B0l2c10-X1a100-Lv8-M100h16w8p1")
 
 
 def choose():
@@ -33,6 +40,23 @@ def jobs():
     return [("again", a, STEPS) for some in zip(*map(seeds, every)) for a in some] + [("its twins", a, max(EARLIER)) for a in bare]
 
 
+def larger():
+    return [("larger", a.replace(f"-t{healthy.TOKENS}-s{healthy.SEED}", f"-t{SIZE}-s{s}"), STEPS) for s in NEW for a in THREE]
+
+
+def read_larger():
+    import shared
+    old, new = ({r["address"]: r for r in fresh.rows(store) if r["steps"] == STEPS} for store in (STORE, LARGER))
+    print(f"{len(new)} of {len(larger())} worlds are played, {sum(r['seconds'] for r in new.values()) / 3600:.1f} hours\n tokens  played  healthy  good   agents  room/twin  clumping/twin  kinds of lives   lines missed / world")
+    for a in THREE:
+        for tokens, six in ((healthy.TOKENS, [old[x] for x in seeds(a)]), (SIZE, [new[x] for _, x, _ in larger() if x in new and x.split("-s")[1].split("-", 1)[1] == a.split("-s")[1].split("-", 1)[1] and x.split("-")[0] == a.split("-")[0]])):
+            if six:
+                middle = lambda f: statistics.median(f(r["readings"]) for r in six)
+                lost = collections.Counter(x for r in six for x in healthy.reads(r))
+                print(f"{tokens:7}  {len(six):6}  {sum(not healthy.reads(r) for r in six):7}  {sum(map(healthy.good, six)):4}  {middle(lambda r: r.get('agents') or 0):7.0f}  {middle(lambda r: (r.get('distance') or 0) / (r.get('twin.distance') or 1e9)):9.2f}  "
+                      f"{middle(lambda r: shared.over(r) or 0):13.2f}  {middle(lambda r: r.get('life_kinds') or 0):14.1f}   {', '.join(f'{k} {n}' for k, n in lost.most_common())} / {a}")
+
+
 def read():
     seen, half = ({r["address"]: r for r in fresh.rows(STORE) if r["steps"] == steps} for steps in (STEPS, max(EARLIER)))
     for a, h in half.items():
@@ -54,4 +78,5 @@ def read():
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "read"
     if what == "play": fresh.run(jobs(), int(sys.argv[2]) if len(sys.argv) > 2 else 4, STORE, PATIENCE, EARLIER)
-    else: {"choose": choose, "read": read}[what]()
+    elif what == "play-larger": fresh.run(larger(), int(sys.argv[2]) if len(sys.argv) > 2 else 4, LARGER, 2 * PATIENCE)
+    else: {"choose": choose, "read": read, "larger": read_larger}[what]()

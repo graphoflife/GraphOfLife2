@@ -8,11 +8,11 @@ closest: G-E38, G-E17, S-E029
 ---
 ## Summary
 - **Asked:** Which worlds are healthy, and which hold many kinds of lives?
-- **Found:** Healthy worlds are rare. Of our own 276 laws none was at first. The best, 403204300-w7, gave 17 healthy worlds of 18, but only from 32 founders, and it fades with age. Among 400 worlds drawn from the rules of both projects 3 were healthy, and 11 of 124 beside the first project's B2. Variety does not grow: four times the room gave 41 kinds of lives instead of 42.
-- **Open:** Whether the new ones are healthy as laws, or by luck. What would let a larger world hold more ways to live.
-- **Stands:** Running. M7 plays the best with new seeds and longer.
+- **Found:** Healthy worlds are rare: none of our own 276 laws was at first, and 3 of 400 worlds drawn from both projects. But one change makes the first project's B2 healthy: never cut unused links. All five such worlds stayed healthy with new seeds, in 28 of 30 worlds. The best of our own laws, 403204300-w7, needs 32 founders and fades with age. Variety does not grow: four times the room gave 41 kinds of lives instead of 42.
+- **Open:** Whether they stay healthy when larger. What would let a larger world hold more ways to live.
+- **Stands:** Running. M8 plays three of them four times larger.
 
-*Covers all up to M7. Updated on 28 December 2026.*
+*Covers all up to M8. Updated on 28 December 2026.*
 
 ## Question
 Is there a law that agents can follow whose worlds are healthy and hold many kinds of lives side by side?
@@ -256,3 +256,41 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 **What follows:** what is healthy as a law is played in larger worlds, with a prediction of its own.
 
 **Corrected on 28 December 2026, after 25 of the 102 worlds were played and before anybody read them.** The program now reads the random twin at steps 1,024 and 2,048 too, as M7d needs. The first 25 worlds are played once more up to step 2,048 for that. The worlds stay the same, to the last bit. The predictions stay as they are. The reason given for M7c is weaker than it says: of the three lines missed at step 1,024, only two were really read.
+
+**Result, 28 December 2026.** All 102 worlds are played. The numbers are the middle of six worlds at step 4,096.
+
+| world | unused links | healthy | room over the twin | clumping over the twin | kinds of lives |
+|---|---|---|---|---|---|
+| 500030480-L3 | never cut | 6 of 6 | 1.47 | 1.9 | 18 |
+| 500030440 | never cut | 6 of 6 | 1.43 | 1.4 | 17 |
+| 500030450 | never cut | 6 of 6 | 1.39 | 1.4 | 18 |
+| 500030410 | never cut | 5 of 6 | 1.39 | 1.5 | 19 |
+| 500030440-C011 | never cut | 5 of 6 | 2.00 | 5.4 | 30 |
+| six more beside B2 | cut | 0 to 3 of 6 | 1.18 to 1.30 | 2.8 to 4.1 | 24 to 41 |
+| B2 itself | cut | 0 of 6 | 1.18 | 3.0 | 27 |
+| 500003260-b1, drawn by chance | cut | 0 of 6 | 2.98 | 5.8 | 33 |
+| four with the most kinds of lives | cut in two | 0 of 24 | 1.00 to 1.55 | 1.1 to 2.4 | 46 to 87 |
+
+The names are shortened here. The whole numbers are in `notebook/data/healthy-again-chosen.json`.
+
+1. **M7a. Failed.** 5 of the 12 are healthy as laws, and at most 4 were foreseen. In these five, 28 of 30 worlds are healthy, and all 28 are good.
+2. **M7b. Held.** None of six worlds of B2 is healthy. All miss "has room".
+3. **M7c. Held.** 500003260-b1 is healthy in none of six.
+4. **M7d. Failed.** Room grows from step 2,048 to step 4,096 in 5 of 12 only. It mostly shrinks a little.
+5. **M7e. Failed.** 500003072 keeps 87 kinds of lives, more than any world before. All its worlds have a centre and no room.
+
+**Read afterwards, not foreseen: whether unused links are cut decides it.** The five that are healthy as laws are exactly the five whose links are never cut for lack of use. In M6 it was the same: beside B2, all five rules that never cut gave a healthy world. All four of our rules that cut did not, and neither did other ways to cut in B2. Links still come and go there, one new link for ten agents in each step, mostly through births and deaths. But this holds near B2 only: two of the four rich worlds never cut links either, and they are not healthy.
+
+There is a price. These worlds hold fewer kinds of lives than B2, and most clump less. One is different: 500030440-C011 is healthy, has twice the room of its twin, clumps 5.4 times as much and holds 30 kinds of lives. There the contest comes before the births, agents send no messages, a stake at home counts no more than one elsewhere, and all brains change after every game.
+
+## M8. Do they stay healthy when larger?
+**Closest earlier experiment:** M3, where four times the room brought no new kinds of lives. New here: worlds that are healthy as laws, with rules of both projects.
+
+**Played** (`lab/stays.py play-larger`): three of the five: 500030480-L3, where links are never cut, 500030440, where agents may buy a link, and 500030440-C011. With 65,536 tokens, six new seeds and 4,096 steps. They are compared with their worlds of 16,384 tokens in M7.
+
+**Prediction, written on 28 December 2026 before these worlds were played:**
+1. **M8a.** All three are healthy as laws, with at least 4 of 6 worlds.
+2. **M8b.** 500030440-C011 clumps at least 1.4 times as much over its twin as with 16,384 tokens, so 7.5 times or more.
+3. **M8c.** Variety does not grow: none of the three holds 1.2 times as many kinds of lives as before, or more.
+
+**What it cannot tell:** whether "never cut" makes other worlds healthy than those near B2. For that, worlds drawn by chance must be played with and without it (tree U).

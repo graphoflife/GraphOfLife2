@@ -48,7 +48,8 @@ def beside():
             {"branch": "U2", "why": "how small and how short may a world be?", "done": len(lines("fresh-sizes")), "all": len(small.jobs())},
             {"branch": "U3", "why": "which settings decide what a world becomes?", "done": len(lines("fresh-shared")), "all": len(shared.jobs())},
             {"branch": "M7", "why": "are the healthy worlds healthy as laws, or by luck?", "done": len(lines("healthy-again")), "all": len(stays.jobs())},
-            {"branch": "U4", "why": "which worlds get more structure when they are larger?", "done": len(lines("fresh-bigger")), "all": len(bigger.jobs())}]
+            {"branch": "U4", "why": "which worlds get more structure when they are larger?", "done": len(lines("fresh-bigger")), "all": len(bigger.jobs())},
+            {"branch": "M8", "why": "do the healthy worlds stay healthy when larger?", "done": len(lines("healthy-larger")), "all": len(stays.larger())}]
 
 
 def lab(db):
