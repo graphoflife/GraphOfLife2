@@ -69,7 +69,7 @@ Under our own law, which only looks like this one, most of these findings had no
 
 ## What comes next
 
-1. **M6.** Search all the settings for healthy worlds with many kinds of lives. The first project looked at 50 and found none.
+1. **Healthy worlds.** We searched all the settings of both projects. Of 400 worlds drawn by chance, 3 were healthy, and of 124 that differ from B2 in one setting, 11. The first project looked at 50 and found none. Now we play the best again with new seeds, because one lucky world proves nothing (branch M).
 
 ## One engine for all worlds
 

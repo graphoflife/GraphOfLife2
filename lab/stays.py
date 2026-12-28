@@ -1,0 +1,53 @@
+"""M7: do the best worlds of M6 stay healthy with new seeds and twice as many steps?
+
+    python3.12 lab/stays.py choose           takes them from the results of M6 and writes them to notebook/data/healthy-again-chosen.json. Done once
+    python3.12 lab/stays.py play [workers]   plays them, one line for each world in notebook/data/healthy-again.jsonl
+    python3.12 lab/stays.py                  reads what there is
+"""
+import collections, json, statistics, sys
+import fresh, healthy
+
+CHOSEN, STORE = (f"{healthy.HERE}/notebook/data/healthy-again{x}" for x in ("-chosen.json", ".jsonl"))
+SEEDS, STEPS, EARLIER, RICHEST, PATIENCE = range(911, 917), 4096, (1024, 2048), 4, 7200
+
+
+def choose():
+    drawn, rows = json.load(open(healthy.CHOSEN)), [r for r in healthy.rows() if r["end"] == "asked" and healthy.reads(r) != ["alive"]]
+    # Two numbers whose worlds read the same in everything are one world. A question that only one of them asks reads 0 or nothing.
+    best = {json.dumps({k: v for k, v in r["readings"].items() if v}): r["address"] for r in rows if not healthy.reads(r)}
+    rich = sorted((r for r in rows if healthy.reads(r) and r["address"] in drawn["drawn by chance"]), key=lambda r: -r["readings"]["life_kinds"])[:RICHEST]
+    chosen = {"healthy": sorted(best.values()), "B2 itself": drawn["beside B2"][:1], "most kinds of lives": [r["address"] for r in rich]}
+    json.dump(chosen, open(CHOSEN, "w"), indent=0)
+    print({k: len(v) for k, v in chosen.items()})
+
+
+def seeds(address):
+    return [address.replace(f"-s{healthy.SEED}", f"-s{s}") for s in SEEDS]
+
+
+def jobs():
+    every = [a for v in json.load(open(CHOSEN)).values() for a in v]
+    # Seed by seed, so that every world is read early.
+    return [("again", a, STEPS) for some in zip(*map(seeds, every)) for a in some]
+
+
+def read():
+    seen = {r["address"]: r for r in fresh.rows(STORE)}
+    print(f"{len(seen)} of {len(jobs())} worlds are played, {sum(r['seconds'] for r in seen.values()) / 3600:.1f} hours")
+    room = lambda r: r["distance"] / r["twin.distance"] if r.get("twin.distance") else 0.0
+    at = lambda row, step: row["readings"] if step == STEPS else row["before"].get(str(step), {})
+    for group, worlds in json.load(open(CHOSEN)).items():
+        print(f"\n{group}\n  played  healthy  good    room over the twin at step 1,024, 2,048, 4,096    kinds of lives, the same steps    lines missed / world")
+        for a in worlds:
+            six = [seen[x] for x in seeds(a) if x in seen]
+            if not six:
+                continue
+            middle = lambda f: "  ".join(f"{statistics.median(f(at(r, s)) for r in six):6.2f}" for s in (*EARLIER, STEPS))
+            lost = collections.Counter(x for r in six for x in healthy.reads(r))
+            print(f"  {len(six):6}  {sum(not healthy.reads(r) for r in six):7}  {sum(map(healthy.good, six)):4}    {middle(room):<46}    {middle(lambda r: r.get('life_kinds') or 0):<30}    {', '.join(f'{k} {n}' for k, n in lost.most_common())} / {a}")
+
+
+if __name__ == "__main__":
+    what = sys.argv[1] if len(sys.argv) > 1 else "read"
+    if what == "play": fresh.run(jobs(), int(sys.argv[2]) if len(sys.argv) > 2 else 4, STORE, PATIENCE, EARLIER)
+    else: {"choose": choose, "read": read}[what]()

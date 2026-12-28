@@ -8,11 +8,11 @@ closest: G-E38, G-E17, S-E029
 ---
 ## Summary
 - **Asked:** Which worlds are healthy, and which hold many kinds of lives?
-- **Found:** Healthy worlds are rare: none in 276 laws at first. The best, 403204300-w7, gave 17 healthy worlds of 18 with about 42 kinds of lives, but only from 32 founders, and it fades with age. Variety lasts in 11 of 12 laws. But it does not grow: four times the room gave 41 kinds instead of 42.
-- **Open:** What would let a larger world hold more ways to live.
-- **Stands:** Running. M6 looks for healthy worlds among all settings, with the rules of both projects mixed. Tree U asks again from scratch.
+- **Found:** Healthy worlds are rare. Of our own 276 laws none was at first. The best, 403204300-w7, gave 17 healthy worlds of 18, but only from 32 founders, and it fades with age. Among 400 worlds drawn from the rules of both projects 3 were healthy, and 11 of 124 beside the first project's B2. Variety does not grow: four times the room gave 41 kinds of lives instead of 42.
+- **Open:** Whether the new ones are healthy as laws, or by luck. What would let a larger world hold more ways to live.
+- **Stands:** Running. M7 plays the best with new seeds and longer.
 
-*Covers all up to M6. Updated on 27 December 2026.*
+*Covers all up to M7. Updated on 28 December 2026.*
 
 ## Question
 Is there a law that agents can follow whose worlds are healthy and hold many kinds of lives side by side?
@@ -220,3 +220,37 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 4. **M6d.** No world that lives holds more than 70 kinds of lives. In M3 no middle of six worlds was above 56.
 
 **What follows:** one seed finds candidates, no more. The best are then played with six new seeds, larger and longer, and that gets a prediction of its own.
+
+**Result, 28 December 2026.** All 581 worlds are played, and none was too slow.
+
+| | played | live | healthy | good | kinds of lives, the middle world |
+|---|---|---|---|---|---|
+| drawn by chance | 400 | 303 | 3 | 1 | 15 |
+| beside B2 | 124 | 119 | 11 | 11 | 28 |
+| beside the flow world | 57 | 54 | 0 | 0 | 35 |
+
+1. **M6a. Failed,** by three worlds. 97 of the 400 died out or ended with fewer than 100 agents, and a quarter would be 100.
+2. **M6b. Held.** 3 of 400 are healthy, 1 of them is good.
+3. **M6c. Held.** 11 of 124 are healthy, and "has room" is missed most often, by 79% of the living.
+4. **M6d. Failed.** Three drawn worlds hold more than 70 kinds of lives. The one with 81 was stopped at step 122, because its links had grown past the limit. The other two, with 72 and 73, played to the end, but both have a centre and no room.
+
+**Read afterwards, not foreseen:**
+- None of the healthy worlds was healthy at an earlier look, at steps 256, 512 and 1,024. Nearly always "has room" was missing. B2 itself misses only this line: agents are 1.14 times as far apart as in its twin, and 1.3 is asked. So the healthy ones may have passed the line by luck, or worlds gain room with age.
+- Two of the 11 beside B2 are the same world under two numbers: links that never move, and links that are never cut. All their readings are the same. And one of the 3 drawn ones had stopped: nothing changed in it any more.
+- Some mixtures hold far more kinds of lives than any of our own laws did, but so far never in a healthy world. The healthy ones hold 38 at most.
+
+## M7. Healthy as a law, or by luck?
+**Closest earlier experiment:** M4, which asked the same of four of our own laws with new seeds. New here: worlds with the rules of both projects, and twice the steps of M6.
+
+**Played** (`lab/stays.py`): the 12 healthy worlds of M6 that are different and had not stopped, B2 itself, and the four drawn worlds that held the most kinds of lives and played to the end. Each with six new seeds, 16,384 tokens and 4,096 steps, read also at steps 1,024 and 2,048.
+
+**The mark.** A world is **healthy as a law** if at least 4 of its 6 new worlds are healthy at step 4,096. The lines stay as they are.
+
+**Prediction, written on 28 December 2026 before these worlds were played:**
+1. **M7a.** At most 4 of the 12 are healthy as laws.
+2. **M7b.** B2 itself is not.
+3. **M7c.** The only good world among the 400 drawn ones, 500003260-b1, is not. At step 1,024 it still missed three lines.
+4. **M7d.** Worlds gain room with age: in at least 8 of the 12 the middle world is farther above its twin at step 4,096 than at step 2,048.
+5. **M7e.** At least one of the four rich worlds keeps more than 56 kinds of lives in the middle of its six, the most of M3. None keeps more than 70.
+
+**What follows:** what is healthy as a law is played in larger worlds, with a prediction of its own.
