@@ -49,13 +49,13 @@ export const QUESTIONS = [
   ['L', 'links', 'How do links move?', [
     ['stay', 'never', 'Links come and go only with births and deaths.'],
     ['step_on', 'the loser steps on', 'Who lost lets go of the neighbour it lost most to, and links to one of that neighbour’s neighbours, drawn by chance. Where nobody fights, everybody moves one link in each step.'],
-    ['cut', 'unused ones are cut', 'A link that no token passed in this step is cut. If only the largest piece lives on, all of them are. With the other rules of death only those whose two ends still share a neighbour, so that nothing breaks off. Where food runs downhill, an unused link goes only as rarely as a token wears off.'],
-    ['step_on_and_cut', 'the loser steps on, unused ones are cut', 'First the losers step on, then unused links are cut.'],
+    ['cut', 'unused ones are cut, if safe', 'A link that no token passed in this step is cut, but only if its two ends still share a neighbour. So nothing breaks off, and in a network with few triangles most unused links stay. There is one exception: with “only the largest piece lives on” under “What if an agent dies?” all unused links are cut. The detail “Pieces that break off” does not count for this. To cut all unused links in any world choose “unused ones are cut, set by itself”. Where food runs downhill, an unused link goes only as rarely as a token wears off.'],
+    ['step_on_and_cut', 'the loser steps on, unused ones are cut, if safe', 'First the losers step on, then unused links are cut, by the same rule as “unused ones are cut, if safe”.'],
     ['buy', 'agents buy new ones', 'In each step everybody meets one neighbour of a neighbour, by chance. If its mind says yes, it pays that agent one token and the two are linked. No old link is lost.'],
     ['buy_and_step_on', 'the loser steps on, agents buy', 'First the losers step on, then agents buy links.'],
-    ['buy_and_cut', 'unused ones are cut, agents buy', 'First agents buy links, then unused ones are cut.'],
-    ['buy_step_on_and_cut', 'all three', 'First the losers step on, then agents buy links, then unused ones are cut.'],
-    ['lapse', 'unused ones are cut, set by itself', 'When a link counts as unused, which ones may be cut, whether links cost upkeep and whether agents look for new ones: each has a menu of its own right below.'],
+    ['buy_and_cut', 'unused ones are cut, if safe, agents buy', 'First agents buy links, then unused ones are cut, by the same rule as “unused ones are cut, if safe”.'],
+    ['buy_step_on_and_cut', 'all three', 'First the losers step on, then agents buy links, then unused ones are cut, by the same rule as “unused ones are cut, if safe”.'],
+    ['lapse', 'unused ones are cut, set by itself', 'All unused links are cut, whether the network breaks there or not, unless the menus below say otherwise. When a link counts as unused, which ones may be cut, whether links cost upkeep and whether agents look for new ones: each has a menu of its own right below.'],
   ], 'How the network changes apart from births and deaths.'],
   ['K', 'link_cost', 'What does a link cost?', [
     ['room', 'room for a token', 'An agent can have no more links than tokens. If it has too many, some are cut, or a neighbour with room takes them. The tokens stay free to use.'],
