@@ -7,7 +7,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 ## What several branches agree on
 
 1. **What agents live on matters more than how clever they are.** Larger minds and chosen partners changed little, also in worlds drawn by chance. Food, springs and the rules for birth and death changed a lot. (C, F, I, R, U)
-2. **Without fights, structure is alive.** Where food runs downhill, it is made again and again. Where agents fight, it is mostly built once and then stands. (I, J)
+2. **Structure can be alive.** Where food runs downhill, it is made again and again. Where agents fight, it was often left over, but in drawn worlds it came back in 12 of 20. (I, J)
 3. **Structure can grow with size, variety does not.** Of 14 laws picked for growth, 8 still grow at 262,144 tokens. But larger worlds hold hardly more kinds of lives, also in 479 worlds drawn by chance. (K, M, R, U)
 4. **From near a tangle, from afar a tree.** Loops are small, and far regions hang together by few links. Large parts can break off at once. (K, L)
 5. **The start leaves traces.** Some growth was only the ring a world began with, and that ring kept other laws from making loops, though few of those stay alive. Healthy worlds need the right beginning. (A, M, S)
@@ -15,7 +15,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 ## The most telling branches
 
 - **I. A world without fights.** Nobody takes anything. Food runs downhill through the network, and an agent lives on what comes by. Of 40 such laws 8 built more structure in larger worlds, and 7 of them held in a harder test. One law does it with rules that agents can follow by themselves, but it builds one crowd, not many centres. *(shown)*
-- **J. Is structure made, or left over?** We destroyed the network of living worlds and watched. Without fights it came back in eight laws of eight, in the fastest after 64 steps. With fights it came back in three laws of eight, and only one of those also grows with size. *(shown)*
+- **J. Is structure made, or left over?** We destroyed the network of living worlds and watched. Without fights it came back in eight laws of eight, in the fastest after 64 steps. With fights it came back in three laws of eight, and in 12 of 20 worlds drawn by chance. *(shown)*
 - **M. Healthy and diverse worlds.** Healthy worlds are rare: 3 of 400 mixed ones. But the world B2 becomes healthy if unused links are never cut, in 28 of 30 worlds, also when four times larger. In worlds drawn by chance that does not help. Larger worlds brought no new kinds of lives. *(shown)*
 - **A. Which laws grow?** Of 400 laws ten looked good at first. Longer runs and other starts left two, and later searches found a few more. Growth needed several rules together, and one of them, that only the largest piece lives on, cannot be followed by agents alone. *(shown)*
 - **T. Space, then matter.** Agents that divide and die with care, and pay for new links with old ones, keep up a space of three dimensions. All 13 worlds held while everybody was replaced 20 to 40 times. Tokens in it form packets, and packets form small lumps that outlive agents. But it is played outside our engine, with a cap on agents. *(shown)*
@@ -37,8 +37,8 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **C. Links by choice:** whom a mind links with was not shown to matter. *(not shown)*
 - **D. Other games:** most are alike, but where a move can never lose, worlds are quieter. *(in part)*
 - **F. Larger minds:** no difference that counts, and no winner. *(not shown)*
-- **G. Groups:** they fall apart before their members are replaced. *(shown)*
-- **L. Seen from afar:** five laws of 14 look the same at every level. *(shown)*
+- **G. Groups:** they fall apart before their members are replaced, also in drawn worlds. *(shown)*
+- **L. Seen from afar:** five laws of 14 look the same at every level, and 15 of 41 drawn networks. *(shown)*
 - **O. Beautiful worlds:** the author liked nearly trees with a few loops. *(a hint)*
 - **Q. Minds that grow:** rules pile up, but agents can pay for only a few. *(not shown)*
 

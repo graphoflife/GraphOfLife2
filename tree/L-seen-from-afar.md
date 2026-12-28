@@ -8,11 +8,11 @@ closest: K1, B1
 ---
 ## Summary
 - **Asked:** Does a network look the same if one zooms out, group by group?
-- **Found:** In five laws of 14 yes, over three or four levels, and 13 of 14 are unlike chance. From near these worlds are a tangle, from afar almost a tree: loops are small, and far regions hang together by few links.
+- **Found:** In five laws of 14 yes, over three or four levels, and 13 of 14 are unlike chance. From near these worlds are a tangle, from afar almost a tree: loops are small, and far regions hang together by few links. Of 78 networks drawn by chance 36 are trees or nearly so after one merging. Of the 41 others 15 look the same, and none of their twins (U7).
 - **Open:** Slow changes over many levels. Our worlds are too small to see them.
-- **Stands:** Finished. Searched our own laws only: tree U asks again.
+- **Stands:** Finished. Asked again over all settings in U7.
 
-*Covers all up to L1. Updated on 27 December 2026.*
+*Covers all up to L1. Updated on 28 December 2026.*
 
 ## Question
 Does a network look the same after neighbours are merged into one agent, again and again?

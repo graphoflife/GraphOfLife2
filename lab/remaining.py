@@ -3,13 +3,15 @@
     python3.12 lab/remaining.py choose           draws the worlds and writes them to notebook/data/fresh-remaining-chosen.json. Done once
     python3.12 lab/remaining.py play [workers]   plays them, four lines for each world in notebook/data/fresh-remaining.jsonl
     python3.12 lab/remaining.py                  reads what there is
+    python3.12 lab/remaining.py three            plays the one world with a core of three dimensions again, with six new seeds
 
 J: `deal` and `leave`: is the structure made again after the links were dealt out? G: `groups`: do dense groups outlive their members?
 L and T: `net`: the last network, merged again and again (lab/merge.py), and the number of dimensions of its core (lab/space.py).
 K needs no new world: it reads the living worlds of U3 and U4, with 4,096 and 16,384 tokens. The marks are those of the old branches.
 """
 import collections, json, os, random, resource, statistics, subprocess, sys, threading, time
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+import numpy as np
 import bigger, cores, critical, deal, fresh, groups, healthy, knots, merge, shared, space
 
 CHOSEN, STORE = (f"{healthy.HERE}/notebook/data/fresh-remaining{x}" for x in ("-chosen.json", ".jsonl"))
@@ -59,7 +61,6 @@ def one(job):
 
 
 def network(text):
-    import numpy as np
     edges = [tuple(map(int, l.split())) for l in text.splitlines()]
     if not edges: return {"stopped": "no links"}
     largest = lambda near: {i: near[i] for i in max(knots.parts(near, near), key=len)}
@@ -90,6 +91,10 @@ def read():
     kept = {a: v for a, v in share.items() if v[1] >= 0.5}
     print(f"   of these it comes back (half or more) in {sum(v[0] >= 0.5 for v in kept.values())}, and is left over (less than a quarter) in {sum(v[0] < 0.25 for v in kept.values())}")
     if kept: print(f"   the middle share that comes back: {statistics.median(v[0] for v in kept.values()):.2f}")
+    fights = {a: healthy.parts(a)["contested"] not in ("nothing", "food") for a in kept}
+    awake = {a: left[a]["looks"][max(left[a]["looks"], key=int)]["births"] >= 0.001 for a in kept}
+    for title, some in (("with fights", [a for a in kept if fights[a]]), ("without fights", [a for a in kept if not fights[a]]), ("awake", [a for a in kept if awake[a]]), ("still", [a for a in kept if not awake[a]])):
+        print(f"   {title}: comes back in {sum(kept[a][0] >= 0.5 for a in some)} of {len(some)}, left over in {sum(kept[a][0] < 0.25 for a in some)}")
     # G
     seen = {a: r["readings"] for a, r in of("groups").items()}
     asked = {a: r for a, r in seen.items() if r["agents"] >= 8 and r["replaced"] >= groups.REPLACED}
@@ -102,6 +107,10 @@ def read():
     drifts = [d for d in drifts if d[1] == d[1] and d[2] == d[2]]
     print(f"\nL. {len(nets)} networks were merged, {len(drifts)} are large enough. Looks the same: {sum(abs(d[1]) <= merge.SAME for d in drifts)}; drifts at least {merge.OTHER} less than its twin: {sum(d[2] - d[1] >= merge.OTHER for d in drifts)}")
     if drifts: print(f"   the middle drift {statistics.median(d[1] for d in drifts):.2f}, of the twins {statistics.median(d[2] for d in drifts):.2f}")
+    # A tree stays a tree when it is merged, so it says little that it looks the same.
+    once = {a: nets[a]["levels"][1][1] for a, *_ in drifts}
+    for title, some in (("trees after one merging (at most 1.05 links for each agent)", [d for d in drifts if once[d[0]] <= 1.05]), ("nearly trees (at most 1.25)", [d for d in drifts if 1.05 < once[d[0]] <= 1.25]), ("all others", [d for d in drifts if once[d[0]] > 1.25])):
+        print(f"   {title}: {len(some)}, look the same {sum(abs(d[1]) <= merge.SAME for d in some)}, twins that do {sum(abs(d[2]) <= merge.SAME for d in some)}")
     # T
     inner = {a: r["core"] for a, r in nets.items() if r["core"]["agents"] >= 300}
     print(f"\nT. {len(inner)} networks have a core of 300 agents or more. Of so many dimensions, and holding when torn:", ", ".join(f"{d}: {sum(cores.is_core(r, d) for r in inner.values())}" for d in (1, 2, 3, 4)))
@@ -115,7 +124,20 @@ def read():
     print(f"\nK. {len(two)} worlds live in both sizes. Pieces break off in {len(typical)}, and are at least {critical.WIDER} times as large in the larger world in {len(grow)}\n   regions differ more in the larger world, and twice as much as in the twin: {len(on)} of {len(far)}. Both signs: {len(on & set(grow))}", *sorted(on & set(grow)))
 
 
+THREE = "C5D1P0-B3c5f1g1h1-X4c1-L7K1-M8c0k0l8p0.5q1w5-T16384-S7694"
+
+
+def three():
+    """Is the one core of three dimensions there again with other seeds, and what does its random twin say?"""
+    def play_one(more):
+        out = subprocess.run(["nice", "-n", "19", healthy.GOL2, "links", bigger.sized(THREE, 16384, more), str(STEPS)], capture_output=True, text=True, check=True).stdout
+        edges = [tuple(map(int, l.split())) for l in out.splitlines()]
+        return {str(more): space.read_core(np.array(edges, dtype=np.int64)), f"{more} twin": space.read_core(np.array(knots.dealt(edges, 1), dtype=np.int64))}
+    with ThreadPoolExecutor(2) as pool: rows = {k: v for part in pool.map(play_one, range(0, 7000, 1000)) for k, v in part.items()}
+    cores.table(rows.items())
+
+
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "read"
     if what == "play": play(int(sys.argv[2]) if len(sys.argv) > 2 else 4)
-    else: {"choose": choose, "read": read}[what]()
+    else: {"choose": choose, "three": three, "read": read}[what]()

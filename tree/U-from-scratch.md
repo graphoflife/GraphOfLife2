@@ -8,9 +8,9 @@ closest: F1, M6, S11
 ---
 ## Summary
 - **Asked:** What do we find if every question is asked again, over all settings?
-- **Found:** In drawn worlds, large brains make the same worlds as small ones (U1). Worlds of 4,096 tokens rank the rules as worlds of 16,384 do (U2). Half of all worlds live, mostly by the rule that only the largest piece lives on (U3). One living world in five clumps more when four times larger (U4). Never cutting unused links gives more links, not more health (U5). Of 13 single rules 7 show a difference, most of all old age and springs (U6).
+- **Found:** In drawn worlds, large brains make the same worlds as small ones (U1). Small worlds rank the rules as large ones do (U2). Half of all worlds live, mostly by the rule that only the largest piece lives on (U3). One living world in five clumps more when four times larger (U4). Never cutting unused links brings no health (U5). Of 13 single rules 7 show a difference (U6). Structure is made again in 13 of 23 worlds, and no group outlives its members (U7).
 - **Open:** Whether growth goes on, and whether variety can grow.
-- **Stands:** Running: U7. Then U9 to U14, and U8 last.
+- **Stands:** Running: U9. Then U10 to U14, and U8 last.
 
 *Covers all up to U14. Updated on 28 December 2026.*
 
@@ -53,7 +53,7 @@ Then the questions about a single rule. We let chance choose their order, so tha
 | E, forecasts | waiting (U12) |
 | links that are cut | yes (U5); strict against mild cuts are waiting (U9) |
 | C, D, H, P, Q, R, S, single rules | yes, all in one run of pairs (U6); three questions it left open are waiting (U13) |
-| G, J, K, L, T | waiting in the lab: one set of worlds, looked at in five ways (U7), playing now |
+| G, J, K, L, T | yes: one set of worlds, looked at in five ways (U7) |
 | N, the first experiments | most repeat fixed recipes, so there is nothing to draw; the one open finding is waiting (U14) |
 | O, beauty | waits for the author |
 
@@ -381,6 +381,22 @@ So the strict cut kills many worlds, and the mild cut seems to save some. Togeth
 5. **U7e.** (K) At most 1 world in 20 shows both signs.
 
 **What it cannot tell:** 1,024 steps are short, so slow worlds may still be filling up when their links are dealt out. Many networks are too small to be merged often. And K has only two sizes here, where K1 had three.
+
+**Result, 28 December 2026** (all 480 parts, 21 hours of computing):
+
+1. **U7a. Held.** 36 of the 120 worlds clump enough to ask, and 23 of these keep it when left alone. In 13 of the 23 the structure is made again, in 6 it was left over, and 4 lie between.
+2. **U7b. Held.** Not one world has groups that outlive their members. In 75 worlds half of the agents were replaced, and 34 of these have dense groups, nearly always far more than by chance.
+3. **U7c. Failed** in its first half. 51 of 78 networks look the same from afar, and fewer than a quarter were foreseen. The second half held: 65 of 78 drift less than their twins.
+4. **U7d. Failed.** One world has a core of three dimensions by our marks. It does not hold up, see below.
+5. **U7e. Held.** 8 of 479 worlds show both signs of a critical point, 1.7%.
+
+**What it means.** Four of the five old answers also hold in worlds drawn by chance: groups are passing knots, signs of a critical point are rare, much of the structure is made again, and none of these worlds was shown to be a space.
+
+**Read afterwards, not foreseen:**
+- **Most networks that look the same are trees.** A tree stays a tree when it is merged, so that says little. 25 of the 51 are trees after one merging, and 11 nearly are. But of the 41 others 15 look the same too, and none of their twins does.
+- **Structure can be alive with fights.** It is made again in 12 of 20 drawn worlds with fights. In our own laws that was so in three of eight. Only 3 drawn worlds without fights could be asked, too few to compare.
+- **Births may be what repairs.** Where children are born (at least 1 for 1,000 agents and step), the structure comes back in 12 of 18 worlds, else in 1 of 5. That is few, so it is a hint.
+- **The world with three dimensions** was played with six new seeds (`lab/remaining.py three`). Two of them pass again, and none of its random twins does. But no more than 1 agent in 100 of its core sits in a clean surface, and none in a clean space. And its network is so small, about six steps between two agents, that dimensions can hardly be told. So it is not shown to be a space.
 
 ## U8. Do the worlds that grew twice go on?
 **Closest earlier experiments:** U4, which found them, and A1 to A3, where of ten growing laws two were left after longer runs, new seeds and another start. New here: they come from a draw over all settings.
