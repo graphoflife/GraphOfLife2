@@ -6,7 +6,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 
 ## What several branches agree on
 
-1. **What agents live on matters more than how clever they are.** Larger minds, other games and chosen partners changed little. Food, springs and the rules for birth and death changed a lot. (C, D, F, I, R, U)
+1. **What agents live on matters more than how clever they are.** Larger minds and chosen partners changed little, also in worlds drawn by chance. Food, springs and the rules for birth and death changed a lot. (C, F, I, R, U)
 2. **Without fights, structure is alive.** Where food runs downhill, it is made again and again. Where agents fight, it is mostly built once and then stands. (I, J)
 3. **Structure can grow with size, variety does not.** Of 14 laws picked for growth, 8 still grow at 262,144 tokens. But larger worlds hold hardly more kinds of lives, also in 479 worlds drawn by chance. (K, M, R, U)
 4. **From near a tangle, from afar a tree.** Loops are small, and far regions hang together by few links. Large parts can break off at once. (K, L)
@@ -24,18 +24,18 @@ What all {branches} research branches say together, on at most three pages. {wor
 
 - **R. Springs and veins.** Food from a few springs, and links that widen with use, keep 12 of 24 laws busy instead of 4. In 23 of 24 there are more kinds of lives. *(shown)*
 - **K. Critical points.** Pieces of every size break off in four laws, as in a pile of sand. But a network tuned to a critical point has no more structure than chance. *(in part)*
-- **P. Rules like those of the older projects.** Most changed little. If a coalition counts heads instead of tokens, the richest agent stays small in 11 of 12 laws. *(shown)*
+- **P. Rules like those of the older projects.** Most changed little. If a coalition counts heads instead of tokens, nobody gets very rich, and more worlds live. Old age brings many births, but kills some worlds. *(shown)*
 - **S. Question everything.** Of 14 growing laws 13 also grow from the start of the first project. In that project's program, changing brains make worlds alike. Its algorithm now plays here too, link for link the same. *(in part)*
-- **H. Two trades.** Agents that need each other's waste live side by side, though nobody can see a trade. The network keeps its shape. *(in part)*
+- **H. Two trades.** Agents that need each other's waste live side by side, though nobody can see a trade. But there is room for fewer agents. *(in part)*
 - **N. The first project again.** In its own algorithm all eight findings we asked about came back: larger worlds live longer, a raffle is safer, memory does not win. In our law most did not. *(shown)*
-- **U. From scratch.** All questions again, in worlds drawn by chance from all settings. They live mostly by the rule that only the largest piece lives on. One in five clumps more when four times larger. *(in part)*
+- **U. From scratch.** All questions again, in worlds drawn by chance from all settings. One in five clumps more when four times larger. Of 13 single rules 7 showed a difference. *(in part)*
 - **E. Forecast.** Which laws make loops can be told from the rules without playing. Which laws grow cannot. *(in part)*
 
 ## In one line
 
 - **B. The first Graph of Life:** its larger worlds clump more, and only one rule was shown to be needed. *(in part)*
 - **C. Links by choice:** whom a mind links with was not shown to matter. *(not shown)*
-- **D. Other games:** 45 of 51 differ by no more than luck. *(not shown)*
+- **D. Other games:** most are alike, but where a move can never lose, worlds are quieter. *(in part)*
 - **F. Larger minds:** no difference that counts, and no winner. *(not shown)*
 - **G. Groups:** they fall apart before their members are replaced. *(shown)*
 - **L. Seen from afar:** five laws of 14 look the same at every level. *(shown)*

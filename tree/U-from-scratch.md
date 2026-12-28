@@ -7,10 +7,10 @@ recommendation: follow
 closest: F1, M6, S11
 ---
 ## Summary
-- **Asked:** What do we find if every question is asked once more, over all settings, without the old answers?
-- **Found:** In drawn worlds, large brains make the same worlds as small ones (U1). Worlds of 4,096 tokens rank the rules as worlds of 16,384 do (U2). Of 1,000 such worlds half live (U3). This hangs most on the rule that only the largest piece lives on. One living world in five clumps more when four times larger, but holds no more kinds of lives (U4). Never cutting unused links gives more links, not more health (U5).
+- **Asked:** What do we find if every question is asked again, over all settings?
+- **Found:** In drawn worlds, large brains make the same worlds as small ones (U1). Worlds of 4,096 tokens rank the rules as worlds of 16,384 do (U2). Half of all worlds live, mostly by the rule that only the largest piece lives on (U3). One living world in five clumps more when four times larger (U4). Never cutting unused links gives more links, not more health (U5). Of 13 single rules 7 show a difference, most of all old age and springs (U6).
 - **Open:** Whether growth goes on. Whether cutting every unused link kills worlds.
-- **Stands:** Running: U6 (single rules). Then U7 and U8.
+- **Stands:** Running: U7 (five looks at the same worlds). Then U8.
 
 *Covers all up to U8. Updated on 28 December 2026.*
 
@@ -326,6 +326,41 @@ So the strict cut kills many worlds, and the mild cut seems to save some. Togeth
 8. **U6h.** (S) The first network shows no difference in clumping, room or share in loops. The order of births and contest shows nothing.
 
 **What it cannot tell:** each question has few pairs, so only clear differences can be seen: "nothing shown" does not mean "no effect". Growth with size is not asked, since all worlds are small. And one form of each rule stands for all its forms, such as 8 springs for any number.
+
+**Result, 28 December 2026.** All 4,200 worlds are played (`lab/singles.py`, and with the name of a question all of its readings). "Live" counts the worlds that live, of 150 each. Behind each difference stands how many of its own errors it measures. The mark is 3.
+
+| branch | first way / second way | live | what the second way shows |
+|---|---|---|---|
+| U | a seed / another | 75 / 68 | nothing |
+| C | a parent chooses / chance does | 94 / 97 | nothing |
+| D | larger stake / lottery | 72 / 87 | more worlds live (+3.1) |
+| D | game 8 / game 20 | 77 / 78 | fewer kinds of lives (−5.2), fewer births (−5.1) |
+| F | fixed mind / one that remembers | 78 / 73 | nothing |
+| H | one trade / two | 76 / 73 | fewer agents (−4.7), less equal (+3.2) |
+| P | no old age / death at 100 | 81 / 64 | more births (+7.3), fewer worlds live (−3.3), smaller hubs (−3.0) |
+| P | one parent / two | 74 / 78 | nothing |
+| P | a coalition counts tokens / heads | 74 / 94 | more worlds live (+3.5), more equal (−3.4) |
+| Q | remembers / can grow | 83 / 80 | nothing |
+| R | food everywhere / 8 springs | 85 / 52 | fewer agents (−7.8), larger hubs (+6.5), fewer worlds live (−5.4) |
+| R | no veins / veins | 77 / 83 | nothing |
+| S | thin ring / mixed ring | 73 / 82 | less room (−3.1) |
+| S | contest first / births first | 78 / 68 | nothing |
+
+1. **U6a. Held.** The yardstick shows nothing.
+2. **U6b. Held.** Chosen links show nothing in 90 pairs that live in both ways.
+3. **U6c. Failed.** The lottery does not make tokens more equal: the shift is +0.01. And the small game does matter.
+4. **U6d. Failed in its first half.** A mind that remembers shows no difference to a fixed one. The nearest is more births, with 2.4 errors. The second half held: minds that can grow show nothing.
+5. **U6e. Held.** Two trades do not show more kinds of lives, but only by a hair: 2.9 errors, and 3 were asked for.
+6. **U6f. Held.** Old age brings more births, two parents show nothing, and counting heads makes tokens more equal.
+7. **U6g. Failed in its first half.** With 8 springs more births are not shown (2.0 errors). The second half held: veins show nothing.
+8. **U6h. Failed in its first half.** On the mixed ring there is less room, so that is a difference. Clumping and loops show none. The second half held: the order of births and contest shows nothing.
+
+**What it means.**
+- **Of 13 questions 7 show a difference.** Four differences are far beyond the mark: old age, 8 springs, two trades and the small game. Seven others lie between 3.0 and 3.5 errors. We made 140 comparisons, so one of these seven may be luck.
+- **A small game needs moves that can lose.** Game 8 is rock, paper, scissors: every move can lose. Game 20 has four moves, and two of them never lose. There fewer children are born, and there are fewer kinds of lives. We think that minds settle on a safe move and then nothing is won any more. This was not tested. Branch D had not seen the difference, in one law.
+- **Old age keeps a world awake and kills some.** In the middle 54 are born for 1,000 agents in a step, and 12 without old age. But 22 worlds live only without it, and 5 only with it.
+- **Springs alone starve small worlds.** The middle world shrinks from 543 agents to 154. This is as in R1. There veins made up for it, but here nobody played both together.
+- **No rule makes worlds healthy.** Of 4,200 worlds 3 are healthy, each in another question.
 
 ## U7. Five looks at the same worlds: groups, left over or made, critical points, from afar, space
 **Closest earlier experiments:** G1 and G2, J1 and J2, K1, L1 and T6. They looked at our own laws, mostly at laws that grow. New here: worlds drawn by chance from all settings, and the same worlds for all five questions. The engine had to learn to follow groups and to deal out links in worlds of every mixture. Older worlds read as before.

@@ -8,11 +8,11 @@ closest: S-E066, Z-F03
 ---
 ## Summary
 - **Asked:** Does it matter which game two agents play?
-- **Found:** Not shown, as long as somebody can lose. 45 of 51 games differ by no more than luck. In three others nobody can lose, and in three one agent is linked with a third of the world or more.
-- **Open:** Whether a richer game with more than three moves would matter.
-- **Stands:** Finished. Its doubt, that structure may be left over from the beginning, became tree J. Searched our own laws only: tree U asks again.
+- **Found:** In one law not shown, as long as somebody can lose: 45 of 51 games differ by no more than luck. In three others nobody can lose, and in three one agent is linked with a third of the world or more. In worlds drawn by chance it does matter (U6): a game with moves that never lose has fewer births and fewer kinds of lives than rock, paper, scissors.
+- **Open:** Whether safe moves are the reason.
+- **Stands:** Finished. Its doubt, that structure may be left over from the beginning, became tree J. Asked again over all settings in U6.
 
-*Covers all up to D1. Updated on 27 December 2026.*
+*Covers all up to D1. Updated on 28 December 2026.*
 
 ## Question
 Does the game that is played on the links shape the network?
