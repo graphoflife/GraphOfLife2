@@ -486,7 +486,8 @@ impl World {
         if w.r.link_token {
             for (a, b) in w.ties().collect::<Vec<_>>() {
                 let ends: Vec<u32> = [a, b].into_iter().filter(|&x| w.held(x) > 0).collect();
-                assert!(!ends.is_empty(), "too few tokens to pay for the links of the start");
+                // A link nobody can pay for is not made.
+                if ends.is_empty() { w.untie(a, b); continue; }
                 let end = ends[w.chance.pick(ends.len())];
                 *w.purse(end) -= 1;
             }
@@ -1583,6 +1584,14 @@ mod tests {
             }
             assert!(more, "{text}: nobody ever has more links than tokens");
         }
+    }
+
+    /// Where links hold tokens and the founders have few, only as many links are made at the start as they can pay for.
+    #[test]
+    fn links_of_the_start_that_nobody_can_pay_for_are_not_made() {
+        let mut w = World::of(Rules::parse("B2 total_tokens=1000 founders=1:4 ring_links=20 link_cost=held").unwrap());
+        assert!(w.ties().count() > 250 && w.ties().count() <= 1000);
+        for _ in 0..30 { if w.live.len() < 3 { break; } w.step(); w.check().unwrap(); }
     }
 
     #[test]

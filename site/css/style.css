@@ -248,3 +248,20 @@ th { color: var(--muted); font-weight: 500; white-space: nowrap; }
 .rule.locked label { opacity: .75; }
 .settings .rule select { max-width: 100%; }
 .tip-card .needs { color: var(--accent); }
+/* What may come in a random world. */
+.rule:has(.dice) { grid-template-columns: minmax(0, auto) auto 1fr; }
+.tip.dice { justify-self: end; width: 21px; height: 21px; border-color: transparent; font-size: 16px; opacity: .55; }
+.tip.dice:hover, .tip.dice.on, .tip.dice[aria-expanded="true"] { opacity: 1; }
+.tip.dice.on { color: var(--accent); background: none; border-color: var(--accent-dim); }
+.limits { display: flex; flex-wrap: wrap; gap: 5px 6px; margin-bottom: 12px; }
+.limits p { flex: 1 0 100%; margin: 0; }
+.limit { display: inline-flex; align-items: center; gap: 4px; padding: 2px 3px 2px 9px; border: 1px solid var(--border-strong); border-radius: 12px; font-size: 11.5px; color: var(--muted); }
+.limit b { font-weight: normal; color: var(--text); }
+.limit button { min-height: 0; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); }
+.limits .clear { min-height: 0; padding: 2px 9px; font-size: 11.5px; border-radius: 12px; }
+.tip-card .may { gap: 3px; }
+.tip-card .may li { display: flex; align-items: center; gap: 8px; padding: 0; border: 0; }
+.tip-card label { flex: 1; display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; }
+.tip-card input { min-height: 0; flex: none; accent-color: var(--accent-dim); }
+.tip-card button { min-height: 0; padding: 3px 9px; font: 500 11.5px/1.5 var(--font); }
+.tip-card .must { margin: 11px 0; padding-top: 10px; border-top: 1px solid var(--border); }

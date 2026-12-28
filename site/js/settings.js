@@ -12,11 +12,11 @@ export const STARTS = [
 // ---------------------------------------------------------------- when a setting means something
 
 /** A condition: a setting and the values it may have, or with a ! the values it may not have. Or a test, with words for what to do. */
-const holds = (c, is) => { if (c.test) return c.test(is); const no = c[0][0] === '!', at = is[no ? c[0].slice(1) : c[0]][0]; return c.slice(1).includes(at) !== no; };
+export const holds = (c, is) => { if (c.test) return c.test(is); const no = c[0][0] === '!', at = is[no ? c[0].slice(1) : c[0]][0]; return c.slice(1).includes(at) !== no; };
 /** What must be so: a few words for the menu, and conditions that must all hold. A list inside holds if one of its conditions does. */
 const only = (say, ...all) => ({ say, all });
-const met = (rule, is) => rule.all.every(c => Array.isArray(c[0]) ? c.some(x => holds(x, is)) : holds(c, is));
-const unmet = (rules, is) => (rules || []).find(r => !met(r, is));
+export const met = (rule, is) => rule.all.every(c => Array.isArray(c[0]) ? c.some(x => holds(x, is)) : holds(c, is));
+export const unmet = (rules, is) => (rules || []).find(r => !met(r, is));
 
 const at = (is, k) => is[k][0];
 /** Whether contest, births, links and deaths are all played in the large way. Where only births are played there is no contest to ask about. */

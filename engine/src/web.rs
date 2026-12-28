@@ -47,6 +47,19 @@ pub extern "C" fn open(length: usize, flat: bool) -> i32 {
     }
 }
 
+/// Reads the world whose address stands in the inbox, without building it: the open one lives on. Writes its number and all its settings as JSON,
+/// or what is wrong with it, like `open`. So a page can try many changes in a moment.
+#[no_mangle]
+pub extern "C" fn fit(length: usize) -> i32 {
+    let given = unsafe { &(&*addr_of_mut!(INBOX))[..length.min(LONGEST)] };
+    let (said, good) = match Rules::fitted(std::str::from_utf8(given).unwrap_or("")) {
+        Ok(rules) => (format!("{{\"address\":{:?},\"told\":{}}}", rules.text(), rules.told()), 1),
+        Err(why) => (why, -1),
+    };
+    *text() = said;
+    good * text().len() as i32
+}
+
 #[no_mangle]
 pub extern "C" fn step(times: u32) -> u32 {
     let Page { world: w, tally, layout } = page();

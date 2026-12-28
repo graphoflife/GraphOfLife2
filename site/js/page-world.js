@@ -4,6 +4,7 @@ import { views, seg } from './views.js';
 import { BASELINE } from './law.js';
 import { chance, beside } from './settings.js';
 import { menus, numbered } from './menus.js';
+import { limiting } from './limits.js';
 import { el, number } from './dom.js';
 
 const SPEEDS = [1, 2, 4, 8, 16, 32, 64, 128, 256];
@@ -23,7 +24,8 @@ export function show(page, [given]) {
   const run = on => { playing = on; play.textContent = on ? 'Pause' : 'Play'; world.tell({ playing: on }); };
 
   const turn = el('button', { 'aria-pressed': 'false', title: 'Turns the network slowly', onclick: () => { const on = world.graph.spin = !world.graph.spin; turn.setAttribute('aria-pressed', String(on)); } }, 'Turn');
-  const rules = menus(go);
+  const limits = limiting(), rules = menus(go, { limits });
+  limits.show();
   let trying = 0;
   const sparks = CHARTS.map(([key, label]) => { const b = el('b', {}, '–'), box = el('div'); return { key, b, box, all: el('div', { class: 'spark' }, el('span', {}, label), b, box) }; });
   let now = 0;
@@ -53,12 +55,27 @@ export function show(page, [given]) {
       }
     },
   } });
+  // A whole world by chance is drawn beside the page, so that the open one lives on until then.
+  let drawer = null;
+  const any = el('button', { type: 'button', title: 'All rules by chance, within the limits you set with ⚄', onclick: () => {
+    drawer?.terminate();
+    any.disabled = true; wrong.textContent = '';
+    drawer = new Worker(new URL('./draw-worker.js', import.meta.url), { type: 'module' });
+    const done = why => { drawer?.terminate(); drawer = null; any.disabled = false; if (why) wrong.textContent = why; };
+    drawer.onmessage = ({ data }) => {
+      done(data.wrong ? `No world could be drawn: ${data.wrong}` : data.failed && `No world was found that keeps to all your limits. Hard to bring together: ${data.failed.map(f => `“${f}”`).join(', ')}.`);
+      if (data.address) go(data.address);
+    };
+    drawer.onerror = e => done(`No world could be drawn: ${e.message || 'the browser did not start it'}`);
+    drawer.postMessage(limits.now());
+  } }, '⚄ Random world');
   const view = views([world], [stage]);
-  const box = el('div', { class: 'panel settings' }, el('h2', {}, 'The rules'), rules.all);
+  const box = el('div', { class: 'panel settings' }, el('h2', {}, 'The rules'), limits.list, rules.all);
   page.append(
     el('div', { class: 'head' }, el('h1', {}, 'World')),
     el('form', { class: 'address', onsubmit: e => { e.preventDefault(); go(field.value.trim()); } }, field, numbered(),
       el('button', { class: 'main' }, 'Open'),
+      any,
       el('button', { type: 'button', title: 'The same rules with other luck', onclick: () => known && go(`${address};seed=${+known.is.seed[0] + 1}`) }, 'Next seed'),
       el('button', { type: 'button', title: 'Change one rule by chance', onclick: () => { trying = 8; anyChange(); } }, 'Change one rule')),
     wrong,
@@ -112,5 +129,5 @@ export function show(page, [given]) {
   go(address);
   const draw = () => { world.graph.draw(); frame = requestAnimationFrame(draw); };
   frame = requestAnimationFrame(draw);
-  return () => { cancelAnimationFrame(frame); removeEventListener('themechange', view.wear); world.close(); };
+  return () => { cancelAnimationFrame(frame); removeEventListener('themechange', view.wear); drawer?.terminate(); world.close(); };
 }

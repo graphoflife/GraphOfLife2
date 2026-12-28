@@ -10,7 +10,7 @@ export const numbered = () => tip('The number of a world', () => [...meaning('Th
   el('p', {}, el('b', {}, 'Small letters'), ' behind a capital say more about it. C3i1.5 means: and a token at home counts one and a half times. What has its usual value is left out.'),
   el('p', {}, 'The letters are ', ...QUESTIONS.map(q => `${q[0]} ${q[2].replace('?', '').replace(/^./, c => c.toLowerCase())}, `), 'M what a mind knows, R what comes first and how the world starts, I islands, T the tokens and S the seed, which is the luck of this world. All settings are written this way.')]);
 
-function menu(row, state, change) {
+function menu(row, state, change, limits) {
   const s = el('select', { onchange: () => { const option = answers(row, state.is).list.find(o => o.key === s.value); if (option) change(changed(state.address, state.is, option.gives), { row, option }); } });
   const card = () => {
     const shut = locked(row, state.is), { now, list } = answers(row, state.is);
@@ -20,6 +20,7 @@ function menu(row, state, change) {
   };
   const r = line(row.label, s, tip(row.label, card)), why = el('div', { class: 'shut', hidden: true });
   r.append(why);
+  if (limits) r.querySelector('.tip').after(limits.dice(row));
   return { row, r, set: () => {
     const shut = locked(row, state.is), { now, other, list } = answers(row, state.is);
     // A locked menu cannot be opened. In its place stands why.
@@ -35,11 +36,11 @@ function menu(row, state, change) {
 }
 
 /** The menus: a world to begin with, then all settings by topic. The main questions are always in sight, the details can be opened. */
-export function menus(change, { size = true } = {}) {
+export function menus(change, { size = true, limits = null } = {}) {
   const state = { is: null, address: '' };
   const start = el('select', { onchange: () => start.value && change(size ? `${start.value};total_tokens=${state.is.total_tokens[0]},seed=${state.is.seed[0]}` : start.value) }, el('option', { value: '' }, 'choose a world'), STARTS.map(([k, t]) => el('option', { value: k }, t)));
   const groups = GROUPS.map(({ title, main, more }) => {
-    const draw = list => list.filter(r => size || !['total_tokens', 'founders'].includes(r.id)).map(r => menu(r, state, change));
+    const draw = list => list.filter(r => size || !['total_tokens', 'founders'].includes(r.id)).map(r => menu(r, state, change, limits));
     const top = draw(main), rest = draw(more), many = el('span', { class: 'note' });
     const details = el('details', {}, el('summary', {}, main.length ? 'Details' : title, many), rest.map(m => m.r));
     return { all: el('section', {}, main.length > 0 && el('h3', {}, title), top.map(m => m.r), details), set: () => {
