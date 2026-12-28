@@ -8,11 +8,11 @@ closest: F1, M6, S11
 ---
 ## Summary
 - **Asked:** What do we find if every question is asked once more, over all settings of both projects, and nothing is taken over from the old answers?
-- **Found:** In worlds drawn by chance, large brains make the same worlds as small ones (U1). Worlds with 4,096 tokens put the rules in the same order as worlds with 16,384, and 1,024 steps are enough for a first look (U2). With 1,024 tokens most worlds die.
-- **Open:** Everything else. The old branches stay as they are, but as records: most of them searched only our own laws.
-- **Stands:** Running. U3 plays 1,000 worlds drawn by chance and asks which settings decide what they become.
+- **Found:** In worlds drawn by chance, large brains make the same worlds as small ones (U1). Worlds of 4,096 tokens rank the rules as worlds of 16,384 do (U2). Of 1,000 such worlds half live (U3). What decides this most is the old rule that only the largest piece lives on: 59% live with it, 24% without. No setting was confirmed to make structure.
+- **Open:** Which worlds get more structure when they are larger.
+- **Stands:** Running. U4 plays the living worlds four times larger.
 
-*Covers all up to U3. Updated on 28 December 2026.*
+*Covers all up to U4. Updated on 28 December 2026.*
 
 ## Why
 Since 27 December 2026 one engine plays every mixture of the rules of both projects. Before, most branches looked only at our own laws. A "we did not find it" there says nothing about the mixtures. The author asked for a new start of all branches, and from scratch, because old answers would lead us to the same places again.
@@ -155,3 +155,48 @@ By luck, the steps between two agents agree by 0.74 only. So this reading cannot
 **The judging was tried first on made-up results** with these same worlds. Where only chance decided, nothing was confirmed in 40 tries. A planted difference of 0.3 in living was found in 19 of 20.
 
 **What it cannot tell:** some settings only come together with others, so a difference may belong to the other one. What is confirmed here is only a hint. Then each drawn world must be played twice, with and without that value. And growth needs several sizes: that comes next, with the living worlds of this draw.
+
+**Result, 28 December 2026.** 999 of the 1,000 worlds are played. One cannot start: it has too few tokens to pay for the links of its start.
+
+1. **U3a. Held.** 499 live, 50%. 153 died out, 82 stopped changing, 72 grew too many links, and 193 shrank to fewer than 50 agents.
+2. **U3b. Failed.** The largest confirmed difference does not come from one of the six parts, but from what happens to pieces that break off.
+3. **U3c. Held.** 4 settings are confirmed.
+4. **U3d. Held.** 71 of the 499 living worlds clump twice as much as their twin, 14%.
+5. **U3e. Held.** One of 499 is healthy.
+
+| confirmed for living | worlds that live | the others |
+|---|---|---|
+| only the largest piece lives on (first project's rule) | 59% | 24% |
+| children are born by the first project's rule | 38% | 61% |
+| children are born after a win | 67% | 47% |
+| children are born when there is enough for two | 63% | 47% |
+| links move by the first project's rule | 40% | 60% |
+| an unused link is always cut | 32% | 55% |
+| an unused link is cut only if its ends share a neighbour | 61% | 35% |
+
+"The others" are all worlds that read the setting but have another value.
+
+**For structure nothing is confirmed.** Five values seemed to matter in the first half, and none came back in the second. For kinds of lives one value is confirmed: where our own rules let a child begin with a single token, there are fewer kinds.
+
+**Read afterwards, not foreseen:**
+- Without the rule about pieces, 62% of the worlds do not die. They shrink to fewer than 50 agents. That is another end than the dust of B5 and N7.
+- Clumping in one small world is mostly luck. In U2 two worlds with 4,096 tokens that differ only in their seed agree by 0.60, and 4 of 38 would pass as "growing" from one seed to the other. So "nothing confirmed" does not mean that nothing matters.
+
+## U4. Which worlds get more structure when they are larger?
+**Closest earlier experiments:** A1 and A3, which asked this of our own laws, and B5 for the first project's rules. New here: all mixtures, drawn by chance, and a group of worlds that did not seem to grow, played beside the others.
+
+**Played** (`lab/bigger.py`):
+- **First look.** All 499 living worlds of U3 once more with 16,384 tokens, 1,024 steps and the same seed. A world **seems to grow** if it clumps at least twice as much as its twin there, and at least 1.4 times as much over its twin as with 4,096 tokens. These are the marks of branch A.
+- **Again.** Everything that seems to grow is played with three new seeds in both sizes. So are 40 of the other worlds, drawn by chance. A world **grows again** if the middle of its three new worlds meets the same marks. A world that does not live counts as 0.
+
+The 40 others are needed because luck alone lets some worlds pass, as seen above.
+
+**Seen before the prediction:** in U2, with 4,096 steps, the middle rise was 1.2, and 7 of 41 worlds seemed to grow.
+
+**Prediction, written on 28 December 2026 before these worlds were played:**
+1. **U4a.** Of all living worlds, the middle one rises by less than 1.4 times.
+2. **U4b.** 10% to 25% of the worlds seem to grow at the first look.
+3. **U4c.** At most a third of these grow again.
+4. **U4d.** Of the 40 others at most 4 grow.
+
+**What it cannot tell:** whether growth goes on. Earlier claims fell because of short runs, few seeds and the start. So whatever grows again here gets six seeds, 4,096 steps and 65,536 tokens, and the charter asks that this size is predicted first.

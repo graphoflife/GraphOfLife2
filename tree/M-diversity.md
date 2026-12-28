@@ -235,7 +235,7 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 4. **M6d. Failed.** Three drawn worlds hold more than 70 kinds of lives. The one with 81 was stopped at step 122, because its links had grown past the limit. The other two, with 72 and 73, played to the end, but both have a centre and no room.
 
 **Read afterwards, not foreseen:**
-- None of the healthy worlds was healthy at an earlier look, at steps 256, 512 and 1,024. Nearly always "has room" was missing. B2 itself misses only this line: agents are 1.14 times as far apart as in its twin, and 1.3 is asked. So the healthy ones may have passed the line by luck, or worlds gain room with age.
+- **Corrected on 28 December 2026, an hour later.** Here stood that none of the healthy worlds was healthy at an earlier look, because "has room" was missing. That was a mistake of our program: it compared a world with its random twin only at the last look, so nobody could meet this line earlier. Whether they had room before was not measured. B2 itself misses only this line, at the last look: agents are 1.14 times as far apart as in its twin, and 1.3 is asked. So the healthy ones may have passed the line by luck.
 - Two of the 11 beside B2 are the same world under two numbers: links that never move, and links that are never cut. All their readings are the same. And one of the 3 drawn ones had stopped: nothing changed in it any more.
 - Some mixtures hold far more kinds of lives than any of our own laws did, but so far never in a healthy world. The healthy ones hold 38 at most.
 
@@ -254,3 +254,5 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 5. **M7e.** At least one of the four rich worlds keeps more than 56 kinds of lives in the middle of its six, the most of M3. None keeps more than 70.
 
 **What follows:** what is healthy as a law is played in larger worlds, with a prediction of its own.
+
+**Corrected on 28 December 2026, after 25 of the 102 worlds were played and before anybody read them.** The program now reads the random twin at steps 1,024 and 2,048 too, as M7d needs. The first 25 worlds are played once more up to step 2,048 for that. The worlds stay the same, to the last bit. The predictions stay as they are. The reason given for M7c is weaker than it says: of the three lines missed at step 1,024, only two were really read.

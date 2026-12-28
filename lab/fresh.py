@@ -65,7 +65,7 @@ def play(workers):
 
 
 def run(jobs, workers, store, patience, also=()):
-    """Plays what is missing: kind, address, steps. The readings at the last step are kept, and those at the steps in `also`."""
+    """Plays what is missing: kind, address, steps. The readings at the last step are kept, and those at the steps in `also`, with their random twins."""
     have, lock = {(r["address"], r.get("steps", STEPS)) for r in rows(store)}, threading.Lock()
     todo = [j for j in jobs if j[1:] not in have]
     print(len(todo), "worlds to play", flush=True)
@@ -74,7 +74,7 @@ def run(jobs, workers, store, patience, also=()):
         kind, address, steps = job
         line = {"kind": kind, "address": address, "steps": steps}
         try:
-            out = subprocess.run(["nice", "-n", "19", healthy.GOL2, "run", address, str(steps)], capture_output=True, text=True, timeout=patience)
+            out = subprocess.run(["nice", "-n", "19", healthy.GOL2, "run", address, str(steps), *([str(min(also))] if also else [])], capture_output=True, text=True, timeout=patience)
             if out.returncode:
                 print(job, out.stderr[-600:], file=sys.stderr, flush=True)
                 return

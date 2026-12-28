@@ -27,13 +27,17 @@ def seeds(address):
 
 def jobs():
     every = [a for v in json.load(open(CHOSEN)).values() for a in v]
+    # The first 25 worlds were read at the earlier steps without a random twin. So they are played once more up to step 2,048.
+    bare = [r["address"] for r in fresh.rows(STORE) if r["steps"] == STEPS and r["before"] and not any("twin.distance" in b for b in r["before"].values())]
     # Seed by seed, so that every world is read early.
-    return [("again", a, STEPS) for some in zip(*map(seeds, every)) for a in some]
+    return [("again", a, STEPS) for some in zip(*map(seeds, every)) for a in some] + [("its twins", a, max(EARLIER)) for a in bare]
 
 
 def read():
-    seen = {r["address"]: r for r in fresh.rows(STORE)}
-    print(f"{len(seen)} of {len(jobs())} worlds are played, {sum(r['seconds'] for r in seen.values()) / 3600:.1f} hours")
+    seen, half = ({r["address"]: r for r in fresh.rows(STORE) if r["steps"] == steps} for steps in (STEPS, max(EARLIER)))
+    for a, h in half.items():
+        seen[a]["before"] = {**h["before"], str(h["step"]): h["readings"]}
+    print(f"{len(seen) + len(half)} of {len(jobs())} worlds are played, {sum(r['seconds'] for r in seen.values()) / 3600:.1f} hours")
     room = lambda r: r["distance"] / r["twin.distance"] if r.get("twin.distance") else 0.0
     at = lambda row, step: row["readings"] if step == STEPS else row["before"].get(str(step), {})
     for group, worlds in json.load(open(CHOSEN)).items():
