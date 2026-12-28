@@ -42,7 +42,7 @@ onmessage = async ({ data }) => {
     const n = start(data.slow);
     if (n < 0) { postMessage({ wrong: words(-n) }); return; }
     const number = words(n), told = JSON.parse(words(gol.settings())), first = +told.is.seed[0];
-    if (!told.explained) { postMessage({ wrong: 'This page cannot explain this world yet. It knows neither brains with real numbers nor births, stakes, links and deaths that are set by themselves. The page World plays it.' }); return; }
+    if (!told.explained) { postMessage({ wrong: 'This page cannot explain this world yet. It knows neither brains with real numbers nor stakes and births of any size, nor links and deaths that are “custom”. The page World plays it.' }); return; }
     let best = null;
     for (let seed = first; seed < first + 60 && !(best?.steps.length >= data.steps); seed++) {
       const n = start(`${number};${data.small},seed=${seed}`);

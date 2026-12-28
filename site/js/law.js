@@ -44,7 +44,7 @@ export const QUESTIONS = [
     ['one_heir', 'one heir takes its links', 'Its richest neighbour is linked to all the others. So the network stays whole.'],
     ['largest_piece', 'only the largest piece lives on', 'Its links vanish. If the network falls apart, all but the largest piece die, and their tokens fall on the others by chance. This looks at the whole network at once, so it is not local.'],
     ['no_passage', 'one heir; who is only a passage goes too', 'As with one heir. Besides, who hangs on one link is taken in by that neighbour. And who has two links to two strangers, and is poorer than both, dies: the two are linked and share its tokens.'],
-    ['estate', 'each point is set by itself', 'How old an agent can get, whether its neighbours join hands, what becomes of pieces that break off, and who gets the tokens: each has a menu of its own right below.'],
+    ['estate', 'custom: you choose in the menus below', 'The other answers are ready-made. With this one you put a death together yourself. It opens these menus under “Details”: whether agents die of old age, whether the neighbours of the dead join hands, what happens to pieces that break off, and who gets the tokens of the dead.'],
   ], 'An agent without tokens dies. This says how its gap is closed, and who else must go.'],
   ['L', 'links', 'How do links move?', [
     ['stay', 'never', 'Links come and go only with births and deaths.'],
@@ -55,7 +55,7 @@ export const QUESTIONS = [
     ['buy_and_step_on', 'the loser steps on, agents buy', 'First the losers step on, then agents buy links.'],
     ['buy_and_cut', 'unused ones are cut, if safe, agents buy', 'First agents buy links, then unused ones are cut, by the same rule as “unused ones are cut, if safe”.'],
     ['buy_step_on_and_cut', 'all three', 'First the losers step on, then agents buy links, then unused ones are cut, by the same rule as “unused ones are cut, if safe”.'],
-    ['lapse', 'unused ones are cut, set by itself', 'All unused links are cut, whether the network breaks there or not, unless the menus below say otherwise. When a link counts as unused, which ones may be cut, whether links cost upkeep and whether agents look for new ones: each has a menu of its own right below.'],
+    ['lapse', 'unused ones are cut, custom', 'All unused links are cut, whether the network breaks there or not, unless the menus below say otherwise. When a link counts as unused, which ones may be cut, whether links cost upkeep and whether agents look for new ones: you choose that yourself in the menus under “Details”.'],
   ], 'How the network changes apart from births and deaths.'],
   ['K', 'link_cost', 'What does a link cost?', [
     ['room', 'room for a token', 'An agent can have no more links than tokens. If it has too many, some are cut, or a neighbour with room takes them. The tokens stay free to use.'],
