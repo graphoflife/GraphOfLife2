@@ -4,6 +4,7 @@
     python3.12 lab/pairs.py more             draws 100 more, as the plan asks if fewer than 80 live in both ways. Done once
     python3.12 lab/pairs.py play [workers]   plays them, one line for each world in notebook/data/fresh-pairs.jsonl
     python3.12 lab/pairs.py                  reads what there is
+    python3.12 lab/pairs.py apart            reads the worlds where all unused links are cut apart from those where only safe ones are
 
 The two worlds of a pair have the same start and the same seed, and differ in this one rule only.
 """
@@ -70,6 +71,21 @@ def read():
     compare(have, WAYS)
 
 
+def safe(world):
+    """Whether only those unused links are cut whose ends share neighbours. With `largest_piece` and with `prune_needs=0` all go."""
+    is_ = healthy.told(world)
+    return is_["prune_needs"][0] != "0" if is_["links"][0] == "lapse" else is_["deaths"][0] != "largest_piece"
+
+
+def apart():
+    seen = {r["address"]: r for r in fresh.rows(STORE)}
+    have = [(safe(p["cut"]), [seen[p[w]] for w in WAYS]) for p in json.load(open(CHOSEN)) if all(p[w] in seen for w in WAYS)]
+    for kind, title in ((False, "all unused links are cut"), (True, "only unused links whose ends share neighbours are cut")):
+        mine = [two for k, two in have if k == kind]
+        print(f"\n== {title}: {len(mine)} pairs")
+        compare(mine, WAYS)
+
+
 def compare(have, ways):
     """Pairs of worlds that differ in one rule: who lives, and what is different where both live. Returns what is shown."""
     for k, way in enumerate(ways):
@@ -102,4 +118,4 @@ def compare(have, ways):
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "read"
     if what == "play": fresh.run(jobs(), int(sys.argv[2]) if len(sys.argv) > 2 else 4, STORE, PATIENCE)
-    else: {"choose": choose, "more": lambda: choose(json.load(open(CHOSEN))[:WORLDS], MORE, 1007), "read": read}[what]()
+    else: {"choose": choose, "more": lambda: choose(json.load(open(CHOSEN))[:WORLDS], MORE, 1007), "read": read, "apart": apart}[what]()

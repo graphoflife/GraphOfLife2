@@ -8,9 +8,9 @@ closest: F1, M6, S11
 ---
 ## Summary
 - **Asked:** What do we find if every question is asked once more, over all settings, without the old answers?
-- **Found:** In drawn worlds, large brains make the same worlds as small ones (U1). Worlds of 4,096 tokens rank the rules as worlds of 16,384 do (U2). Of 1,000 such worlds half live (U3). This hangs most on the rule that only the largest piece lives on. About one living world in five clumps more when four times larger, but larger worlds hold no more kinds of lives (U4).
-- **Open:** Whether growth goes on. Whether cutting unused links matters.
-- **Stands:** Running: U5, with 100 more pairs. Then U6 (single rules), U7 (G, J, K, L, T) and U8 (growth).
+- **Found:** In drawn worlds, large brains make the same worlds as small ones (U1). Worlds of 4,096 tokens rank the rules as worlds of 16,384 do (U2). Of 1,000 such worlds half live (U3). This hangs most on the rule that only the largest piece lives on. One living world in five clumps more when four times larger, but holds no more kinds of lives (U4). Never cutting unused links gives more links, not more health (U5).
+- **Open:** Whether growth goes on. Whether cutting every unused link kills worlds.
+- **Stands:** Running: U6 (single rules). Then U7 and U8.
 
 *Covers all up to U8. Updated on 28 December 2026.*
 
@@ -50,8 +50,8 @@ Then the questions about a single rule. We let chance choose their order, so tha
 | F, minds | in part: large brains against small ones and our net (U1) |
 | M, health and variety | yes for drawn worlds (M6, U3); M7 and M8 stayed near B2 |
 | A, B, E, I, growth | first look done (U4); what grew is played larger at the end of the line (U8) |
-| links that are cut | next (U5) |
-| C, D, H, P, Q, R, S, single rules | waiting in the lab: all in one run of pairs (U6), after U5 |
+| links that are cut | yes (U5) |
+| C, D, H, P, Q, R, S, single rules | waiting in the lab: all in one run of pairs (U6), playing now |
 | G, J, K, L, T | waiting in the lab: one set of worlds, looked at in five ways (U7), after U6 |
 | N, the first experiments | they repeat fixed recipes, so there is nothing to draw |
 | O, beauty | waits for the author |
@@ -256,9 +256,40 @@ The 40 others are needed because luck alone lets some worlds pass, as seen above
 4. **U5d.** Who lives does not hang on this rule: no difference is shown.
 5. **U5e.** At most 3 of all 400 worlds are healthy.
 
-**On the way, 28 December 2026:** of the first 200 pairs only 65 live in both ways. That is fewer than 80, so 100 more are drawn, as planned. It is judged when they are played.
+**On the way, 28 December 2026:** of the first 200 pairs only 65 live in both ways. That is fewer than 80, so 100 more were drawn, as planned.
 
 **What it cannot tell:** what happens in larger or older worlds, and which of the rules around B2 make "never cut" work there.
+
+**Result, 28 December 2026** (`lab/pairs.py`, 600 worlds, 2.5 hours of computing). 134 of 300 worlds live if unused links are cut, 155 if they never are. 101 pairs live in both ways:
+
+| | middle, cut | middle, never cut | shift of places | in its own errors |
+|---|---|---|---|---|
+| links for each agent | 1.13 | 1.34 | +0.12 | +5.7, shown |
+| births, for each agent and step | 0.029 | 0.016 | −0.10 | −4.3, shown |
+| clumping over the twin | 0.65 | 1.05 | +0.11 | +4.0, shown |
+| share of agents in loops | 0.38 | 0.47 | +0.06 | +2.9 |
+| largest hub | 0.04 | 0.07 | +0.06 | +2.1 |
+| kinds of lives | 11.7 | 11.2 | −0.03 | −1.3 |
+| room over the twin | 1.38 | 1.41 | −0.02 | −1.0 |
+
+Inequality and the number of agents differ by less than 1.5 of their errors.
+
+1. **U5a. Failed.** More links are shown. More agents in loops are not, by a hair: 2.9 errors, and 3 were asked for.
+2. **U5b. Held.** Room does not become larger.
+3. **U5c. Held.** Kinds of lives shift by −0.03. That is too little to be shown.
+4. **U5d. Held.** 33 worlds live only if links are cut, and 54 only if never. That is 2.3 errors, so no difference is shown.
+5. **U5e. Held.** One of 600 worlds is healthy. Its links are never cut.
+
+**What it means.** The rule matters: worlds that never cut have more links and clump more, but fewer are born there. It is no recipe for health. What made worlds near B2 healthy in M7 and M8 does not work in worlds drawn by chance.
+
+**Read afterwards, not foreseen: two rules hide behind the word "cut"** (`lab/pairs.py apart`). In 136 pairs every unused link is cut, also where the network breaks. In 164 pairs only those are cut whose two ends share neighbours. The two do opposite things:
+
+| | pairs | live only if cut | live only if never cut | in its own errors |
+|---|---|---|---|---|
+| all unused links are cut | 136 | 11 | 48 | +4.8 |
+| only those whose ends share neighbours | 164 | 22 | 6 | −3.0 |
+
+So the strict cut kills many worlds, and the mild cut seems to save some. Together they look like no difference, and that is why U5d held. Where a world survives the strict cut it is much busier: 0.27 births for each agent and step, against 0.03. Only 31 such pairs live in both ways. As this was not foreseen, it is a hint and needs a test of its own.
 
 ## U6. The single rules of seven branches, asked together
 **Closest earlier experiments:** C1, D1, F1 to F3, H1, P1 to P4, Q1, R1 to R3 and S1, which asked these questions of our own laws, mostly of laws that had been picked. New here: worlds drawn by chance from all settings, a new draw for each question, and each world played twice so that only one rule differs.

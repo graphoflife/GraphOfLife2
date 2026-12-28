@@ -8,9 +8,9 @@ closest: G-E38, G-E17, S-E029
 ---
 ## Summary
 - **Asked:** Which worlds are healthy, and which hold many kinds of lives?
-- **Found:** Healthy worlds are rare: 3 of 400 drawn from all settings. But one change makes the world B2 healthy: never cut unused links. All five such worlds stayed healthy with new seeds, in 28 of 30 worlds, and three of them also with four times the tokens, in 16 of 18. Variety does not grow: these three then hold 18, 17 and 32 kinds of lives, and 18, 17 and 30 before.
-- **Open:** Whether “never cut” helps worlds unlike B2. What would let a larger world hold more ways to live.
-- **Stands:** M8 is judged. Next: worlds drawn by chance, each with and without cutting (branch U).
+- **Found:** Healthy worlds are rare: 3 of 400 drawn from all settings. But one change makes the world B2 healthy: never cut unused links. All five such worlds stayed healthy with new seeds, in 28 of 30 worlds, and three of them also with four times the tokens. Variety does not grow: these three then hold 18, 17 and 32 kinds of lives, not more than before. In 300 worlds drawn by chance the same change made only one healthy (U5).
+- **Open:** What near B2 makes “never cut” work. What would let a larger world hold more ways to live.
+- **Stands:** M8 is judged. Nothing is running here.
 
 *Covers all up to M8. Updated on 28 December 2026.*
 
