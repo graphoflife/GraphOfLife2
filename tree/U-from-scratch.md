@@ -10,9 +10,9 @@ closest: F1, M6, S11
 - **Asked:** What do we find if every question is asked again, over all settings?
 - **Found:** In drawn worlds, large brains make the same worlds as small ones (U1). Worlds of 4,096 tokens rank the rules as worlds of 16,384 do (U2). Half of all worlds live, mostly by the rule that only the largest piece lives on (U3). One living world in five clumps more when four times larger (U4). Never cutting unused links gives more links, not more health (U5). Of 13 single rules 7 show a difference, most of all old age and springs (U6).
 - **Open:** Whether growth goes on. Whether cutting every unused link kills worlds.
-- **Stands:** Running: U7 (five looks at the same worlds). Then U8.
+- **Stands:** Running: U7. Then U8 and U9 (strict or mild cuts).
 
-*Covers all up to U8. Updated on 28 December 2026.*
+*Covers all up to U9. Updated on 28 December 2026.*
 
 ## Why
 Since 27 December 2026 one engine plays every mixture of all settings, and since 28 December they stand in one list. Before, most branches looked only at a small part of it: the 115,648 laws. A "we did not find it" there says nothing about the rest. The author asked for a new start of all branches, and from scratch, because old answers would lead us to the same places again.
@@ -50,9 +50,9 @@ Then the questions about a single rule. We let chance choose their order, so tha
 | F, minds | in part: large brains against small ones and our net (U1) |
 | M, health and variety | yes for drawn worlds (M6, U3); M7 and M8 stayed near B2 |
 | A, B, E, I, growth | first look done (U4); what grew is played larger at the end of the line (U8) |
-| links that are cut | yes (U5) |
-| C, D, H, P, Q, R, S, single rules | waiting in the lab: all in one run of pairs (U6), playing now |
-| G, J, K, L, T | waiting in the lab: one set of worlds, looked at in five ways (U7), after U6 |
+| links that are cut | yes (U5); strict against mild cuts at the end of the line (U9) |
+| C, D, H, P, Q, R, S, single rules | yes, all in one run of pairs (U6) |
+| G, J, K, L, T | waiting in the lab: one set of worlds, looked at in five ways (U7), playing now |
 | N, the first experiments | they repeat fixed recipes, so there is nothing to draw |
 | O, beauty | waits for the author |
 
@@ -396,3 +396,25 @@ So the strict cut kills many worlds, and the mild cut seems to save some. Togeth
 5. **U8e.** Kinds of lives do not grow: among the worlds that live in both sizes, the middle rise is less than 1.2.
 
 **What it cannot tell:** whether growth goes on without limit. A world that passes must have its next size foreseen, 262,144 tokens, before we claim it.
+
+## U9. Cut every unused link, only the safe ones, or none?
+**Closest earlier experiment:** U5, which played each world with and without cuts. Read afterwards, it looked as if two rules hide behind the word "cut": strict cuts kill many worlds, and mild ones save some. But strict and mild cuts were never played in the same world. The worlds with strict cuts may have been others in more than that. New here: new worlds, and each is played in all ways.
+
+**Three ways:**
+- **strict:** every unused link is cut, also where the network breaks there.
+- **mild:** an unused link is cut only if its two ends share a neighbour. So no cut breaks the network.
+- **never:** no link is cut because nobody uses it.
+
+**Played** (`lab/cuts.py`): 400 worlds, drawn by chance as in U3, 996 runs with 4,096 tokens and 1,024 steps. All are played strict and mild. Only 196 are played without cuts too: in the 204 others links cost nothing, and there something must cut them. Within one draw the start, the seed and all other rules are the same.
+
+**How it is read:** as U5, for each two of the three ways. A difference is **shown** if it measures at least three of its own errors. All is read once for all worlds, once for the 213 in which pieces that break off die, and once for the 187 in which they live on.
+
+**Prediction, written on 28 December 2026 before these worlds were played.** The program was tried on 24 other worlds for 60 steps. The predictions were written before that and not changed after it.
+1. **U9a.** More worlds live with mild cuts than with strict ones, and this is shown.
+2. **U9b.** More worlds live without cuts than with strict ones, and this is shown.
+3. **U9c.** Strict cuts kill because pieces that break off die. Where they die, more worlds live with mild cuts than with strict ones, and this is shown. Where they live on, no such difference is shown.
+4. **U9d.** Mild cuts are not worse than none: it is not shown that more worlds live without cuts than with mild ones.
+5. **U9e.** Strict cuts keep worlds awake: where a world lives with both, there are more births with strict cuts than with mild ones, and this is shown.
+6. **U9f.** At most 5 of the 996 runs end healthy.
+
+**What it cannot tell:** only worlds are asked in which the cutting of links has settings of its own (`links=lapse`), about half of all. "Mild" stands for one shared neighbour, not for two or three. And a world with 50 agents in many small pieces counts as living.
