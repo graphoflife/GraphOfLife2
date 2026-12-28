@@ -34,7 +34,7 @@ for (const { name, words: values } of known) {
 const LUCK = is => new Set([...(is.network[0] === 'fixed' ? ['allow_handover'] : []), ...(is.tokens_created_per_phase[0] === '0' ? ['source'] : []), ...(is.exchange_messages[0] === 'off' ? ['message_amount', 'message_prepass'] : []), ...(is.random_decisions[0] === 'on' ? ['hidden_layers', 'brain_kind', 'message_amount', 'random_input_amount', 'sense_time', 'sense_last_game', 'message_prepass'] : [])]);
 const B1 = 'B1;founders=40,hidden_layers=8,message_amount=2', B2 = 'B2;hidden_layers=8,founders=60';
 const starts = [B1, B2, 'C3D2F1P2-B1H3-X2-L2K2-M3', 'C4y6F2P0-B1H2-X2-L4K0-M4', 'C1F1P0-B1H3-X0-L2K0-M4', 'C5D2P2-B1H3-X2-L8K2-M2', 'B2;minds=4,founders=60', 'B2;contested=food,deaths=largest_piece,founders=60', 'B2;contested=nothing,round=births_only,prune_after=births,founders=60',
-  ...['brain_kind=binary', 'exchange_messages=off', 'random_decisions=on', 'mutation_probability=0', 'max_age=0', 'link_search=walk', 'link_search=reach', 'link_search=explore,link_steering=looking', 'link_upkeep=paid_only', 'prune_after=never', 'prune_after=never,allow_gifting=on', 'two_parents=any', 'winner=larger', 'winner=lottery', 'pool=family,tag_rate=0.2', 'allocation=weakest_first', 'tokens_created_per_phase=30,source=node', 'round=contest_first', 'births=choice', 'links=cut', 'contested=places'].map(x => `${B2},${x}`),
+  ...['brain_kind=binary', 'exchange_messages=off', 'random_decisions=on', 'mutation_probability=0', 'max_age=0', 'link_search=walk', 'link_search=reach', 'link_search=explore,link_steering=looking', 'link_upkeep=paid_only', 'prune_after=never', 'prune_after=never,allow_gifting=on', 'prune_after=never,link_cost=held', 'two_parents=any', 'winner=larger', 'winner=lottery', 'pool=family,tag_rate=0.2', 'allocation=weakest_first', 'tokens_created_per_phase=30,source=node', 'round=contest_first', 'births=choice', 'links=cut', 'contested=places'].map(x => `${B2},${x}`),
   ...['islands=on', 'network=fixed,prune_after=never', 'islands=on,mutation_probability=0'].map(x => `${B1},${x}`), 'C2D1F2P3-B2H4-X1-L7K1-M2', 'C4w4e4F2P1-B0H2-X0-L2K0-M3', 'C0P3-B0H3-X0-L1K0-M2', 'C3D2F1P2-B1H3-X2-L2K2;minds=brain,hidden_layers=8', 'C3D2F1P2-B1H3-X2-L2K2-M3-Xt9', 'C3D2F1P2-B1H3-X2-L2K2-M7'];
 let choices = 0, shut = 0, inert = 0, stops = 0;
 const [part, of] = (process.env.PART || '1/1').split('/').map(Number);
@@ -50,7 +50,7 @@ for (const [at, start] of starts.entries()) {
     if (!rule) { if (!is[name][1] && !locked(row, is) && !row.options.some(o => o.when) && row.names.every(k => !is[k][1])) wrong(`${address}: ${name} means nothing, but its menu is open`); continue; }
     shut++;
     if (!is[name][1] || luck.has(name)) continue;
-    for (const v of new Set(row.options.map(o => o.gives[name]))) {
+    for (const v of new Set(ROWS.filter(r => r.names.includes(name)).flatMap(r => r.options).map(o => o.gives[name]))) {
       if (v === undefined || v === is[name][0] || heavy(name, v)) continue;
       let now;
       try { now = state(`${address},${name}=${v}`, 12); } catch { continue; }

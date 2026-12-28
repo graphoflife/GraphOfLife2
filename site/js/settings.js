@@ -180,9 +180,15 @@ export const GROUPS = [
     room: only('links are free in this mix of rules', NOT_ALL), locked: only('needs stakes, and another mix of rules', ['contested', 'links', 'places', 'shares'], NOT_ALL), nothing: CUTTING, held: NO_RULES,
   })], more: [
     one('valence', 'The most links of an agent', [['0', 'no limit', 'A few agents can become very large hubs.'], ...n(4, 6, 8, 16, 32)], 'Who has so many links gets no more by choice and has no child. Links that come by chance at a birth or close a gap are made all the same.'),
-    one('prune_after', 'Unused links are cut', [['contest', 'after the contest', 'Used means: a token was staked over it.', only('there is no contest', ['!round', 'births_only'])], ['births', 'after the births', 'Used means: a gift went over it, or it is new.', only('needs births first', ['!round', 'contest_first'])], ['both', 'after both', 'After each of the two phases.', TWO], ['never', 'never', 'A link ends only with one of its ends, or if somebody cuts it or gives it away.']], 'A link is unused if no token went over it. If a step has only one phase, it is cut at its end.'),
+    joint('prune_needs', 'An unused link is cut only if', ['prune_needs', 'prune_after'], [
+      ['never', 'never: unused ones stay', 'Then a link ends only if an agent at one of its ends dies, or if somebody cuts it or gives it away. This goes well with links that cost a token: then the price limits how many there are.', { prune_after: 'never' }],
+      ['0', 'it is unused, nothing more', 'The network can break there.', { prune_needs: '0' }],
+      ['1', 'its ends also share a neighbour', 'So a cut never breaks the network.', { prune_needs: '1' }],
+      ['2', 'its ends also share 2 neighbours', 'So nobody is left hanging on one link by a cut either.', { prune_needs: '2' }],
+      ['3', 'its ends also share 3 neighbours', '', { prune_needs: '3' }],
+    ], 'A link is unused if no token went over it. The more its two ends must share, the more links stay.'),
+    { ...one('prune_after', 'Unused links are cut', [['contest', 'after the contest', 'Used means: a token was staked over it.', only('there is no contest', ['!round', 'births_only'])], ['births', 'after the births', 'Used means: a gift went over it, or it is new.', only('needs births first', ['!round', 'contest_first'])], ['both', 'after both', 'After each of the two phases.', TWO]], 'If a step has only one phase, they are cut at its end.'), needs: only('unused links are never cut here', ['!prune_after', 'never']) },
     one('inactive_window', 'Unused means', [['phase', 'in this phase', 'One phase without a token is enough.'], ['iteration', 'in the last two phases', 'A link has two phases to be used.']], 'How long a link may wait for a token. If births come first a step has two phases, else one.'),
-    one('prune_needs', 'An unused link is cut only if', [['0', 'it is unused, nothing more', 'The network can break there.'], ['1', 'its ends also share a neighbour', 'So a cut never breaks the network.'], ['2', 'its ends also share 2 neighbours', 'So nobody is left hanging on one link by a cut either.'], ['3', 'its ends also share 3 neighbours']], 'The more they must share, the more links stay.'),
     joint('upkeep', 'Links must be paid for', ['link_upkeep', 'upkeep_to'], [
       ['off', 'no', 'Only use keeps a link.', { link_upkeep: 'off', upkeep_to: 'end' }],
       ['unused end', 'if not used; the neighbour gets it', 'A link stays if it was used or paid for. The token goes to the agent at its other end.', { link_upkeep: 'paid_or_used', upkeep_to: 'end' }],
@@ -324,7 +330,7 @@ const WITH = {
   'link_search=off': { link_steering: 'random', link_consent: 'mutual' }, 'max_age=0': { buy_life: 'off' },
   'brain_kind=binary': { hidden_activation: 'sigmoid', inherited_step: 'off', mutation_numbers: '0' }, 'islands=on': { mutate_on_replication: 'off', ...ALONE, ...SINGLE, ...FULL },
   'islands_births=joined': { islands_mutation: 'island' }, 'islands_mutation=births': { islands_births: 'mutant' },
-  'link_cost=held': WHOLE, 'round=births_only': { ...WHOLE, round: 'births_only', contested: 'nothing', prune_after: 'births', islands: 'off', source: 'off', sink: 'off', network: 'free' },
+  'prune_after=never': { prune_needs: '0' }, 'link_cost=held': WHOLE, 'round=births_only': { ...WHOLE, round: 'births_only', contested: 'nothing', prune_after: 'births', islands: 'off', source: 'off', sink: 'off', network: 'free' },
   'network=fixed': { prune_after: 'never', link_cut: 'off', link_search: 'off', link_steering: 'random', link_consent: 'mutual', link_upkeep: 'off', upkeep_to: 'end', link_cost: 'nothing', islands: 'off', max_age: '0', buy_life: 'off', allow_gifting: 'off', sense_gifts: 'off', ...SINGLE, source: 'off', sink: 'off', tokens_created_per_phase: '0' },
 };
 for (const v of ['weakest_first', 'strongest_first']) WITH[`allocation=${v}`] = { wealth_guard: 'off', islands: 'off', ...ALONE };
@@ -334,6 +340,8 @@ export function changed(address, is, gives) {
   const at = k => is[k]?.[0], wish = Object.assign({}, gives, ...Object.entries(gives).map(([k, v]) => k === 'link_cost' && allLarge(is) ? {} : WITH[`${k}=${v}`]), gives), will = k => wish[k] ?? at(k);
   // Only births: then nothing is contested, and each part of a step is set by itself.
   if (at('round') === 'births_only' && !wish.round && Object.entries(WITH['round=births_only']).some(([k, v]) => k in WHOLE && will(k) !== v && k !== 'round')) wish.round = 'births_first';
+  // Who says on what a cut depends wants links to be cut.
+  if ('prune_needs' in gives && at('prune_after') === 'never') wish.prune_after = will('round') === 'births_only' ? 'births' : 'contest';
   if (will('winner') !== 'coalition' && will('wealth_guard') === 'heads') wish.wealth_guard = 'off';
   if (will('islands') === 'on' && will('islands_births') === 'joined') Object.assign(wish, SINGLE, will('islands_mutation') === 'births' && { islands_mutation: 'island' });
   // Small minds answer fewer questions than a brain.
