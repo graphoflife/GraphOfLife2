@@ -85,6 +85,8 @@ th { color: var(--muted); font-weight: 500; white-space: nowrap; }
 
 /* ---- Space ---- */
 .page-space .lead { max-width: 110ch; margin-bottom: 14px; }
+/* The world stays in sight while its rules are changed further down. */
+@media (min-width: 861px) { .page-world .desk > :first-child { position: sticky; top: calc(var(--topbar-h, 47px) + 10px); align-self: start; } }
 @media (min-width: 861px) { .page-space .stage { height: calc(100vh - var(--topbar-h, 47px) - 250px); } }
 .page-space > h2 { font-size: 21px; margin: 30px 0 8px; }
 .page-space h3 { font-size: 13px; margin: 0 0 6px; }
@@ -232,12 +234,17 @@ th { color: var(--muted); font-weight: 500; white-space: nowrap; }
 }
 
 /* All settings of a world, in groups that open. */
-.settings details { border-top: 1px solid var(--border); padding: 7px 0; }
-.settings details[open] { padding-bottom: 2px; }
-.settings summary { cursor: pointer; color: var(--ivory); font-size: 13px; }
-.settings details[open] summary { margin-bottom: 8px; }
-.settings summary .note { color: var(--accent); margin-left: 4px; }
-.rule.changed label { color: var(--accent); }
-.settings .rule select { max-width: 100%; }
-.settings .always { border-top: 1px solid var(--border); padding: 9px 0 3px; }
+.settings section { border-top: 1px solid var(--border); padding: 10px 0 7px; }
 .settings h3 { margin: 0 0 8px; font-size: 13px; font-weight: normal; color: var(--ivory); }
+.settings details[open] { padding-bottom: 1px; }
+.settings summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+.settings section > details:first-child > summary { color: var(--ivory); font-size: 13px; }
+.settings details[open] summary { margin-bottom: 9px; }
+.settings summary .note { color: var(--accent); margin-left: 4px; }
+.settings details.locked summary .note { color: var(--muted); }
+.settings details .rule { margin-left: 10px; }
+.rule.changed label { color: var(--accent); }
+.rule .shut { grid-column: 1 / -1; padding: 5px 11px; border: 1px dashed var(--border); border-radius: 5px; cursor: not-allowed; }
+.rule.locked label { opacity: .75; }
+.settings .rule select { max-width: 100%; }
+.tip-card .needs { color: var(--accent); }

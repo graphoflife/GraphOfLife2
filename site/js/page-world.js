@@ -2,7 +2,8 @@
 import { LiveWorld, ENDS } from './world.js';
 import { views, seg } from './views.js';
 import { BASELINE } from './law.js';
-import { menus, chance, numbered, SETTINGS } from './settings.js';
+import { chance, beside } from './settings.js';
+import { menus, numbered } from './menus.js';
 import { el, number } from './dom.js';
 
 const SPEEDS = [1, 2, 4, 8, 16, 32, 64, 128, 256];
@@ -27,7 +28,7 @@ export function show(page, [given]) {
   const sparks = CHARTS.map(([key, label]) => { const b = el('b', {}, '–'), box = el('div'); return { key, b, box, all: el('div', { class: 'spark' }, el('span', {}, label), b, box) }; });
   let now = 0;
   const world = new LiveWorld(canvas, { on: {
-    opened: (a, told) => { trying = 0; address = a; field.value = a; wrong.textContent = ''; fill(told); fits(told); if (decodeURIComponent(location.hash) !== `#/world/${a}`) window.history.replaceState(null, '', `#/world/${a}`); },
+    opened: (a, now) => { trying = 0; address = a; field.value = a; wrong.textContent = ''; fits(now); fill(now); if (decodeURIComponent(location.hash) !== `#/world/${a}`) window.history.replaceState(null, '', `#/world/${a}`); },
     // A setting changed by chance may not fit the others. Then another one is tried.
     wrong: w => { if (trying-- > 0) anyChange(); else { told.textContent = ''; wrong.textContent = `These rules make no world: ${w}`; if (known) rules.fill(address, known); } },
     draw: d => {
@@ -65,7 +66,7 @@ export function show(page, [given]) {
       el('div', {}, stage,
         el('div', { class: 'row controls' },
           el('div', { class: 'row' }, play, el('button', { onclick: () => { run(false); world.tell({ step: 1 }); } }, 'One step'), el('button', { onclick: () => { told.textContent = 'Playing on to step ' + (now + 1000) + ' …'; world.tell({ jump: now + 1000 }); } }, 'Skip 1,000 steps'), speed, speedText),
-          el('div', { class: 'row' }, seg([[false, '3D'], [true, '2D']], false, f => { flat = f; go(address, true); }),
+          el('div', { class: 'row' }, seg([[false, '3D'], [true, '2D']], false, f => { flat = f; go(address); }),
             turn, el('button', { onclick: () => world.graph.home() }, 'Fit'), el('button', { onclick: () => stage.requestFullscreen?.() }, 'Full screen'),
             el('a', { id: 'toLearn', href: '#' }, 'How it works'), el('a', { id: 'toStructure', href: '#' }, 'See its structure'))),
         el('div', { class: 'row controls' },
@@ -90,23 +91,19 @@ export function show(page, [given]) {
     if (told.explained) learn.href = `#/learn/${address}`;
     document.getElementById('toStructure').href = `#/structure/${address}`;
   }
-  // A choice may have no meaning beside the other rules. Then the engine leaves it out, and this says so.
-  let wish = null;
-  function fits(told) {
-    const [, name, value] = /;(\w+)=([^,]+)/.exec(wish || '') || [], have = told.is[name];
-    wish = null;
-    if (!have || have[0] === value) return;
-    const [, label, values] = SETTINGS.get(name) || [, name, []], say = v => values.find(x => x[0] === v)?.[1] || v;
-    wrong.textContent = `${label.replace('?', '')}: “${say(value)}” has no meaning beside the other rules here. It stays “${say(have[0])}”.`;
+  // A choice may change other menus too, or not go with the other rules. This says so.
+  let choice = null;
+  function fits(now) {
+    if (choice) told.textContent = [choice.said, beside(known?.is, now.is, choice)].filter(Boolean).join(' ');
+    choice = null;
   }
   function anyChange() {
     if (!known) return;
-    const [next, name] = chance(address, known.is);
-    go(next);
-    told.textContent = `Changed: ${SETTINGS.get(name)[1].replace('?', '').toLowerCase()}`;
+    const [next, one] = chance(address, known.is);
+    go(next, { ...one, said: `Changed: “${one.row.label.replace('?', '')}” is now “${one.option.text}”.` });
   }
-  function go(next) {
-    history = {}; told.textContent = ''; wish = next;
+  function go(next, made) {
+    history = {}; told.textContent = ''; choice = made || null;
     world.open(next, { flat });
     world.tell({ speed: SPEEDS[speed.value], playing });
   }

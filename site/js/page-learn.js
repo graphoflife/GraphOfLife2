@@ -1,7 +1,7 @@
 // The idea, and one step of any world in slow motion, with the rules that this very world follows.
 import { el } from './dom.js';
 import { BASELINE, MINDS, plain } from './law.js';
-import { menus } from './settings.js';
+import { menus } from './menus.js';
 import { parts, program, rules } from './explain.js';
 import { Slow, happened } from './slow.js';
 
@@ -22,7 +22,7 @@ export function show(page, [given]) {
   const where = el('div', { class: 'count' }), wrong = el('p', { class: 'wrong', role: 'alert' });
   const field = el('input', { 'aria-label': 'The number of a world', spellcheck: 'false' });
   const pick = el('select', { 'aria-label': 'Worlds to start with', onchange: () => { if (pick.value) open(pick.value); } });
-  const rows = menus(open, { size: false });
+  const rows = menus(next => open(next), { size: false });
   const list_ = el('ol', { class: 'parts' }), title = el('h3', {}), say = el('div', { class: 'say' }), what = el('p', { class: 'what', 'aria-live': 'polite' }), code = el('pre', { class: 'code' });
   const play = el('button', { class: 'main', onclick: () => run(!playing) }, 'Play');
   const speed = el('select', { 'aria-label': 'How fast' }, [['4.2', 'slow'], ['2.6', 'normal'], ['1.3', 'fast']].map(([v, t]) => el('option', { value: v, selected: v === '2.6' }, t)));
