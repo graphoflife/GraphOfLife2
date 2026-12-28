@@ -12,10 +12,10 @@ from concurrent.futures import ThreadPoolExecutor
 import atlas, growth
 
 FILE = f"{atlas.ROOT}/notebook/data/deal.jsonl"
-LASTING = ("321303221", "200103231")  # Here children are born as long as the world lives.
-FLOW = ("402103220", "402314240", "402303240", "403103240", "402104240", "403104200", "402103200", "403103200")  # From young agents to old.
-CROWD = ("403002340", "403002360")  # The two local laws of the flow world that grow and live.
-LAWS, STARTS, SEEDS, TOKENS, STEPS = {"flow": FLOW, "crowd": CROWD}.get(sys.argv[-1], growth.GROWING + LASTING), ("", "-f32"), range(7, 13), 16384, 4096
+LASTING = ("C3D2F1P3-B0H3-X2-L2K1", "C2D0F0P1-B0H3-X2-L3K1")  # Here children are born as long as the world lives.
+FLOW = ("C4F2P1-B0H3-X2-L2K0", "C4F2P3-B1H4-X2-L4K0", "C4F2P3-B0H3-X2-L4K0", "C4F3P1-B0H3-X2-L4K0", "C4F2P1-B0H4-X2-L4K0", "C4F3P1-B0H4-X2-L0K0", "C4F2P1-B0H3-X2-L0K0", "C4F3P1-B0H3-X2-L0K0")  # From young agents to old.
+CROWD = ("C4F3P0-B0H2-X3-L4K0", "C4F3P0-B0H2-X3-L6K0")  # The two local laws of the flow world that grow and live.
+LAWS, STARTS, SEEDS, TOKENS, STEPS = {"flow": FLOW, "crowd": CROWD}.get(sys.argv[-1], growth.GROWING + LASTING), ("", "-Rf32"), range(7, 13), 16384, 4096
 KEPT = ("agents", "links_per_agent", "clustering", "births", "deaths", "moved", "top_hub")
 
 

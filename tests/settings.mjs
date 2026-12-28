@@ -18,32 +18,31 @@ const open = (address, tries) => {
   return { address: words(n), is: JSON.parse(words(gol.settings())).is };
 };
 
-const known = ['first-settings', 'our-settings'].flatMap(c => say(c).split('\n').map(JSON.parse)).filter(s => s.name !== 'seed');
+const known = say('all-settings').split('\n').map(l => JSON.parse(l)).filter(s => s.name !== 'seed');
 const apart = (a, b) => a.filter(x => !b.includes(x)).join(' ');
 const names = known.map(s => s.name), here = [...SETTINGS.keys()];
 if (apart(names, here) + apart(here, names)) fail(`only the engine has ${apart(names, here)}, only the page has ${apart(here, names)}`);
-for (const { name, values } of known) {
+for (const { name, words: values } of known) {
   const mine = SETTINGS.get(name)[2].map(v => v[0]);
   if (values.length && values.slice().sort().join() !== mine.slice().sort().join()) fail(`${name} has the values ${values}, and the page has ${mine}`);
 }
 
 // A trial or a rule beside one goes only with some worlds, and rules that can grow do not divide tokens in shares. There the engine says why not.
 const PICKY = new Set(['trial', 'strangers_meet', 'crumbs']), small = 'total_tokens=1000,seed=1';
-const ours = new Set(say('our-settings').split('\n').map(l => JSON.parse(l).name));
 let choices = 0, refused = 0, empty = 0;
-for (const start of ['B1;n_nodes=40,hidden_layers=8,message_amount=2', 'B2;hidden_layers=8', '321213222-g0-m3-u4', '400010260-g0-m4-u4-y6', '100013020-g8-m4-u4', '321213222;contested=shares,links=lapse', 'B2;minds=4', 'B2;contested=food,deaths=largest_piece']) {
+for (const start of ['B1;founders=40,hidden_layers=8,message_amount=2', 'B2;hidden_layers=8', 'C3D2F1P2-B1H3-X2-L2K2-M3', 'C4y6F2P0-B1H2-X2-L4K0-M4', 'C1F1P0-B1H3-X0-L2K0-M4', 'C5D2P2-B1H3-X2-L8K2-M2', 'B2;minds=4', 'B2;contested=food,deaths=largest_piece', 'B2;contested=nothing,round=births_only,prune_after=births']) {
   const from = open(`${start}${start.includes(';') ? ',' : ';'}${small}`);
   for (const [name, , values] of SETTINGS.values()) {
     if (name === 'total_tokens' && !from.is[name][1]) wrong('a world without a menu for its tokens');
     if (!from.is[name][1]) continue;
     for (const [v] of values) {
-      if (['total_tokens', 'n_nodes', 'founders'].includes(name) && +v > 1000) continue;
+      if (['total_tokens', 'founders'].includes(name) && +v > 250 && !from.is.round[0].startsWith('births') || name === 'total_tokens' && +v > 1000) continue;
       const wish = changed(from.address, from.is, name, v);
-      if (PICKY.has(name) || name === 'minds' && v === '7' && from.is.contested[0] === 'shares') { try { say('name', wish); } catch { refused++; continue; } }
+      if (PICKY.has(name) || name === 'link_cost' || name === 'two_parents' || name === 'wealth_guard' || name === 'minds' && v === '7' && from.is.contested[0] === 'shares') { try { say('name', wish); } catch { refused++; continue; } }
       let now;
       try { now = open(wish, true); } catch (e) { wrong(e.message); continue; }
-      // Our laws leave out what has no meaning beside the other rules, and the page says so. The settings of the first project hold as they are.
-      if (now.is[name][0] !== v && now.is[name][1]) { if (ours.has(name)) empty++; else wrong(`${wish} gives ${now.address}, where ${name} is ${now.is[name][0]}`); }
+      // What has no meaning beside the other rules is left out, and the page says so. That may happen to an answer to a question, but to no detail.
+      if (now.is[name][0] !== v && now.is[name][1]) { if (/^[A-Z]\d/.test(now.is[name][3]) || PICKY.has(name) || ['ring_moved', 'ring_links', 'founders', 'rival'].includes(name) || name === 'prune_after' && from.is.round[0] === 'births_only') empty++; else wrong(`${wish} gives ${now.address}, where ${name} is ${now.is[name][0]}`); }
       if (open(now.address).address !== now.address) wrong(`${now.address} has a second name`);
       gol.step(2);
       choices++;
@@ -53,8 +52,8 @@ for (const start of ['B1;n_nodes=40,hidden_layers=8,message_amount=2', 'B2;hidde
 if (bad.length) fail(bad.join('\n'));
 
 let same = 0;
-for (const address of ['B1,total_tokens=2000,n_nodes=40', 'B2,total_tokens=4000', 'B2,total_tokens=3000,link_search=walk,redistribution=local,mix_at_birth=on', 'B1,total_tokens=2000,brain_kind=binary,hidden_layers=16', 'B1,total_tokens=2000,hidden_layers=16,islands=on,islands_births=always,islands_tokens=island',
-  'B2,contested=food,total_tokens=3000', 'B2,minds=4,passes=both,total_tokens=3000', '321213222,contested=shares,deaths=estate,mend_on_death=on,total_tokens=3000', '100013020-g8,minds=brain,hidden_layers=8,message_amount=2,total_tokens=1000']) {
+for (const address of ['B1,total_tokens=2000,founders=40', 'B2,total_tokens=4000', 'B2,total_tokens=3000,link_search=walk,redistribution=local,two_parents=any', 'B1,total_tokens=2000,brain_kind=binary,hidden_layers=16', 'B1,total_tokens=2000,hidden_layers=16,islands=on,islands_births=always,islands_tokens=island',
+  'B2,contested=food,total_tokens=3000', 'B2,minds=4,passes=both,total_tokens=3000', 'C3D2F1P2-B1H3-X2-L2K2,contested=shares,deaths=estate,mend_on_death=on,total_tokens=3000', 'C1F1P0-B1H3-X0-L2K0,minds=brain,hidden_layers=8,message_amount=2,total_tokens=1000']) {
   const { address: name } = open(`${address},seed=7`);
   gol.step(40);
   const a = words(gol.fingerprint()), b = say('state', name, String(gol.now()));

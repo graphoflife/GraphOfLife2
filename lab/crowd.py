@@ -9,7 +9,7 @@
 import random, statistics, sys
 import atlas, flow, forecast
 
-LAWS, SEEDS, STEPS, LARGEST, ON, HUB = ("403002340", "403002360"), range(13, 19), 16384, 262144, 1.2, 0.1
+LAWS, SEEDS, STEPS, LARGEST, ON, HUB = ("C4F3P0-B0H2-X3-L4K0", "C4F3P0-B0H2-X3-L6K0"), range(13, 19), 16384, 262144, 1.2, 0.1
 
 
 def wanted():
@@ -56,7 +56,7 @@ def read(db):
                   + f"   {hub:11.3f}   {of('births'):.4f}  {of('median_age'):6,.0f}   {of('on_ground'):.2f}   {'GROWS' if grows else '     '}   ({firm:.0f} of 100 when drawn again)")
     print(f"\nfour times larger, usual rates: 65,536 and {LARGEST:,} tokens")
     for law in LAWS:
-        both = [rows(law, start, (65536, LARGEST), "u4", "") for start in forecast.STARTS]
+        both = [rows(law, start, (65536, LARGEST), "Mu4", "") for start in forecast.STARTS]
         if None in both:
             print(f"{law}  not finished")
             continue

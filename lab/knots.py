@@ -1,7 +1,7 @@
 """Does a law have one crowded centre, or many? Counts the dense knots of the three laws that grew in I6, and of one that grew in I4.
 
     python3.12 lab/knots.py
-    python3.12 lab/knots.py 403112360 403113360     other laws
+    python3.12 lab/knots.py C4F3P1-B1H2-X3-L6K0 C4F3P1-B1H3-X3-L6K0     other laws
 
 Take away every agent with fewer than k links, again and again until all that are left have k links to each other. What is left at a high k is crowded.
 Raise k step by step. When what is left splits into two parts with at least LEAST agents each, there are two knots. So a knot is a peak in a landscape of crowding.
@@ -11,7 +11,7 @@ import random, statistics, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
 import atlas, forecast
 
-LAWS, SEEDS, STEPS, LEAST = ("403002340", "403002240", "403103220", "402303240"), (7, 8, 9), 4096, 10
+LAWS, SEEDS, STEPS, LEAST = ("C4F3P0-B0H2-X3-L4K0", "C4F3P0-B0H2-X2-L4K0", "C4F3P1-B0H3-X2-L2K0", "C4F2P3-B0H3-X2-L4K0"), (7, 8, 9), 4096, 10
 
 
 def net(edges):

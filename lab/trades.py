@@ -3,19 +3,20 @@
     python3.12 lab/design.py trades   asks for the worlds
     python3.12 lab/trades.py          reads them
 
--y6: what wears off one trade is food for the other only; one child in 64 changes its trade. With -d11 the trades are names only.
+Cy6: what wears off one trade is food for the other only; one child in 64 changes its trade. With Xt11 the trades are names only.
 """
 import statistics
 import atlas, forecast
 from minds import differ
+from number import law as law_of, name as numbered
 
-LAWS = (("403204300", "-w7"), ("403002340", ""), ("403002360", ""), ("403202340", ""))
+LAWS = (("C4F3P2-B0H4-X3-L0K0", "-Cw7"), ("C4F3P0-B0H2-X3-L4K0", ""), ("C4F3P0-B0H2-X3-L6K0", ""), ("C4F3P2-B0H2-X3-L4K0", ""))
 SEEDS, SIZES, STEPS = range(84, 90), (16384, 65536), 4096
-KINDS = {"names": "-d11", "trades": ""}
+KINDS = {"names": "-Xt11", "trades": ""}
 
 
 def address(law, rate, kind, tokens, seed, start):
-    return forecast.address(law, tokens, seed, KINDS[kind] + start) + rate + "-y6"
+    return numbered(f"{law}-M3-T{tokens}-S{seed}{KINDS[kind]}{start}{rate}-Cy6")
 
 
 def wanted():
@@ -43,10 +44,10 @@ def read(db):
             for start in forecast.STARTS:
                 rows = {k: [seen.get(address(law, rate, k, tokens, s, start)) for s in SEEDS] for k in KINDS}
                 if any(r is None for v in rows.values() for r in v):
-                    print(f"{law}{rate} {tokens:,} {start or 'ring'}: not finished")
+                    print(f"{law_of(law + rate)} {tokens:,} {start or 'ring'}: not finished")
                     continue
                 lost += sum(not r or r["trade_rarer"] == 0 for r in rows["trades"])
-                print(f"\n{law}{rate}, {tokens:,} tokens, from {'32 founders' if start else 'the ring'}: names only, two trades")
+                print(f"\n{law_of(law + rate)}, {tokens:,} tokens, from {'32 founders' if start else 'the ring'}: names only, two trades")
                 for name, of in READ.items():
                     a, b = ([of(r) for r in rows[k]] for k in ("names", "trades"))
                     mark = differ(a, b)

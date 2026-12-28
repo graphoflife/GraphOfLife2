@@ -18,7 +18,7 @@ def choose():
         world, seed = fresh.draw(luck, options, False), 6000 + len(chosen)
         size = lambda tokens, seed, more="": healthy.name(f"{world};total_tokens={tokens},seed={seed}{more}")
         ways = {str(t): size(t, seed) for t in SIZES} | {"4096 again": size(4096, seed + 500)}
-        if healthy.parts(world)["minds"] == "first" and brains < BRAINS:
+        if healthy.parts(world)["minds"] == "brain" and brains < BRAINS:
             brains += 1
             ways |= {"large": size(16384, seed, f",hidden_layers={fresh.LARGE}"), "small again": size(16384, seed + 500)}
         assert None not in ways.values(), world

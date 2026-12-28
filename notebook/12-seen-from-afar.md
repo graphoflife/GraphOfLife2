@@ -18,7 +18,7 @@ We merged 84 worlds with 65,536 tokens, from 14 laws whose structure grows. Besi
 | our worlds, the middle of each law | 1.1 to 2.3, in one law 4.3 |
 | their random twins | 11 to 31 |
 
-- **Five laws look the same at every level:** 402314240, 402104240, 403104200, 101103201 and 211103211.
+- **Five laws look the same at every level:** C4F2P3-B1H4-X2-L4K0, C4F2P1-B0H4-X2-L4K0, C4F3P1-B0H4-X2-L0K0, C1F1P1-B0H3-X2-L0K1 and C2D1F1P1-B0H3-X2-L1K1.
 - **13 of 14 laws change less than their twins,** from the ring and from 32 founders.
 
 So the loops in these worlds are small. Neighbours are neighbours of each other, but far regions are joined by few links only. It looks like beads on branching strings.

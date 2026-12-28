@@ -1,4 +1,5 @@
 pub mod deal;
+pub mod names;
 pub mod rules;
 pub mod games;
 pub mod law;

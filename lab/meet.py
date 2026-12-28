@@ -14,7 +14,7 @@ HOLDS, WIDER, HUB = 0.5, 1.3, 0.1
 
 
 def address(law, rate, tokens, seed, start):
-    return forecast.address(law, tokens, seed, f"-d9{start}-j{rate}")
+    return forecast.address(law, tokens, seed, f"-Xt9{start}-Xj{rate}")
 
 
 def wanted():
@@ -43,7 +43,7 @@ def read(db):
             if any(r is None for row in rows.values() for r in row):
                 print(f"{rate / 655.36:10.1f}   not finished")
                 continue
-            both = {t: rows[t, ""] + rows[t, "-f32"] for t in SIZES}
+            both = {t: rows[t, ""] + rows[t, "-Rf32"] for t in SIZES}
             share = [mid(r["largest_piece"] for r in both[t]) for t in SIZES]
             least = min(r["largest_piece"] for t in SIZES for r in both[t])
             typical = [mid(r.get("others_typical", 0) for r in both[t]) for t in SIZES]

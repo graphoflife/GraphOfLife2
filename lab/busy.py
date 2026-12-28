@@ -10,6 +10,7 @@ Busy: agents are replaced all the time. All 2,048 laws are played once, the good
 import statistics, sys
 from collections import Counter
 import atlas, flow, forecast
+from number import digit, nine
 
 SMALL, STEPS, NEW, LONG = (4096, 16384), 4096, range(7, 13), 16384
 BORN, YOUNG = 0.01, 0.1  # Births per agent and step, and the middle age as a share of the steps.
@@ -18,7 +19,7 @@ BEST, HUB, RICH = 12, 0.1, 10
 
 def laws():
     from design import laws
-    return [law for law in laws() if law[0] == "4"]
+    return [law for law in laws() if digit(law, "C") == "4"]
 
 
 def cells(db):
@@ -50,7 +51,7 @@ def rises(both):
 
 
 # I6 asks for busy laws. I8 asks for laws in which nobody has to know the largest piece.
-ASKED = {"busy": lambda law, both: busy(both, STEPS), "local": lambda law, both: law[6] != "2"}
+ASKED = {"busy": lambda law, both: busy(both, STEPS), "local": lambda law, both: digit(law, "X") != "2"}
 
 
 def good(seen, all_laws, seeds, asked="busy"):
@@ -87,8 +88,8 @@ def read(db, asked="busy"):
     print(f"played once: {len(done)} of {len(every)} laws. Busy from both starts: {len(lively)}. Rise: {sum(rises(b) for b in done.values())}. Both: {sum(rises(done[l]) for l in lively)}")
     print("\nshare of busy laws, of laws that rise, and of both, by digit")
     for at, name in enumerate("CDFPBHXLK"):
-        for option, n in sorted(Counter(law[at] for law in done).items()):
-            of = [law for law in done if law[at] == option]
+        for option, n in sorted(Counter(nine(law)[at] for law in done).items()):
+            of = [law for law in done if nine(law)[at] == option]
             if n < len(done):
                 share = lambda test: sum(map(test, of)) / n
                 print(f"  {name} {option}: {share(lambda l: l in lively):5.0%} {share(lambda l: rises(done[l])):5.0%} {share(lambda l: l in lively and rises(done[l])):6.1%}")

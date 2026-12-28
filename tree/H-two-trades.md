@@ -30,14 +30,14 @@ It is an addition to the flow world (C 4), where nobody fights, tokens wear off 
 - Each kind of food runs downhill by itself.
 - A child has the trade of its parent. With a chance of 1 in 2^y it has the other one. Of the founders, every second one has the second trade.
 
-Nothing in it needs a view of the whole world, and the number of tokens still never changes. Behind an address it is written `-y6`, for 1 in 64. No tenth digit was needed, and every old address means what it meant.
+Nothing in it needs a view of the whole world, and the number of tokens still never changes. In the number it is written `Cy6`, for 1 in 64.
 
-**The twin of each world (`-d11`):** the trades are there as names only. All food feeds everybody. This is, to the last token, the world without trades (a test checks it). But we can see how the names are spread there, by descent alone.
+**The twin of each world (`Xt11`):** the trades are there as names only. All food feeds everybody. This is, to the last token, the world without trades (a test checks it). But we can see how the names are spread there, by descent alone.
 
 **No mind sees a trade.** In laws with signals a mind could show one signal in one trade and another in the other, since a child gets both its mind and its trade from the same parent.
 
 ## H1. What do two trades do to a world?
-**Played:** four laws whose rules agents can follow. 403204300-w7 gave healthy worlds from 32 founders (M4, M5). In 403002340 and 403002360 minds buy links, and the clumping grows (I8, I9). 403202340 is the first of these two with signals, and nobody has played it. Each with two trades (`-y6`) and with names only (`-d11-y6`), from the ring and from 32 founders, with 16,384 and 65,536 tokens, six new seeds (84 to 89), 4,096 steps. 192 worlds.
+**Played:** four laws whose rules agents can follow. C4w7F3P2-B0H4-X3-L0K0 gave healthy worlds from 32 founders (M4, M5). In C4F3P0-B0H2-X3-L4K0 and C4F3P0-B0H2-X3-L6K0 minds buy links, and the clumping grows (I8, I9). C4F3P2-B0H2-X3-L4K0 is the first of these two with signals, and nobody has played it. Each with two trades (`Cy6`) and with names only (`Xt11 Cy6`), from the ring and from 32 founders, with 16,384 and 65,536 tokens, six new seeds (84 to 89), 4,096 steps. 192 worlds.
 
 **Closest earlier experiments:** A-24 to A-26. There the trades came with fights, links between trades were paid for, and the worlds were small. Here nothing is paid. The other trade is simply where the food comes from.
 
@@ -54,25 +54,25 @@ Nothing in it needs a view of the whole world, and the number of tokens still ne
 
 | law | start | links between trades, names only → two trades | food on the ground | agents | kinds of lives |
 |---|---|---|---|---|---|
-| 403204300-w7 | ring | 0.38 → **1.27** | 0.8% → **1.6%** | 10,611 → 9,033 | 34 → 38 |
-| 403204300-w7 | 32 founders | 0.38 → **1.35** | 1.8% → 4.0% | 7,369 → **5,995** | 42 → 48 |
-| 403002340 | ring | 0.86 → **1.05** | 4.0% → **7.4%** | 5,783 → **3,659** | 36 → **24** |
-| 403002340 | 32 founders | 0.89 → **1.08** | 4.0% → **7.4%** | 4,537 → 3,772 | 21 → 19 |
-| 403002360 | ring | 0.99 → 1.03 | 4.1% → **7.8%** | 3,636 → **2,961** | 16 → **11** |
-| 403002360 | 32 founders | 0.95 → 1.04 | 4.1% → **7.6%** | 3,460 → 3,026 | 7 → 6 |
-| 403202340 | ring | 0.96 → 1.02 | 4.1% → **8.1%** | 3,895 → **2,908** | 23 → **11** |
-| 403202340 | 32 founders | 0.98 → 1.04 | 4.2% → **7.6%** | 3,546 → 3,025 | 11 → 6 |
+| C4w7F3P2-B0H4-X3-L0K0 | ring | 0.38 → **1.27** | 0.8% → **1.6%** | 10,611 → 9,033 | 34 → 38 |
+| C4w7F3P2-B0H4-X3-L0K0 | 32 founders | 0.38 → **1.35** | 1.8% → 4.0% | 7,369 → **5,995** | 42 → 48 |
+| C4F3P0-B0H2-X3-L4K0 | ring | 0.86 → **1.05** | 4.0% → **7.4%** | 5,783 → **3,659** | 36 → **24** |
+| C4F3P0-B0H2-X3-L4K0 | 32 founders | 0.89 → **1.08** | 4.0% → **7.4%** | 4,537 → 3,772 | 21 → 19 |
+| C4F3P0-B0H2-X3-L6K0 | ring | 0.99 → 1.03 | 4.1% → **7.8%** | 3,636 → **2,961** | 16 → **11** |
+| C4F3P0-B0H2-X3-L6K0 | 32 founders | 0.95 → 1.04 | 4.1% → **7.6%** | 3,460 → 3,026 | 7 → 6 |
+| C4F3P2-B0H2-X3-L4K0 | ring | 0.96 → 1.02 | 4.1% → **8.1%** | 3,895 → **2,908** | 23 → **11** |
+| C4F3P2-B0H2-X3-L4K0 | 32 founders | 0.98 → 1.04 | 4.2% → **7.6%** | 3,546 → 3,025 | 11 → 6 |
 
 Links between trades: 1 is what blind mixing gives. **Bold:** the two kinds of world differ by the rule above.
 
 1. **Held.** No world with two trades died or lost one, 0 of 96. The rarer trade had 0.41 to 0.50 of the agents in every middle world.
-2. **Failed.** By the rule it is shown in two laws of four, 403204300-w7 and 403002340. In the other two the middle values point the same way, but the gap is too small to count. There the names alone are already mixed nearly as blind chance would (0.95 to 0.99, and we had said below 0.9), so little room was left.
+2. **Failed.** By the rule it is shown in two laws of four, C4w7F3P2-B0H4-X3-L0K0 and C4F3P0-B0H2-X3-L4K0. In the other two the middle values point the same way, but the gap is too small to count. There the names alone are already mixed nearly as blind chance would (0.95 to 0.99, and we had said below 0.9), so little room was left.
 3. **Held.** The clumping differs upwards in no law.
 4. **Held.** There are more kinds of lives in no law. From the ring, the three laws with bought links even have fewer.
 5. **Just missed.** About twice as much food lies on the ground in the middle worlds of all four laws. By the rule it counts for three. The middle worlds also have fewer agents everywhere, but in no law does this differ from both starts.
 
-**What we learn.** The clear case is 403204300-w7. In the pictures (seed 84, 16,384 tokens) many towns have one trade when it is a name only, because children stay near their parents. With two trades the towns hold both. No mind can see a trade, so nobody chooses this: who has no neighbour of the other trade finds less food. **The need for each other changes who lives beside whom, but not the shape of the network.** A-26 found the same about groups, with fights and paid links.
+**What we learn.** The clear case is C4w7F3P2-B0H4-X3-L0K0. In the pictures (seed 84, 16,384 tokens) many towns have one trade when it is a name only, because children stay near their parents. With two trades the towns hold both. No mind can see a trade, so nobody chooses this: who has no neighbour of the other trade finds less food. **The need for each other changes who lives beside whom, but not the shape of the network.** A-26 found the same about groups, with fights and paid links.
 
-The large worlds of 403204300-w7 from 32 founders were healthy (tree M) in 6 of 6 cases, with two trades and without.
+The large worlds of C4w7F3P2-B0H4-X3-L0K0 from 32 founders were healthy (tree M) in 6 of 6 cases, with two trades and without.
 
 **Not tried:** minds that see the trade of a neighbour, more than two trades, and a world that starts with one trade and has to find the second.

@@ -17,20 +17,21 @@
 import collections, random, statistics, sys
 import atlas
 from export import ratio
+from number import change, law as law_of, name as numbered, nine, read
 
 LETTERS = "CDFPBHXLK"
-LOOPS = ("101103201", "212303200", "321303221")
+LOOPS = ("C1F1P1-B0H3-X2-L0K1", "C2D1F2P3-B0H3-X2-L0K0", "C3D2F1P3-B0H3-X2-L2K1")
 # The other seven laws of A2 that kept growing from the large ring.
-TREES = ("103310110", "210321020", "210321100", "312220130", "323220120", "322202132", "101022131")
+TREES = ("C1F3P3-B1H0-X1-L1K0", "C2D1F0P3-B2H1-X0-L2K0", "C2D1F0P3-B2H1-X1-L0K0", "C3D1F2P2-B2H0-X1-L3K0", "C3D2F3P2-B2H0-X1-L2K0", "C3D2F2P2-B0H2-X1-L3K2", "C1F1P0-B2H2-X1-L3K1")
 # Of these, the ones that had not settled after 1,024 steps.
-UNSETTLED = ("210321020", "210321100", "312220130", "322202132")
+UNSETTLED = ("C2D1F0P3-B2H1-X0-L2K0", "C2D1F0P3-B2H1-X1-L0K0", "C3D1F2P2-B2H0-X1-L3K0", "C3D2F2P2-B0H2-X1-L3K2")
 
 
-def by_law(db, branch, rate="u4", steps=1024):
+def by_law(db, branch, rate="Mu4", steps=1024):
     """Runs by law, then by tokens and seed. The same worlds at other mutation rates (A4) or played longer (A14) are kept apart."""
     out = collections.defaultdict(dict)
     for run in atlas.finished(db, branch):
-        if rate in run["address"].split("-") and run["steps"] == steps:
+        if read(run["address"]).get("Mu", "4") == rate[2:] and run["steps"] == steps:
             out[run["law"]][run["tokens"], run["seed"]] = run
     return out
 
@@ -51,8 +52,8 @@ def screen(db):
     print("share that passes, by digit and option")
     for k, letter in enumerate(LETTERS):
         cells = []
-        for option in sorted({law[k] for law in laws}):
-            group = [law for law in laws if law[k] == option]
+        for option in sorted({nine(law)[k] for law in laws}):
+            group = [law for law in laws if nine(law)[k] == option]
             cells.append(f"{option}: {sum(l in won for l in group):>2}/{len(group):<3}")
         print(f"  {letter}  " + "   ".join(cells))
     print("\nlaw        agents       links/agent  clumping over twin   order  clustering  dimension  hub    end")
@@ -94,24 +95,25 @@ def table(db, branch, bases, places, sizes=(4096, 16384, 65536), seeds=(2, 3, 4)
             dead = sum(x["ending"] == "dead" for row in r for x in row)
             a, b, c = (statistics.median(0 if x["ending"] == "dead" else ratio(x["readings"]) or 0 for x in row) for row in r)
             links = statistics.median(x["readings"].get("links_per_agent", 0) for x in r[-1])
-            what = "as it is" if law == base else ", ".join(f"{LETTERS[k]} {base[k]} to {law[k]}" for k in range(9) if law[k] != base[k])
+            what = "as it is" if law == base else ", ".join(f"{LETTERS[k]} {nine(base)[k]} to {nine(law)[k]}" for k in range(9) if nine(law)[k] != nine(base)[k])
             print(f"{law}  {a:6.2f} {b:6.2f} {c:6.2f}  {'grows' if c >= 2 and a < b < c else '     '}  {links:6.2f}      {dead}/9   {what}")
 
 
 def put(law, rule):
     """The law with a local rule in the place of X. Trial 7 became X 3; the others stand behind the law, with the digit they build on."""
-    digit, name = {"6": ("0", "-d6"), "7": ("3", "")}.get(rule, ("1", f"-d{rule}"))
-    return law[:6] + digit + law[7:] + name
+    answer, trial = {"6": ("0", "-Xt6"), "7": ("3", "")}.get(rule, ("1", f"-Xt{rule}"))
+    return change(law, X=answer) + trial
 
 
-def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4), branch="A", rate="u4", steps=1024):
+def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4), branch="A", rate="Mu4", steps=1024):
     """Laws side by side: median clumping over the twin at every size played, and what the largest worlds look like."""
     runs = by_law(db, branch, rate, steps)
     print(f"\nbranch {branch}, mutation rate {rate}, {steps:,} steps")
     for group in groups:
         print("\nlaw            " + "".join(f"{t:>8,}" for t in sizes) + "        seeds at the largest          links/agent      agents  hub    died   distance, by size   loops, by size   centres, by size")
-        for law in group:
-            r = {t: [runs[law][t, s] for s in seeds if (t, s) in runs[law]] for t in sizes}
+        for law in map(law_of, group):
+            played = runs[law]
+            r = {t: [played[t, s] for s in seeds if (t, s) in played] for t in sizes}
             r = {t: x for t, x in r.items() if len(x) == len(seeds)}
             if not r:
                 print(f"{law:<14} not played")
@@ -130,43 +132,41 @@ def beside(db, groups, sizes=(4096, 16384, 65536), seeds=(2, 3, 4), branch="A", 
 
 
 def x3(db):
-    for rate in ("u2", "u6"):
+    for rate in ("Mu2", "Mu6"):
         beside(db, [[put(law, "7") for law in LOOPS]], rate=rate)
-    beside(db, [["321213" + x + "22" for x in "0123"]], branch="B")
+    beside(db, [[change("C3D2F1P2-B1H3-X2-L2K2", X=x) for x in "0123"]], branch="B")
 
 
 def ten(db):
-    beside(db, [[law, law + "-f32"] for law in TREES])
-    beside(db, [[law + "-f32" for law in LOOPS]], seeds=range(5, 11))
-    beside(db, [[law + "-f32" for law in LOOPS]], seeds=range(2, 11))
+    beside(db, [[law, law + "-Rf32"] for law in TREES])
+    beside(db, [[law + "-Rf32" for law in LOOPS]], seeds=range(5, 11))
+    beside(db, [[law + "-Rf32" for law in LOOPS]], seeds=range(2, 11))
 
 
 def longer(db):
-    beside(db, [[law, law + "-f32"] for law in UNSETTLED + LOOPS], steps=4096)
-    beside(db, [["210321100-f32"]], seeds=range(5, 11))
-    beside(db, [["321303221", "321303221-f32"]], seeds=range(5, 11), steps=4096)
+    beside(db, [[law, law + "-Rf32"] for law in UNSETTLED + LOOPS], steps=4096)
+    beside(db, [["C2D1F0P3-B2H1-X1-L0K0-R0f32"]], seeds=range(5, 11))
+    beside(db, [["C3D2F1P3-B0H3-X2-L2K1", "C3D2F1P3-B0H3-X2-L2K1-R0f32"]], seeds=range(5, 11), steps=4096)
 
 
-# 101103200 is left out: it plays the same worlds as 101103201.
+# C1F1P1-B0H3-X2-L0K0 is left out: it plays the same worlds as C1F1P1-B0H3-X2-L0K1.
 # The laws that keep growing from both starts after 4,096 steps, up to 65,536 tokens (A14, E2, E3).
-GROWING = ("101103201", "212303200", "211103211", "213203200", "322103200", "322103210")
+GROWING = ("C1F1P1-B0H3-X2-L0K1", "C2D1F2P3-B0H3-X2-L0K0", "C2D1F1P1-B0H3-X2-L1K1", "C2D1F3P2-B0H3-X2-L0K0", "C3D2F2P1-B0H3-X2-L0K0", "C3D2F2P1-B0H3-X2-L1K0")
 
 
 def plain(law, tokens, seed, start=""):
     """The address of a law with the usual game, mind and rate of change."""
-    return f"{law}-g{8 if law[0] == '1' else 0}-m{3 if law[3] in '23' else 2}-u4-t{tokens}-s{seed}{start}"
+    return numbered(f"{law}-M3-T{tokens}-S{seed}{start}")
 
 
 def onward(db):
     """Goes on: from both starts the median at 262,144 tokens is at least 1.2 times that at 65,536."""
     runs = {r["address"]: r for branch in "ACEF" for r in atlas.finished(db, branch) if r["steps"] == 4096}
-    # Without signals a mind that listens (3) hears nothing and plays the same world as one that remembers (2). A14 wrote such addresses with 3.
-    runs |= {a.replace("-m3-", "-m2-"): r for a, r in runs.items() if "-m3-" in a and a[3] in "01"}
     print("law        start   4,096  16,384  65,536 262,144   seeds at the largest                 agents  links/agent    hub  distance  stopped")
     luck = random.Random(1)
     for law in GROWING:
         steps, seeds = [], []
-        for start in ("", "-f32"):
+        for start in ("", "-Rf32"):
             row = {t: [r for s in range(1, 23) if (r := runs.get(plain(law, t, s, start)))] for t in (4096, 16384, 65536, 262144)}
             m = {t: statistics.median(0 if r["ending"] == "dead" else ratio(r["readings"]) or 0 for r in v) for t, v in row.items() if v}
             last = row[262144]
@@ -192,6 +192,6 @@ if __name__ == "__main__":
      "fresh": lambda db: beside(db, [[put(law, "7")] for law in LOOPS], seeds=range(5, 11)),
      "x3": x3, "ten": ten, "longer": longer,
      "larger": lambda db: beside(db, [[put(law, "7") for law in LOOPS]], (4096, 16384, 65536, 262144), (5, 6, 7)),
-     "small": lambda db: beside(db, [[law[:6] + x + law[7:] + start for start in ("", "-f32") for x in "123"] for law in LOOPS]),
-     "trials": lambda db: beside(db, [[law, law + "-d1", law + "-d2"] for law in LOOPS]),
-     "original": lambda db: table(db, "B", ("321213222",), range(9))}[sys.argv[1]](atlas.connect())
+     "small": lambda db: beside(db, [[change(law, X=x) + start for start in ("", "-Rf32") for x in "123"] for law in LOOPS]),
+     "trials": lambda db: beside(db, [[law, law + "-Xt1", law + "-Xt2"] for law in LOOPS]),
+     "original": lambda db: table(db, "B", ("C3D2F1P2-B1H3-X2-L2K2",), range(9))}[sys.argv[1]](atlas.connect())

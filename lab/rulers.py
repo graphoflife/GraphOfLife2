@@ -4,6 +4,7 @@
 """
 import collections, json, statistics
 import atlas, forecast, start
+from number import bare, beside, law as law_of
 
 SIZES = start.SIZES
 over = lambda key: lambda r: r[key] / r[f"twin.{key}"] if r.get(key) and r.get(f"twin.{key}") else 0
@@ -19,9 +20,10 @@ RULERS = {
 
 def read(db):
     seen = collections.defaultdict(list)
-    for r in db.execute("select address, law, tokens, steps, readings from runs where state='done' and ending!='dead' and address like '%-u4-%'"):
-        law, name = r["address"].split("-")[0], r["law"]
-        if start.LAWS.get(law) == r["steps"] and name in (law, f"{law}-f32") and r["tokens"] in SIZES:
+    for r in db.execute("select address, law, tokens, steps, readings from runs where state='done' and ending!='dead'"):
+        if beside(r["address"], "Mu"): continue
+        law, name = bare(r["address"]), r["law"]
+        if start.LAWS.get(law) == r["steps"] and name in (law, law_of(f"{law}-Rf32")) and r["tokens"] in SIZES:
             seen[law, name != law, r["tokens"]].append(json.loads(r["readings"]))
     print("Middle at 4,096, 16,384 and 65,536 tokens. + : rises at both steps\n")
     count = collections.Counter()

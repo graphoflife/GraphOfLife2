@@ -1,15 +1,15 @@
-//! The number of a world: nine digits for its law, then the game, the mind,
-//! the mutation rate, the tokens and the seed.
+//! The law of a world and its letters, inside the engine: nine digits, then the
+//! game, the mind, the mutation rate, the tokens, the seed and more.
+//! `names.rs` writes them into the number of a world.
 //!
 //! Some digits mean nothing beside others (who wins, when nothing is
-//! contested). `canonical` sets those to one fixed value, so two addresses of
-//! the same world are never played twice.
+//! contested). `canonical` sets those to one fixed value, so one world never
+//! has two numbers.
 
 use crate::games;
 
 pub const DIGITS: usize = 9;
 pub const OPTIONS: [u8; DIGITS] = [5, 3, 4, 4, 3, 5, 4, 8, 3];
-pub const LETTERS: [char; DIGITS] = ['C', 'D', 'F', 'P', 'B', 'H', 'X', 'L', 'K'];
 
 /// What is contested.
 pub const NOTHING: u8 = 0;
@@ -157,9 +157,6 @@ impl Law {
     /// Whether anybody does anything to a neighbour.
     pub fn fights(&self) -> bool { self.contest == LINK_MOVES || self.stakes() }
 
-    pub fn text(&self) -> String {
-        self.digits().iter().map(|d| (b'0' + d) as char).collect()
-    }
 }
 
 /// Every different law, in order.
@@ -207,13 +204,17 @@ pub struct Spec {
     /// of 1 in 2^trades; 63 means never. At 0 there are no trades, and the
     /// address does not name them (tree H).
     pub trades: u8,
+    /// Where places are contested: so many thousandths of the stakes always stay
+    /// at home, and a token there counts so many thousandths of one from outside.
+    pub keep: u32,
+    pub weigh: u32,
     /// The numbers behind the letters of `MORE`.
     pub more: [u8; MORE.len()],
 }
 
 /// Rules of the older projects, and one new one. Each has a letter in the
 /// address and a number behind it; 0 is without the rule, and is not named (tree P to R).
-pub const MORE: [(&str, u8); 11] = [("a", 16), ("b", 2), ("c", 64), ("e", 255), ("h", 1), ("i", 16), ("l", 16), ("n", 1), ("v", 1), ("q", 254), ("p", 100)];
+pub const MORE: [(&str, u8); 10] = [("a", 16), ("b", 2), ("c", 64), ("e", 255), ("i", 16), ("l", 16), ("n", 1), ("v", 1), ("q", 254), ("p", 100)];
 /// Old age: an agent dies with a chance of 1 in 2^a in each step, and its neighbours share its tokens.
 pub const AGE: usize = 0;
 /// Two parents: a child's mind is mixed from its parent's and that of one of
@@ -223,48 +224,32 @@ pub const MIX: usize = 1;
 pub const LEAST: usize = 2;
 /// So many springs: where food runs downhill, all that wears off comes up again there.
 pub const SPRINGS: usize = 3;
-/// Home counts more: three tenths of the stakes stay at home, and there a token counts one and a half times.
-pub const HOMELY: usize = 4;
 /// Who loses takes over the mind of the one it lost most to, with a chance of 1 in 2^i.
-pub const CATCH: usize = 5;
+pub const CATCH: usize = 4;
 /// A living mind changes, with a chance of 1 in 2^l in each step.
-pub const LIVING: usize = 6;
+pub const LIVING: usize = 5;
 /// Heads count: in a coalition everybody counts one, whatever they stake, and so does the largest stake. Two who join take a place from anybody.
-pub const HEADS: usize = 7;
+pub const HEADS: usize = 6;
 /// Veins: where food runs downhill, a link carries as many tokens as it is
 /// wide. It grows wider when it is full, and narrower when nothing passes.
-pub const VEINS: usize = 8;
+pub const VEINS: usize = 7;
 /// The start: every founder is linked to the q nearest on the ring, half of
 /// them on each side. At 0 to the two beside it, and then the address does not name it (tree S).
-pub const NEAREST: usize = 9;
+pub const NEAREST: usize = 8;
 /// Beside it: so many of 100 links of that ring lead to a founder drawn by
 /// chance instead. The first Graph of Life began with 4 links and 20 of 100.
-pub const MOVED: usize = 10;
+pub const MOVED: usize = 9;
 
 /// 1 in 32, close to the 0.03 of the older world this comes from (tree I).
 pub const WEAR: u8 = 5;
 
 impl Spec {
-    /// `333331223-g5-m2-u4-t4096-s7`; every part after the law may be left out.
-    pub fn parse(text: &str) -> Result<Spec, String> {
-        let mut parts = text.trim().split('-');
-        let digits: Vec<u8> = parts.next().unwrap_or("").bytes().map(|b| b.wrapping_sub(b'0')).collect();
-        let digits: [u8; DIGITS] = digits.try_into().map_err(|_| format!("a law has {DIGITS} digits"))?;
-        let law = Law::from_digits(digits).ok_or("a digit of the law is too large")?;
-        let mut spec = Spec { law, ..Spec::plain() };
-        for part in parts {
-            let (key, value) = part.split_at(part.chars().next().map_or(0, char::len_utf8));
-            spec.set(key, value.parse().map_err(|_| format!("not a number: {part}"))?)?;
-        }
-        spec.checked()
-    }
-
     /// Our baseline, before anything is set.
     pub fn plain() -> Spec {
-        Spec { law: Law::from_digits([3, 2, 1, 2, 1, 3, 2, 2, 2]).unwrap(), game: games::ROCK_PAPER_SCISSORS, mind: 2, mu: 4, tokens: 4096, seed: 1, trial: 0, founders: 0, rival: None, wear: WEAR, meet: 0, crumb: 0, trades: 0, more: [0; MORE.len()] }
+        Spec { law: Law::from_digits([3, 2, 1, 2, 1, 3, 2, 2, 2]).unwrap(), game: games::ROCK_PAPER_SCISSORS, mind: 2, mu: 4, tokens: 4096, seed: 1, trial: 0, founders: 0, rival: None, wear: WEAR, meet: 0, crumb: 0, trades: 0, keep: 0, weigh: 1000, more: [0; MORE.len()] }
     }
 
-    /// Sets what a letter of the address stands for.
+    /// Sets what a letter stands for.
     pub fn set(&mut self, key: &str, number: u64) -> Result<(), String> {
         match key {
             "g" => self.game = number as u16,
@@ -288,7 +273,7 @@ impl Spec {
         Ok(())
     }
 
-    /// What a letter of the address stands for now.
+    /// What a letter stands for now.
     pub fn get(&self, key: &str) -> u64 {
         match key {
             "g" => self.game as u64, "m" => self.mind as u64, "u" => self.mu as u64, "t" => self.tokens as u64, "s" => self.seed, "d" => self.trial as u64, "f" => self.founders as u64,
@@ -332,7 +317,7 @@ impl Spec {
         if !self.law.flows() { (self.trades, self.more[SPRINGS], self.more[VEINS]) = (0, 0, 0); }
         // What comes up at the springs falls nowhere else.
         if self.more[SPRINGS] > 0 { self.law.lost = GROUND; }
-        if self.law.contest != PLACE_STAKES { self.more[HOMELY] = 0; }
+        if self.law.contest != PLACE_STAKES { (self.keep, self.weigh) = (0, 1000); }
         if self.law.contest != PLACE_STAKES || self.law.decide != COALITION { self.more[HEADS] = 0; }
         if !matches!(self.law.contest, LINK_MOVES | LINK_STAKES) { self.more[CATCH] = 0; }
         if self.more[LEAST] == 1 { self.more[LEAST] = 0; }
@@ -353,86 +338,11 @@ impl Spec {
         if self.trial != PIECES { (self.meet, self.crumb) = (0, 0); }
         self
     }
-
-    pub fn text(&self) -> String {
-        let trial = if self.trial > 0 { format!("-d{}", self.trial) } else { String::new() };
-        let rival = self.rival.map_or(String::new(), |r| format!("-r{r}"));
-        let start = if self.founders > 0 { format!("-f{}", self.founders) } else { String::new() };
-        let wear = if self.wear != WEAR { format!("-w{}", self.wear) } else { String::new() };
-        let meet = if self.meet > 0 { format!("-j{}", self.meet) } else { String::new() };
-        let crumb = if self.crumb > 0 { format!("-k{}", self.crumb) } else { String::new() };
-        let trades = if self.trades > 0 { format!("-y{}", self.trades) } else { String::new() };
-        let more: String = MORE.iter().zip(self.more).filter(|m| m.1 > 0).map(|(m, v)| format!("-{}{v}", m.0)).collect();
-        format!("{}-g{}-m{}-u{}-t{}-s{}{trial}{start}{rival}{wear}{meet}{crumb}{trades}{more}", self.law.text(), self.game, self.mind, self.mu, self.tokens, self.seed)
-    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn an_address_reads_back() {
-        let s = Spec::parse("323313232-g0-m2-u4-t1024-s9").unwrap();
-        assert_eq!(Spec::parse(&s.text()).unwrap(), s);
-        assert_eq!(Spec::parse("101103201-g8-m2-u4-t4096-s2-f3").unwrap().text(), "101103201-g8-m2-u4-t4096-s2-f3");
-        assert_eq!(Spec::parse("101103201-g8-m2-u4-t4096-s2-f1024").unwrap().text(), "101103201-g8-m2-u4-t4096-s2");
-        assert!(Spec::parse("101103201-t4096-f2").is_err());
-        let trial = "101103201-g8-m2-u4-t4096-s2-d1";
-        assert_eq!(Spec::parse(trial).unwrap().text(), trial);
-        assert_eq!(Spec::parse("101103001-g8-m3-u4-t4096-s2-d1").unwrap().trial, 0);
-        for (law, trial, kept) in [("402103220", 9, 9), ("402103220", 10, 10), ("402103120", 9, 0), ("402103020", 10, 0)] {
-            assert_eq!(Spec::parse(&format!("{law}-m2-d{trial}")).unwrap().trial, kept);
-        }
-        assert_eq!(Spec::parse("101103101-g8-m2-u4-t4096-s2-d7").unwrap().text(), "101103301-g8-m2-u4-t4096-s2");
-        // Two kinds of mind in one world, unless they are the same.
-        let two = "101103201-g8-m4-u4-t4096-s2-f32-r5";
-        assert_eq!(Spec::parse(two).unwrap().text(), two);
-        assert_eq!(Spec::parse("101103201-g8-m2-u4-t4096-s2-r3").unwrap().text(), "101103201-g8-m2-u4-t4096-s2");
-        assert!(Spec::parse("101103201-r9").is_err());
-        // Chance instead of choice, only where there is a choice.
-        assert_eq!(Spec::parse("101103201-g8-m2-u4-t4096-s2-d8").unwrap().trial, 0);
-        assert_eq!(Spec::parse("101104201-g8-m2-u4-t4096-s2-d8").unwrap().trial, BLIND);
-        assert_eq!(Spec::parse("101103241-g8-m2-u4-t4096-s2-d8").unwrap().trial, BLIND);
-        assert!(Spec::parse("9").is_err());
-        assert!(Spec::parse("523313232").is_err());
-        // Without fights it means nothing who wins, and nothing is staked.
-        // How fast tokens wear off is only named where they do, and not at its usual value.
-        for (from, to) in [("402103220-w4", "402103220-g0-m2-u4-t4096-s1-w4"), ("402103220-w5", "402103220-g0-m2-u4-t4096-s1"), ("101103201-g8-w4", "101103201-g8-m2-u4-t4096-s1")] {
-            assert_eq!(Spec::parse(from).unwrap().text(), to);
-        }
-        assert!(Spec::parse("402103220-w0").is_err());
-        // How often agents meet is only named where pieces live on.
-        for (from, to) in [("402103220-d9-f32-w4-j64", "402103220-g0-m2-u4-t4096-s1-d9-f32-w4-j64"), ("402103220-d9-j0", "402103220-g0-m2-u4-t4096-s1-d9"), ("402103220-j64", "402103220-g0-m2-u4-t4096-s1"), ("402103220-d10-j64", "402103220-g0-m2-u4-t4096-s1-d10")] {
-            assert_eq!(Spec::parse(from).unwrap().text(), to);
-        }
-        // So is the size up to which a piece that breaks off dies.
-        for (from, to) in [("402103220-d9-k8-j64", "402103220-g0-m2-u4-t4096-s1-d9-j64-k8"), ("402103220-d9-k0", "402103220-g0-m2-u4-t4096-s1-d9"), ("402103220-k8", "402103220-g0-m2-u4-t4096-s1"), ("402103120-d9-k8", "402103120-g0-m2-u4-t4096-s1")] {
-            assert_eq!(Spec::parse(from).unwrap().text(), to);
-        }
-        // Two trades only where food runs, and names alone only beside them.
-        for (from, to) in [("403204300-y6-w7", "403204300-g0-m2-u4-t4096-s1-w7-y6"), ("403204300-y0", "403204300-g0-m2-u4-t4096-s1"), ("101103201-g8-y6", "101103201-g8-m2-u4-t4096-s1"), ("403204300-d11", "403204300-g0-m2-u4-t4096-s1"), ("403204300-d11-y6", "403204300-g0-m2-u4-t4096-s1-d11-y6")] {
-            assert_eq!(Spec::parse(from).unwrap().text(), to);
-        }
-        // The rules of the older projects, only where they mean something.
-        for (from, to) in [("321212020-m4-h1-c10-a7", "321212020-g0-m4-u4-t4096-s1-a7-c10-h1"), ("101103201-g8-e4-v1-h1-i3", "101103201-g8-m2-u4-t4096-s1-i3"),
-                           ("403204300-v1-i3-e9-m7", "402204300-g0-m2-u4-t4096-s1-e9-v1"), ("403204300-a0-b0", "403204300-g0-m2-u4-t4096-s1"), ("321213222-i2-l9-b2", "321213222-g0-m2-u4-t4096-s1-b2-l9")] {
-            assert_eq!(Spec::parse(from).unwrap().text(), to);
-            assert_eq!(Spec::parse(to).unwrap().text(), to);
-        }
-        assert_eq!(Spec::parse("101103201-g8-m7-d12").unwrap().text(), "101103201-g8-m7-u4-t4096-s1-d12");
-        // The start of the first Graph of Life. The usual ring is not named.
-        for (from, to) in [("-f40-p20-q4", "-f40-q4-p20"), ("-f40-q5", "-f40-q4"), ("-q2-p20", ""), ("-p20", ""), ("-f4-q8", "-f4"), ("-q6-p1", "-q4-p1")] {
-            assert_eq!(Spec::parse(&format!("321213222-m2{from}")).unwrap().text(), format!("321213222-g0-m2-u4-t4096-s1{to}"));
-        }
-        assert_eq!(Spec::parse("101103201-g8-m2-d12").unwrap().trial, 0);
-        assert!(Spec::parse("321212020-b3").is_err());
-        assert!(Spec::parse("403204300-y64").is_err());
-        assert!(Spec::parse("402103220-d9-j65537").is_err());
-        assert_eq!(Spec::parse("421323121-g8-m2").unwrap().law.text(), "402103120");
-        assert_eq!(Spec::parse("403304100").unwrap().law.text(), "403304100");
-        assert_eq!(Spec::parse("423310102").unwrap().law.text(), "403110100");
-    }
 
     #[test]
     fn canonical_is_settled() {

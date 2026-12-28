@@ -249,7 +249,7 @@ All played on 25 December 2026. The two sizes, the 39 starts and the living worl
 | drawn from those never played | 3,000 | 492 | 10 |
 | the 40 nearest, 16 times larger | 40 | 38 | **1** |
 
-17. **T6. Held.** 1 of 40 large worlds has such a core: `203203200-g0-m2-u4-t262144-s7`.
+17. **T6. Held.** 1 of 40 large worlds has such a core: `C2D0F3P2-B0H3-X2-L0K0-M2-T262144-S7`.
 18. **T6. Held.** In none of the 40 more than 3 of 100 agents stand in a clean space.
 19. **T6. Held.** 10 of the 3,000 new laws have such a core at the small size. That is just what we allowed.
 
@@ -263,7 +263,7 @@ All played on 25 December 2026. The two sizes, the 39 starts and the living worl
 So clean near by does not mean a good space from afar. A world can be cleaner in every small part and still hang together badly.
 
 ## T9. Is the one law with such a core an accident?
-**Played:** law 203203200 with 262,144 tokens for 4,096 steps, seeds 8 to 13. **Closest earlier experiment:** T6, seed 7. Read with `lab/cores.py again`.
+**Played:** law C2D0F3P2-B0H3-X2-L0K0 with 262,144 tokens for 4,096 steps, seeds 8 to 13. **Closest earlier experiment:** T6, seed 7. Read with `lab/cores.py again`.
 
 **Predictions, written on 25 December 2026 before these worlds were played:**
 
@@ -295,7 +295,7 @@ So clean near by does not mean a good space from afar. A world can be cleaner in
 ## Results of T9 to T11
 Played on 25 December 2026.
 
-26. **T9. Held.** None of 6 worlds of law 203203200 has a core of three dimensions. Seed 7 was an accident.
+26. **T9. Held.** None of 6 worlds of law C2D0F3P2-B0H3-X2-L0K0 has a core of three dimensions. Seed 7 was an accident.
 27. **T9. Held.** In all six somebody has 147 links or more.
 
 **So none of our 6,698 laws was shown to have a lasting core of three dimensions.**

@@ -1,4 +1,4 @@
-"""M6: healthy and diverse worlds among all settings, the rules of both projects mixed.
+"""M6: healthy and diverse worlds among all settings.
 
     python3.12 lab/healthy.py choose           draws the worlds and writes them to notebook/data/healthy-chosen.json. Done once
     python3.12 lab/healthy.py play [workers]   plays them, one line for each world in notebook/data/healthy.jsonl
@@ -16,24 +16,26 @@ GOL2 = os.environ.get("GOL2", f"{HERE}/engine/target/release/gol2")
 CHOSEN, STORE = (f"{HERE}/notebook/data/healthy{x}" for x in ("-chosen.json", ".jsonl"))
 TOKENS, STEPS, SEED, DRAWN, PATIENCE = 16384, 2048, 901, 400, 1800
 SIZE = f"total_tokens={TOKENS},seed={SEED}"
-STARTS = {"beside B2": "B2", "beside the flow world": "403204300-g0-m3-u4-f32-w7"}
+STARTS = {"beside B2": "B2", "beside the flow world": "C4w7F3P2-B0H4-X3-L0K0-M3-R0f32"}
 SMALL = "B1,hidden_layers=16,message_amount=8,message_prepass=off"
-PARTS = ("contested", "births", "deaths", "links", "minds", "round")
+# The six questions with a large answer, that brings many settings of its own.
+LARGE = {"contested": "shares", "births": "shares", "deaths": "estate", "links": "lapse", "minds": "brain", "round": "births_first"}
+PARTS = tuple(LARGE)
 # The values that are tried where a setting takes any number, and what has to change together with others.
 NUMBERS = {
-    "birth_links": (0, 1, 2, 3, 5), "min_child": (1, 5, 10, 20), "valence": (0, 4, 6, 8, 16), "prune_needs": (0, 1, 2), "keep_home": (0, 0.1, 0.3, 0.5), "incumbency": (1, 1.5, 2), "max_age": (0, 20, 50, 100, 300),
-    "n_nodes": (0, 50, 1000), "k_neighbors": (4, 10), "rewire_p": (0, 0.2, 1), "message_amount": (2, 8, 16), "random_input_amount": (0, 5), "mutation_probability": (0.05, 0.2, 0.5, 1), "mutation_sparsity": (0.01, 0.1, 0.3),
+    "birth_links": (0, 1, 2, 3, 5), "least_child": (0, 1, 5, 10, 20), "valence": (0, 4, 6, 8, 16), "prune_needs": (0, 1, 2), "keep_home": (0, 0.1, 0.3, 0.5), "incumbency": (1, 1.5, 2), "max_age": (0, 20, 50, 100, 300),
+    "message_amount": (2, 8, 16), "random_input_amount": (0, 5), "mutation_probability": (0.05, 0.2, 0.5, 1), "mutation_sparsity": (0.01, 0.1, 0.3),
     "mutation_noise_std": (0.05, 0.2, 0.4), "hidden_layers": ("8", "16", "32", "16-16"),
-    "mistakes": (63, 2, 4, 6), "founders": (0, 32, 256), "ring_links": (0, 4, 10), "wear": (4, 5, 6, 7), "springs": (0, 8, 64), "veins": (0, 1), "trades": (0, 6, 63), "home_counts": (0, 1), "heads_count": (0, 1), "catch_minds": (0, 3),
-    "living_minds": (0, 8), "two_parents": (0, 1, 2), "least_child": (0, 5, 10), "die_by_chance": (0, 7), "game_of_moves": (0, 8, 20),
+    "mistakes": (63, 2, 4, 6), "founders": ("1:4", "1:100", 32, 256), "ring_links": (2, 4, 10), "ring_moved": (0, 20, 100), "wear": (4, 5, 6, 7), "springs": (0, 8, 64), "trades": (0, 6, 63), "catch_minds": (0, 3),
+    "living_minds": (0, 8), "die_by_chance": (0, 7), "game_of_moves": (0, 8, 20),
 }
 TOGETHER = {
-    "contest=lottery": "allow_revolutions=off", "mix_mates=parents": "mix_at_birth=on", "mate_pays=on": "mix_at_birth=on", "buy_life=on": "max_age=100", "link_steering=looking": "link_search=walk", "link_consent=forced": "link_search=walk",
+    "mate_pays=on": "two_parents=any", "buy_life=on": "max_age=100", "link_steering=looking": "link_search=walk", "link_consent=forced": "link_search=walk", "ring_moved=20": "ring_links=4", "ring_moved=100": "ring_links=4",
     "upkeep_to=estate": "link_upkeep=paid_or_used", "sense_gifts=on": "allow_gifting=on", "message_prepass=on": "exchange_messages=on", "exchange_messages=off": "message_prepass=off", "pool=family": "tag_rate=0.05",
-    "revolt_tokens=separate": "allow_revolutions=on", "wealth_guard=heads": "allow_revolutions=on", "islands=on": "mutate_on_replication=off", "births=shares": "allow_handover=off", "minds=brain": "hidden_layers=16,message_amount=8,message_prepass=off",
+    "revolt_tokens=separate": "winner=coalition", "wealth_guard=heads": "winner=coalition", "islands=on": "mutate_on_replication=off", "births=shares": "allow_handover=off", "minds=brain": "hidden_layers=16,message_amount=8,message_prepass=off",
 }
 # Not drawn: what adds or takes tokens, switches the game or the network off, ignores brains, plays token by token, or is a trial of a single experiment.
-LEFT_OUT = {"seed", "total_tokens", "tokens_created_per_phase", "source", "sink", "network", "game", "random_decisions", "allocation", "extinction_threshold", "trial", "strangers_meet", "crumbs", "rival", "ring_moved", "tag_rate",
+LEFT_OUT = {"seed", "total_tokens", "tokens_created_per_phase", "source", "sink", "network", "random_decisions", "allocation", "extinction_threshold", "trial", "strangers_meet", "crumbs", "rival", "tag_rate",
             "brain_bits", "mutation_numbers", "islands_births", "islands_stakes", "islands_tokens", "islands_keeps", "islands_split", "islands_mutation"}
 
 
@@ -44,10 +46,10 @@ def name(text):
 
 
 def options():
-    known = [json.loads(l) for c in ("our-settings", "first-settings") for l in subprocess.run([GOL2, c], capture_output=True, text=True, check=True).stdout.splitlines()]
+    known = [json.loads(l) for l in subprocess.run([GOL2, "all-settings"], capture_output=True, text=True, check=True).stdout.splitlines()]
     out = {}
     for s in known:
-        values = s["values"] or NUMBERS.get(s["name"], ())
+        values = s["words"] or NUMBERS.get(s["name"], ())
         if s["name"] not in LEFT_OUT and values:
             out[s["name"]] = [str(v) for v in values]
     return out
@@ -58,18 +60,24 @@ def changed(world, setting, value):
     return name(f"{world};{setting}={value}" + f",{more}" * bool(more))
 
 
+def told(address):
+    """Every setting of a world: its value, whether it matters there, whether it is unusual, and how it stands in the number."""
+    return json.loads(subprocess.run([GOL2, "settings", address], capture_output=True, text=True, check=True).stdout)["is"]
+
+
 def parts(address):
-    return json.loads(subprocess.run([GOL2, "parts", address], capture_output=True, text=True, check=True).stdout)
+    """The answers to the six large questions."""
+    is_ = told(address)
+    return {p: is_[p][0] for p in PARTS}
 
 
 def draw(luck, all_options):
-    """One world by chance. Each of the six parts follows either project with even chances, and one other setting in three is drawn anew.
-    A setting that would push out a part is not taken."""
+    """One world by chance. Each of the six large questions gets its large answer with even chances, else one of the others, and one other setting in three is drawn anew.
+    A setting that would change one of these answers is not taken."""
     world = name(f"{luck.choice(['B2', SMALL])};{SIZE}")
     want = {}
     for part in PARTS:
-        theirs, *ours = all_options[part]
-        want[part] = luck.choice(ours) if luck.random() < 0.5 else theirs
+        want[part] = luck.choice([v for v in all_options[part] if v != LARGE[part]]) if luck.random() < 0.5 else LARGE[part]
     # All six at once, since some only go together. What the engine refuses is drawn again.
     more = [TOGETHER["births=shares"]] * (want["minds"] != "brain" and want["births"] == "shares")
     world = name(f"{world};" + ",".join([f"{k}={v}" for k, v in want.items()] + more))
@@ -148,8 +156,9 @@ def good(row):
 
 
 def mixed(address):
-    """Whether a world has rules of both projects: not a law with nine digits, and a part of ours."""
-    return len(set(parts(address).values())) == 2
+    """Whether some of the six questions have their large answer in this world, and some a small one."""
+    is_ = parts(address)
+    return len({is_[p] == LARGE[p] for p in PARTS}) == 2
 
 
 def table(some):
@@ -174,7 +183,7 @@ def read():
         every += living
     for title, some in (("healthy", [r for r in every if not reads(r)]), ("one line missed", [r for r in every if len(reads(r)) == 1])):
         some = sorted({r["address"]: r for r in some}.values(), key=lambda r: -r["readings"]["life_kinds"])
-        print(f"\n{title}: {len(some)} worlds, {sum(mixed(r['address']) for r in some)} of them with rules of both projects")
+        print(f"\n{title}: {len(some)} worlds, {sum(mixed(r['address']) for r in some)} of them with some large answers and some small ones")
         table(some[:20])
 
 

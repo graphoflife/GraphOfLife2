@@ -7,31 +7,32 @@
 """
 import random, statistics, sys
 import atlas, forecast
+from number import digit, name as numbered
 
 # Read off the seven laws that grow in branch E and one look at seed 99.
-corner = lambda law: law[3] in "13" and law[4] == "0" and law[5] in "34" and law[6] == "2"
+corner = lambda law: digit(law, "P") in "13" and digit(law, "B") == "0" and digit(law, "H") in "34" and digit(law, "X") == "2"
 # Rises with seed 99. The first look, so they are kept apart from the laws nobody has played.
-SEEN = ("402103200", "403103200", "403103240", "403104200")
+SEEN = ("C4F2P1-B0H3-X2-L0K0", "C4F3P1-B0H3-X2-L0K0", "C4F3P1-B0H3-X2-L4K0", "C4F3P1-B0H4-X2-L0K0")
 # The older world itself, as near as the digits come: what wears off feeds the neighbours (F 3), or its own place (F 2).
-OLD = ("402011160", "403011160")
+OLD = ("C4F2P0-B1H1-X1-L6K0", "C4F3P0-B1H1-X1-L6K0")
 # All others that were looked at with seed 99 while the rule was built. None of them is drawn.
-LOOKED = ("402103240", "402104200", "403003200", "403100200", "403101200", "403102200", "403103000", "403103100", "403103210", "403103220",
-    "403103300", "403104240", "403113200", "403303240")
+LOOKED = ("C4F2P1-B0H3-X2-L4K0", "C4F2P1-B0H4-X2-L0K0", "C4F3P0-B0H3-X2-L0K0", "C4F3P1-B0H0-X2-L0K0", "C4F3P1-B0H1-X2-L0K0", "C4F3P1-B0H2-X2-L0K0", "C4F3P1-B0H3-X0-L0K0", "C4F3P1-B0H3-X1-L0K0", "C4F3P1-B0H3-X2-L1K0", "C4F3P1-B0H3-X2-L2K0",
+    "C4F3P1-B0H3-X3-L0K0", "C4F3P1-B0H4-X2-L4K0", "C4F3P1-B1H3-X2-L0K0", "C4F3P3-B0H3-X2-L4K0")
 
 
 def draw():
     from design import laws, spread
-    pool = [law for law in laws() if law[0] == "4" and law not in SEEN + OLD + LOOKED]
+    pool = [law for law in laws() if digit(law, "C") == "4" and law not in SEEN + OLD + LOOKED]
     for name, group, n, luck in (("CORNER", corner, 17, 7), ("EVEN", lambda law: not corner(law), 17, 8)):
         some = [law for law in pool if group(law)]
         print(f"# {len(some)} laws to draw from\n{name} = {tuple(sorted(spread(some, n, luck)))}")
 
 
 # Drawn on 22 December 2026, before any of them was played.
-CORNER = ("402103210", "402103220", "402103260", "402104240", "402104250", "402303240", "402304200", "402304230", "403103230", "403103270",
-    "403104220", "403104230", "403303250", "403303270", "403304200", "403304210", "403304260")
-EVEN = ("402003100", "402011370", "402110010", "402204220", "402214130", "402300360", "402304010", "402314240", "403002200", "403011030",
-    "403100340", "403111260", "403113120", "403203050", "403212170", "403302350", "403313270")
+CORNER = ("C4F2P1-B0H3-X2-L1K0", "C4F2P1-B0H3-X2-L2K0", "C4F2P1-B0H3-X2-L6K0", "C4F2P1-B0H4-X2-L4K0", "C4F2P1-B0H4-X2-L5K0", "C4F2P3-B0H3-X2-L4K0", "C4F2P3-B0H4-X2-L0K0", "C4F2P3-B0H4-X2-L3K0", "C4F3P1-B0H3-X2-L3K0", "C4F3P1-B0H3-X2-L7K0",
+    "C4F3P1-B0H4-X2-L2K0", "C4F3P1-B0H4-X2-L3K0", "C4F3P3-B0H3-X2-L5K0", "C4F3P3-B0H3-X2-L7K0", "C4F3P3-B0H4-X2-L0K0", "C4F3P3-B0H4-X2-L1K0", "C4F3P3-B0H4-X2-L6K0")
+EVEN = ("C4F2P0-B0H3-X1-L0K0", "C4F2P0-B1H1-X3-L7K0", "C4F2P1-B1H0-X0-L1K0", "C4F2P2-B0H4-X2-L2K0", "C4F2P2-B1H4-X1-L3K0", "C4F2P3-B0H0-X3-L6K0", "C4F2P3-B0H4-X0-L1K0", "C4F2P3-B1H4-X2-L4K0", "C4F3P0-B0H2-X2-L0K0", "C4F3P0-B1H1-X0-L3K0",
+    "C4F3P1-B0H0-X3-L4K0", "C4F3P1-B1H1-X2-L6K0", "C4F3P1-B1H3-X1-L2K0", "C4F3P2-B0H3-X0-L5K0", "C4F3P2-B1H2-X1-L7K0", "C4F3P3-B0H2-X3-L5K0", "C4F3P3-B1H3-X2-L7K0")
 LAWS = CORNER + EVEN + SEEN + OLD
 GROUPS = {"the corner": CORNER, "evenly over all": EVEN, "risen with seed 99": SEEN, "the older world": OLD}
 
@@ -58,21 +59,21 @@ def read(db):
                   + f"  {mid('links_per_agent'):6.2f}  {mid('agents'):9,.0f}   {mid('top_hub'):8.3f}      {mid('births'):.4f}  {mid('median_age'):5,.0f}  {mid('distance'):6.0f}     "
                   + ("not finished" if sizes < 2 else "grows" if won[law] else "") + (f"  (six seeds; {firm(law):.0f} of 100 when drawn again)" if six else ""))
     print("\ngrow from both starts: " + ", ".join(f"{sum(won[law] for law in group)} of {len(group)} {title}" for title, group in GROUPS.items()))
-    stay = [law for law in CORNER if law[7] in "0246"]
+    stay = [law for law in CORNER if digit(law, "L") in "0246"]
     print(f"in the corner: {sum(won[law] for law in stay)} of the {len(stay)} laws in which links do not step on, {sum(won[law] for law in CORNER if law not in stay)} of the {len(CORNER) - len(stay)} others")
     print(f"so many in the corner or more by luck alone: {forecast.by_luck(sum(won[l] for l in CORNER), len(CORNER), sum(won[l] for l in EVEN), len(EVEN)):.4f}")
 
 
-GROW = ("402103220", "402314240", "402303240", "403103240", "402104240", "403104200", "402103200", "403103200")
+GROW = ("C4F2P1-B0H3-X2-L2K0", "C4F2P3-B1H4-X2-L4K0", "C4F2P3-B0H3-X2-L4K0", "C4F3P1-B0H3-X2-L4K0", "C4F2P1-B0H4-X2-L4K0", "C4F3P1-B0H4-X2-L0K0", "C4F2P1-B0H3-X2-L0K0", "C4F3P1-B0H3-X2-L0K0")
 # One rate is changed at a time: tokens wear off twice as fast or half as fast, copies change twice as often or half as often.
-RATES = {"tokens wear off with 1 in 16": ("u4", "-w4"), "tokens wear off with 1 in 64": ("u4", "-w6"),
-    "1 copy in 8 changes": ("u3", ""), "1 copy in 32 changes": ("u5", "")}
+RATES = {"tokens wear off with 1 in 16": ("Mu4", "-Cw4"), "tokens wear off with 1 in 64": ("Mu4", "-Cw6"),
+    "1 copy in 8 changes": ("Mu3", ""), "1 copy in 32 changes": ("Mu5", "")}
 SEEDS, LARGEST = range(1, 7), 262144
 HALF = 5  # At each rate so many of the eight laws must grow.
 
 
-def other(law, tokens, seed, start, change="u4", wear=""):
-    return forecast.address(law, tokens, seed, start).replace("-u4-", f"-{change}-") + wear
+def other(law, tokens, seed, start, change="Mu4", wear=""):
+    return numbered(f"{forecast.address(law, tokens, seed, start)}-{change}{wear}")
 
 
 def rates_wanted():
@@ -101,7 +102,7 @@ def rates(db):
             out.append(statistics.median(v))
         return out
     count, enough = dict.fromkeys(GROW, 0), []
-    for name, rate in {"as before: tokens wear off with 1 in 32, 1 copy in 16 changes": ("u4", ""), **RATES}.items():
+    for name, rate in {"as before: tokens wear off with 1 in 32, 1 copy in 16 changes": ("Mu4", ""), **RATES}.items():
         won = []
         print(f"\n{name}\nlaw         from the ring              from 32 founders")
         for law in GROW:

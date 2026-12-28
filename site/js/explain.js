@@ -1,8 +1,7 @@
 // What one step does under a given law: in words, and as a small Python program.
 // The engine itself is engine/src/world.rs. This says the same, shorter and slower.
 
-const on = (law, k) => +law[k];
-/** The digits by name. */
+/** The answers by name. */
 export function rules(law) {
   const [contest, decide, lost, pass, birth, child, death, move, cost] = [...law].map(Number);
   return { contest, decide, lost, tokens: !!(pass & 1), signals: !!(pass & 2), birth, child, death, steps: !!(move & 1), cuts: !!(move & 2), buys: !!(move & 4), chooses: child === 4 || !!(move & 4), cost, fights: contest > 0 && contest < 4, stakes: contest === 2 || contest === 3, flows: contest === 4 };
@@ -10,10 +9,16 @@ export function rules(law) {
 
 const WHO = ['the larger stake wins', 'a lottery decides: twice the stake, twice the chance', 'the larger stake wins, unless neighbours who join together have put down more. Then the strongest of them wins'];
 
-/** Everything a world follows: its law, and the rules named by letters behind it. Rules that mean nothing here are off. */
+/** What stays at home, in thousandths, and what one token there and one from outside count, as the smallest whole numbers. */
+function home(w) {
+  const many = Math.round(w.weigh * 1000), both = (a, b) => b ? both(b, a % b) : a, d = both(many, 1000);
+  return { keep: Math.round(w.keep * 1000), here: many / d, there: 1000 / d };
+}
+
+/** Everything a world follows: its law, and the details beside it. Rules that mean nothing here are off. */
 function all(w) {
   const r = rules(w.law), grows = w.m === 7 && r.fights, mind = w.m === 7 ? 2 : w.m;
-  return [{ ...r, signals: r.signals && w.m !== 7, grows, trades: r.flows ? w.y || 0 : 0, age: w.a || 0, mix: w.b || 0, least: w.c || 0, springs: r.flows ? w.e || 0 : 0, home: r.contest === 3 ? w.h || 0 : 0, heads: r.contest === 3 && r.decide === 2 ? w.n || 0 : 0,
+  return [{ ...r, signals: r.signals && w.m !== 7, grows, trades: r.flows ? w.y || 0 : 0, age: w.a || 0, mix: w.b || 0, least: w.c || 0, springs: r.flows ? w.e || 0 : 0, home: r.contest === 3 && (w.keep || w.weigh !== 1) ? home(w) : null, heads: r.contest === 3 && r.decide === 2 ? w.n || 0 : 0,
     caught: r.contest === 1 || r.contest === 2 ? w.i || 0 : 0, living: w.l || 0, veins: r.flows ? w.v || 0 : 0, rare: 2 ** (w.w ?? 5) }, mind];
 }
 
@@ -38,13 +43,13 @@ export function parts(world) {
   if (r.stakes) add('stake', 'Put down stakes', [
     `This is a Blotto game: everybody puts down ${r.cost === 1 ? 'all tokens that are not locked in links' : 'all its tokens'} at once, without seeing what the others do.`,
     r.contest === 3 ? 'They go on its own place and on the places of neighbours: evenly on all it marked 2. If it marked none 2, on those marked 1. If none at all, on its own place.' : 'They go on its links and its own place: evenly on all it marked 2. If it marked none 2, on those marked 1. If none at all, on its own place.',
-    r.home ? 'Three tenths, rounded up, stay at home before the rest is put down.' : '',
+    r.home?.keep ? `${r.home.keep / 10} of 100 tokens, rounded up, stay at home before the rest is put down.` : '',
     r.contest === 3 ? 'What stays at home defends its own place.' : 'What stays at home is safe.'], stakeCode(r));
   if (r.contest === 2) add('settle', 'Settle the links', [
     `On each link the two stakes meet, and ${WHO[r.decide]}. Equal stakes: ${r.decide === 1 ? 'chance decides' : 'nothing happens'}.`,
     ['All stakes go back. The loser then pays the winner one token.', 'The loser’s stake goes to the winner.', 'The loser’s stake falls to the ground at its place.', 'The loser’s stake is spread over the loser’s neighbours.'][r.lost]], linkCode(r));
   if (r.contest === 3) add('settle', 'Settle the places', [
-    `On each place the stakes are compared, and ${r.heads ? 'the largest stake wins, unless two or more others have joined. Then the largest of those who joined wins, however little they stake: heads count, not tokens' : WHO[r.decide]}.${r.home ? ' A token at home counts one and a half times.' : ''}`,
+    `On each place the stakes are compared, and ${r.heads ? 'the largest stake wins, unless two or more others have joined. Then the largest of those who joined wins, however little they stake: heads count, not tokens' : WHO[r.decide]}.${r.home && r.home.here !== r.home.there ? ` ${r.home.there === 1 ? `A token at home counts ${r.home.here} times` : `${r.home.there} tokens at home count as much as ${r.home.here} from outside`}.` : ''}`,
     'If a neighbour wins, a copy of its mind moves in. The place and its links stay. This is how minds that win spread.',
     ['Stakes that lost go back to who put them down.', 'All stakes stay on the place, so they belong to its new mind.', 'Stakes that lost fall to the ground there.', 'Stakes that lost are spread over the neighbours of the place.'][r.lost]], placeCode(r));
   if (r.flows) {
@@ -292,11 +297,11 @@ def stake():
         marks[a] = mind[a]["home", means(a)]
         most = 2 if 2 in marks.values() else 1
         targets = shuffled(b for b in marks if marks[b] == most) or [a]
-        tokens[a] -= budget${r.home ? `
-        kept = (3 * budget + 9) // 10        # three tenths, rounded up, stay at home
+        tokens[a] -= budget${r.home?.keep ? `
+        kept = (${r.home.keep} * budget + 999) // 1000        # rounded up, stays at home
         if kept:
             stakes[a][a] = kept` : ''}
-        for k in range(budget${r.home ? ' - kept' : ''}):
+        for k in range(budget${r.home?.keep ? ' - kept' : ''}):
             b = targets[k % len(targets)]
             stakes[b][a] = stakes[b].get(a, 0) + 1
             used.add(link(a, b))`;
@@ -334,7 +339,7 @@ def settle():
         bids = stakes[place]
         if not bids:
             continue
-        winner = winner_of(place, ${r.home ? '{b: n * (3 if b == place else 2) for b, n in bids.items()}' : 'bids'})
+        winner = winner_of(place, ${r.home && r.home.here !== r.home.there ? `{b: n * (${r.home.here} if b == place else ${r.home.there}) for b, n in bids.items()}` : 'bids'})
         for b, n in bids.items():
             ${r.lost === 1 ? 'gain[place] += n' : `if b == winner:
                 gain[place] += n
@@ -469,7 +474,7 @@ export function program(world, beats) {
     calls.push(`        ${names[p.part]}()`);
     if (p.part === 'settle') calls.push('        for a in near:\n            tokens[a] += gain[a]');
   }
-  return `# One world of the Graph of Life: law ${world.law}${r.contest === 1 ? `, game ${world.g}` : ''}.
+  return `# One world of the Graph of Life: ${world.number}.
 # The same rules as the real engine, written short. Chance falls differently here,
 # so it grows another world of the same kind.
 import random

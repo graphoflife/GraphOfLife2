@@ -14,24 +14,24 @@
 import statistics, sys
 import atlas, beauty, taste
 from minds import differ
+from number import digit, name as numbered, nine
 
-START = "-f32"
+START = "-Rf32"
 median = statistics.median
 
 
-def address(law, tokens, seed, mind=None, rate="u4", more="", start=START):
-    mind = mind or ("m3" if law[3] in "23" else "m2")
-    return f"{law}-g{8 if law[0] == '1' else 0}-{mind}-{rate}-t{tokens}-s{seed}{start}{more}"
+def address(law, tokens, seed, mind=None, rate="Mu4", more="", start=START):
+    return numbered(f"{law}-{mind or 'M3'}-{rate}-T{tokens}-S{seed}{start}{more}")
 
 
 # P1. Three laws liked in the first round of the tournament, one for each kind of contest that has one, and three others that live long.
-LAWS = ("300123110", "101103001", "402013010", "212303300", "323222332", "403004300")
-RULES = {"-a7": "old age", "-b1": "two parents", "-b2": "two parents, the richest", "-i3": "infection", "-l8": "living minds change"}
+LAWS = ("C3D0F0P1-B2H3-X1-L1K0", "C1F1P1-B0H3-X0-L0K1", "C4F2P0-B1H3-X0-L1K0", "C2D1F2P3-B0H3-X3-L0K0", "C3D2F3P2-B2H2-X3-L3K2", "C4F3P0-B0H4-X3-L0K0")
+RULES = {"-Xa7": "old age", "-Bm1": "two parents", "-Bm2": "two parents, the richest", "-Cc3": "infection", "-Ml8": "living minds change"}
 SEEDS, TOKENS, STEPS = range(1, 7), 4096, 4096
 
 
 def meant(law, rule):
-    return rule != "-i3" or law[0] in "12"
+    return rule != "-Cc3" or digit(law, "C") in "12"
 
 
 def rules_wanted():
@@ -89,7 +89,7 @@ def read_rules():
 
 # P2. B2 of the first Graph of Life: places by stakes, coalitions, neighbours join hands, two links at birth, only links that are not needed lapse,
 # old age, a smallest child, and home counts more. One founder for every hundred tokens and 1,000 steps, as then.
-B2, WHOLE, NET = "321212020", ("-a7", "-c10", "-h1"), "m4"
+B2, WHOLE, NET = "C3D2F1P2-B1H2-X0-L2K0", ("-Xa7", "-Bc10", "-Ci1.5k0.3"), "M4"
 CASES = {"whole": WHOLE, "without old age": WHOLE[1:], "without a smallest child": (WHOLE[0], WHOLE[2]), "without home": WHOLE[:2], "none of the three": ()}
 TOKENS2, STEPS2, SEEDS2 = 16384, 1024, range(1, 11)
 
@@ -97,24 +97,24 @@ TOKENS2, STEPS2, SEEDS2 = 16384, 1024, range(1, 11)
 def second_wanted():
     for rules in CASES.values():
         for seed in SEEDS2:
-            yield TOKENS2, address(B2, TOKENS2, seed, NET, "u2", "".join(rules), "-f164"), STEPS2
+            yield TOKENS2, address(B2, TOKENS2, seed, NET, "Mu2", "".join(rules), "-Rf164"), STEPS2
 
 
 def read_second():
     seen = stored("P")
     read = {"agents": "agents", "with one token": "poor", "Gini": "gini", "links/agent": "links_per_agent", "in loops": "in_core", "most cut off": "agent_cut", "dimension": "dimension", "births": "births"}
-    table(f"{B2}, {TOKENS2:,} tokens, {STEPS2:,} steps, ten worlds each", {name: [seen.get((address(B2, TOKENS2, s, NET, "u2", "".join(rules), "-f164"), STEPS2)) for s in SEEDS2] for name, rules in CASES.items()}, read)
+    table(f"{B2}, {TOKENS2:,} tokens, {STEPS2:,} steps, ten worlds each", {name: [seen.get((address(B2, TOKENS2, s, NET, "Mu2", "".join(rules), "-Rf164"), STEPS2)) for s in SEEDS2] for name, rules in CASES.items()}, read)
 
 
 # Q1. Laws with a contest, and old age, because worlds in which nobody dies had no births after a while in a first look.
-GROW = ("101103001", "212303300", "300123110", "323222332")
-MINDS = {"remembers": ("m2", ""), "rules, no looks": ("m7", "-d12"), "rules and looks": ("m7", "")}
+GROW = ("C1F1P1-B0H3-X0-L0K1", "C2D1F2P3-B0H3-X3-L0K0", "C3D0F0P1-B2H3-X1-L1K0", "C3D2F3P2-B2H2-X3-L3K2")
+MINDS = {"remembers": ("M2", ""), "rules, no looks": ("M7", "-Xt12"), "rules and looks": ("M7", "")}
 STEPS3 = 16384
 
 
 def grow_address(law, seed, kind):
     mind, trial = MINDS[kind]
-    return address(law, TOKENS, seed, mind, "u3", "-a7", trial + START)
+    return address(law, TOKENS, seed, mind, "Mu3", "-Xa7", trial + START)
 
 
 def grow_wanted():
@@ -143,8 +143,8 @@ def read_grow():
 
 # R1. Four laws in which food runs downhill and links that nothing passes are cut, so that a river can dig its bed. All of them drop what
 # wears off at its own place, since springs take the place of that digit.
-FLOWS = ("402003020", "402013030", "402204320", "402002340")
-WATER = {"as it is": "", "veins": "-v1", "8 springs": "-e8", "8 springs and veins": "-e8-v1", "1 spring and veins": "-e1-v1", "64 springs and veins": "-e64-v1"}
+FLOWS = ("C4F2P0-B0H3-X0-L2K0", "C4F2P0-B1H3-X0-L3K0", "C4F2P2-B0H4-X3-L2K0", "C4F2P0-B0H2-X3-L4K0")
+WATER = {"as it is": "", "veins": "-Cv1", "8 springs": "-Ce8", "8 springs and veins": "-Ce8-Cv1", "1 spring and veins": "-Ce1-Cv1", "64 springs and veins": "-Ce64-Cv1"}
 TOKENS4 = 16384
 
 
@@ -163,8 +163,8 @@ def read_springs():
 
 
 # P3. The six laws with coalitions in the atlas where one agent held most in a world of 4,096 tokens after at least 2,048 steps.
-RICH = ("321012110", "321312062", "323102000", "321111122", "321312022", "323222332")
-HEADS = {"tokens count": "", "heads count": "-n1"}
+RICH = ("C3D2F1P0-B1H2-X1-L1K0", "C3D2F1P3-B1H2-X0-L6K2", "C3D2F3P1-B0H2-X0-L0K0", "C3D2F1P1-B1H1-X1-L2K2", "C3D2F1P3-B1H2-X0-L2K2", "C3D2F3P2-B2H2-X3-L3K2")
+HEADS = {"tokens count": "", "heads count": "-Dw1"}
 
 
 def heads_wanted():
@@ -183,16 +183,16 @@ def read_heads():
 
 # R2. Drawn on 24 December 2026 from all laws of the flow world with rules that agents can follow (X is not 2) that drop what wears off
 # at its own place, without the four of R1.
-DRAWN = ("402001030", "402002050", "402011130", "402011300", "402012340", "402013010", "402100130", "402102170", "402103010", "402110100", "402111340", "402114320",
-    "402200360", "402203370", "402204000", "402211150", "402212160", "402214020", "402300150", "402302060", "402304120", "402304340", "402310370", "402313050")
+DRAWN = ("C4F2P0-B0H1-X0-L3K0", "C4F2P0-B0H2-X0-L5K0", "C4F2P0-B1H1-X1-L3K0", "C4F2P0-B1H1-X3-L0K0", "C4F2P0-B1H2-X3-L4K0", "C4F2P0-B1H3-X0-L1K0", "C4F2P1-B0H0-X1-L3K0", "C4F2P1-B0H2-X1-L7K0", "C4F2P1-B0H3-X0-L1K0", "C4F2P1-B1H0-X1-L0K0", "C4F2P1-B1H1-X3-L4K0", "C4F2P1-B1H4-X3-L2K0",
+    "C4F2P2-B0H0-X3-L6K0", "C4F2P2-B0H3-X3-L7K0", "C4F2P2-B0H4-X0-L0K0", "C4F2P2-B1H1-X1-L5K0", "C4F2P2-B1H2-X1-L6K0", "C4F2P2-B1H4-X0-L2K0", "C4F2P3-B0H0-X1-L5K0", "C4F2P3-B0H2-X0-L6K0", "C4F2P3-B0H4-X1-L2K0", "C4F2P3-B0H4-X3-L4K0", "C4F2P3-B1H0-X3-L7K0", "C4F2P3-B1H3-X0-L5K0")
 STEPS5, SEEDS5 = 2048, (1, 2, 3)
-BOTH = {"as it is": "", "8 springs and veins": "-e8-v1"}
+BOTH = {"as it is": "", "8 springs and veins": "-Ce8-Cv1"}
 
 
 def draw():
     from design import laws, spread
-    print(tuple(sorted(spread([law for law in laws() if law[0] == "4" and law[2] == "2" and law[6] != "2" and law not in FLOWS], 24, 24))))
-    print(tuple(sorted(spread([law for law in laws() if law[:2] == "32" and law[6] != "2" and law not in RICH], 24, 25))))
+    print(tuple(sorted(spread([law for law in laws() if digit(law, "C") == "4" and digit(law, "F") == "2" and digit(law, "X") != "2" and law not in FLOWS], 24, 24))))
+    print(tuple(sorted(spread([law for law in laws() if nine(law)[:2] == "32" and digit(law, "X") != "2" and law not in RICH], 24, 25))))
 
 
 def pairs_wanted(laws, both):
@@ -233,8 +233,8 @@ def wake_wanted():
 
 
 # P4. Drawn on the same day from all laws with coalitions whose rules agents can follow, without the six of P3.
-ANY = ("320012172", "320122050", "320203140", "320211031", "320314301", "321012332", "321024060", "321101051", "321203372", "321222371", "321300110", "322010000",
-    "322100370", "322113162", "322123311", "322210151", "322304322", "322323141", "323000341", "323024150", "323104062", "323221020", "323312040", "323321132")
+ANY = ("C3D2F0P0-B1H2-X1-L7K2", "C3D2F0P1-B2H2-X0-L5K0", "C3D2F0P2-B0H3-X1-L4K0", "C3D2F0P2-B1H1-X0-L3K1", "C3D2F0P3-B1H4-X3-L0K1", "C3D2F1P0-B1H2-X3-L3K2", "C3D2F1P0-B2H4-X0-L6K0", "C3D2F1P1-B0H1-X0-L5K1", "C3D2F1P2-B0H3-X3-L7K2", "C3D2F1P2-B2H2-X3-L7K1", "C3D2F1P3-B0H0-X1-L1K0", "C3D2F2P0-B1H0-X0-L0K0",
+    "C3D2F2P1-B0H0-X3-L7K0", "C3D2F2P1-B1H3-X1-L6K2", "C3D2F2P1-B2H3-X3-L1K1", "C3D2F2P2-B1H0-X1-L5K1", "C3D2F2P3-B0H4-X3-L2K2", "C3D2F2P3-B2H3-X1-L4K1", "C3D2F3P0-B0H0-X3-L4K1", "C3D2F3P0-B2H4-X1-L5K0", "C3D2F3P1-B0H4-X0-L6K2", "C3D2F3P2-B2H1-X0-L2K0", "C3D2F3P3-B1H2-X0-L4K0", "C3D2F3P3-B2H1-X1-L3K2")
 
 
 def any_wanted():
@@ -250,7 +250,7 @@ def read_any():
 
 
 # R3. The four laws that nearly stood still and had the most kinds of lives once springs and veins had woken them, in R1 and R2.
-AWAKE = ("402002340", "402002050", "402003020", "402204000")
+AWAKE = ("C4F2P0-B0H2-X3-L4K0", "C4F2P0-B0H2-X0-L5K0", "C4F2P0-B0H3-X0-L2K0", "C4F2P2-B0H4-X0-L0K0")
 LAND = {"16,384 tokens, 4,096 steps": (16384, 8, 4096), "four times longer": (16384, 8, 16384), "four times larger": (65536, 32, 4096)}
 
 
@@ -258,14 +258,14 @@ def last_wanted():
     for tokens, springs, steps in LAND.values():
         for law in AWAKE:
             for seed in range(7, 13):
-                yield tokens, address(law, tokens, seed, more=f"-e{springs}-v1"), steps
+                yield tokens, address(law, tokens, seed, more=f"-Ce{springs}-Cv1"), steps
 
 
 def read_last():
     seen = stored("R")
     read = {"agents": "agents", "kinds of lives": "life_kinds", "births": "births", "median age": "median_age", "largest hub": "top_hub", "links/agent": "links_per_agent", "in loops": "in_core", "widest tenth": "vein_top"}
     for law in AWAKE:
-        rows = {name: [seen.get((address(law, tokens, s, more=f"-e{springs}-v1"), steps)) for s in range(7, 13)] for name, (tokens, springs, steps) in LAND.items()}
+        rows = {name: [seen.get((address(law, tokens, s, more=f"-Ce{springs}-Cv1"), steps)) for s in range(7, 13)] for name, (tokens, springs, steps) in LAND.items()}
         table(law, rows, read)
         print("   busy, by the steps of each case: " + ", ".join(f"{name} {sum(bool(r) and beauty.busy(r, LAND[name][2]) for r in v)}" for name, v in rows.items() if None not in v))
 

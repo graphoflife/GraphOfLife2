@@ -19,10 +19,10 @@ READ = {"agents": "agents", "births": "births", "gini": "inequality", "life_kind
 
 
 def draw(luck, options, brains):
-    """One world. Each part follows either project with even chances, then each rule of that project is as likely. Every second other setting is drawn anew,
+    """One world. Each of the six large questions gets its large answer with even chances, else each of the others is as likely. Every second other setting is drawn anew,
     all values alike; the rest has its usual value. What does not go together is drawn again."""
     while True:
-        want = {p: luck.choice(options[p][1:]) if luck.random() < 0.5 else options[p][0] for p in healthy.PARTS}
+        want = {p: luck.choice([v for v in options[p] if v != healthy.LARGE[p]]) if luck.random() < 0.5 else healthy.LARGE[p] for p in healthy.PARTS}
         if brains:
             want["minds"] = "brain"
         more = ",hidden_layers=16" if want["minds"] == "brain" else ",allow_handover=off" if want["births"] == "shares" else ""
@@ -46,7 +46,7 @@ def choose(chosen=(), seed=1001):
         for kind, change in KINDS.items():
             four[kind] = healthy.name(f"{world};{change},seed={seed + 500 * (kind == 'small again')}")
         # Our net is not asked all that a brain is asked, so there it may have no answer.
-        if healthy.parts(four["our net"] or world)["minds"] != "ours": four["our net"] = None
+        if healthy.parts(four["our net"] or world)["minds"] == "brain": four["our net"] = None
         chosen.append(four)
     json.dump(chosen, open(CHOSEN, "w"), indent=0)
     print(len(chosen), "worlds,", sum(c["our net"] is not None for c in chosen), "of them also with our net")

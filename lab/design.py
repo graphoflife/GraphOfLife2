@@ -11,8 +11,8 @@
     python3.12 lab/design.py larger         branch A: X 3 at 262,144 tokens
     python3.12 lab/design.py small          branch A: X 1, 2 and 3 from 32 founders
     python3.12 lab/design.py ten            branch A: the ten laws of A2 from 32 founders
-    python3.12 lab/design.py longer         branch A: seven of them for 4,096 steps, and new seeds for 210321100
-    python3.12 lab/design.py lasts          branch A: 321303221 for 4,096 steps with six new seeds
+    python3.12 lab/design.py longer         branch A: seven of them for 4,096 steps, and new seeds for C2D1F0P3-B2H1-X1-L0K0
+    python3.12 lab/design.py lasts          branch A: C3D2F1P3-B0H3-X2-L2K1 for 4,096 steps with six new seeds
     python3.12 lab/design.py minds          branch F: small and large minds in three laws, side by side
     python3.12 lab/design.py rivals         branch F: two kinds of mind in one world
     python3.12 lab/design.py pace           branch F: does the original die of large minds or of fast ones?
@@ -49,6 +49,7 @@
 """
 import itertools, random, subprocess, sys
 import amount, apart, atlas, beauty, busy, choice, critical, crowd, first, flow, forecast, games, growth, local, meet, minds, missing, organic, start, states, taste, trades, variety
+from number import QUESTIONS, change, digit, name as numbered, nine
 
 
 def laws():
@@ -61,9 +62,9 @@ def spread(pool, n, luck):
     seen, chosen, pool = {}, [], list(pool)
     pairs = list(itertools.combinations(range(9), 2))
     for _ in range(n):
-        best = min(rng.sample(pool, min(60, len(pool))), key=lambda law: sum(seen.get((a, b, law[a], law[b]), 0) for a, b in pairs))
+        best = min(rng.sample(pool, min(60, len(pool))), key=lambda law: sum(seen.get((a, b, nine(law)[a], nine(law)[b]), 0) for a, b in pairs))
         for a, b in pairs:
-            key = (a, b, best[a], best[b])
+            key = (a, b, nine(best)[a], nine(best)[b])
             seen[key] = seen.get(key, 0) + 1
         chosen.append(best)
         pool.remove(best)
@@ -72,10 +73,9 @@ def spread(pool, n, luck):
 
 def screen(db, n):
     """Drawn when X had three options. The game is rock-paper-scissors where moves are contested; minds remember and listen."""
-    for k, law in enumerate(spread([law for law in laws() if law[0] < "4" and law[5] < "4" and law[6] < "3" and law[7] < "4"], n, 1)):
-        game = 8 if law[0] == "1" else 0
+    for k, law in enumerate(spread([law for law in laws() if digit(law, "C") < "4" and digit(law, "H") < "4" and digit(law, "X") < "3" and digit(law, "L") < "4"], n, 1)):
         for tokens in (4096, 16384):
-            atlas.ask(db, f"{law}-g{game}-m3-u4-t{tokens}-s1", 1024, "A",
+            atlas.ask(db, numbered(f"{law}-M3-T{tokens}-S1"), 1024, "A",
                       "first screen: does clumping grow with the world?", k + (0.5 if tokens > 4096 else 0))
 
 
@@ -84,7 +84,7 @@ def again(db):
     for law in laws:
         for seed in (2, 3, 4):
             for tokens in (4096, 16384, 65536):
-                atlas.ask(db, f"{law}-g{8 if law[0] == '1' else 0}-m3-u4-t{tokens}-s{seed}", 1024, "A",
+                atlas.ask(db, numbered(f"{law}-M3-T{tokens}-S{seed}"), 1024, "A",
                           "second look: does growth hold with new seeds and at the next size?", 1000 + tokens / 1000 + seed / 10)
 
 
@@ -110,7 +110,9 @@ def forecasts(db, laws, branch, why, rank):
 def changed(law, places):
     """The law, and every meaningful law that differs from it in one of these digits."""
     known, options = set(laws()), (4, 3, 4, 4, 3, 4, 3, 4, 3)
-    other = (law[:k] + str(v) + law[k + 1:] for k in places for v in range(options[k]) if str(v) != law[k])
+    # An answer that has no meaning in the new law, or takes the meaning from another, gives no neighbour.
+    one = lambda k, v: nine(law)[:k] + str(v) + nine(law)[k + 1:]
+    other = [x for k in places for v in range(options[k]) if one(k, v) != nine(law) and nine(x := change(law, **{QUESTIONS[k]: v})) == one(k, v)]
     return [law] + [x for x in other if x in known]
 
 
@@ -119,19 +121,18 @@ def one_at_a_time(db, bases, places, branch, why, rank):
         for seed in (2, 3, 4):
             for base in bases:
                 for law in changed(base, places):
-                    atlas.ask(db, f"{law}-g{8 if law[0] == '1' else 0}-m3-u4-t{tokens}-s{seed}", 1024, branch, why, rank + tokens / 1000 + seed / 10)
+                    atlas.ask(db, numbered(f"{law}-M3-T{tokens}-S{seed}"), 1024, branch, why, rank + tokens / 1000 + seed / 10)
 
 
 LOOPS = growth.LOOPS
 
 
 def ask_laws(db, laws, sizes, why, rank, seeds=(2, 3, 4), u=4, branch="A", steps=1024):
-    """A trial or another start stands behind its law: 101103101-d4, 101103101-f32."""
+    """A trial or another start stands behind its law: C1F1P1-B0H3-X1t4-L0K1, C1F1P1-B0H3-X1-L0K1-R0f32."""
     for tokens in sizes:
         for law in laws:
             for seed in seeds:
-                digits, _, behind = law.partition("-")
-                atlas.ask(db, f"{digits}-g{8 if law[0] == '1' else 0}-m3-u{u}-t{tokens}-s{seed}" + (f"-{behind}" if behind else ""), steps, branch, why, rank + tokens / 1000)
+                atlas.ask(db, numbered(f"{law}-M3-Mu{u}-T{tokens}-S{seed}"), steps, branch, why, rank + tokens / 1000)
 
 
 if __name__ == "__main__":
@@ -143,13 +144,13 @@ if __name__ == "__main__":
     if sys.argv[1] == "digits":
         one_at_a_time(db, LOOPS, (4, 5, 6), "A", "which of the three shared digits makes it grow?", 2000)
     if sys.argv[1] == "original":
-        one_at_a_time(db, ("321213222",), range(9), "B", "which rule of the original makes it grow?", 2000.05)
+        one_at_a_time(db, ("C3D2F1P2-B1H3-X2-L2K2",), range(9), "B", "which rule of the original makes it grow?", 2000.05)
     if sys.argv[1] == "rates":
         for tokens in (4096, 16384, 65536):
-            for law in ("101103201-g8", "212303200-g0", "321303221-g0"):
+            for law in ("C1F1P1-B0H3-X2-L0K1", "C2D1F2P3-B0H3-X2-L0K0", "C3D2F1P3-B0H3-X2-L2K1"):
                 for u in (2, 6):
                     for seed in (2, 3, 4):
-                        atlas.ask(db, f"{law}-m3-u{u}-t{tokens}-s{seed}", 1024, "A", "does growth depend on the mutation rate?", 3000 + tokens / 1000)
+                        atlas.ask(db, numbered(f"{law}-M3-Mu{u}-T{tokens}-S{seed}"), 1024, "A", "does growth depend on the mutation rate?", 3000 + tokens / 1000)
     if sys.argv[1] == "local":
         for d in sys.argv[2]:
             ask_laws(db, [growth.put(law, d) for law in LOOPS], [t for t in (4096, 16384, 65536) if t <= int(sys.argv[3])],
@@ -159,27 +160,27 @@ if __name__ == "__main__":
     if sys.argv[1] == "x3":
         for u in (2, 6):
             ask_laws(db, [growth.put(law, "7") for law in LOOPS], (4096, 16384, 65536), "does growth under X 3 depend on the mutation rate?", 7000, u=u)
-        ask_laws(db, ["321213322"], (4096, 16384, 65536), "does the original grow with the local rule X 3?", 7000, branch="B")
+        ask_laws(db, ["C3D2F1P2-B1H3-X3-L2K2"], (4096, 16384, 65536), "does the original grow with the local rule X 3?", 7000, branch="B")
     if sys.argv[1] == "larger":
         ask_laws(db, [growth.put(law, "7") for law in LOOPS], (262144,), "does growth under X 3 go on at the next size?", 8000, (5, 6, 7))
     if sys.argv[1] == "small":
-        ask_laws(db, [law[:6] + x + law[7:] + "-f32" for law in LOOPS for x in "123"], (4096, 16384, 65536), "is it the rule, or the large ring at the start?", 9000)
+        ask_laws(db, [change(law, X=x) + "-Rf32" for law in LOOPS for x in "123"], (4096, 16384, 65536), "is it the rule, or the large ring at the start?", 9000)
     if sys.argv[1] == "ten":
         why = "do the ten laws grow from a small start as well?"
-        ask_laws(db, [law + "-f32" for law in growth.TREES], (4096, 16384, 65536), why, 10000)
-        ask_laws(db, [law + "-f32" for law in LOOPS], (4096, 16384, 65536), why, 10000, range(5, 11))
+        ask_laws(db, [law + "-Rf32" for law in growth.TREES], (4096, 16384, 65536), why, 10000)
+        ask_laws(db, [law + "-Rf32" for law in LOOPS], (4096, 16384, 65536), why, 10000, range(5, 11))
     if sys.argv[1] == "longer":
         why = "does the growth last when the worlds are played longer?"
-        ask_laws(db, ["210321100-f32"], (4096, 16384, 65536), why, 11000, range(5, 11))
-        ask_laws(db, [law + start for law in growth.LOOPS + growth.UNSETTLED for start in ("", "-f32")], (4096, 16384, 65536), why, 11000, steps=4096)
+        ask_laws(db, ["C2D1F0P3-B2H1-X1-L0K0-R0f32"], (4096, 16384, 65536), why, 11000, range(5, 11))
+        ask_laws(db, [law + start for law in growth.LOOPS + growth.UNSETTLED for start in ("", "-Rf32")], (4096, 16384, 65536), why, 11000, steps=4096)
     if sys.argv[1] == "lasts":
-        ask_laws(db, ["321303221", "321303221-f32"], (4096, 16384, 65536), "does the growth of 321303221 last?", 12000, range(5, 11), steps=4096)
+        ask_laws(db, ["C3D2F1P3-B0H3-X2-L2K1", "C3D2F1P3-B0H3-X2-L2K1-R0f32"], (4096, 16384, 65536), "does the growth of C3D2F1P3-B0H3-X2-L2K1 last?", 12000, range(5, 11), steps=4096)
     if sys.argv[1] == "minds":
         for tokens in (4096, 16384):
             for law, game in minds.LAWS:
                 for mind, rate in minds.KINDS:
                     for seed in range(1, 7):
-                        atlas.ask(db, f"{law}-g{game}-{minds.named(law, mind)}-{rate}-t{tokens}-s{seed}", 4096, "F", "does a larger mind make another world?", 13000 + tokens / 1000)
+                        atlas.ask(db, numbered(f"{law}-{mind}-{rate}-T{tokens}-S{seed}"), 4096, "F", "does a larger mind make another world?", 13000 + tokens / 1000)
     if sys.argv[1] == "rivals":
         for law, game in minds.LAWS:
             for one, other, rate in minds.PAIRS:
@@ -192,7 +193,7 @@ if __name__ == "__main__":
     if sys.argv[1] == "onward":
         for seed in range(1, 7):
             for law in growth.GROWING:
-                for start in ("", "-f32"):
+                for start in ("", "-Rf32"):
                     atlas.ask(db, growth.plain(law, 262144, seed, start), 4096, "A", "does growth go on at the next size?", 21000 + seed)
     if sys.argv[1] == "games":
         rank = games.ranked(games.readings(db))
@@ -288,6 +289,6 @@ if __name__ == "__main__":
         for address in choice.AGAIN + choice.STILL:
             atlas.ask(db, address, 4096, "C", "do bought links differ by who is chosen, and do still minds live longer?", 15000)
     if sys.argv[1] == "trials":
-        for trial in ("-d1", "-d2"):
+        for trial in ("-Xt1", "-Xt2"):
             ask_laws(db, [law + trial for law in LOOPS], [t for t in (4096, 16384, 65536) if t <= int(sys.argv[2])], "why does the largest piece matter?", 4000)
     print(db.execute("select count(*) from runs where state='waiting'").fetchone()[0], "worlds waiting")

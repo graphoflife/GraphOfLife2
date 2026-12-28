@@ -8,11 +8,12 @@
 import collections, json, os, statistics, subprocess, sys
 import atlas, beauty, missing
 from export import ratio
+from number import digit, law as law_of, read as read_number
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOUND = f"{HERE}/notebook/data/organic.json"
 TOKENS, FIRST, AGAIN, SEEDS = 4096, 2048, 4096, range(2, 7)
-WATER = "-e8-v1"
+WATER = "-Ce8-Cv1"
 
 
 def stretch(r):
@@ -38,9 +39,9 @@ def fails(r, steps):
 
 def draw():
     from design import laws, spread
-    every = [law for law in laws() if law[6] != "2"]
-    fights = {c: sorted(spread([law for law in every if law[0] == c], n, 30 + int(c))) for c, n in (("1", 200), ("2", 200), ("3", 400))}
-    flows = [law for law in every if law[0] == "4" and law[2] == "2"]
+    every = [law for law in laws() if digit(law, "X") != "2"]
+    fights = {c: sorted(spread([law for law in every if digit(law, "C") == c], n, 30 + int(c))) for c, n in (("1", 200), ("2", 200), ("3", 400))}
+    flows = [law for law in every if digit(law, "C") == "4" and digit(law, "F") == "2"]
     json.dump({"fights": [law for c in fights for law in fights[c]], "springs and veins": flows}, open(FOUND, "w"), indent=0)
     print({c: len(v) for c, v in fights.items()}, len(flows))
 
@@ -52,7 +53,8 @@ def cases():
 
 def stored(db):
     out = {}
-    for r in db.execute("select address, steps, ending, readings from runs where state='done' and tokens=? and address like '%-f32%'", (TOKENS,)):
+    for r in db.execute("select address, steps, ending, readings from runs where state='done' and tokens=?", (TOKENS,)):
+        if read_number(r["address"]).get("Rf") != "32": continue
         out[r["address"], r["steps"]] = {} if r["ending"] == "dead" else json.loads(r["readings"])
     return out
 
@@ -76,7 +78,7 @@ def read():
     for law, more in cases():
         r = seen.get((missing.address(law, TOKENS, 1, more=more), FIRST))
         if r is not None:
-            kind = {"1": "links by moves", "2": "links by stakes", "3": "places by stakes", "4": "springs and veins"}[law[0]]
+            kind = {"1": "links by moves", "2": "links by stakes", "3": "places by stakes", "4": "springs and veins"}[digit(law, "C")]
             done[kind] += 1
             why[kind][fails(r, FIRST) or "passes"] += 1
     print("first stage, one world of each law: the first test it fails")
@@ -90,7 +92,7 @@ def read():
             continue
         lives = [r for r in worlds if r.get("agents", 0) >= 100]
         mid = lambda f: statistics.median(f(r) or 0 for r in lives) if lives else 0
-        rows.append((sum(fails(r, AGAIN) is None for r in worlds), mid(stretch), law + more, mid(lambda r: r["agents"]), mid(lambda r: r["links_per_agent"]), mid(lambda r: r.get("in_core")),
+        rows.append((sum(fails(r, AGAIN) is None for r in worlds), mid(stretch), law_of(law + more), mid(lambda r: r["agents"]), mid(lambda r: r["links_per_agent"]), mid(lambda r: r.get("in_core")),
                      mid(lambda r: r["top_hub"] * r["agents"]), mid(lambda r: r.get("agent_cut")), mid(ratio), mid(lambda r: r["births"]), mid(lambda r: r.get("life_kinds")),
                      collections.Counter(fails(r, AGAIN) for r in worlds if fails(r, AGAIN)).most_common(1)))
     print(f"\nsecond stage, five new worlds of each law, {AGAIN:,} steps. {sum(r[0] >= 3 for r in rows)} of {len(rows)} laws pass in at least three")
@@ -100,7 +102,7 @@ def read():
 
 
 # Two laws of R3 whose worlds were all busy, at every age and size.
-STEADY = ("402003020", "402204000")
+STEADY = ("C4F2P0-B0H3-X0-L2K0", "C4F2P2-B0H4-X0-L0K0")
 
 
 def watch():

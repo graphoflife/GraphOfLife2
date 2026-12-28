@@ -3,6 +3,13 @@
 use super::look::{apportion, share_of_first};
 use super::*;
 
+/// A fraction in its lowest terms.
+fn lowest(a: u32, b: u32) -> (u32, u32) {
+    let (mut x, mut y) = (a, b);
+    while y > 0 { (x, y) = (y, x % y); }
+    (a / x, b / x)
+}
+
 pub(super) fn first_best(v: &[f64]) -> usize {
     let mut best = 0;
     for k in 1..v.len() { if v[k] > v[best] { best = k; } }
@@ -129,8 +136,8 @@ impl World {
             }
             let mark = if twos > 0 || home == 2 { 2 } else { 1 };
             let at_home = home == mark || (mark == 1 && ones == 0);
-            // Where home counts more, three tenths stay there before the rest is dealt.
-            let kept = if self.spec.has(law::HOMELY) { (3 * budget).div_ceil(10) } else { 0 };
+            // What must stay at home stays there before the rest is dealt.
+            let kept = (self.spec.keep as u64 * budget as u64).div_ceil(1000) as u32;
             let all = budget;
             let budget = budget - kept;
             let targets = if mark == 2 { twos } else { ones } + at_home as u32;
@@ -210,6 +217,7 @@ impl World {
         let lottery = self.law.decide == law::LOTTERY;
         let coalition = self.law.decide == law::COALITION;
         let heads = self.spec.has(law::HEADS);
+        let (home, away) = lowest(self.spec.weigh, 1000);
         if lottery {
             s.ticket.clear();
             s.ticket.resize(slots, f64::INFINITY);
@@ -223,8 +231,8 @@ impl World {
         for k in &s.stakes {
             let on = k.on as usize;
             let tie = mix2(self.luck ^ self.id[on], self.id[k.from as usize]);
-            // Where home counts more: three for each token at home, two for each from outside.
-            let amount = if !self.spec.has(law::HOMELY) { k.amount } else if on == k.from as usize { 3 * k.amount } else { 2 * k.amount };
+            // Where home counts one and a half times: three for each token at home, two for each from outside.
+            let amount = k.amount * if on == k.from as usize { home } else { away };
             if lottery {
                 let ticket = race(tie, amount);
                 if ticket < s.ticket[on] {
@@ -324,7 +332,7 @@ impl World {
         }
     }
 
-    // ---------------------------- the rules of the first Graph of Life
+    // ---------------------------- stakes of any size
 
     pub(super) fn kept(&self, tokens: u32) -> u32 { if self.r.keep_home > 0.0 && tokens > 0 { ((self.r.keep_home * tokens as f64).ceil() as u32).max(1) } else { 0 } }
 

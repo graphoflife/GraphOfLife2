@@ -7,7 +7,7 @@
 import random, statistics, sys
 import atlas, forecast, meet
 
-LAWS, SEEDS = ("403103240", "403103200"), range(4, 10)
+LAWS, SEEDS = ("C4F3P1-B0H3-X2-L4K0", "C4F3P1-B0H3-X2-L0K0"), range(4, 10)
 RATES, SIZES = (16384, 24576, 28672, 32768, 36864, 40960, 49152), (4096, 16384, 65536)  # From the ring, 4,096 steps.
 LATER, SMALLER, LONG = (32768, 49152, 65536), (4096, 16384), 16384  # From both starts, four times longer.
 WIDER, FLAT, ROOMY = 1.4, 1.3, 3

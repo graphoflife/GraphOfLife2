@@ -27,11 +27,11 @@ Beside this we count the **kinds of lives**. Two agents lead the same kind of li
 
 ## Healthy by the letter
 
-The law 323122332 passed our test: 12 of 12 large worlds met every line. Then we looked at one. A few giants own nearly everything, and most of the others have died. The lines ask about links, not about who owns the world. So numbers alone do not tell whether a world is a good place to live.
+The law C3D2F3P1-B2H2-X3-L3K2 passed our test: 12 of 12 large worlds met every line. Then we looked at one. A few giants own nearly everything, and most of the others have died. The lines ask about links, not about who owns the world. So numbers alone do not tell whether a world is a good place to live.
 
 ## The better find
 
-In [403204300-g0-m3-u4-t65536-s72-f32-w7](#/world/403204300-g0-m3-u4-t65536-s72-f32-w7) nobody fights. Food runs downhill, and agents may dam it. Some 7,000 agents live there with about 42 kinds of lives. The richest owns 0.2% of all tokens. From 32 founders, 17 of 18 such worlds were healthy.
+In [C4w7F3P2-B0H4-X3-L0K0-M3-R0f32-T65536-S72](#/world/C4w7F3P2-B0H4-X3-L0K0-M3-R0f32-T65536-S72) nobody fights. Food runs downhill, and agents may dam it. Some 7,000 agents live there with about 42 kinds of lives. The richest owns 0.2% of all tokens. From 32 founders, 17 of 18 such worlds were healthy.
 
 It looks like a necklace of dense towns. The founders began on a ring, and the necklace seems to be what is left of it. From 4 founders most worlds die. From 256 they stay thin rings. After four times as many steps, only half are still healthy, because everybody becomes more alike in wealth.
 

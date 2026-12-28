@@ -1,11 +1,10 @@
 """The database of every run: address, seed and readings. Worlds are replayed, not stored."""
 import json, os, sqlite3, time
+import number
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GOL2 = f"{ROOT}/engine/target/release/gol2"
 PATH = f"{ROOT}/atlas/atlas.db"
-
-LETTERS = "abcehilnvqp"  # as in engine/src/law.rs
 
 SCHEMA = """
 create table if not exists runs(
@@ -33,26 +32,11 @@ def connect():
 
 def ask(db, address, steps, branch, why, rank=0.0):
     """Puts a run in the queue, once. Lower ranks go first."""
-    law = address.split("-")[0]
-    parts = {p[0]: p[1:] for p in address.split("-")[1:]}
-    # A trial takes a law apart. It is kept beside the law, never mixed with it.
-    law += f"-d{parts['d']}" if "d" in parts else ""
-    # So is another start.
-    law += f"-f{parts['f']}" if "f" in parts else ""
-    # And two kinds of mind in one world.
-    law += f"-r{parts['r']}" if "r" in parts else ""
-    # And another rate at which tokens wear off, where food runs.
-    law += f"-w{parts['w']}" if "w" in parts else ""
-    # And how often agents of different pieces meet.
-    law += f"-j{parts['j']}" if "j" in parts else ""
-    # And up to how many agents a piece dies that breaks off.
-    law += f"-k{parts['k']}" if "k" in parts else ""
-    # And two trades that feed each other.
-    law += f"-y{parts['y']}" if "y" in parts else ""
-    # And the rules of the older projects, each named by a letter.
-    law += "".join(f"-{x}{parts[x]}" for x in LETTERS if x in parts)
+    # The law column holds the law and what stands beside it. A trial or another start is kept beside a law, never mixed with it.
+    address = number.name(address)
+    parts = number.read(address)
     db.execute("insert or ignore into runs(address,law,tokens,seed,steps,branch,why,rank,added) values(?,?,?,?,?,?,?,?,?)",
-               (address, law, int(parts["t"]), int(parts["s"]), steps, branch, why, rank, time.time()))
+               (address, number.law(address), int(parts["T"]), int(parts["S"]), steps, branch, why, rank, time.time()))
 
 
 def switch(db, name, default=""):

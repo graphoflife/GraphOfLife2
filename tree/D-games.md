@@ -18,12 +18,12 @@ closest: S-E066, Z-F03
 Does the game that is played on the links shape the network?
 
 ## Why
-There are 51 games of who beats whom. Every world so far played rock, paper, scissors. A game without a circle has a best move, and then everybody makes it and nothing changes hands. A game with circles keeps the tokens moving. One of the two laws that keep growing, 101103201, is played with a game.
+There are 51 games of who beats whom. Every world so far played rock, paper, scissors. A game without a circle has a best move, and then everybody makes it and nothing changes hands. A game with circles keeps the tokens moving. One of the two laws that keep growing, C1F1P1-B0H3-X2-L0K1, is played with a game.
 
 **What speaks against it:** colours that beat each other in a circle did not make bodies more complex in an earlier project (S-E066). It did not look at the network.
 
 ## D1. All 51 games
-101103201 with each of the 51 games, 4,096 and 16,384 tokens, seeds 1 to 3, from the ring, for 4,096 steps, 306 worlds. 12 of the games have a circle of moves that beat each other, 39 have none.
+C1F1P1-B0H3-X2-L0K1 with each of the 51 games, 4,096 and 16,384 tokens, seeds 1 to 3, from the ring, for 4,096 steps, 306 worlds. 12 of the games have a circle of moves that beat each other, 39 have none.
 
 **Then**, with new seeds 4 to 9 and from both starts, the three games with the highest clumping at 16,384 tokens and the three with the lowest, at 4,096, 16,384 and 65,536 tokens, 216 worlds. The rule for growing is the usual one: the median rises at both steps and ends at 2 or more, from both starts. Three seeds cannot rank 51 games, so only the new seeds count for that.
 

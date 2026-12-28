@@ -7,7 +7,7 @@ recommendation: follow
 closest: F1, M6, S11
 ---
 ## Summary
-- **Asked:** What do we find if every question is asked once more, over all settings of both projects, and nothing is taken over from the old answers?
+- **Asked:** What do we find if every question is asked once more, over all settings, and nothing is taken over from the old answers?
 - **Found:** In worlds drawn by chance, large brains make the same worlds as small ones (U1). Worlds of 4,096 tokens rank the rules as worlds of 16,384 do (U2). Of 1,000 such worlds half live (U3). What decides this most is the old rule that only the largest piece lives on: 59% live with it, 24% without. No setting was confirmed to make structure.
 - **Open:** Which worlds get more structure when they are larger.
 - **Stands:** Running. U4 plays the living worlds four times larger.
@@ -15,10 +15,10 @@ closest: F1, M6, S11
 *Covers all up to U4. Updated on 28 December 2026.*
 
 ## Why
-Since 27 December 2026 one engine plays every mixture of the rules of both projects. Before, most branches looked only at our own laws. A "we did not find it" there says nothing about the mixtures. The author asked for a new start of all branches, and from scratch, because old answers would lead us to the same places again.
+Since 27 December 2026 one engine plays every mixture of all settings, and since 28 December they stand in one list. Before, most branches looked only at a small part of it: the 115,648 laws. A "we did not find it" there says nothing about the rest. The author asked for a new start of all branches, and from scratch, because old answers would lead us to the same places again.
 
 ## The rules of this round
-1. **Worlds are drawn by chance, never picked from an older result.** Each of the six parts of a step follows either project with even chances, and then each rule of that project is as likely. Every second other setting is drawn anew, all values alike. The others have their usual value, that of the first project's oldest settings. We do not begin with B1, B2 or our favourites.
+1. **Worlds are drawn by chance, never picked from an older result.** Six questions have one large answer, that brings many settings of its own, and several small ones: what is contested, births, deaths, links, minds, and what comes first. Each gets its large answer with even chances, else each of the small ones is as likely. Every second other setting is drawn anew, all values alike. The others have their usual value. We do not begin with B1, B2 or our favourites.
 2. **One draw serves many questions.** The same worlds are measured for growth, health, groups and critical points. A question about one rule plays each drawn world twice, with and without it.
 3. **Luck is measured too.** The same world with another seed says how far two worlds are apart by chance alone.
 4. **What counts is written down before a run.** Old results are compared only when a new one is in.
@@ -30,11 +30,11 @@ We cannot forget what we know. The predictions still come from somebody who has 
 
 | Branches | Searched | Not searched |
 |---|---|---|
-| A, C, D, E, F, G, H, I, J, K, L, O, P, Q, R | our own laws | the first project's rules, and all mixtures |
-| B, N | our own laws, then the first project's own rules | mixtures |
-| M | our own laws up to M5, mixtures in M6 | M6 draws half of its settings around older worlds |
-| S | both projects, each by itself | mixtures |
-| T | rules outside our engine, and our own laws | the first project's rules, and all mixtures |
+| A, C, D, E, F, G, H, I, J, K, L, O, P, Q, R | the small answers | the large answers, and all mixtures |
+| B, N | the small answers, then the large ones | mixtures |
+| M | the small answers up to M5, mixtures in M6 | M6 draws half of its settings around older worlds |
+| S | all small, or all large | mixtures |
+| T | rules outside our engine, and the small answers | the large answers, and all mixtures |
 
 ## The order
 First what makes everything after it faster: large brains (U1), then how small a world may be and still tell the truth (U2). With small worlds we must be careful, since growth shows only in large ones.
@@ -137,7 +137,7 @@ By luck, the steps between two agents agree by 0.74 only. So this reading cannot
 **What follows.** First looks are played with 4,096 tokens for 1,024 steps. What stands out there is played again larger and longer, above all if it is about births or inequality.
 
 ## U3. The shared draw: which settings decide what a world becomes?
-**Closest earlier experiments:** E1 to E8, which asked which digits of our own laws make loops, and M6, which draws half of its settings around older worlds. New here: all settings of both projects, a neutral draw, and a second half of worlds that checks the first.
+**Closest earlier experiments:** E1 to E8, which asked which digits of our own laws make loops, and M6, which draws half of its settings around older worlds. New here: all settings, a neutral draw, and a second half of worlds that checks the first.
 
 **Played** (`lab/shared.py`): 1,000 new worlds, drawn as in U1 with every kind of mind, 4,096 tokens, 1,024 steps, one seed each.
 
@@ -166,17 +166,19 @@ By luck, the steps between two agents agree by 0.74 only. So this reading cannot
 
 | confirmed for living | worlds that live | the others |
 |---|---|---|
-| only the largest piece lives on (first project's rule) | 59% | 24% |
-| children are born by the first project's rule | 38% | 61% |
+| the pieces that broke off are dropped (`Xc1`) | 59% | 24% |
+| children get a share of any size (`B3`) | 38% | 61% |
 | children are born after a win | 67% | 47% |
 | children are born when there is enough for two | 63% | 47% |
-| links move by the first project's rule | 40% | 60% |
+| links lapse (`L8`) | 40% | 60% |
 | an unused link is always cut | 32% | 55% |
 | an unused link is cut only if its ends share a neighbour | 61% | 35% |
 
 "The others" are all worlds that read the setting but have another value.
 
-**For structure nothing is confirmed.** Five values seemed to matter in the first half, and none came back in the second. For kinds of lives one value is confirmed: where our own rules let a child begin with a single token, there are fewer kinds.
+**For structure nothing is confirmed.** Four values seemed to matter in the first half, and none came back in the second. For kinds of lives one value is confirmed: where a child may begin with a single token, there are fewer kinds.
+
+**Read once more on 28 December 2026,** when settings that had stood in two lists became one. For what lives nothing changed. For kinds of lives a second value is confirmed now: where agents keep nothing at home, there are more kinds. Nobody foresaw it, so it counts as a hint only.
 
 **Read afterwards, not foreseen:**
 - Without the rule about pieces, 62% of the worlds do not die. They shrink to fewer than 50 agents. That is another end than the dust of B5 and N7.

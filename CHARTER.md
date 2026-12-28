@@ -13,7 +13,7 @@
 1. The total number of tokens never changes, and nothing can explode: the work of a step is in proportion to the tokens.
 2. Agents see and change only their neighbourhood. One option breaks this and is marked: only the largest piece of the network survives, the rule of the original Graph of Life.
 3. No tuned constants. The one rate that cannot be avoided is the chance of a change when a mind is copied. It is never tuned: a finding is repeated at three values.
-4. A world is its address. The same address gives the same world, on every computer.
+4. A world is its number. The same number gives the same world, on every computer.
 
 ## What counts as a finding
 

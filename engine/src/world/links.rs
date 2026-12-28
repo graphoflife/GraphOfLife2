@@ -168,7 +168,7 @@ impl World {
         self.live.retain(|i| !gone.contains(i));
     }
 
-    // ---------------------------- the rules of the first Graph of Life
+    // ---------------------------- the large rules
 
     /// A link made in play. Where links hold a token its maker pays it, and without one there is no link.
     pub(super) fn make_link(&mut self, maker: u32, other: u32) -> bool {

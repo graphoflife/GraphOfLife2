@@ -6,6 +6,7 @@
 """
 import json, random, statistics, subprocess, sys
 import atlas, flow, forecast, growth
+from number import read as read_number
 
 SIZES, SEEDS = (16384, 65536, 262144), range(13, 19)
 LAWS = {law: 16384 for law in flow.GROW} | {law: 4096 for law in growth.GROWING}
@@ -61,7 +62,7 @@ def finished(db):
     """The readings of all worlds of K1. Twelve small ones had been played for branch C, before the long ruler was built. They are played again here."""
     seen = {(r["address"], r["steps"]): r["readings"] for r in atlas.finished(db, "K")}
     for _, address, steps in wanted():
-        if (address, steps) not in seen and "-t16384-" in address and steps == 4096:
+        if (address, steps) not in seen and read_number(address)["T"] == "16384" and steps == 4096:
             out = subprocess.run(["nice", "-n", "19", atlas.GOL2, "run", address, str(steps)], capture_output=True, text=True, check=True).stdout
             seen[address, steps] = json.loads(out.splitlines()[-2])["readings"]
     return seen

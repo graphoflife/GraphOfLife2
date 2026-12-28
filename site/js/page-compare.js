@@ -1,11 +1,11 @@
 // Two worlds side by side. Which one do you like more? The choices rank the worlds.
 import { LiveWorld } from './world.js';
 import { views } from './views.js';
-import { DIGITS, parse } from './law.js';
+import { QUESTIONS, answer, plain } from './law.js';
 import { program, parts } from './explain.js';
 import { data, el, local, number } from './dom.js';
 
-const SPEEDS = [2, 4, 8, 16, 32, 64], KEY = 'gol.votes', ROUNDS = 3, SKIP = 1000;
+const SPEEDS = [2, 4, 8, 16, 32, 64], KEY = 'gol.choices', ROUNDS = 3, SKIP = 1000;
 const RPS = [[0, 1, -1], [-1, 0, 1], [1, -1, 0]];
 // What stands beside the pictures: name of the reading, label, digits, and what it means.
 const NUMBERS = [
@@ -20,9 +20,8 @@ const NUMBERS = [
 const SAID = { left: ['Left is better', 1], 'slight-left': ['Left slightly better', 0.75], equal: ['Equally good', 0.5], 'slight-right': ['Right slightly better', 0.25], right: ['Right is better', 0], neither: ['Neither'] };
 
 /** How simple a world is: the lines of the program that plays the same rules, without empty lines and notes. */
-export function lines(address) {
-  const a = parse(address);
-  return program(a, RPS).split('\n').filter(l => l.trim() && !l.trim().startsWith('#')).length;
+export function lines(address, is) {
+  return program(plain(address, is), RPS).split('\n').filter(l => l.trim() && !l.trim().startsWith('#')).length;
 }
 /** Points as in chess, from the choices in order. The same sum as in lab/beauty.py. */
 export function ladder(votes) {
@@ -66,6 +65,7 @@ export async function show(page) {
       wrong: w => { wrong.textContent = w; },
       draw: d => { s.step = d.step; count.replaceChildren('step ', el('b', {}, d.step.toLocaleString('en-US'))); s.state = d.n < 2 ? 'This world died.' : d.still >= 64 ? 'This world stands still.' : ''; tell(s); if (s.world.rings) view.explain(); },
       jumped: () => { s.skips = Math.max(0, s.skips - 1); tell(s); if (!skipping()) for (const x of sides) x.world.tell({ playing }); },
+      opened: (a, told) => { s.lines = lines(s.address, told.is); rules(); },
       lives: r => { s.now = { ...r, links_each: r.links / Math.max(1, r.agents) }; numbers(); },
     } });
     return s;
@@ -90,10 +90,11 @@ export async function show(page) {
   }
   function rules() {
     sides.forEach((s, i) => {
-      const n = sides.map(x => lines(x.address)), a = parse(s.address);
+      const n = sides.map(x => x.lines);
+      if (!n.every(Boolean)) return;
       s.cells.lines.textContent = `${n[i]}`;
       s.cells.lines.classList.toggle('more', n[i] < n[1 - i]);
-      s.cells.law.replaceChildren(`Contested: ${DIGITS[0][2][+s.address[0]]}${a.y ? ', two trades' : ''} · `, el('a', { href: `#/world/${s.address}` }, 'Open'), ' · ', el('a', { href: `#/learn/${s.address}` }, 'Rules'));
+      s.cells.law.replaceChildren(`Contested: ${QUESTIONS[0][3][answer(s.address, 'C')][1]}${/^C4[^A-Z]*y/.test(s.address) ? ', two trades' : ''} · `, el('a', { href: `#/world/${s.address}` }, 'Open'), ' · ', el('a', { href: `#/learn/${s.address}` }, 'Rules'));
     });
   }
 
@@ -107,14 +108,14 @@ export async function show(page) {
   function open([a, b]) {
     [left.address, right.address] = [a, b];
     goal = 0;
-    for (const s of sides) { s.now = {}; s.step = 0; s.skips = 0; s.state = ''; tell(s); s.world.open(s.address); s.world.tell({ speed: SPEEDS[speed], playing }); }
-    rules(); numbers();
+    for (const s of sides) { s.now = {}; s.lines = 0; s.step = 0; s.skips = 0; s.state = ''; tell(s); s.world.open(s.address); s.world.tell({ speed: SPEEDS[speed], playing }); }
+    numbers();
     since = performance.now();
   }
   async function say(said) {
     if (busy) return;
     busy = true; wrong.textContent = '';
-    const seen = s => ({ ...Object.fromEntries(NUMBERS.map(([k]) => [k, s.now[k]])), step: s.step, lines: lines(s.address) });
+    const seen = s => ({ ...Object.fromEntries(NUMBERS.map(([k]) => [k, s.now[k]])), step: s.step, lines: s.lines });
     const vote = { left: left.address, right: right.address, said, seconds: Math.round((performance.now() - since) / 1000), seen: { left: seen(left), right: seen(right) } };
     try {
       if (home) {

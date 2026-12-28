@@ -14,13 +14,14 @@
 """
 import collections, json, os, statistics, sys
 import atlas, flow, forecast, growth
+from number import bare, beside, digit, law as law_of, nine
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHOSEN = f"{HERE}/notebook/data/variety.json"
 TOKENS, STEPS, SEED = 16384, 4096, 71
 DRAWN, NEAR = 200, 60
 # The first Graph of Life, and the law of the atlas with healthy worlds whose rule for broken pieces is not local either.
-OLD = ("321213222", "311203222")
+OLD = ("C3D2F1P2-B1H3-X2-L2K2", "C3D1F1P2-B0H3-X2-L2K2")
 
 # The lines of the first Graph of Life. They only say whether a world is healthy, not how diverse it is.
 HEALTH = {
@@ -51,16 +52,16 @@ def choose():
     import design
     db, met, known = atlas.connect(), collections.defaultdict(list), set()
     for row in db.execute("select address, law, readings, tokens from runs where state='done'"):
-        digits, *behind = row["address"].split("-")
+        digits = bare(row["address"])
         known.add(digits)
-        if digits[6] == "2" or row["tokens"] != TOKENS or any(p[0] in "drjkw" for p in behind):
+        if digit(digits, "X") == "2" or row["tokens"] != TOKENS or beside(row["address"], "Xt", "Mr", "Xj", "Xk", "Cw"):
             continue
         r = json.loads(row["readings"])
         met[digits].append((early(r), r["gini"]) if alive(r) else (0, 0))
     # Closest to healthy: the lines met on average, then the inequality, which is missed most often.
     near = sorted(met, key=lambda law: tuple(-statistics.mean(x[k] for x in met[law]) for k in (0, 1)))[:NEAR]
     # Laws with fights that nobody has played, with rules that agents can follow.
-    drawn = design.spread([law for law in design.laws() if law[0] in "123" and law[6] != "2" and law not in known], DRAWN, 5)
+    drawn = design.spread([law for law in design.laws() if digit(law, "C") in "123" and digit(law, "X") != "2" and law not in known], DRAWN, 5)
     with open(CHOSEN, "w") as f:
         json.dump({"near": near, "drawn": sorted(drawn)}, f, indent=0)
 
@@ -108,8 +109,8 @@ def read():
 
 
 # M2: the three laws of M1 that miss one line only, the same one from both starts.
-ALMOST = ("403004300", "403204300", "323222332")
-RATES = ("-w4", "-w6", "-w7")
+ALMOST = ("C4F3P0-B0H4-X3-L0K0", "C4F3P2-B0H4-X3-L0K0", "C3D2F3P2-B2H2-X3-L3K2")
+RATES = ("-Cw4", "-Cw6", "-Cw7")
 
 
 def near():
@@ -117,16 +118,16 @@ def near():
     import design
     for base in ALMOST:
         for law in design.changed(base, range(9)):
-            if law[6] != "2":
+            if digit(law, "X") != "2":
                 yield base, law, ""
-        if base[0] == "4":
+        if digit(base, "C") == "4":
             yield from ((base, base, rate) for rate in RATES)
 
 
 def near_wanted():
     for law, rate in dict.fromkeys((law, rate) for _, law, rate in near()):
         for start in forecast.STARTS:
-            yield TOKENS, forecast.address(law, TOKENS, SEED, start) + rate, STEPS
+            yield TOKENS, forecast.address(law, TOKENS, SEED, start + rate), STEPS
 
 
 def read_near():
@@ -134,23 +135,23 @@ def read_near():
     for base in ALMOST:
         print(f"\none digit away from {base}\nlaw          lives         gini        hub          room/twin    missed (ring | 32 founders)")
         for _, law, rate in (x for x in near() if x[0] == base):
-            rows = [seen.get(forecast.address(law, TOKENS, SEED, start) + rate) for start in forecast.STARTS]
+            rows = [seen.get(forecast.address(law, TOKENS, SEED, start + rate)) for start in forecast.STARTS]
             if None in rows:
                 continue
             miss = [missed(r) for r in rows]
-            if not all(miss): once.add(law + rate)
-            if not any(miss): healthy.add(law + rate)
+            if not all(miss): once.add(law_of(law + rate))
+            if not any(miss): healthy.add(law_of(law + rate))
             if all(map(alive, rows)):
                 of = lambda f: " ".join(f"{f(r):5.2f}" for r in rows)
-                print(f"{law + rate:<12} {' '.join(f'{r['life_kinds']:5.1f}' for r in rows)}   {of(lambda r: r['gini'])}   {of(lambda r: r['top_hub'])}   {of(lambda r: r['distance'] / (r.get('twin.distance') or 1e9))}   {' | '.join(', '.join(m) or 'HEALTHY' for m in miss)}")
+                print(f"{law_of(law + rate):<12} {' '.join(f'{r['life_kinds']:5.1f}' for r in rows)}   {of(lambda r: r['gini'])}   {of(lambda r: r['top_hub'])}   {of(lambda r: r['distance'] / (r.get('twin.distance') or 1e9))}   {' | '.join(', '.join(m) or 'HEALTHY' for m in miss)}")
             else:
-                print(f"{law + rate:<12} died out, or nearly")
+                print(f"{law_of(law + rate):<12} died out, or nearly")
     print(f"\n{len(set(near_wanted()))} worlds; healthy from both starts: {len(healthy)} {' '.join(sorted(healthy))}\nfrom one start at least: {len(once)} {' '.join(sorted(once))}")
 
 
 # M3: the best laws of M1 by the kinds of lives in their poorer start, without laws that differ from a better one in two digits or fewer.
-BEST = ("310003132", "402014320", "403002340", "403003170", "300303032", "403013300",
-        "403004050", "403204300", "311203222", "211001310", "101201360", "320003372")
+BEST = ("C3D1F0P0-B0H3-X1-L3K2", "C4F2P0-B1H4-X3-L2K0", "C4F3P0-B0H2-X3-L4K0", "C4F3P0-B0H3-X1-L7K0", "C3D0F0P3-B0H3-X0-L3K2", "C4F3P0-B1H3-X3-L0K0",
+        "C4F3P0-B0H4-X0-L5K0", "C4F3P2-B0H4-X3-L0K0", "C3D1F1P2-B0H3-X2-L2K2", "C2D1F1P0-B0H1-X3-L1K0", "C1F1P2-B0H1-X3-L6K0", "C3D2F0P0-B0H3-X3-L7K2")
 SEEDS, STAGES = range(72, 78), ((16384, 4096), (16384, 16384), (65536, 4096))
 KEPT, RISEN = 0.9, 1.25
 
@@ -161,7 +162,7 @@ def best(number=12):
     poorer = lambda law: min(r["life_kinds"] if alive(r) else 0 for r in (seen[forecast.address(law, TOKENS, SEED, start)] for start in forecast.STARTS))
     out = []
     for law in sorted(laws, key=poorer, reverse=True):
-        if all(sum(a != b for a, b in zip(law, other)) > 2 for other in out):
+        if all(sum(a != b for a, b in zip(nine(law), nine(other))) > 2 for other in out):
             out.append(law)
     return out[:number]
 
@@ -195,7 +196,7 @@ def read_lasts():
 
 
 # M4: the two laws of M2 with a healthy world, and the two that miss only "no centre", by little, from 32 founders.
-CLOSE = (("323122332", ""), ("323223332", ""), ("403004300", "-w7"), ("403204300", "-w7"))
+CLOSE = (("C3D2F3P1-B2H2-X3-L3K2", ""), ("C3D2F3P2-B2H3-X3-L3K2", ""), ("C4F3P0-B0H4-X3-L0K0", "-Cw7"), ("C4F3P2-B0H4-X3-L0K0", "-Cw7"))
 FAIR, ENOUGH = (16384, 65536), 8
 
 
@@ -204,7 +205,7 @@ def fair_wanted():
         for law, rate in CLOSE:
             for start in forecast.STARTS:
                 for seed in SEEDS:
-                    yield tokens, forecast.address(law, tokens, seed, start) + rate, STEPS
+                    yield tokens, forecast.address(law, tokens, seed, start + rate), STEPS
 
 
 def read_fair():
@@ -213,35 +214,35 @@ def read_fair():
         seen = stored(tokens)
         print(f"\n{tokens:,} tokens, twelve worlds each, half from the ring and half from 32 founders\nlaw           healthy   kinds of lives   gini   hub    richest   room/twin   missed")
         for law, rate in CLOSE:
-            rows = [[seen.get(forecast.address(law, tokens, seed, start) + rate, {}) for seed in SEEDS] for start in forecast.STARTS]
+            rows = [[seen.get(forecast.address(law, tokens, seed, start + rate), {}) for seed in SEEDS] for start in forecast.STARTS]
             living = [r for x in rows for r in x if alive(r)]
             whole = [sum(not missed(r) for r in x) for x in rows]
-            found += [f"{law}{rate} at {tokens:,}"] * (sum(whole) >= ENOUGH)
+            found += [f"{law_of(law + rate)} at {tokens:,}"] * (sum(whole) >= ENOUGH)
             lost = collections.Counter(line for x in rows for r in x for line in missed(r))
             mid = lambda f: statistics.median(map(f, living)) if living else 0
-            print(f"{law + rate:<12}   {whole[0]} + {whole[1]}   {mid(lambda r: r['life_kinds']):8.1f}         {mid(lambda r: r['gini']):.2f}   {mid(lambda r: r['top_hub']):.3f}   {mid(lambda r: r['richest']):.3f}   {mid(lambda r: r['distance'] / (r.get('twin.distance') or 1e9)):6.2f}     " + ", ".join(f"{k} {v}" for k, v in lost.most_common()))
+            print(f"{law_of(law + rate):<12}   {whole[0]} + {whole[1]}   {mid(lambda r: r['life_kinds']):8.1f}         {mid(lambda r: r['gini']):.2f}   {mid(lambda r: r['top_hub']):.3f}   {mid(lambda r: r['richest']):.3f}   {mid(lambda r: r['distance'] / (r.get('twin.distance') or 1e9)):6.2f}     " + ", ".join(f"{k} {v}" for k, v in lost.most_common()))
     print(f"\nhealthy as a law, at least {ENOUGH} of 12 worlds: {len(found)} {', '.join(found)}")
 
 
 # M5: the two flow laws with new seeds. Each case: how it begins, tokens, steps.
-FLOWS, NEW = ("403004300", "403204300"), range(78, 84)
-CASES = (("4 founders", "-f4", 65536, 4096), ("256 founders", "-f256", 65536, 4096), ("32 founders", "-f32", 65536, 4096),
-         ("32, four times longer", "-f32", 65536, 16384), ("32, four times larger", "-f32", 262144, 4096), ("the ring, longer", "", 65536, 16384))
+FLOWS, NEW = ("C4F3P0-B0H4-X3-L0K0", "C4F3P2-B0H4-X3-L0K0"), range(78, 84)
+CASES = (("4 founders", "-Rf4", 65536, 4096), ("256 founders", "-Rf256", 65536, 4096), ("32 founders", "-Rf32", 65536, 4096),
+         ("32, four times longer", "-Rf32", 65536, 16384), ("32, four times larger", "-Rf32", 262144, 4096), ("the ring, longer", "", 65536, 16384))
 
 
 def stands_wanted():
     for law in FLOWS:
         for _, start, tokens, steps in CASES:
             for seed in NEW:
-                yield tokens, forecast.address(law, tokens, seed, start) + "-w7", steps
+                yield tokens, forecast.address(law, tokens, seed, start + "-Cw7"), steps
 
 
 def read_stands():
     for law in FLOWS:
-        print(f"\n{law}-w7, six worlds each\nbeginning                healthy   agents  kinds of lives   gini   hub    richest   room/twin  dimension   missed")
+        print(f"\n{law_of(law + "-Cw7")}, six worlds each\nbeginning                healthy   agents  kinds of lives   gini   hub    richest   room/twin  dimension   missed")
         for name, start, tokens, steps in CASES:
             seen = stored(tokens, steps)
-            rows = [seen.get(forecast.address(law, tokens, seed, start) + "-w7", {}) for seed in NEW]
+            rows = [seen.get(forecast.address(law, tokens, seed, start + "-Cw7"), {}) for seed in NEW]
             living = [r for r in rows if alive(r)]
             if not living:
                 print(f"{name:<24} not played, or dead")

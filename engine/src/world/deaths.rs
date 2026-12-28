@@ -437,7 +437,7 @@ impl World {
         }
     }
 
-    // ---------------------------- the rules of the first Graph of Life
+    // ---------------------------- the large rules
 
     /// The poor and the old die, pieces that broke off too, and what the dead held goes to the living.
     pub(super) fn clean_up(&mut self) {

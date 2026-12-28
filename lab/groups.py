@@ -12,17 +12,18 @@ The worlds are played here and not by the lab's queue, which only knows `gol2 ru
 import json, os, sqlite3, statistics, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 import atlas
+from number import bare, beside, digit, name as numbered
 
 RESULTS = f"{atlas.ROOT}/notebook/data/groups.jsonl"
 WORKERS = 4
 # Two laws that grow, then five in which agents are always replaced, from slow to fast.
-LAWS = ("101103200-g8-m2", "211103211-g0-m2", "101103241-g8-m2", "311203222-g0-m3", "310303220-g0-m3", "321303221-g0-m3", "200103231-g0-m2")
-FLOW = ("402103220-g0-m2", "402314240-g0-m3", "402303240-g0-m3", "403103240-g0-m2")
+LAWS = ("C1F1P1-B0H3-X2-L0K0-M2", "C2D1F1P1-B0H3-X2-L1K1-M2", "C1F1P1-B0H3-X2-L4K1-M2", "C3D1F1P2-B0H3-X2-L2K2-M3", "C3D1F0P3-B0H3-X2-L2K0-M3", "C3D2F1P3-B0H3-X2-L2K1-M3", "C2D0F0P1-B0H3-X2-L3K1-M2")
+FLOW = ("C4F2P1-B0H3-X2-L2K0-M2", "C4F2P3-B1H4-X2-L4K0-M3", "C4F2P3-B0H3-X2-L4K0-M3", "C4F3P1-B0H3-X2-L4K0-M2")
 if sys.argv[-1] == "flow":
     LAWS = FLOW
     sys.argv.pop()
 SIZES = (16384, 65536)
-STARTS = ("", "-f32")
+STARTS = ("", "-Rf32")
 SEEDS = range(11, 17)
 FROM, UNTIL, EVERY = 4096, 6144, 1
 # Groups must fill this share of all looks at groups to count.
@@ -40,7 +41,7 @@ def worlds(seeds):
             for seed in seeds:
                 for law in LAWS:
                     for start in STARTS:
-                        yield f"{law}-u4-t{tokens}-s{seed}{start}", triangles
+                        yield numbered(f"{law}-T{tokens}-S{seed}{start}"), triangles
 
 
 def done(path):
@@ -87,7 +88,7 @@ def read(path, seeds):
         print(f"{'law':<17}{'tokens':>7}{'asked in':>10}{'died':>5}" + "".join(f"{c:>12}" for c in columns) + f"{'enough in':>11}")
         for law in LAWS:
             for tokens in sizes:
-                rows = [have[w]["readings"] for s in seeds for start in STARTS if (w := (f"{law}-u4-t{tokens}-s{s}{start}", triangles)) in have]
+                rows = [have[w]["readings"] for s in seeds for start in STARTS if (w := (numbered(f"{law}-T{tokens}-S{s}{start}"), triangles)) in have]
                 # A world that died has no lasting group. It counts, with 0.
                 died = sum(r["agents"] < 8 for r in rows)
                 asked = [r if r["agents"] >= 8 else dict.fromkeys(columns, 0) for r in rows if r["agents"] < 8 or r["replaced"] >= REPLACED]
@@ -117,13 +118,12 @@ def age(path):
     rows = {}
     for address, law, tokens, ending, r in sqlite3.connect(f"file:{path}?mode=ro", uri=True).execute(
             "select address, law, tokens, ending, readings from runs where state='done' and steps=4096 and branch in ('A','C','E','F')"):
-        parts = address.split("-")
-        if tokens in SIZES and parts[2] in ("m2", "m3") and parts[3] == "u4" and not any(p[0] in "dr" for p in parts[1:]):
-            rows.setdefault(law[:9], []).append((tokens, ending, json.loads(r)))
+        if tokens in SIZES and digit(address, "M") in "23" and not beside(address, "Mu", "Xt", "Mr"):
+            rows.setdefault(bare(law), []).append((tokens, ending, json.loads(r)))
     print(f"{'law':<11}{'worlds':>7}{'young':>7}{'stopped':>9}{'died':>6}{'median age':>12}{'births':>9}{'loops':>7}   births: for each agent and step")
     for law, v in sorted(rows.items(), key=lambda x: statistics.median(r.get("median_age", 0) for _, _, r in x[1])):
         middle = {k: statistics.median(r.get(k, 0) for _, _, r in v) for k in ("median_age", "births", "loops_per_agent")}
-        if len({t for t, _, _ in v}) < 2 and law not in {x[:9] for x in LAWS} or middle["loops_per_agent"] < 1:
+        if len({t for t, _, _ in v}) < 2 and law not in {bare(x) for x in LAWS} or middle["loops_per_agent"] < 1:
             continue
         young = sum(e == "asked" and r["median_age"] < 1024 for _, e, r in v)
         print(f"{law:<11}{len(v):>7}{young:>7}{sum(e == 'still' for _, e, _ in v):>9}{sum(r['agents'] < 8 for _, _, r in v):>6}"

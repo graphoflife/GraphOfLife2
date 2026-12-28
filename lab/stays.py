@@ -8,14 +8,15 @@
 """
 import collections, json, statistics, sys
 import fresh, healthy
+from number import name as numbered, read as read_number
 
 CHOSEN, STORE = (f"{healthy.HERE}/notebook/data/healthy-again{x}" for x in ("-chosen.json", ".jsonl"))
 SEEDS, STEPS, EARLIER, RICHEST, PATIENCE = range(911, 917), 4096, (1024, 2048), 4, 7200
 
 # M8: two plain versions of B2 whose links are never cut, and the healthy world that lies farthest from B2.
 LARGER, SIZE, NEW = f"{healthy.HERE}/notebook/data/healthy-larger.jsonl", 65536, range(921, 927)
-THREE = ("500030480-m8-t16384-s901-o1-Ci1.5k0.3-B01l2c10-X1a100-L3n2v8-M110h16w8p0.2", "500030440-m8-t16384-s901-o1-Ci1.5k0.3-B01l2c10-X1a100-Lv8-M110h16w8p0.2",
-         "500030440-m8-t16384-s901-C011k0.3-B0l2c10-X1a100-Lv8-M100h16w8p1")
+THREE = ("C5i1.5k0.3D2P0-B3c10k1l2-X4c1m1o100-L8n2p3v8K2-M8-R1f1:100l4p20-T16384-S901", "C5i1.5k0.3D2P0-B3c10k1l2-X4c1m1o100-L4v8K0-M8-R1f1:100l4p20-T16384-S901",
+         "C5k0.3D2r1P0-B3c10k1l2-X4c1m1o100-L4v8K0-M8c0e0p1-T16384-S901")
 
 
 def choose():
@@ -29,7 +30,7 @@ def choose():
 
 
 def seeds(address):
-    return [address.replace(f"-s{healthy.SEED}", f"-s{s}") for s in SEEDS]
+    return [numbered(f"{address}-S{s}") for s in SEEDS]
 
 
 def jobs():
@@ -40,8 +41,13 @@ def jobs():
     return [("again", a, STEPS) for some in zip(*map(seeds, every)) for a in some] + [("its twins", a, max(EARLIER)) for a in bare]
 
 
+def grown(address, seed):
+    """The same world with more tokens. Where every hundredth token founds an agent the start has 6 links for each then, as M8 was played."""
+    return numbered(f"{address}-T{SIZE}-S{seed}" + "-Rl6" * (read_number(address).get("Rf") == "1:100"))
+
+
 def larger():
-    return [("larger", a.replace(f"-t{healthy.TOKENS}-s{healthy.SEED}", f"-t{SIZE}-s{s}"), STEPS) for s in NEW for a in THREE]
+    return [("larger", grown(a, s), STEPS) for s in NEW for a in THREE]
 
 
 def read_larger():
@@ -49,7 +55,7 @@ def read_larger():
     old, new = ({r["address"]: r for r in fresh.rows(store) if r["steps"] == STEPS} for store in (STORE, LARGER))
     print(f"{len(new)} of {len(larger())} worlds are played, {sum(r['seconds'] for r in new.values()) / 3600:.1f} hours\n tokens  played  healthy  good   agents  room/twin  clumping/twin  kinds of lives   lines missed / world")
     for a in THREE:
-        for tokens, six in ((healthy.TOKENS, [old[x] for x in seeds(a)]), (SIZE, [new[x] for _, x, _ in larger() if x in new and x.split("-s")[1].split("-", 1)[1] == a.split("-s")[1].split("-", 1)[1] and x.split("-")[0] == a.split("-")[0]])):
+        for tokens, six in ((healthy.TOKENS, [old[x] for x in seeds(a)]), (SIZE, [new[x] for s in NEW if (x := grown(a, s)) in new])):
             if six:
                 middle = lambda f: statistics.median(f(r["readings"]) for r in six)
                 lost = collections.Counter(x for r in six for x in healthy.reads(r))

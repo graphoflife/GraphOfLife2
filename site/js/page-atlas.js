@@ -1,5 +1,5 @@
 // Every world played so far, as a map and a table.
-import { DIGITS } from './law.js';
+import { QUESTIONS, answer } from './law.js';
 import { data, el, number } from './dom.js';
 
 // Each reading: its name, whether its axis starts out logarithmic, and what it says.
@@ -80,7 +80,7 @@ export async function show(page) {
   const runs = rows.map(([a, t, e, n, ...r]) => ({ a, t, e, n, r: { tokens: t, steps: n, ...Object.fromEntries(readings.map((k, i) => [k, r[i]])) } }));
   let likes = new Set();
   try { likes = new Set(JSON.parse(localStorage.getItem('gol2.likes') || '[]')); } catch { /* none */ }
-  const state = { x: 'links_per_agent', y: 'ratio', log: {}, digits: {}, tokens: '', steps: '', liked: false, sort: 'ratio', down: true };
+  const state = { x: 'links_per_agent', y: 'ratio', log: {}, rules: {}, tokens: '', steps: '', liked: false, sort: 'ratio', down: true };
   const map = el('div', { class: 'panel' }), table = el('div', { class: 'scroll' }), count = el('span', { class: 'note' });
   const option = now => ([v, t]) => el('option', { value: v, selected: v === now }, t);
   const choose = (label, options, now, on) => { const s = el('select', { onchange: () => { on(s.value); draw(); } }, options.map(option(now))); return el('label', {}, label, s); };
@@ -101,12 +101,12 @@ export async function show(page) {
     el('div', { class: 'row filters' }, axis('x', 'Across'), axis('y', 'Up'),
       choose('Tokens', each('t'), '', v => { state.tokens = v; }), choose('Steps', common, '', v => { state.steps = v; }),
       el('button', { 'aria-pressed': 'false', onclick: e => { state.liked = !state.liked; e.currentTarget.setAttribute('aria-pressed', String(state.liked)); draw(); } }, 'Favourites')),
-    el('details', {}, el('summary', { class: 'note' }, 'Only laws with these digits'), el('div', { class: 'row filters', style: 'margin-top:8px' }, DIGITS.map(([l, q, o], k) => { const c = choose(l, [['', 'any'], ...o.map((t, v) => [String(v), `${v} ${t}`])], '', v => { state.digits[k] = v; }); c.title = q; return c; }))),
+    el('details', {}, el('summary', { class: 'note' }, 'Only worlds with these rules'), el('div', { class: 'row filters', style: 'margin-top:8px' }, QUESTIONS.map(([l, , q, answers]) => choose(q, [['', 'any'], ...answers.map(([, t], v) => [String(v), t])], '', v => { state.rules[l] = v; })))),
     count, map, table, el('p', { class: 'note' }, `Read from the lab on ${made}. Worlds that died or stood still are in the table with their last reading.`));
 
   const value = (r, k) => r.r[k];
   function draw() {
-    const list = runs.filter(r => (!state.tokens || r.t === +state.tokens) && (!state.steps || r.n === +state.steps) && (!state.liked || likes.has(r.a)) && Object.entries(state.digits).every(([k, v]) => !v || r.a[k] === v));
+    const list = runs.filter(r => (!state.tokens || r.t === +state.tokens) && (!state.steps || r.n === +state.steps) && (!state.liked || likes.has(r.a)) && Object.entries(state.rules).every(([l, v]) => !v || answer(r.a, l) === +v));
     const read = list.filter(r => [state.x, state.y].every(k => Number.isFinite(value(r, k))));
     const spots = read.filter(r => ['x', 'y'].every(w => !state.log[w] || value(r, state[w]) > 0)), hidden = read.length - spots.length;
     count.textContent = `${list.length.toLocaleString('en-US')} of ${runs.length.toLocaleString('en-US')} worlds, ${spots.length.toLocaleString('en-US')} on the map.${hidden ? ` ${hidden.toLocaleString('en-US')} with a 0 or less have no place on a log axis.` : ''}`;

@@ -1,6 +1,6 @@
-"""Old addresses keep their meaning: replays recorded worlds and compares their fingerprints.
+"""Numbers keep their meaning: replays recorded worlds and compares their fingerprints.
 
-    python3.12 tests/replay.py 200 [atlas.db]     so many worlds of up to 16,384 tokens, picked by chance
+    python3.12 tests/replay.py 200 [atlas.db] [16384]     so many worlds of up to so many tokens, picked by chance
 """
 import os, sqlite3, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -18,8 +18,8 @@ def same(row):
 if __name__ == "__main__":
     path = sys.argv[2] if len(sys.argv) > 2 else f"{ROOT}/atlas/atlas.db"
     db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
-    rows = db.execute("select address, step, fingerprint from runs where state='done' and tokens<=16384 order by random() limit ?", (int(sys.argv[1]),)).fetchall()
-    with ThreadPoolExecutor(4) as pool:
+    rows = db.execute("select address, step, fingerprint from runs where state='done' and tokens<=? order by random() limit ?", (int(sys.argv[3]) if len(sys.argv) > 3 else 16384, int(sys.argv[1]))).fetchall()
+    with ThreadPoolExecutor(3) as pool:
         wrong = [r for r in pool.map(same, rows) if r is not True]
     print(f"{len(rows) - len(wrong)} of {len(rows)} worlds are the same as recorded", *wrong, sep="\n")
     sys.exit(bool(wrong))

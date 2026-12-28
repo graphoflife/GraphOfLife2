@@ -16,7 +16,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 
 - **I. A world without fights.** Nobody takes anything. Food runs downhill through the network, and an agent lives on what comes by. Of 40 such laws 8 built more structure in larger worlds, and 7 of them held in a harder test. One law does it with rules that agents can follow by themselves, but it builds one crowd, not many centres. *(shown)*
 - **J. Is structure made, or left over?** We destroyed the network of living worlds and watched. Without fights it came back in eight laws of eight, in the fastest after 64 steps. With fights it came back in three laws of eight, and only one of those also grows with size. *(shown)*
-- **M. Healthy and diverse worlds.** Healthy worlds are rare: 3 of 400 mixed ones. But the first project's B2 becomes healthy if unused links are never cut, in 28 of 30 worlds. Four times the room brought no new kinds of lives. *(shown)*
+- **M. Healthy and diverse worlds.** Healthy worlds are rare: 3 of 400 mixed ones. But the world B2 becomes healthy if unused links are never cut, in 28 of 30 worlds. Four times the room brought no new kinds of lives. *(shown)*
 - **A. Which laws grow?** Of 400 laws ten looked good at first. Longer runs and other starts left two, and later searches found a few more. Growth needed several rules together, and one of them, that only the largest piece lives on, cannot be followed by agents alone. *(shown)*
 - **T. Space, then matter.** Agents that divide and die with care, and pay for new links with old ones, keep up a space of three dimensions. All 13 worlds held while everybody was replaced 20 to 40 times. Tokens in it form packets, and packets form small lumps that outlive agents. But it is played outside our engine, with a cap on agents. *(shown)*
 
@@ -28,7 +28,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **S. Question everything.** Of 14 growing laws 13 also grow from the start of the first project. In that project's program, changing brains make worlds alike. Its algorithm now plays here too, link for link the same. *(in part)*
 - **H. Two trades.** Agents that need each other's waste live side by side, though nobody can see a trade. The network keeps its shape. *(in part)*
 - **N. The first project again.** In its own algorithm all eight findings we asked about came back: larger worlds live longer, a raffle is safer, memory does not win. In our law most did not. *(shown)*
-- **U. From scratch.** All questions are asked again, in worlds drawn by chance from the rules of both projects. Whether they live hangs most on the rule that only the largest piece lives on. Large brains change little. *(in part)*
+- **U. From scratch.** All questions are asked again, in worlds drawn by chance from all settings. Whether they live hangs most on the rule that only the largest piece lives on. Large brains change little. *(in part)*
 - **E. Forecast.** Which laws make loops can be told from the rules without playing. Which laws grow cannot. *(in part)*
 
 ## In one line
@@ -51,7 +51,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 
 ## Where we may be blind
 
-- Most branches searched only our own laws. The rules of both projects can be mixed now, and nearly all mixtures are unknown. (U)
+- Most branches searched only a small part of all settings. Everything can be mixed now, and nearly all mixtures are unknown. (U)
 - In our engine everybody acts at the same moment. Only the worlds of branch T take turns.
 - Tokens are always scarce, mostly three to nine for each agent.
 - "Structure" mostly means one measure. Others agree only in part. (S)

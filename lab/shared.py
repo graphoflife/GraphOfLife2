@@ -6,7 +6,7 @@
 
 The first half of the worlds says which settings seem to matter. Only what the second half says too is counted.
 """
-import bisect, collections, json, math, random, statistics, subprocess, sys
+import bisect, collections, json, math, random, statistics, sys
 import fresh, healthy, variety
 
 CHOSEN, STORE = (f"{healthy.HERE}/notebook/data/fresh-shared{x}" for x in ("-chosen.json", ".jsonl"))
@@ -18,7 +18,7 @@ def choose():
     luck, options, chosen = random.Random(1004), healthy.options(), []
     while len(chosen) < WORLDS:
         world = healthy.name(f"{fresh.draw(luck, options, False)};seed={7000 + len(chosen)}")
-        told = json.loads(subprocess.run([healthy.GOL2, "settings", world], capture_output=True, text=True, check=True).stdout)["is"]
+        told = healthy.told(world)
         # Only settings that this world reads, and that were drawn.
         chosen.append({"address": world, "is": {s: v[0] for s, v in told.items() if v[1] and s in options}})
     json.dump(chosen, open(CHOSEN, "w"), indent=0)

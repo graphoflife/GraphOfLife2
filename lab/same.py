@@ -192,12 +192,37 @@ TWINS += [("B1", MANY, 3000, 60), ("B2", {**MANY, "allow_gifting": True, "link_c
           ("B2", {**MANY, "message_amount": 0, "keep_home": 0.0, "min_child": 1, "link_token": True, "valence": 0, "birth_links": 0}, 4000, 100)]
 
 
+# What some settings of the old program are called in ours.
+OTHER = {"min_child": "least_child", "n_nodes": "founders"}
+WORDS = {"reproduction": "births", "blotto": "contest", "true": "on", "false": "off"}
+
+
 def spell(base, tokens, seed, change):
-    say = lambda v: "-".join(map(str, v)) if isinstance(v, list) else str(v).lower()
-    flat = {}
+    """A world in our words, from a baseline and what is changed in the settings of the old program."""
+    say = lambda v: WORDS.get(w := "-".join(map(str, v)) if isinstance(v, list) else str(v).lower(), w)
+    was, out = {"allow_revolutions": True, "contest": "largest", "mix_mates": "any", "n_nodes": 0, "k_neighbors": 0, "mix_at_birth": False, **settings(base), **change}, {}
     for k, v in change.items():
-        flat.update({f"{k}_{x}": y for x, y in v.items()} if isinstance(v, dict) else {k: v})
-    return " ".join([base, f"total_tokens={tokens}", f"seed={seed}", *(f"{k}={say(v)}" for k, v in flat.items())])
+        if k in ("contest", "allow_revolutions"):
+            out["winner"] = "lottery" if was["contest"] == "lottery" else "coalition" if was["allow_revolutions"] else "larger"
+        elif k in ("mix_at_birth", "mix_mates"):
+            out["two_parents"] = was["mix_mates"] if was["mix_at_birth"] else "no"
+        elif k == "game":
+            out |= {} if v else {"contested": "nothing", "round": "births_only"}
+        elif k == "link_token":
+            out["link_cost"] = "held" if v else "nothing"
+        elif k == "rewire_p":
+            out["ring_moved"] = f"{100 * v:g}"
+        elif k == "islands":
+            out |= {"islands": "on", **{f"islands_{x}": y for x, y in v.items()}}
+        elif k != "k_neighbors":
+            out[OTHER.get(k, k)] = say(v)
+        # What an agent keeps at home it also keeps when it has a child.
+        if k == "keep_home":
+            out["parent_keeps"] = "on" if v else "off"
+    # The old program gives larger worlds more links at the start, unless it is told how many.
+    founders = was["n_nodes"] or tokens // 100
+    out["ring_links"] = str((was["k_neighbors"] or max(founders // 100, 5)) & ~1)
+    return ",".join([base, f"total_tokens={tokens}", f"seed={seed}", *(f"{k}={v}" for k, v in out.items())])
 
 
 def settings(base):

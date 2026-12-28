@@ -20,9 +20,9 @@ Do the most interesting findings of the first Graph of Life come out again in th
 ## Why
 **The author asked for it.** It is also a test of both projects. This engine was written from new, with whole numbers and tiny minds. A finding that comes out again belongs to the rules. One that does not belonged to the old program: to its larger brains, or to details nobody wrote down.
 
-The law is 321213222, the original. The mind is the large net (5) where nothing else is said, since worlds last longest with it (F3). One mistake in 16 copies.
+The law is C3D2F1P2-B1H3-X2-L2K2, the original. The mind is the large net (5) where nothing else is said, since worlds last longest with it (F3). One mistake in 16 copies.
 
-**Corrected on 26 December 2026:** law 321213222 is only like the first Graph of Life. Its algorithm itself is here since S11, with every setting. So these six experiments compare two different rules, and must be played again in the true copy. The list of what has no match here is out of date as well.
+**Corrected on 26 December 2026:** law C3D2F1P2-B1H3-X2-L2K2 is only like the first Graph of Life. Its algorithm itself is here since S11, with every setting. So these six experiments compare two different rules, and must be played again in the true copy. The list of what has no match here is out of date as well.
 
 ## What can be played again, and what not
 | first project | here |
@@ -43,7 +43,7 @@ The law is 321213222, the original. The mind is the large net (5) where nothing 
 *Found then:* agents grow with exponent 1.00 and links with 1.04, about 0.14 agents per token, inequality (Gini) 0.50, 53 to 57% of the agents in loops.
 *Prediction:* the exponents again lie between 0.95 and 1.06 for agents and are larger for links. The inequality lies between 0.45 and 0.55. But there are more agents for each token than then, at least 0.2.
 
-**N2. Do minds matter?** 16,384 tokens, 4,096 steps, seeds 1 to 12: minds that change, and minds that never do (`u63`).
+**N2. Do minds matter?** 16,384 tokens, 4,096 steps, seeds 1 to 12: minds that change, and minds that never do (`Mu63`).
 *Found then:* worlds whose brains never change differ 2.6 times as much in size, and much more in births.
 *Prediction:* the same again. Among the worlds that live, the number of agents spreads at least twice as much with minds that never change (spread: standard deviation over mean).
 
@@ -51,7 +51,7 @@ The law is 321213222, the original. The mind is the large net (5) where nothing 
 *Found then:* 4 of 6 worlds of the highest bidder died, and none of 12 with a raffle.
 *Prediction:* the same again: at least 12 of 24 with the highest bidder die, and at most 3 of 24 with a raffle.
 
-**N4. Without the cull.** Pieces that break off live on (`-d9`), 16,384 and 65,536 tokens, seeds 91 to 96, 4,096 steps.
+**N4. Without the cull.** Pieces that break off live on (`Xt9`), 16,384 and 65,536 tokens, seeds 91 to 96, 4,096 steps.
 *Found then:* the worlds broke into lone agents without links, and the largest piece had under 1% of them.
 *Prediction:* the same again: the largest piece has under 1% of all agents in at least 10 of 12 worlds, and more than half of the agents are alone.
 
@@ -134,7 +134,7 @@ Two of the largest worlds had been cut off by the lab's time limit, because the 
 6. **N7f. Failed in one part.** All 16 worlds pass with all the rules, and none of 16 without mending. But without a limit on links 10 of 16 still pass. So the limit is useful there, not needed. Links that end when unused, no links at birth, and links handed over break 16, 16 and 14 of 16. *(Shown.)*
 7. **N7g. Failed in one part.** 53% with all the rules, 77% with only the last token kept, 81% without old age, 97% with children of any size. With nothing kept all 16 were dead by step 49. But with half of the tokens kept at home it is 46%, not 37%. *(Shown.)*
 
-**What this means for N1 to N4 and N6.** There one finding came out differently and two were weak. That was not the engine and not luck: our law 321213222 is another world, though it looks alike. Above all, evolution makes worlds alike in the first project's algorithm, and not in ours.
+**What this means for N1 to N4 and N6.** There one finding came out differently and two were weak. That was not the engine and not luck: our law C3D2F1P2-B1H3-X2-L2K2 is another world, though it looks alike. Above all, evolution makes worlds alike in the first project's algorithm, and not in ours.
 
 ## N8. Does memory win? With the first project's own 200 rules
 **Why.** N5 asked this with our own minds, and 36 of 48 worlds died. The first project had asked it with 200 simple rules written by hand: a hundred that see only the present, and a hundred that remember the last game. These rules are in our engine since today, link for link the same as there (S11).

@@ -7,31 +7,27 @@
 import statistics, sys
 import atlas
 from export import ratio
+from number import name as numbered
 
-LAWS = (("321213222", 0), ("101103201", 8), ("212303200", 0))
-KINDS = (("m0", "u4"), ("m3", "u4"), ("m4", "u4"), ("m5", "u4"), ("m5", "u3"), ("m6", "u4"), ("m6", "u2"))
+LAWS = (("C3D2F1P2-B1H3-X2-L2K2", 0), ("C1F1P1-B0H3-X2-L0K1", 8), ("C2D1F2P3-B0H3-X2-L0K0", 0))
+KINDS = (("M0", "Mu4"), ("M3", "Mu4"), ("M4", "Mu4"), ("M5", "Mu4"), ("M5", "Mu3"), ("M6", "Mu4"), ("M6", "Mu2"))
 COMPARED = ((0, 1), (1, 2), (2, 3), (2, 4), (3, 5), (4, 6))
-PAIRS = ((0, 3, "u4"), (3, 4, "u4"), (4, 5, "u4"), (5, 6, "u4"), (4, 5, "u63"))
+PAIRS = ((0, 3, "Mu4"), (3, 4, "Mu4"), (4, 5, "Mu4"), (5, 6, "Mu4"), (4, 5, "Mu63"))
 VOTES = range(11, 59)
 SIZES = (4096, 16384)
 # Slow, middle and fast. A mistake does less in the large net, so it gets twice as many.
-PACES = {"m2": (5, 4, 3), "m4": (5, 4, 3), "m5": (4, 3, 2)}
+PACES = {"M2": (5, 4, 3), "M4": (5, 4, 3), "M5": (4, 3, 2)}
 READINGS = {"agents": lambda r: r["agents"], "links per agent": lambda r: r.get("links_per_agent", 0),
             "loops per agent": lambda r: r.get("loops_per_agent", 0), "clumping": lambda r: ratio(r) or 0}
 
 
-def named(law, mind):
-    """Where a law has no signals a listener is a mind that remembers."""
-    return "m2" if mind == "m3" and law[3] in "01" else mind
-
-
 def contest(law, game, one, other, rate, seed):
-    one, other = (named(law, f"m{k}")[1:] for k in (one, other))
-    return f"{law}-g{game}-m{one}-{rate}-t4096-s{seed}-r{other}"
+    # Where a law has no signals a listener is a mind that remembers.
+    return numbered(f"{law}-M{one}-{rate}-T4096-S{seed}-Mr{other}")
 
 
 def paces(tokens, mind=None, u=None):
-    return [f"321213222-g0-{m}-u{v}-t{tokens}-s{s}" for m, us in PACES.items() for v in us for s in range(7, 19) if mind in (None, m) and u in (None, v)]
+    return [numbered(f"C3D2F1P2-B1H3-X2-L2K2-{m}-Mu{v}-T{tokens}-S{s}") for m, us in PACES.items() for v in us for s in range(7, 19) if mind in (None, m) and u in (None, v)]
 
 
 def differ(a, b):
@@ -50,7 +46,7 @@ def worlds(db):
     found = {}
     for law, game in LAWS:
         for tokens in (4096, 16384):
-            rows = [[runs.get(f"{law}-g{game}-{named(law, mind)}-{rate}-t{tokens}-s{s}") for s in range(1, 7)] for mind, rate in KINDS]
+            rows = [[runs.get(numbered(f"{law}-{mind}-{rate}-T{tokens}-S{s}")) for s in range(1, 7)] for mind, rate in KINDS]
             print(f"\n{law}, {tokens:,} tokens" + " " * 8 + "".join(f"{name:>18}" for name in READINGS) + "   kinds of mind  died out")
             for (mind, rate), row in zip(KINDS, rows):
                 if None in row:

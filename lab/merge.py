@@ -143,7 +143,7 @@ def read():
         size[law] = middle([abs(d[s][0]) for s in d])
         ends = [rows[critical.address(law, TOKENS, s, start)] for s in SEEDS for start in forecast.STARTS]
         print(f"   from both starts: drift {size[law]:.3f} up or down; links for each agent at the last level: world {middle([p['world'][-1][1] for p in ends]):.2f}, twin {middle([p['twin'][-1][1] for p in ends]):.2f}")
-    four = ("403103240", "402104240", "402103200", "403103200")
+    four = ("C4F3P1-B0H3-X2-L4K0", "C4F2P1-B0H4-X2-L4K0", "C4F2P1-B0H3-X2-L0K0", "C4F3P1-B0H3-X2-L0K0")
     print(f"\ndrift up or down: the four laws without a scale {middle([size[law] for law in four]):.3f}, the other ten {middle([size[law] for law in size if law not in four]):.3f}")
     print(f"left out, too small: {small}\nlooks the same, both starts: {len(same)} of {len(critical.LAWS)}: {' '.join(same)}\nchanges less than its twin, both starts: {len(other)} of {len(critical.LAWS)}: {' '.join(other)}")
 

@@ -154,7 +154,7 @@ impl World {
         yes
     }
 
-    // ---------------------------- the rules of the first Graph of Life
+    // ---------------------------- the large rules
 
     pub(super) fn begin(&mut self, game: bool) {
         self.first.phase += 1;
@@ -238,7 +238,7 @@ impl World {
     /// What a birth may take from who wants to give this much. 0: no child.
     pub(super) fn endowment(&self, i: usize, wanted: u32) -> u32 {
         let r = &self.r;
-        let wanted = if r.keep_home > 0.0 { wanted.min(self.tokens[i] - 1) } else { wanted };
+        let wanted = if r.parent_keeps { wanted.min(self.tokens[i] - 1) } else { wanted };
         if wanted < r.min_child || self.full(self.number[i]) { return 0; }
         if r.child_floor == ChildFloor::Neighbours && !self.links[i].is_empty() {
             let mut held: Vec<u32> = self.links[i].iter().map(|l| self.tokens[l.to as usize]).collect();

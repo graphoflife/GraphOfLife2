@@ -7,11 +7,12 @@ In the seven laws that grow, "only the largest piece lives on" (X 2) is replaced
 """
 import statistics
 import atlas, flow, forecast
+from number import change
 
-LAWS = tuple(law for law in flow.GROW if law != "403104200")
+LAWS = tuple(law for law in flow.GROW if law != "C4F3P1-B0H4-X2-L0K0")
 # The digit X, and the trial behind the address.
 RULES = {"neighbours join hands": ("0", ""), "one heir": ("1", ""), "no passages": ("3", ""),
-    "one link does not hold": ("1", "-d4"), "no triangle: taken in": ("1", "-d5"), "no triangle: shared out": ("0", "-d6")}
+    "one link does not hold": ("1", "-Xt4"), "no triangle: taken in": ("1", "-Xt5"), "no triangle: shared out": ("0", "-Xt6")}
 FIRST, STEPS, SMALL = (1, 2, 3), 4096, (4096, 16384)
 NEW, LONG = range(7, 13), 16384  # Seeds nobody has seen, and worlds that are played until they are finished.
 HUB = 0.1
@@ -19,7 +20,7 @@ HUB = 0.1
 
 def address(law, rule, tokens, seed, start):
     x, trial = RULES[rule]
-    return forecast.address(law[:6] + x + law[7:], tokens, seed, trial + start)
+    return forecast.address(change(law, X=x), tokens, seed, trial + start)
 
 
 def cells(db):

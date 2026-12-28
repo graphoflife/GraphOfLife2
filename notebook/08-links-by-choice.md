@@ -7,7 +7,7 @@ Until now the rules decided who is linked. Now minds can. **We did not find that
 - **A child's links by choice (H 4).** The parent's mind says yes or no to each of its neighbours. The child is linked with those that got a yes.
 - **Buying a link (L 4 to 7).** In each step everybody meets one neighbour of a neighbour, by chance. After a yes it pays that agent one token, and the two are linked.
 
-Each world has a twin (`-d8` behind the address). There the mind only says how many links there are, and chance says with whom. So the two differ in one thing: who was chosen.
+Each world has a twin (`Xt8` behind its number). There the mind only says how many links there are, and chance says with whom. So the two differ in one thing: who was chosen.
 
 ## What we saw
 
@@ -19,7 +19,7 @@ We played 624 worlds for 4,096 steps, under the two laws that keep growing and u
 
 ## Do minds learn whom to pick?
 
-Under one law, yes. In 22 of 24 worlds of 101103241 minds say yes more often to richer agents than to poorer ones. In the twins, where the answer does not decide who is linked, it is 9 of 24. Under the other law, 212303240, there is nothing of this kind (12 of 24). Even where minds learn it, the network looks the same to our readings.
+Under one law, yes. In 22 of 24 worlds of C1F1P1-B0H3-X2-L4K1 minds say yes more often to richer agents than to poorer ones. In the twins, where the answer does not decide who is linked, it is 9 of 24. Under the other law, C2D1F2P3-B0H3-X2-L4K0, there is nothing of this kind (12 of 24). Even where minds learn it, the network looks the same to our readings.
 
 ## Still minds live longer
 

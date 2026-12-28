@@ -55,7 +55,7 @@ It is compared with three others: "no law makes loops", "every law that can", an
 Loops stay mainly where a birth adds many and where links vanish with the dead.
 
 ## E2. Which laws grow?
-All worlds played so far may be used now. Nine laws with H 3, B 0 and X 2 and the old rules for links were played. At the sizes and seeds of their first look six of them clump more at 16,384 tokens than at 4,096, by a factor of 1.4 or more. 101103201 and 212303200, the only laws that keep growing in every test, are among them.
+All worlds played so far may be used now. Nine laws with H 3, B 0 and X 2 and the old rules for links were played. At the sizes and seeds of their first look six of them clump more at 16,384 tokens than at 4,096, by a factor of 1.4 or more. C1F1P1-B0H3-X2-L0K1 and C2D1F2P3-B0H3-X2-L0K0, the only laws that keep growing in every test, are among them.
 
 **The forecast:** a network grows if three rules come together. A child is born when there is enough for two (B 0). It is linked to all neighbours of its parent it has room for (H 3), so a place is copied with its surroundings. And links vanish with the dead, only the largest piece lives on (X 2). A second guess: it helps if the winner gets the loser's tokens (F 1), as in five of the six.
 
@@ -82,19 +82,19 @@ Each is played for 4,096 steps from the ring and from 32 founders. **A law grows
 
 | law | start | 4,096 | 16,384 | 65,536 | links per agent | largest hub |
 |---|---|---|---|---|---|---|
-| 213203200 (named) | ring | 2.1 | 5.7 | 11.0 | 5.1 | 7% |
+| C2D1F3P2-B0H3-X2-L0K0 (named) | ring | 2.1 | 5.7 | 11.0 | 5.1 | 7% |
 | | small | 1.5 | 7.4 | 11.3 | 4.8 | 6% |
-| 321203211 (named) | ring | 0.3 | 0.9 | 2.1 | 5.6 | 1% |
+| C3D2F1P2-B0H3-X2-L1K1 (named) | ring | 0.3 | 0.9 | 2.1 | 5.6 | 1% |
 | | small | 1.5 | 3.4 | 4.9 | 27.1 | 11% |
-| 101003332 (X 3) | ring | 1.0 | 2.3 | 4.0 | 12.6 | 83% |
+| C1F1P0-B0H3-X3-L3K2 (X 3) | ring | 1.0 | 2.3 | 4.0 | 12.6 | 83% |
 | | small | 1.2 | 1.9 | 3.9 | 4.7 | 82% |
 
-Medians of six seeds after 4,096 steps. In 101003332 one agent is linked to four fifths of the world. That is a star, not order at many scales. **213203200 is the clear find:** it is the third law that keeps growing from both starts after 4,096 steps.
+Medians of six seeds after 4,096 steps. In C1F1P0-B0H3-X3-L3K2 one agent is linked to four fifths of the world. That is a star, not order at many scales. **C2D1F3P2-B0H3-X2-L0K0 is the clear find:** it is the third law that keeps growing from both starts after 4,096 steps.
 
 **Why the forecast looked better than it was:** it was read off worlds with one start, one seed and 1,024 steps. Only three of those nine laws had been played by the harder rule used here, and two of them had held.
 
 ## E3. Do links have to stay where they are?
-**Read afterwards in E2:** the three laws that last, 101103201, 212303200 and 213203200, share two more digits. Links never move and are never cut for being idle (L 0), and something passes between neighbours beside the contest (P 1 to 3). Of the 14 laws of E2 with the three rules and L 1 to 3 one grew. That was seen after the run, so it needs new laws.
+**Read afterwards in E2:** the three laws that last, C1F1P1-B0H3-X2-L0K1, C2D1F2P3-B0H3-X2-L0K0 and C2D1F3P2-B0H3-X2-L0K0, share two more digits. Links never move and are never cut for being idle (L 0), and something passes between neighbours beside the contest (P 1 to 3). Of the 14 laws of E2 with the three rules and L 1 to 3 one grew. That was seen after the run, so it needs new laws.
 
 **The test:** the same as in E2, with forty new laws. All have H 3, B 0, X 2 and P 1 to 3. In 20 links stay (L 0). In 20 they move, or idle ones are cut (L 1 to 3). Starts, sizes, steps, seeds and the rule for growing are those of E2. **Closest earlier experiment:** E2.
 
@@ -105,32 +105,32 @@ Medians of six seeds after 4,096 steps. In 101003332 one agent is linked to four
 2. In every law with L 0 that grows, the largest hub has fewer than a tenth of all agents at 65,536 tokens (median over both starts).
 3. Fewer than half of the laws with L 0 grow.
 
-**Corrected on 22 December 2026, later the same day.** Where nothing is staked (C 0 and 1), K 0 and K 1 are the same rule: a locked token only matters for stakes. So 101103200 is the known law 101103201, and 101203200 was already played in E2 as 101203201. The first group had 18 new laws, of which 1 grows, not 20 with 2. The numbers below are left as they were first written, and what they become is said at the end.
+**Corrected on 22 December 2026, later the same day.** Where nothing is staked (C 0 and 1), K 0 and K 1 are the same rule: a locked token only matters for stakes. So C1F1P1-B0H3-X2-L0K0 is the known law C1F1P1-B0H3-X2-L0K1, and C1F1P2-B0H3-X2-L0K0 was already played in E2 as C1F1P2-B0H3-X2-L0K1. The first group had 18 new laws, of which 1 grows, not 20 with 2. The numbers below are left as they were first written, and what they become is said at the end.
 
 **Result, 22 December 2026: this forecast does not work either.** Read with `lab/forecast.py stay`, 720 worlds. 2 of the 20 laws whose links stay grow, and 3 of the 20 others.
 
 1. **Wrong.** 2 instead of 5, and 3 instead of at most 1. With three seeds it was 4 and 3. Two of the four did not hold with six.
-2. **Held.** In 101103200 and 322103200 the largest hub has 0.3% of the agents.
+2. **Held.** In C1F1P1-B0H3-X2-L0K0 and C3D2F2P1-B0H3-X2-L0K0 the largest hub has 0.3% of the agents.
 3. Held, but it says little now.
 
 **What the search found by the way:** seven of the sixty laws with the three rules grow in E2 and E3 together. Five of them clearly: they reach 11 or more from both starts, the largest hub never has more than 7% of the agents, and no world died. Medians of six seeds after 4,096 steps:
 
 | law | start | 4,096 | 16,384 | 65,536 | links per agent |
 |---|---|---|---|---|---|
-| 101103200 | ring | 4.8 | 10.9 | 29.3 | 3.1 |
+| C1F1P1-B0H3-X2-L0K0 | ring | 4.8 | 10.9 | 29.3 | 3.1 |
 | | small | 4.9 | 8.1 | 18.9 | 2.6 |
-| 211103211 | ring | 3.3 | 5.1 | 28.1 | 2.6 |
+| C2D1F1P1-B0H3-X2-L1K1 | ring | 3.3 | 5.1 | 28.1 | 2.6 |
 | | small | 3.9 | 12.2 | 32.6 | 2.5 |
-| 213203200 | ring | 2.1 | 5.7 | 11.0 | 5.1 |
+| C2D1F3P2-B0H3-X2-L0K0 | ring | 2.1 | 5.7 | 11.0 | 5.1 |
 | | small | 1.5 | 7.4 | 11.3 | 4.8 |
-| 322103200 | ring | 5.8 | 13.7 | 35.8 | 4.0 |
+| C3D2F2P1-B0H3-X2-L0K0 | ring | 5.8 | 13.7 | 35.8 | 4.0 |
 | | small | 3.0 | 15.6 | 34.9 | 3.7 |
-| 322103210 | ring | 7.2 | 12.3 | 41.4 | 4.9 |
+| C3D2F2P1-B0H3-X2-L1K0 | ring | 7.2 | 12.3 | 41.4 | 4.9 |
 | | small | 5.4 | 15.2 | 32.1 | 3.7 |
 
-101103200 differs from 101103201, which was known, only in what a link costs. The other two of the seven are weak: 200103231 reaches 3.0 and 2.6, and 321203211 reaches 2.1 and 4.9, with a few dense agents in the middle.
+C1F1P1-B0H3-X2-L0K0 differs from C1F1P1-B0H3-X2-L0K1, which was known, only in what a link costs. The other two of the seven are weak: C2D0F0P1-B0H3-X2-L3K1 reaches 3.0 and 2.6, and C3D2F1P2-B0H3-X2-L1K1 reaches 2.1 and 4.9, with a few dense agents in the middle.
 
-**Looked at:** 101103200, 211103211, 213203200 and 322103200 were drawn from the small start. None shows a ring. The first two are many small groups on long branches, the other two have several dense groups joined to each other.
+**Looked at:** C1F1P1-B0H3-X2-L0K0, C2D1F1P1-B0H3-X2-L1K1, C2D1F3P2-B0H3-X2-L0K0 and C3D2F2P1-B0H3-X2-L0K0 were drawn from the small start. None shows a ring. The first two are many small groups on long branches, the other two have several dense groups joined to each other.
 
 **Read afterwards, not foreseen:**
 - Where links stay, there is more clumping: 7.4 against 1.9 at 16,384 tokens for the middle law, and 327 of 400 pairs of laws lie that way. So L 0 seems to say how much clumping there is, not whether it goes on rising.
@@ -138,7 +138,7 @@ Medians of six seeds after 4,096 steps. In 101003332 one agent is linked to four
 
 Both would need new laws again. Two such patterns have now failed on new laws, so they should not be believed yet.
 
-**After the correction:** 1 of 18 laws whose links stay grows, and 3 of 20 others. Of the 58 new laws with the three rules in E2 and E3 six grow, four of them clearly: 211103211, 213203200, 322103200 and 322103210. Of the laws in which only tokens pass, 4 of 16 grow. The answer stays the same: the forecast does not work.
+**After the correction:** 1 of 18 laws whose links stay grows, and 3 of 20 others. Of the 58 new laws with the three rules in E2 and E3 six grow, four of them clearly: C2D1F1P1-B0H3-X2-L1K1, C2D1F3P2-B0H3-X2-L0K0, C3D2F2P1-B0H3-X2-L0K0 and C3D2F2P1-B0H3-X2-L1K0. Of the laws in which only tokens pass, 4 of 16 grow. The answer stays the same: the forecast does not work.
 
 ## E4. How much does a law clump?
 E2 and E3 asked for yes or no. Now the forecast is a number.
@@ -179,7 +179,7 @@ Other seeds move a law's number by about 0.3, while the laws spread by 1.0. So a
 2. Its error is smaller than that of the bare digits. Whether this reaches 95 of 100 is open.
 3. From 16,384 to 65,536 tokens the number of the eight laws with the highest forecast rises by 0.4 or more in the mean, that of the eight lowest by 0.3 or less. A chance split of the sixteen laws gives such a difference in at most 1 of 20 cases. Nothing was fitted to this step in size. But the old laws that were played that large show it: 0.7 in nine laws with a high forecast, 0.0 in five with a low one. Those had been picked because they rose before, these are not.
 
-**Found while preparing it:** without stakes (C 0 and 1) a locked token changes nothing, so K 1 and K 0 are the same worlds, agent by agent. So 101103200, listed in E3 as a new law that grows, is 101103201, which was known. And 101203200 of E3 is 101203201 of E2. Of the laws in E3 whose links stay 18 were new, not 20, and 1 of them grew, not 2. The search found four new laws that grow clearly, not five. In E4 each such pair counts as one law.
+**Found while preparing it:** without stakes (C 0 and 1) a locked token changes nothing, so K 1 and K 0 are the same worlds, agent by agent. So C1F1P1-B0H3-X2-L0K0, listed in E3 as a new law that grows, is C1F1P1-B0H3-X2-L0K1, which was known. And C1F1P2-B0H3-X2-L0K0 of E3 is C1F1P2-B0H3-X2-L0K1 of E2. Of the laws in E3 whose links stay 18 were new, not 20, and 1 of them grew, not 2. The search found four new laws that grow clearly, not five. In E4 each such pair counts as one law.
 
 **Result, 22 December 2026.** The forecast works.
 
@@ -193,7 +193,7 @@ Other seeds move a law's number by about 0.3, while the laws spread by 1.0. So a
 2. **Wrong.** The worked-out numbers do not beat the bare digits. Their error is smaller in 35 of 100 redraws of the laws, and 95 were needed. That thinking helps is **not shown**. It looked better on the old laws, but the numbers had been chosen with those in view.
 3. **Right.** From 16,384 to 65,536 tokens the eight laws with the highest forecast gain 0.57 in the mean, the eight lowest lose 0.05. A chance split does this in 16 of 1,000 cases. Of the eight highest, seven gain.
 
-**Where it misses:** it says too much for 103103210 (said 1.8, came out at 0.35) and for 103103200 and 313303201. It says too little for 203303211, 212103211 and 212103230, which clump more than twice as much as said.
+**Where it misses:** it says too much for C1F3P1-B0H3-X2-L1K0 (said 1.8, came out at 0.35) and for C1F3P1-B0H3-X2-L0K0 and C3D1F3P3-B0H3-X2-L0K1. It says too little for C2D0F3P3-B0H3-X2-L1K1, C2D1F2P1-B0H3-X2-L1K1 and C2D1F2P1-B0H3-X2-L3K0, which clump more than twice as much as said.
 
 Read with `lab/amount.py read`.
 

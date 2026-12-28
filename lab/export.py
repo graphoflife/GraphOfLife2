@@ -40,7 +40,7 @@ def beside():
     why = {"poor": ("N7g", "who holds a single token?"), "whole": ("N7f", "a network that cannot break"), "bidder": ("N7c", "the highest bidder, or a raffle?"), "minds": ("N7b", "do minds matter?"),
            "lives": ("N7e", "do larger worlds live longer?"), "apart": ("N7d", "what if pieces that break off live on?"), "sizes": ("N7a", "how do size and shape follow the tokens?"), "rules": ("B5", "which rule gives structure to larger worlds?")}
     done, asked = [r["part"] for r in lines("again")], [j[0] for j in again.jobs()]
-    return [{"branch": "S11", "why": "B1 and B2 in the old program and in ours", "done": len(lines("same")), "all": 2 * sum(map(len, same.SEEDS.values()))},
+    return [{"branch": "S11", "why": "B1 and B2 in the first program and here", "done": len(lines("same")), "all": 2 * sum(map(len, same.SEEDS.values()))},
             *({"branch": b, "why": w, "done": done.count(k), "all": asked.count(k)} for k, (b, w) in why.items()),
             {"branch": "N8", "why": "does memory win?", "done": len(lines("memory")), "all": len(memory.WORLDS) * len(memory.SEEDS)},
             {"branch": "M6", "why": "healthy worlds among all settings?", "done": len(lines("healthy")), "all": len(healthy.jobs())},

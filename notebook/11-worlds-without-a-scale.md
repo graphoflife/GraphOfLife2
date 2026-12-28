@@ -9,9 +9,9 @@ Zoom into a coastline and it still looks like a coastline. Nothing in the pictur
 - **Zoom out.** Every agent averages the number of its links over larger and larger surroundings. With a scale, the averages become alike at some size. Without one, regions go on differing at every size.
 - **Watch what breaks off.** With a scale, broken-off pieces have a typical size. Without one, there are pieces of every size, and the largest are as large as the world allows.
 
-We played 14 laws with 16,384, 65,536 and 262,144 tokens, six worlds from each of two starts. Four laws have no scale in both ways, all from the [world without fights](#/notebook/a-world-without-fights): 403103240, 402104240, 402103200 and 403103200.
+We played 14 laws with 16,384, 65,536 and 262,144 tokens, six worlds from each of two starts. Four laws have no scale in both ways, all from the [world without fights](#/notebook/a-world-without-fights): C4F3P1-B0H3-X2-L4K0, C4F2P1-B0H4-X2-L4K0, C4F2P1-B0H3-X2-L0K0 and C4F3P1-B0H3-X2-L0K0.
 
-These are the pieces that broke off in `403103240-g0-m2-u4-t16384-s13`, in larger worlds of this law, and with five more seeds:
+These are the pieces that broke off in `C4F3P1-B0H3-X2-L4K0-M2-T16384-S13`, in larger worlds of this law, and with five more seeds:
 
 | agents in the piece | 16,384 tokens | 65,536 | 262,144 |
 |---|---|---|---|
@@ -26,9 +26,9 @@ Each time the size doubles, about two thirds of the pieces are left. This is so 
 
 ## Would any network break like this?
 
-No. We dealt out the links of each world again by chance. Every agent kept its number of links. In such a network one broken link takes off about one agent, or nobody. In our worlds with 65,536 tokens an agent that falls off with one broken link is on average in a piece of 877 to 2,018 agents in 403103240, and of 1,240 to 1,989 in 402103200. So whole regions hang on a single link, although there are plenty of links.
+No. We dealt out the links of each world again by chance. Every agent kept its number of links. In such a network one broken link takes off about one agent, or nobody. In our worlds with 65,536 tokens an agent that falls off with one broken link is on average in a piece of 877 to 2,018 agents in C4F3P1-B0H3-X2-L4K0, and of 1,240 to 1,989 in C4F2P1-B0H3-X2-L0K0. So whole regions hang on a single link, although there are plenty of links.
 
-Both laws also stand this last test: their pieces grow with the world, from both starts. In 402104240 and 403103200 this was not so each time.
+Both laws also stand this last test: their pieces grow with the world, from both starts. In C4F2P1-B0H4-X2-L4K0 and C4F3P1-B0H3-X2-L0K0 this was not so each time.
 
 ## Turning a knob on purpose
 

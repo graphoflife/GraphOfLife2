@@ -10,9 +10,9 @@ No. Of the 14 laws we call growing, 13 grow from the old start too, and 12 end a
 
 A plain ring has only one large loop. In many laws nothing ever adds a second one, so the world stays a tree. We looked at 42 laws where the two starts differed early. After 4,096 steps 33 of them have loops from the old start, and only 4 from the ring.
 
-That sounds like a treasure, but it is not. **In 26 laws the world made new loops, and in only 4 of them are many agents still being born and dying.** The others build a network once, and then it freezes, or nearly so. The law with the most loops, 321023011, has 3.7 links for each agent and nobody is born any more. So the ring hid little that is alive.
+That sounds like a treasure, but it is not. **In 26 laws the world made new loops, and in only 4 of them are many agents still being born and dying.** The others build a network once, and then it freezes, or nearly so. The law with the most loops, C3D2F1P0-B2H3-X0-L1K1, has 3.7 links for each agent and nobody is born any more. So the ring hid little that is alive.
 
-One of the four is 323303100. It keeps about 1.3 links for each agent from the old start, and 1.03 from the ring.
+One of the four is C3D2F3P3-B0H3-X1-L0K0. It keeps about 1.3 links for each agent from the old start, and 1.03 from the ring.
 
 ## Did we throw good laws away?
 

@@ -6,21 +6,22 @@
 import math, statistics
 import numpy as np
 import atlas
+from number import name as numbered, read as read_number
 
 NEW, TWELVE, DEAD = range(91, 97), range(1, 13), 8
 
 
-def world(tokens, seed, mind="m5", u="u4", law="321213222", end=""):
-    return f"{law}-g0-{mind}-{u}-t{tokens}-s{seed}{end}"
+def world(tokens, seed, mind="M5", u="Mu4", law="C3D2F1P2-B1H3-X2-L2K2", end=""):
+    return numbered(f"{law}-{mind}-{u}-T{tokens}-S{seed}{end}")
 
 
 SIZES = (4096, 16384, 65536, 262144)
 SHAPE = {t: [world(t, s) for s in NEW] for t in SIZES}
-MINDS = {name: [world(16384, s, u=u) for s in TWELVE] for name, u in (("minds that change", "u4"), ("minds that never do", "u63"))}
-WHO = {name: [world(t, s, law=law) for t in (4096, 16384) for s in TWELVE] for name, law in (("the larger stake", "301213222"), ("a raffle", "311213222"), ("coalitions", "321213222"))}
-APART = {t: [world(t, s, end="-d9") for s in NEW] for t in (16384, 65536)}
-MEMORY = [world(4096, s, mind="m1", end="-r2") for s in range(91, 139)]
-LIVES = {t: [world(t, s, mind="m3") for s in range(91, 103)] for t in (1024, 4096, 16384, 65536)}
+MINDS = {name: [world(16384, s, u=u) for s in TWELVE] for name, u in (("minds that change", "Mu4"), ("minds that never do", "Mu63"))}
+WHO = {name: [world(t, s, law=law) for t in (4096, 16384) for s in TWELVE] for name, law in (("the larger stake", "C3D0F1P2-B1H3-X2-L2K2"), ("a raffle", "C3D1F1P2-B1H3-X2-L2K2"), ("coalitions", "C3D2F1P2-B1H3-X2-L2K2"))}
+APART = {t: [world(t, s, end="-Xt9") for s in NEW] for t in (16384, 65536)}
+MEMORY = [world(4096, s, mind="M1", end="-Mr2") for s in range(91, 139)]
+LIVES = {t: [world(t, s, mind="M3") for s in range(91, 103)] for t in (1024, 4096, 16384, 65536)}
 ROUNDS = ((SHAPE, 600, "is the original's world the shape it was in the first project?"), (MINDS, 4096, "does it matter that minds change?"),
           (WHO, 4096, "the highest bidder, or a raffle?"), (APART, 4096, "does the original fall to dust when pieces live on?"),
           ({0: MEMORY}, 1024, "does memory win in the original?"), (LIVES, 4096, "do larger worlds of the original live longer?"))
@@ -30,7 +31,7 @@ def wanted():
     for groups, steps, why in ROUNDS:
         for addresses in groups.values():
             for a in addresses:
-                yield int(a.split("-t")[1].split("-")[0]), a, steps, why
+                yield int(read_number(a)["T"]), a, steps, why
 
 
 def power(x, y):
@@ -44,7 +45,7 @@ def ranks(v):
 
 
 def read(db):
-    seen = {(r["address"], r["steps"]): r for r in db.execute("select * from runs where state='done' and address like '3_1213222-%'")}
+    seen = {(r["address"], r["steps"]): r for r in db.execute("select * from runs where state='done' and address like 'C3D_F1P2-B1H3-X2%-L2K2-%'")}
     import json
     def rows(addresses, steps):
         found = [seen.get((a, steps)) for a in addresses]

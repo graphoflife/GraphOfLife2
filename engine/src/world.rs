@@ -12,7 +12,7 @@
 //! concerned, never in the order of memory. So what happens in one place does
 //! not depend on what happens far away, and `tests/` checks that.
 //!
-//! The rules of the first Graph of Life draw their luck from one stream, in the
+//! The large rules (`rules.rs`) draw their luck from one stream, in the
 //! order in which agents were born. `Luck` can be read from a tape: the old
 //! program writes down every number it draws, and then this one must give the
 //! same world, link for link. `lab/same.py luck` checks that.
@@ -61,7 +61,7 @@ pub struct Link {
     pub width: u8,
     full: bool,
     idle: bool,
-    /// For the rules of the first project: the phase in which something last went over it, or in which it was made; and when it was last paid for.
+    /// For the large rules: the phase in which something last went over it, or in which it was made; and when it was last paid for.
     active: i32,
     paid: i32,
 }
@@ -136,7 +136,7 @@ struct Scratch {
     pairs: Vec<(u64, u32, u32)>,
 }
 
-/// What only the rules of the first project ask of an agent.
+/// What only the large rules ask of an agent.
 #[derive(Clone, Default)]
 struct More {
     /// The number of its parent.
@@ -163,7 +163,7 @@ pub(crate) struct Counts {
     pub revolts: u64, pub spreads: u64, pub home: u64, pub staked: u64, pub links_cut: u64, pub gifts: u64, pub strangers: u64,
 }
 
-/// What only the rules of the first project ask of a world.
+/// What only the large rules ask of a world.
 #[derive(Clone)]
 struct First {
     phase: i32,
@@ -408,7 +408,7 @@ impl World {
         slot
     }
 
-    /// Someone new under the first project's rules: tokens, mind, the number of its parent, and its island.
+    /// Someone new under the large rules: tokens, mind, the number of its parent, and its island.
     fn register(&mut self, tokens: u32, mind: Mind, parent: u32, island: u32) -> u32 {
         let number = self.at.len() as u32;
         let from = if parent == NONE { 0 } else { self.id[self.spot(parent)] };
@@ -513,7 +513,7 @@ impl World {
         many
     }
 
-    // The rules of the first project name agents by their numbers. A number is
+    // The large rules name agents by their numbers. A number is
     // never given twice, so it can also stand for somebody who is dead.
 
     #[inline(always)]
@@ -825,7 +825,7 @@ impl World {
 
     /// Whether the network may lie in several pieces.
     pub fn may_part(&self) -> bool { 
-        // A child of the first project may be linked to nobody, and its links lapse whatever they hold together.
+        // A child under the large rules may be linked to nobody, and its links lapse whatever they hold together.
         if self.r.parts.deaths { self.r.cull == Cull::Off } else { self.spec.apart() || (self.r.parts.links || self.r.parts.births) && self.law.death != law::LARGEST_PIECE }
     }
 
@@ -924,7 +924,7 @@ mod tests {
     }
 
     fn spec(law: Law, i: u64) -> Spec {
-        Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % (mind::LAST as u64 + 1)) as u8, mu: 3, tokens: 600, seed: i, trial: 0, founders: if i % 4 == 3 { 3 } else { 0 }, rival: if i % 6 == 5 { Some((i / 6 % 7) as u8) } else { None }, wear: 4 + (i % 3) as u8, meet: 0, crumb: 0, trades: 0, more: some_rules(i) }.canonical()
+        Spec { law, game: (i % games::COUNT as u64) as u16, mind: (i % (mind::LAST as u64 + 1)) as u8, mu: 3, tokens: 600, seed: i, trial: 0, founders: if i % 4 == 3 { 3 } else { 0 }, rival: if i % 6 == 5 { Some((i / 6 % 7) as u8) } else { None }, wear: 4 + (i % 3) as u8, meet: 0, crumb: 0, trades: 0, keep: if i % 4 == 1 { 300 } else { 0 }, weigh: [1000, 1500, 1000, 4000][(i / 4 % 4) as usize], more: some_rules(i) }.canonical()
     }
 
     /// The laws in which food runs downhill are few beside all others, so they are tested on their own too.
@@ -935,23 +935,23 @@ mod tests {
     /// The start of the first Graph of Life: 100 tokens and 4 links for a founder, and every fifth link moved.
     #[test]
     fn starts_like_the_first_graph_of_life() {
-        let start = |end: &str| World::new(Spec::parse(&format!("321213222-m2-t100000-f1000{end}")).unwrap());
+        let start = |end: &str| World::new(Spec::parse(&format!("C3D2F1P2-B1H3-X2-L2K2-M2-R0f1:100-T100000{end}")).unwrap());
         let far = |w: &World| (0..1000u32).map(|i| w.links[i as usize].iter().filter(|l| { let d = i.abs_diff(l.to); d.min(1000 - d) > 2 }).count()).sum::<usize>() / 2;
-        for (end, links, low, high) in [("", 1000, 0, 0), ("-q4", 2000, 0, 0), ("-q4-p20", 2000, 330, 470), ("-q4-p100", 2000, 1950, 2000)] {
+        for (end, links, low, high) in [("", 1000, 0, 0), ("-Rl4", 2000, 0, 0), ("-Rl4p20", 2000, 330, 470), ("-Rl4p100", 2000, 1950, 2000)] {
             let w = start(end);
             w.check().unwrap();
             assert_eq!(w.link_count, links, "{end}");
             assert!((low..=high).contains(&far(&w)), "{end}: {} far links", far(&w));
         }
         // Everybody keeps the half of its links that it holds itself, and the same address gives the same start.
-        let (a, b) = (start("-q4-p20"), start("-q4-p20"));
+        let (a, b) = (start("-Rl4p20"), start("-Rl4p20"));
         for i in 0..1000 {
             assert!(a.links[i].len() >= 2);
             assert_eq!(a.links[i].iter().map(|l| l.to).collect::<Vec<_>>(), b.links[i].iter().map(|l| l.to).collect::<Vec<_>>());
         }
         // With few tokens or few founders too.
-        for end in ["-t64-q4-p20", "-t64-f3-q4-p20", "-t4096-q4-p50", "-t400-f5-q4-p20", "-t4000-f40-q30-p20"] {
-            World::new(Spec::parse(&format!("321213222-m2{end}")).unwrap()).check().unwrap();
+        for end in ["-Rl4p20-T64", "-Rf3l4p20-T64", "-Rl4p50-T4096", "-Rf5l4p20-T400", "-Rf40l30p20-T4000"] {
+            World::new(Spec::parse(&format!("C3D2F1P2-B1H3-X2-L2K2-M2{end}")).unwrap()).check().unwrap();
         }
     }
 
@@ -980,7 +980,7 @@ mod tests {
     /// A ring of five that hold `tokens`, on places with `food`. Nobody dams.
     fn five(law: &str, tokens: [u32; 5], food: [u32; 5]) -> World {
         let sum = tokens.iter().chain(&food).sum::<u32>();
-        let mut w = World::on_ring(Spec { tokens: sum, ..Spec::parse(&format!("{law}-m2-u63-s3")).unwrap() }, 5);
+        let mut w = World::on_ring(Spec { tokens: sum, ..Spec::parse(&format!("{law}-M2u63-S3")).unwrap() }, 5);
         w.tokens = tokens.to_vec();
         w.ground = food.to_vec();
         for m in &mut w.minds { m.table[mind::HOME..mind::BREED].fill(0); }
@@ -1000,7 +1000,7 @@ mod tests {
     #[test]
     fn food_runs_downhill() {
         let mut s = Scratch::default();
-        let mut w = five("403100100", [4; 5], [6, 1, 3, 2, 0]);
+        let mut w = five("C4F3P1-B0H0-X1-L0K0", [4; 5], [6, 1, 3, 2, 0]);
         w.eat(&mut s);
         assert_eq!((&w.tokens[..], &w.ground[..]), (&[5, 5, 5, 5, 4][..], &[5, 0, 2, 1, 0][..]));
         w.run_downhill(&mut s);
@@ -1010,14 +1010,14 @@ mod tests {
         assert_eq!([used(&w, 0, 1), used(&w, 1, 2), used(&w, 2, 3), used(&w, 3, 4), used(&w, 4, 0)], [one, true, false, true, !one]);
         w.check().unwrap();
         // Who dams neither eats nor lets go, but still gets.
-        let mut w = five("403100100", [4; 5], [6, 1, 3, 2, 0]);
+        let mut w = five("C4F3P1-B0H0-X1-L0K0", [4; 5], [6, 1, 3, 2, 0]);
         w.minds[2].table[mind::HOME..mind::BREED].fill(mind::DAM);
         w.eat(&mut s);
         w.run_downhill(&mut s);
         assert_eq!((w.tokens[2], w.ground[2]), (4, 3));
         assert!(!used(&w, 1, 2) && !used(&w, 2, 3));
         // Level ground: nothing runs.
-        let mut w = five("403100100", [4; 5], [2; 5]);
+        let mut w = five("C4F3P1-B0H0-X1-L0K0", [4; 5], [2; 5]);
         s.dams.fill(false);
         w.run_downhill(&mut s);
         assert_eq!(w.ground, [2; 5]);
@@ -1026,7 +1026,7 @@ mod tests {
     /// Tokens wear off at the rate that was meant, and fall where the law says.
     #[test]
     fn tokens_wear_off() {
-        for (law, falls, wear) in [("402100100", 0, 5), ("403100100", 1, 5), ("402100100", 0, 4), ("403100100", 1, 6)] {
+        for (law, falls, wear) in [("C4F2P1-B0H0-X1-L0K0", 0, 5), ("C4F3P1-B0H0-X1-L0K0", 1, 5), ("C4F2P1-B0H0-X1-L0K0", 0, 4), ("C4F3P1-B0H0-X1-L0K0", 1, 6)] {
             let (mut s, mut fallen) = (Scratch::default(), 0);
             for luck in 0..400 {
                 let mut w = five(law, [320, 0, 0, 0, 0], [0, 7, 1, 1, 3]);
@@ -1049,7 +1049,7 @@ mod tests {
     #[test]
     fn who_has_worn_off_leaves_its_food() {
         for x in 0..4 {
-            let mut w = five(&format!("403100{x}00"), [0, 5, 3, 3, 4], [6, 1, 0, 0, 0]);
+            let mut w = five(&format!("C4F3P1-B0H0-X{x}-L0K0"), [0, 5, 3, 3, 4], [6, 1, 0, 0, 0]);
             w.bury(&mut Scratch::default());
             assert_eq!((w.agents(), &w.ground[1..]), (4, &[7, 0, 0, 0][..]));
             w.check().unwrap();
@@ -1107,7 +1107,7 @@ mod tests {
     #[test]
     fn two_trades_feed_each_other() {
         let mut s = Scratch::default();
-        let mut w = five("403100100-y63", [4; 5], [3, 2, 4, 1, 0]);
+        let mut w = five("C4y63F3P1-B0H0-X1-L0K0", [4; 5], [3, 2, 4, 1, 0]);
         assert_eq!(w.trade, [0, 1, 0, 1, 0]);
         w.second = vec![3, 1, 0, 0, 0];
         w.check().unwrap();
@@ -1125,7 +1125,7 @@ mod tests {
         for (who, kind) in [(0, 1), (1, 0)] {
             let mut tokens = [0; 5];
             tokens[who] = 64;
-            let mut w = five("403100100-y63-w1", tokens, [1; 5]);
+            let mut w = five("C4w1y63F3P1-B0H0-X1-L0K0", tokens, [1; 5]);
             s.gain.resize(5, 0);
             w.wear_off(&mut s);
             let fallen = 64 - w.tokens[who];
@@ -1134,7 +1134,7 @@ mod tests {
             w.check().unwrap();
         }
         // The food of the dead goes on as what it is.
-        let mut w = five("403100100-y63", [0, 5, 3, 3, 4], [6, 1, 0, 0, 0]);
+        let mut w = five("C4y63F3P1-B0H0-X1-L0K0", [0, 5, 3, 3, 4], [6, 1, 0, 0, 0]);
         w.second = vec![4, 1, 0, 0, 0];
         w.bury(&mut s);
         assert_eq!((w.ground[1], w.second[1]), (7, 5));
@@ -1168,7 +1168,7 @@ mod tests {
     fn veins_fit_what_runs_through() {
         let mut s = Scratch::default();
         s.dams.resize(5, false);
-        let mut w = five("402100100-v1-w1", [4; 5], [40, 0, 0, 0, 0]);
+        let mut w = five("C4v1w1F2P1-B0H0-X1-L0K0", [4; 5], [40, 0, 0, 0, 0]);
         let mut widths = vec![];
         for _ in 0..3 {
             w.run_downhill(&mut s);
@@ -1189,7 +1189,7 @@ mod tests {
     fn springs_hold_what_wears_off() {
         let mut s = Scratch::default();
         s.gain.resize(5, 0);
-        let mut w = World::on_ring(Spec::parse("402100100-e2-w1-t500-m2").unwrap(), 5);
+        let mut w = World::on_ring(Spec::parse("C4e2w1F2P1-B0H0-X1-L0K0-M2-T500").unwrap(), 5);
         assert_eq!(w.springs, [1, 0, 1, 0, 0]);
         w.wear_off(&mut s);
         let fallen = 500 - w.tokens.iter().sum::<u32>();
@@ -1205,7 +1205,7 @@ mod tests {
     #[test]
     fn agents_grow_old() {
         let mut s = Scratch::default();
-        let mut w = World::new(Spec::parse("101103001-g8-t40000-a4").unwrap());
+        let mut w = World::new(Spec::parse("C1F1P1-B0H3-X0a4-L0K1-T40000").unwrap());
         w.grow_old(&mut s);
         w.bury(&mut s);
         assert!((500..750).contains(&w.events.deaths), "{}", w.events.deaths);
@@ -1216,7 +1216,7 @@ mod tests {
     #[test]
     fn home_counts_more() {
         for (own, holds) in [(5, true), (4, false)] {
-            let mut w = five("300100000-h1", [10, 10, 1, 10, 10], [0, 0, 0, 0, 0]);
+            let mut w = five("C3i1.5k0.3D0F0P1-B0H0-X0-L0K0", [10, 10, 1, 10, 10], [0, 0, 0, 0, 0]);
             w.luck = 5;
             let mut s = Scratch::default();
             (s.gain, s.worst, s.conquered) = (vec![0; 5], vec![NOBODY; 5], vec![false; 5]);
@@ -1239,8 +1239,8 @@ mod tests {
     /// By tokens the place is safe. By heads two who join take it, but one alone does not.
     #[test]
     fn heads_count() {
-        for (more, joining, taken) in [("", 2, false), ("-n1", 2, true), ("-n1", 1, false), ("-n1", 0, false)] {
-            let mut w = five(&format!("320100000{more}"), [9, 10, 10, 10, 10], [0, 0, 0, 0, 0]);
+        for (more, joining, taken) in [("", 2, false), ("-Dw1", 2, true), ("-Dw1", 1, false), ("-Dw1", 0, false)] {
+            let mut w = five(&format!("C3D2F0P1-B0H0-X0-L0K0{more}"), [9, 10, 10, 10, 10], [0, 0, 0, 0, 0]);
             let mut s = Scratch::default();
             (s.gain, s.worst, s.conquered) = (vec![0; 5], vec![NOBODY; 5], vec![false; 5]);
             s.start = w.tokens.clone();
@@ -1265,7 +1265,7 @@ mod tests {
             w.check().unwrap();
             w.live.iter().map(|&i| w.minds[i as usize].name).collect::<std::collections::HashSet<_>>().len()
         };
-        let (with, without) = (kinds("101103001-g8-t4096-u63-i1"), kinds("101103001-g8-t4096-u63"));
+        let (with, without) = (kinds("C1c1F1P1-B0H3-X0-L0K1-M2u63-T4096"), kinds("C1F1P1-B0H3-X0-L0K1-M2u63-T4096"));
         assert!(with * 2 < without, "{with} and {without}");
     }
 
@@ -1274,7 +1274,7 @@ mod tests {
     #[test]
     fn pieces_live_on() {
         for (trial, pieces) in [(law::PIECES, 3), (law::STRANGERS, 2)] {
-            let mut w = five("403103200", [4; 5], [0; 5]);
+            let mut w = five("C4F3P1-B0H3-X2-L0K0", [4; 5], [0; 5]);
             w.spec.trial = trial;
             for (a, b) in [(0, 1), (2, 3), (3, 4)] {
                 let k = w.find(a, b).unwrap();
@@ -1296,9 +1296,9 @@ mod tests {
     /// In a real world: pieces break off, nobody is dropped, and strangers leave nobody alone.
     #[test]
     fn worlds_in_pieces_drop_nobody() {
-        for law in ["402103220", "403103240", "402303240"] {
+        for law in ["C4F2P1-B0H3-X2-L2K0", "C4F3P1-B0H3-X2-L4K0", "C4F2P3-B0H3-X2-L4K0"] {
             for trial in [law::PIECES, law::STRANGERS] {
-                let mut w = World::new(Spec::parse(&format!("{law}-m2-t2048-s5-d{trial}")).unwrap());
+                let mut w = World::new(Spec::parse(&format!("{law}-M2-Xt{trial}-T2048-S5")).unwrap());
                 let mut most = 0;
                 for _ in 0..400 {
                     w.step();
@@ -1318,7 +1318,7 @@ mod tests {
     #[test]
     fn small_pieces_die() {
         let cut = |crumb: u32| {
-            let mut w = five("403103200", [4, 5, 6, 7, 8], [1; 5]);
+            let mut w = five("C4F3P1-B0H3-X2-L0K0", [4, 5, 6, 7, 8], [1; 5]);
             w.spec.trial = law::PIECES;
             w.spec.crumb = crumb;
             for (a, b) in [(4, 0), (1, 2), (2, 3)] {
@@ -1344,9 +1344,9 @@ mod tests {
     /// by others ever shrinks for nothing: only small ones are dropped.
     #[test]
     fn worlds_whose_small_pieces_die() {
-        for law in ["402103220", "403103240", "402303240", "101103201", "321303221"] {
-            let world = |end: &str| World::new(Spec::parse(&format!("{law}-g8-m2-t2048-s5{end}")).unwrap());
-            let (mut a, mut b, mut c) = (world("-d2"), world("-d9-k2048"), world("-d9-k8-j64"));
+        for law in ["C4F2P1-B0H3-X2-L2K0", "C4F3P1-B0H3-X2-L4K0", "C4F2P3-B0H3-X2-L4K0", "C1F1P1-B0H3-X2-L0K1", "C3D2F1P3-B0H3-X2-L2K1"] {
+            let world = |end: &str| World::new(Spec::parse(&format!("{law}-Cg8-M2-T2048-S5{end}")).unwrap());
+            let (mut a, mut b, mut c) = (world("-Xt2"), world("-Xt9k2048"), world("-Xt9k8j64"));
             for _ in 0..300 {
                 a.step();
                 b.step();
@@ -1364,7 +1364,7 @@ mod tests {
     #[test]
     fn pieces_meet() {
         let apart = |tokens: [u32; 5], meet: u32| {
-            let mut w = five("403103200", [4; 5], [0; 5]);
+            let mut w = five("C4F3P1-B0H3-X2-L0K0", [4; 5], [0; 5]);
             for (a, b) in [(0, 1), (2, 3), (3, 4)] {
                 let k = w.find(a, b).unwrap();
                 w.part(a, k);
@@ -1380,7 +1380,7 @@ mod tests {
         // As many tokens as links: 3 has none, the others have one.
         assert_eq!(apart([1, 1, 1, 0, 1], 1 << 16), 2);
         // Over many steps the chance is what the address says: 1 in 16.
-        let mut w = World::new(Spec::parse("402103200-m2-t4096-s3-d9-j4096").unwrap());
+        let mut w = World::new(Spec::parse("C4F2P1-B0H3-X2j4096t9-L0K0-M2-T4096-S3").unwrap());
         let mut met = 0;
         for step in 0..200 {
             w.luck = mix2(3, step);
@@ -1396,9 +1396,9 @@ mod tests {
     /// In a real world: nobody is dropped, and if all meet in every step, one large piece holds.
     #[test]
     fn worlds_whose_pieces_meet() {
-        for law in ["403103200", "403103240"] {
+        for law in ["C4F3P1-B0H3-X2-L0K0", "C4F3P1-B0H3-X2-L4K0"] {
             let largest = |meet: u32| {
-                let mut w = World::new(Spec::parse(&format!("{law}-m2-t4096-s5-d9-j{meet}")).unwrap());
+                let mut w = World::new(Spec::parse(&format!("{law}-M2-Xt9j{meet}-T4096-S5")).unwrap());
                 for _ in 0..400 { w.step(); assert!(w.dropped.is_empty()); }
                 w.check().unwrap();
                 let (piece, sizes) = w.net().largest();
@@ -1480,11 +1480,11 @@ mod tests {
         assert!(tried > 400);
     }
 
-    /// Every rule of the first project next to every one of ours: tokens are kept, and links have two ends.
+    /// Every large rule next to every small one: tokens are kept, and links have two ends.
     fn mixtures(part: usize) {
         let options: [&[&str]; 6] = [
             &["", ",round=contest_first"],
-            &["", ",contested=nothing", ",contested=moves,lost=winner", ",contested=links", ",contested=places,winner=coalition", ",contested=places,lost=ground", ",contested=food", ",contested=food,springs=5,trades=6", ",contested=food,veins=1"],
+            &["", ",contested=nothing", ",contested=moves,lost=winner", ",contested=links", ",contested=places,winner=coalition", ",contested=places,lost=ground", ",contested=food", ",contested=food,springs=5,trades=6", ",contested=food,veins=on"],
             &["", ",births=enough,child_links=many", ",births=choice,child_links=chosen", ",births=win,child_links=handed_over"],
             &["", ",links=stay", ",links=step_on", ",links=buy_and_cut"],
             &["", ",deaths=join_hands", ",deaths=one_heir", ",deaths=largest_piece", ",deaths=no_passage", ",deaths=largest_piece,trial=9,strangers_meet=600"],
@@ -1493,10 +1493,10 @@ mod tests {
         let (mut played, mut refused) = (0, 0);
         for n in (part..2400).step_by(4) {
             let luck = mix(n as u64);
-            let base = if luck & 1 == 0 { "B2" } else { "B1,allow_handover=off,hidden_layers=16,message_amount=4,n_nodes=40" };
+            let base = if luck & 1 == 0 { "B2" } else { "B1,allow_handover=off,hidden_layers=16,message_amount=4,founders=40" };
             let some: String = options.iter().enumerate().map(|(k, o)| o[below(mix2(luck, k as u64), o.len() as u32) as usize]).collect();
             let text = format!("{base}{some},total_tokens=700,seed={n}");
-            let rules = match Rules::parse(&text) { Ok(r) => r, Err(why) => { refused += 1; assert!(why.contains("reads") || why.contains("minds"), "{text}: {why}"); continue } };
+            let rules = match Rules::parse(&text) { Ok(r) => r, Err(why) => { refused += 1; assert!(why.contains("reads") || why.contains("minds") || why.contains("need"), "{text}: {why}"); continue } };
             assert_eq!(Rules::parse(&rules.text()).unwrap().text(), rules.text(), "{text}");
             let mut w = World::of(rules);
             played += 1;
@@ -1510,19 +1510,19 @@ mod tests {
     }
 
     #[test]
-    fn rules_of_both_projects_go_together_1() { mixtures(0) }
+    fn all_rules_go_together_1() { mixtures(0) }
     #[test]
-    fn rules_of_both_projects_go_together_2() { mixtures(1) }
+    fn all_rules_go_together_2() { mixtures(1) }
     #[test]
-    fn rules_of_both_projects_go_together_3() { mixtures(2) }
+    fn all_rules_go_together_3() { mixtures(2) }
     #[test]
-    fn rules_of_both_projects_go_together_4() { mixtures(3) }
+    fn all_rules_go_together_4() { mixtures(3) }
 
     #[test]
     fn the_rules_of_the_first_project_keep_their_tokens() {
-        for text in ["B1 total_tokens=1500 n_nodes=40", "B2 total_tokens=3000", "B2 total_tokens=3000 valence=0 prune_needs=0", "B1 total_tokens=2000 n_nodes=40 max_age=9 mend_on_death=on",
+        for text in ["B1 total_tokens=1500 founders=40", "B2 total_tokens=3000", "B2 total_tokens=3000 valence=0 prune_needs=0", "B1 total_tokens=2000 founders=40 max_age=9 mend_on_death=on",
                      "B2 total_tokens=3000 redistribution=local mend_on_death=off", "B2 total_tokens=3000 redistribution=children allow_gifting=on link_search=walk", "B2 total_tokens=3000 redistribution=poorest wealth_guard=level locks=on",
-                     "B2 total_tokens=3000 link_token=on redistribution=parents"] {
+                     "B2 total_tokens=3000 link_cost=held redistribution=parents"] {
             let mut w = World::of(Rules::parse(text).unwrap());
             for _ in 0..40 {
                 w.step();

@@ -208,7 +208,7 @@ mod tests {
 
     #[test]
     fn a_picture_stays_finite_and_brings_links_together() {
-        let mut w = World::new(Spec::parse("321213222-g0-m3-u4-t4096-s1").unwrap());
+        let mut w = World::new(Spec::parse("C3D2F1P2-B1H3-X2-L2K2-M3-T4096-S1").unwrap());
         let mut l = Layout::default();
         l.follow(&w);
         for _ in 0..60 { w.step(); l.follow(&w); l.relax(&w); }

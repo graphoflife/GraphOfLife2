@@ -145,7 +145,7 @@ impl World {
         match &self.minds[i].rules { Some(r) if self.spec.trial != law::PLAIN => r.look(self.tokens[i]), _ => 1 }
     }
 
-    // ---------------------------- the rules of the first Graph of Life
+    // ---------------------------- the large rules
 
     pub(super) fn view(&self) -> View {
         let mut each = vec![UNSEEN; self.id.len()];

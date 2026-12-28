@@ -85,7 +85,7 @@ mod tests {
 
     #[test]
     fn dealing_keeps_everything_but_who_is_linked_with_whom() {
-        for a in ["212303200-g0-m3-u4-t4096-s9", "101103201-g8-m2-u4-t4096-s9-f32", "213203200-g0-m2-u4-t4096-s9", "321213222-g0-m2-u4-t4096-s9"] {
+        for a in ["C2D1F2P3-B0H3-X2-L0K0-M3-T4096-S9", "C1F1P1-B0H3-X2-L0K1-M2-R0f32-T4096-S9", "C2D1F3P2-B0H3-X2-L0K0-M2-T4096-S9", "C3D2F1P2-B1H3-X2-L2K2-M2-T4096-S9"] {
             let mut w = World::new(Spec::parse(a).unwrap());
             for _ in 0..300 { w.step(); }
             let state = |w: &World| -> Vec<(u64, u32, usize)> { w.live.iter().map(|&i| (w.id[i as usize], w.tokens[i as usize], w.links[i as usize].len())).collect() };

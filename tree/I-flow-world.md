@@ -8,7 +8,7 @@ closest: S-E057, S-E062
 ---
 ## Summary
 - **Asked:** Can structure grow where nobody fights, and food only runs downhill from agent to agent?
-- **Found:** Yes. 8 of 40 laws grow, and 7 of them still do in worlds played four times longer. Fights are not needed. Two laws, 403002340 and 403002360, grow with rules that agents can follow by themselves.
+- **Found:** Yes. 8 of 40 laws grow, and 7 of them still do in worlds played four times longer. Fights are not needed. Two laws, C4F3P0-B0H2-X3-L4K0 and C4F3P0-B0H2-X3-L6K0, grow with rules that agents can follow by themselves.
 - **Open:** A local rule that builds many centres. Those two make one crowd in the middle, and fail when food wears off twice as fast.
 - **Stands:** Followed. I10, small pieces that break off die, is built but not played. Searched our own laws only: tree U asks again.
 
@@ -30,7 +30,7 @@ In every law so far tokens move because somebody wins them, or because neighbour
 
 Then children are born, links move and the dead are buried as in all other laws, with two changes. Who has no token left dies even if food lies at its place, and its richest neighbour gets that food. And under L 2, 3, 6 and 7 an unused link is not cut at once, but with a chance of 1 in 32 in each step.
 
-**Digits without a meaning here:** D (nobody wins), F 0 and 1 (both become 2), B 2 (nobody wins, so it becomes 0), and K. Nothing is staked, so nothing can be locked. Links that cost nothing are not allowed, because unused links go too slowly to keep their number down. Signals count only where minds choose links, since they decide nothing else about a neighbour. That leaves 2,048 new laws. All old addresses mean what they meant.
+**Questions without a meaning here:** D (nobody wins), F 0 and 1 (both become 2), B 2 (nobody wins, so it becomes 0), and K. Nothing is staked, so nothing can be locked. Links that cost nothing are not allowed, because unused links go too slowly to keep their number down. Signals count only where minds choose links, since they decide nothing else about a neighbour. That leaves 2,048 new laws. All old addresses mean what they meant.
 
 **What differs from the first plan for this rule:** food at the own place is F 2 and not F 0, because 2 already meant "to the ground". A dam costs a meal, as in the older world. If it were free, always damming would be best, and no food would run.
 
@@ -44,18 +44,18 @@ Then children are born, links move and the dead are buried as in all other laws,
 - There a new link was free. Here a bought link costs a token (L 4 to 7).
 - The chance was 0.03 there. Here it is 1 in 32, which is 0.031.
 
-The nearest laws to it are 403011160 (losses feed the neighbours, F2 in S-E057) and 402011160 (losses stay at the own place, F1).
+The nearest laws to it are C4F3P0-B1H1-X1-L6K0 (losses feed the neighbours, F2 in S-E057) and C4F2P0-B1H1-X1-L6K0 (losses stay at the own place, F1).
 
 **A second fixed rate:** the charter allows only one, the chance of a mistake in a copy. How fast tokens wear off is another one. It was taken over and not tuned. A law that grows here must be played at two other rates before it counts as a finding. The engine cannot do that yet.
 
 ## I1. Which laws with C 4 grow?
 **Played:** forty laws in four groups, drawn with `lab/flow.py draw`.
-- **The corner, 17 laws.** A child is born with enough for two (B 0) and is linked to many of its parent’s neighbours (H 3 or 4), only the largest piece lives on (X 2), and neighbours pass on tokens (P 1 or 3). The seven laws that grew in E2 and E3 had B 0, H 3 and X 2, and 5 of the 7 had P 1. (Six and 4 after the correction in E3: one was a law already known.) 402103210, 402103220, 402103260, 402104240, 402104250, 402303240, 402304200, 402304230, 403103230, 403103270, 403104220, 403104230, 403303250, 403303270, 403304200, 403304210, 403304260.
-- **Evenly over all others, 17 laws.** 402003100, 402011370, 402110010, 402204220, 402214130, 402300360, 402304010, 402314240, 403002200, 403011030, 403100340, 403111260, 403113120, 403203050, 403212170, 403302350, 403313270.
-- **Four laws of the corner that rose with seed 99** while the rule was built: 402103200, 403103200, 403103240, 403104200.
-- **The two laws nearest to the older world:** 402011160 and 403011160.
+- **The corner, 17 laws.** A child is born with enough for two (B 0) and is linked to many of its parent’s neighbours (H 3 or 4), only the largest piece lives on (X 2), and neighbours pass on tokens (P 1 or 3). The seven laws that grew in E2 and E3 had B 0, H 3 and X 2, and 5 of the 7 had P 1. (Six and 4 after the correction in E3: one was a law already known.) C4F2P1-B0H3-X2-L1K0, C4F2P1-B0H3-X2-L2K0, C4F2P1-B0H3-X2-L6K0, C4F2P1-B0H4-X2-L4K0, C4F2P1-B0H4-X2-L5K0, C4F2P3-B0H3-X2-L4K0, C4F2P3-B0H4-X2-L0K0, C4F2P3-B0H4-X2-L3K0, C4F3P1-B0H3-X2-L3K0, C4F3P1-B0H3-X2-L7K0, C4F3P1-B0H4-X2-L2K0, C4F3P1-B0H4-X2-L3K0, C4F3P3-B0H3-X2-L5K0, C4F3P3-B0H3-X2-L7K0, C4F3P3-B0H4-X2-L0K0, C4F3P3-B0H4-X2-L1K0, C4F3P3-B0H4-X2-L6K0.
+- **Evenly over all others, 17 laws.** C4F2P0-B0H3-X1-L0K0, C4F2P0-B1H1-X3-L7K0, C4F2P1-B1H0-X0-L1K0, C4F2P2-B0H4-X2-L2K0, C4F2P2-B1H4-X1-L3K0, C4F2P3-B0H0-X3-L6K0, C4F2P3-B0H4-X0-L1K0, C4F2P3-B1H4-X2-L4K0, C4F3P0-B0H2-X2-L0K0, C4F3P0-B1H1-X0-L3K0, C4F3P1-B0H0-X3-L4K0, C4F3P1-B1H1-X2-L6K0, C4F3P1-B1H3-X1-L2K0, C4F3P2-B0H3-X0-L5K0, C4F3P2-B1H2-X1-L7K0, C4F3P3-B0H2-X3-L5K0, C4F3P3-B1H3-X2-L7K0.
+- **Four laws of the corner that rose with seed 99** while the rule was built: C4F2P1-B0H3-X2-L0K0, C4F3P1-B0H3-X2-L0K0, C4F3P1-B0H3-X2-L4K0, C4F3P1-B0H4-X2-L0K0.
+- **The two laws nearest to the older world:** C4F2P0-B1H1-X1-L6K0 and C4F3P0-B1H1-X1-L6K0.
 
-Each is played for 4,096 steps from the ring and from 32 founders (`-f32`), with one mistake in 16 copies. Minds remember, or listen where the law has signals. Seeds 1 to 3 at 4,096 and 16,384 tokens come first: 480 worlds. Laws that do not rise from both starts in this first step are not played larger. The others get 65,536 tokens. Laws that grow get seeds 4 to 6 at all three sizes, and then the median of all six decides.
+Each is played for 4,096 steps from the ring and from 32 founders (`Rf32`), with one mistake in 16 copies. Minds remember, or listen where the law has signals. Seeds 1 to 3 at 4,096 and 16,384 tokens come first: 480 worlds. Laws that do not rise from both starts in this first step are not played larger. The others get 65,536 tokens. Laws that grow get seeds 4 to 6 at all three sizes, and then the median of all six decides.
 
 **A law grows** if from both starts the median clumping over the twin rises from 4,096 to 16,384 to 65,536 tokens and ends at 2 or more.
 
@@ -67,12 +67,12 @@ Each is played for 4,096 steps from the ring and from 32 founders (`-f32`), with
 
 | law | ring, 4,096 | ring, 16,384 | small, 4,096 | small, 16,384 |
 |---|---|---|---|---|
-| 402103200 | 3.2 | 16.2 | 3.1 | 18.9 |
-| 403103200 | 9.6 | 12.2 | 4.2 | 14.4 |
-| 403103240 | 4.4 | 22.5 | 3.5 | 14.4 |
-| 403104200 | 11.6 | 25.7 | 6.3 | 28.5 |
+| C4F2P1-B0H3-X2-L0K0 | 3.2 | 16.2 | 3.1 | 18.9 |
+| C4F3P1-B0H3-X2-L0K0 | 9.6 | 12.2 | 4.2 | 14.4 |
+| C4F3P1-B0H3-X2-L4K0 | 4.4 | 22.5 | 3.5 | 14.4 |
+| C4F3P1-B0H4-X2-L0K0 | 11.6 | 25.7 | 6.3 | 28.5 |
 
-The two laws nearest to the older world stayed between 0.1 and 0.2. In the corner, a law with links that step on fell from 1.4 to 0.2 (403103210). Two laws were timed at 65,536 tokens, and only the seconds were read. In 15 of the 16 worlds of the table half of the agents were older than 300 steps, so little happens in them late. The laws drawn for the first two groups were not looked at.
+The two laws nearest to the older world stayed between 0.1 and 0.2. In the corner, a law with links that step on fell from 1.4 to 0.2 (C4F3P1-B0H3-X2-L1K0). Two laws were timed at 65,536 tokens, and only the seconds were read. In 15 of the 16 worlds of the table half of the agents were older than 300 steps, so little happens in them late. The laws drawn for the first two groups were not looked at.
 
 **Prediction, written on 22 December 2026 before the first of these runs:**
 1. At least 5 of the 17 laws of the corner grow, and at most 1 of the 17 others. With 5 against 1 the rule above is not met yet, since luck does that in 9 of 100 cases.
@@ -89,14 +89,14 @@ Queued with `lab/design.py flow`, called again after each stage. Read with `lab/
 
 | law | from the ring | from 32 founders | half of the agents are older than | births per 1,000 agents and step | drawn again |
 |---|---|---|---|---|---|
-| 402103200 | 5.5, 16.9, 35.5 | 6.1, 13.8, 50.0 | 1,966 | 0.4 | 100 |
-| 403103200 | 5.9, 17.5, 32.5 | 5.2, 15.7, 62.3 | 2,418 | 0.3 | 100 |
-| 403103240 | 4.2, 12.0, 24.6 | 4.5, 10.2, 32.1 | 432 | 1.8 | 100 |
-| 403104200 | 4.5, 21.4, 30.4 | 6.4, 21.5, 45.0 | 1,452 | 0.7 | 65 |
-| 402104240 | 6.4, 9.3, 17.8 | 3.1, 11.9, 28.8 | 1,237 | 0.9 | 95 |
-| 402303240 | 4.3, 9.5, 21.6 | 3.7, 8.2, 15.2 | 432 | 1.8 | 96 |
-| 402314240 | 7.8, 12.1, 17.5 | 6.9, 9.3, 18.7 | 192 | 7.4 | 81 |
-| **402103220** | 2.7, 3.5, 6.3 | 2.4, 3.1, 8.2 | **8** | **72.8** | 93 |
+| C4F2P1-B0H3-X2-L0K0 | 5.5, 16.9, 35.5 | 6.1, 13.8, 50.0 | 1,966 | 0.4 | 100 |
+| C4F3P1-B0H3-X2-L0K0 | 5.9, 17.5, 32.5 | 5.2, 15.7, 62.3 | 2,418 | 0.3 | 100 |
+| C4F3P1-B0H3-X2-L4K0 | 4.2, 12.0, 24.6 | 4.5, 10.2, 32.1 | 432 | 1.8 | 100 |
+| C4F3P1-B0H4-X2-L0K0 | 4.5, 21.4, 30.4 | 6.4, 21.5, 45.0 | 1,452 | 0.7 | 65 |
+| C4F2P1-B0H4-X2-L4K0 | 6.4, 9.3, 17.8 | 3.1, 11.9, 28.8 | 1,237 | 0.9 | 95 |
+| C4F2P3-B0H3-X2-L4K0 | 4.3, 9.5, 21.6 | 3.7, 8.2, 15.2 | 432 | 1.8 | 96 |
+| C4F2P3-B1H4-X2-L4K0 | 7.8, 12.1, 17.5 | 6.9, 9.3, 18.7 | 192 | 7.4 | 81 |
+| **C4F2P1-B0H3-X2-L2K0** | 2.7, 3.5, 6.3 | 2.4, 3.1, 8.2 | **8** | **72.8** | 93 |
 
 The last column: the seeds were drawn again by chance from those that were played. In so many of 100 cases the law still grows.
 
@@ -108,14 +108,14 @@ The last column: the seeds were drawn again by chance from those that were playe
 
 **What this means:** fights are not needed. Structure that grows with the size of the world comes just as well where nobody takes anything from anybody.
 
-**One law stands out.** In 402103220 half of the agents are younger than 8 steps, and in each step 73 of 1,000 agents have a child. In the liveliest growing law before it, 101103201, half are older than about 100 steps, and most others are nearly at rest. This one clumps less than the others, but agents never stop being replaced. It differs from 402103200 only in that unused links are cut.
+**One law stands out.** In C4F2P1-B0H3-X2-L2K0 half of the agents are younger than 8 steps, and in each step 73 of 1,000 agents have a child. In the liveliest growing law before it, C1F1P1-B0H3-X2-L0K1, half are older than about 100 steps, and most others are nearly at rest. This one clumps less than the others, but agents never stop being replaced. It differs from C4F2P1-B0H3-X2-L0K0 only in that unused links are cut.
 
 **No artefact of the start:** all eight grow from both starts. The distance between agents about doubles while the world gets 16 times larger. A stretched ring would grow 16 times longer. Pictures of three of them show branching networks.
 
 **Still open:** whether the structure is made again when it is lost (J2), whether it grows at two other rates of wearing off, and larger worlds. Until the rates are tried, this does not count as a finding.
 
 ## I2. Do they grow at other rates too?
-The charter says that a finding is repeated at three values of every rate. Here there are two: how often a copy changes, and how fast tokens wear off. The second is now part of the address: `-w4` is 1 in 16, `-w6` is 1 in 64, and without it 1 in 32. Unused links wither at the same rate, as before.
+The charter says that a finding is repeated at three values of every rate. Here there are two: how often a copy changes, and how fast tokens wear off. The second is now part of the number: `Cw4` is 1 in 16, `Cw6` is 1 in 64, and without it 1 in 32. Unused links wither at the same rate, as before.
 
 **Played:** the eight laws that grow. One rate is changed at a time, to twice as much or half as much: tokens wear off with 1 in 16 or 1 in 64, or 1 copy in 8 or in 32 changes. 4,096, 16,384 and 65,536 tokens, both starts, seeds 1 to 6: 1,152 worlds. A law grows by the same rule as in I1.
 
@@ -128,9 +128,9 @@ The charter says that a finding is repeated at three values of every rate. Here 
 
 **Prediction for both, written on 22 December 2026 before these runs.** No world with another wear rate was looked at, only the tests of the engine were run.
 1. The finding stands: at each of the four rates at least 5 of the 8 laws grow.
-2. 402103220 grows at all four.
+2. C4F2P1-B0H3-X2-L2K0 grows at all four.
 3. The rate of change matters less than the wear rate: more laws grow at the two other rates of change together than at the two other wear rates.
-4. At least 5 of the 8 laws go on at 262,144 tokens, and 402103220 is one of them.
+4. At least 5 of the 8 laws go on at 262,144 tokens, and C4F2P1-B0H3-X2-L2K0 is one of them.
 
 Queued with `lab/design.py flow-rates`, read with `lab/flow.py rates`.
 
@@ -138,14 +138,14 @@ Queued with `lab/design.py flow-rates`, read with `lab/flow.py rates`.
 
 | law | as before | wears off twice as fast | half as fast | copies change twice as often | half as often |
 |---|---|---|---|---|---|
-| 402103220 | 6.3, 8.2 | 4.2, 4.7 | 9.3, 9.2 | 7.5, 5.5 | 5.3, 7.0 |
-| 402314240 | 17.5, 18.7 | 12.5, 15.9 | 20.2, 14.1 ✕ | 15.3, 15.1 | 20.8, 15.2 |
-| 402303240 | 21.6, 15.2 | 20.2, 14.8 | 16.2, 16.4 | 24.4, 12.5 | 21.0, 13.6 |
-| 403103240 | 24.6, 32.1 | 34.9, 22.6 | 30.2, 21.0 | 29.8, 22.4 | 31.0, 21.9 |
-| 402104240 | 17.8, 28.8 | 16.6, 18.6 | 24.1, 27.9 | 22.4, 26.7 | 17.3, 17.8 |
-| 403104200 | 30.4, 45.0 | 6.9, 23.2 ✕ | 45.2, 39.9 | 28.9, 23.6 | 19.5, 36.0 |
-| 402103200 | 35.5, 50.0 | 29.2, 29.6 | 58.3, 45.9 | 25.9, 39.7 | 27.5, 50.2 |
-| 403103200 | 32.5, 62.3 | 36.6, 26.9 | 46.7, 49.4 | 37.5, 58.5 | 31.4, 64.2 |
+| C4F2P1-B0H3-X2-L2K0 | 6.3, 8.2 | 4.2, 4.7 | 9.3, 9.2 | 7.5, 5.5 | 5.3, 7.0 |
+| C4F2P3-B1H4-X2-L4K0 | 17.5, 18.7 | 12.5, 15.9 | 20.2, 14.1 ✕ | 15.3, 15.1 | 20.8, 15.2 |
+| C4F2P3-B0H3-X2-L4K0 | 21.6, 15.2 | 20.2, 14.8 | 16.2, 16.4 | 24.4, 12.5 | 21.0, 13.6 |
+| C4F3P1-B0H3-X2-L4K0 | 24.6, 32.1 | 34.9, 22.6 | 30.2, 21.0 | 29.8, 22.4 | 31.0, 21.9 |
+| C4F2P1-B0H4-X2-L4K0 | 17.8, 28.8 | 16.6, 18.6 | 24.1, 27.9 | 22.4, 26.7 | 17.3, 17.8 |
+| C4F3P1-B0H4-X2-L0K0 | 30.4, 45.0 | 6.9, 23.2 ✕ | 45.2, 39.9 | 28.9, 23.6 | 19.5, 36.0 |
+| C4F2P1-B0H3-X2-L0K0 | 35.5, 50.0 | 29.2, 29.6 | 58.3, 45.9 | 25.9, 39.7 | 27.5, 50.2 |
+| C4F3P1-B0H3-X2-L0K0 | 32.5, 62.3 | 36.6, 26.9 | 46.7, 49.4 | 37.5, 58.5 | 31.4, 64.2 |
 | **grow** | 8 of 8 | 7 of 8 | 7 of 8 | 8 of 8 | 8 of 8 |
 
 **Corrected on 22 December 2026:** the ruler for clumping ended too early in nearly all worlds of 262,144 tokens (tree K). So “does not go on” is not shown. It is measured again in K1.
@@ -154,23 +154,23 @@ Queued with `lab/design.py flow-rates`, read with `lab/flow.py rates`.
 
 | law | ring: 65,536 and 262,144 | times | 32 founders | times | goes on |
 |---|---|---|---|---|---|
-| 403103240 | 24.6, 41.2 | 1.68 | 32.1, 43.4 | 1.35 | yes |
-| 402303240 | 21.6, 25.6 | 1.19 | 15.2, 18.3 | 1.21 | no, by a hair |
-| 403103200 | 32.5, 36.4 | 1.12 | 62.3, 100.9 | 1.62 | no |
-| 402104240 | 17.8, 32.3 | 1.82 | 28.8, 27.8 | 0.96 | no |
-| 403104200 | 30.4, 37.3 | 1.23 | 45.0, 36.8 | 0.82 | no |
-| 402103200 | 35.5, 29.2 | 0.82 | 50.0, 125.9 | 2.52 | no |
-| 402103220 | 6.3, 7.0 | 1.11 | 8.2, 5.4 | 0.66 | no |
-| 402314240 | 17.5, 10.1 | 0.57 | 18.7, 10.0 | 0.54 | no |
+| C4F3P1-B0H3-X2-L4K0 | 24.6, 41.2 | 1.68 | 32.1, 43.4 | 1.35 | yes |
+| C4F2P3-B0H3-X2-L4K0 | 21.6, 25.6 | 1.19 | 15.2, 18.3 | 1.21 | no, by a hair |
+| C4F3P1-B0H3-X2-L0K0 | 32.5, 36.4 | 1.12 | 62.3, 100.9 | 1.62 | no |
+| C4F2P1-B0H4-X2-L4K0 | 17.8, 32.3 | 1.82 | 28.8, 27.8 | 0.96 | no |
+| C4F3P1-B0H4-X2-L0K0 | 30.4, 37.3 | 1.23 | 45.0, 36.8 | 0.82 | no |
+| C4F2P1-B0H3-X2-L0K0 | 35.5, 29.2 | 0.82 | 50.0, 125.9 | 2.52 | no |
+| C4F2P1-B0H3-X2-L2K0 | 6.3, 7.0 | 1.11 | 8.2, 5.4 | 0.66 | no |
+| C4F2P3-B1H4-X2-L4K0 | 17.5, 10.1 | 0.57 | 18.7, 10.0 | 0.54 | no |
 
 1. **Right.** At each of the four rates at least 5 of the 8 laws grow: 7, 7, 8 and 8.
-2. **Right.** 402103220 grows at all four.
+2. **Right.** C4F2P1-B0H3-X2-L2K0 grows at all four.
 3. **Right.** At the two other rates of change 16 of 16 cases grow, at the two other wear rates 14 of 16.
-4. **Wrong.** At least 5 laws were to go on at 262,144 tokens, 402103220 among them. One does, and it is another one.
+4. **Wrong.** At least 5 laws were to go on at 262,144 tokens, C4F2P1-B0H3-X2-L2K0 among them. One does, and it is another one.
 
-**A doubt that came up while reading.** After 4,096 steps some of the largest worlds are not finished. 402103200 with 262,144 tokens from 32 founders has 4,700 agents after 1,024 steps, 7,700 after 2,048 and 16,800 after 4,096, while the same law from the ring has 35,000. In one world that was played on, it had 32,000 after 8,192 steps, and the clumping had halved meanwhile. At 65,536 tokens the same law from 32 founders still grew from 3,100 to 5,700 agents in the last 2,048 steps. So a larger world is also a younger one, and part of “more with size” could be “not finished yet”.
+**A doubt that came up while reading.** After 4,096 steps some of the largest worlds are not finished. C4F2P1-B0H3-X2-L0K0 with 262,144 tokens from 32 founders has 4,700 agents after 1,024 steps, 7,700 after 2,048 and 16,800 after 4,096, while the same law from the ring has 35,000. In one world that was played on, it had 32,000 after 8,192 steps, and the clumping had halved meanwhile. At 65,536 tokens the same law from 32 founders still grew from 3,100 to 5,700 agents in the last 2,048 steps. So a larger world is also a younger one, and part of “more with size” could be “not finished yet”.
 
-402103220 and 402314240 are finished early, at every size. In them this cannot be the reason. But they are also the ones that stop at 262,144 tokens.
+C4F2P1-B0H3-X2-L2K0 and C4F2P3-B1H4-X2-L4K0 are finished early, at every size. In them this cannot be the reason. But they are also the ones that stop at 262,144 tokens.
 
 **So this is not called a finding yet**, although it passes the rule of I2.
 
@@ -185,7 +185,7 @@ Queued with `lab/design.py flow-rates`, read with `lab/flow.py rates`.
 1. Growth with size stands: at least 5 of the 8 laws grow up to 65,536 tokens.
 2. All eight are finished at 65,536 tokens from both starts.
 3. At most 2 of the 8 go on at 262,144 tokens.
-4. 402103220 does not go on. Its clumping stays between 4 and 10 there.
+4. C4F2P1-B0H3-X2-L2K0 does not go on. Its clumping stays between 4 and 10 there.
 
 Queued with `lab/design.py flow-settled`, read with `lab/flow.py settled`.
 
@@ -193,27 +193,27 @@ Queued with `lab/design.py flow-settled`, read with `lab/flow.py settled`.
 
 | law | start | 4,096 | 16,384 | 65,536 | the same after 4,096 steps | agents, end against step 8,192 | grows | drawn again |
 |---|---|---|---|---|---|---|---|---|
-| 402103220 | ring | 3.0 | 4.1 | 5.6 | 6.3 | 1.06 | yes | 89 |
+| C4F2P1-B0H3-X2-L2K0 | ring | 3.0 | 4.1 | 5.6 | 6.3 | 1.06 | yes | 89 |
 | | small | 2.6 | 4.3 | 6.0 | 8.2 | 0.96 | | |
-| 402314240 | ring | 6.9 | 14.2 | 22.3 | 17.5 | 0.99 | yes | 83 |
+| C4F2P3-B1H4-X2-L4K0 | ring | 6.9 | 14.2 | 22.3 | 17.5 | 0.99 | yes | 83 |
 | | small | 8.2 | 13.0 | 20.6 | 18.7 | 0.94 | | |
-| 402303240 | ring | 3.8 | 8.7 | 15.2 | 21.6 | 1.06 | yes | 78 |
+| C4F2P3-B0H3-X2-L4K0 | ring | 3.8 | 8.7 | 15.2 | 21.6 | 1.06 | yes | 78 |
 | | small | 4.1 | 7.2 | 13.2 | 15.2 | 0.86 | | |
-| 403103240 | ring | 4.9 | 12.6 | 27.9 | 24.6 | 1.06 | yes | 100 |
+| C4F3P1-B0H3-X2-L4K0 | ring | 4.9 | 12.6 | 27.9 | 24.6 | 1.06 | yes | 100 |
 | | small | 4.4 | 12.7 | 35.0 | 32.1 | 1.01 | | |
-| 402104240 | ring | 5.5 | 8.7 | 18.6 | 17.8 | 0.99 | yes | 93 |
+| C4F2P1-B0H4-X2-L4K0 | ring | 5.5 | 8.7 | 18.6 | 17.8 | 0.99 | yes | 93 |
 | | small | 3.4 | 9.7 | 28.2 | 28.8 | 0.97 | | |
-| 403104200 | ring | 3.7 | 18.7 | 9.0 | 30.4 | 0.98 | **no** | 18 |
+| C4F3P1-B0H4-X2-L0K0 | ring | 3.7 | 18.7 | 9.0 | 30.4 | 0.98 | **no** | 18 |
 | | small | 9.2 | 16.3 | 30.7 | 45.0 | 1.04 | | |
-| 402103200 | ring | 5.6 | 9.4 | 26.9 | 35.5 | 1.00 | yes | 93 |
+| C4F2P1-B0H3-X2-L0K0 | ring | 5.6 | 9.4 | 26.9 | 35.5 | 1.00 | yes | 93 |
 | | small | 3.0 | 12.5 | 24.3 | 50.0 | 1.06 | | |
-| 403103200 | ring | 5.7 | 13.9 | 26.6 | 32.5 | 1.08 | yes | 99 |
+| C4F3P1-B0H3-X2-L0K0 | ring | 5.7 | 13.9 | 26.6 | 32.5 | 1.08 | yes | 99 |
 | | small | 5.8 | 13.8 | 28.0 | 62.3 | 0.98 | | |
 
 1. **Right.** 7 of 8 laws grow, and 5 were needed.
-2. **Wrong, by one case.** 402303240 from 32 founders has 0.86 times as many agents at the end as after 8,192 steps, and at least 0.9 was said. All others are finished at 65,536 tokens.
+2. **Wrong, by one case.** C4F2P3-B0H3-X2-L4K0 from 32 founders has 0.86 times as many agents at the end as after 8,192 steps, and at least 0.9 was said. All others are finished at 65,536 tokens.
 
-**The doubt was fair, but it does not overturn the finding.** In 402103200 and 403103200 from 32 founders the clumping after 4,096 steps had been twice as high as it is in the end. Now both starts come out nearly alike, as they should when a world has forgotten its start.
+**The doubt was fair, but it does not overturn the finding.** In C4F2P1-B0H3-X2-L0K0 and C4F3P1-B0H3-X2-L0K0 from 32 founders the clumping after 4,096 steps had been twice as high as it is in the end. Now both starts come out nearly alike, as they should when a world has forgotten its start.
 
 **So up to 65,536 tokens this counts as a finding:** laws without any fight whose structure grows with the size of the world, at three values of both rates, in finished worlds, and made again when it is lost (J2). For “without limit” the worlds with 262,144 tokens decide (points 3 and 4). They are being played.
 
@@ -223,19 +223,19 @@ Queued with `lab/design.py flow-settled`, read with `lab/flow.py settled`.
 
 | law | ring: 65,536 and 262,144 | times | 32 founders | times | goes on | drawn again |
 |---|---|---|---|---|---|---|
-| 402303240 | 15.2, 20.1 | 1.32 | 13.2, 23.3 | 1.77 | **yes** | 70 |
-| 402104240 | 18.6, 30.4 | 1.63 | 28.2, 47.4 | 1.68 | **yes** | 59 |
-| 402103200 | 26.9, 30.1 | 1.12 | 24.3, 32.8 | 1.35 | no | 39 |
-| 403104200 | 9.0, 38.1 | 4.23 | 30.7, 28.1 | 0.92 | no | 31 |
-| 403103200 | 26.6, 30.0 | 1.13 | 28.0, 29.0 | 1.04 | no | 10 |
-| 402103220 | 5.6, 8.3 | 1.48 | 6.0, 5.2 | 0.87 | no | 8 |
-| 403103240 | 27.9, 29.4 | 1.05 | 35.0, 32.1 | 0.92 | no | 1 |
-| 402314240 | 22.3, 14.5 | 0.65 | 20.6, 16.0 | 0.78 | no | 0 |
+| C4F2P3-B0H3-X2-L4K0 | 15.2, 20.1 | 1.32 | 13.2, 23.3 | 1.77 | **yes** | 70 |
+| C4F2P1-B0H4-X2-L4K0 | 18.6, 30.4 | 1.63 | 28.2, 47.4 | 1.68 | **yes** | 59 |
+| C4F2P1-B0H3-X2-L0K0 | 26.9, 30.1 | 1.12 | 24.3, 32.8 | 1.35 | no | 39 |
+| C4F3P1-B0H4-X2-L0K0 | 9.0, 38.1 | 4.23 | 30.7, 28.1 | 0.92 | no | 31 |
+| C4F3P1-B0H3-X2-L0K0 | 26.6, 30.0 | 1.13 | 28.0, 29.0 | 1.04 | no | 10 |
+| C4F2P1-B0H3-X2-L2K0 | 5.6, 8.3 | 1.48 | 6.0, 5.2 | 0.87 | no | 8 |
+| C4F3P1-B0H3-X2-L4K0 | 27.9, 29.4 | 1.05 | 35.0, 32.1 | 0.92 | no | 1 |
+| C4F2P3-B1H4-X2-L4K0 | 22.3, 14.5 | 0.65 | 20.6, 16.0 | 0.78 | no | 0 |
 
 3. **Right.** At most 2 of the 8 laws were to go on, and 2 do.
-4. **Right.** 402103220 does not go on. Its medians are 8.3 and 5.2, between 4 and 10.
+4. **Right.** C4F2P1-B0H3-X2-L2K0 does not go on. Its medians are 8.3 and 5.2, between 4 and 10.
 
-**What this means:** up to 65,536 tokens larger worlds have more structure in seven laws. After that most of them stay near 30 times the random twin or less. So for most of them it is growth up to a size, not without limit. In 402303240 and 402104240 it goes on, but not firmly: with the seeds drawn again they pass in 70 and 59 of 100 cases.
+**What this means:** up to 65,536 tokens larger worlds have more structure in seven laws. After that most of them stay near 30 times the random twin or less. So for most of them it is growth up to a size, not without limit. In C4F2P3-B0H3-X2-L4K0 and C4F2P1-B0H4-X2-L4K0 it goes on, but not firmly: with the seeds drawn again they pass in 70 and 59 of 100 cases.
 
 ## I5. The flow world with local rules only
 **Picked by the author.** In all laws of the flow world that grow, only the largest piece of the network lives on (X 2). No agent could follow that rule, because nobody sees the whole network. All other rules look only at neighbours. So: does the flow world still grow when X 2 is replaced by a rule that agents can follow?
@@ -249,9 +249,9 @@ In worlds with fights six such rules were tried, and none did the job (A6 to A15
 | neighbours join hands | X 0 | who dies leaves its neighbours linked to each other |
 | one heir | X 1 | one neighbour takes over the links of the dead |
 | no passages | X 3 | one heir. And who has one link, or only passes between two strangers and is poorer than both, goes too |
-| one link does not hold | X 1, `-d4` | one heir. And who has one link is taken in by that neighbour |
-| no triangle: taken in | X 1, `-d5` | one heir. And who stands in no triangle and is poorer than all around it is taken in by the richest |
-| no triangle: shared out | X 0, `-d6` | the same agent dies, and its neighbours join hands and share its tokens |
+| one link does not hold | X 1, `Xt4` | one heir. And who has one link is taken in by that neighbour |
+| no triangle: taken in | X 1, `Xt5` | one heir. And who stands in no triangle and is poorer than all around it is taken in by the richest |
+| no triangle: shared out | X 0, `Xt6` | the same agent dies, and its neighbours join hands and share its tokens |
 
 **Played, first look:** the seven laws that grow in finished worlds (I4), each with all six rules, 4,096 and 16,384 tokens, both starts, seeds 1 to 3, 4,096 steps: 504 worlds. A case **rises** if from both starts the median clumping goes up and is at least 2 at 16,384 tokens.
 
@@ -271,25 +271,25 @@ Queued with `lab/design.py flow-local`, called again after the first look. Read 
 
 | rule | law | from the ring | from 32 founders | largest hub | grows |
 |---|---|---|---|---|---|
-| neighbours join hands | 402104240 | 1.2, 2.1, 1.7 | 1.6, 1.8, 6.3 | 0.04 | no |
-| one heir | 402104240 | 1.1, 1.6, 1.7 | 1.0, 1.9, 4.1 | 0.05 | no |
-| no passages | 402314240 | 4.4, 4.1, 1.7 | 3.4, 3.9, 1.4 | 0.04 | no |
+| neighbours join hands | C4F2P1-B0H4-X2-L4K0 | 1.2, 2.1, 1.7 | 1.6, 1.8, 6.3 | 0.04 | no |
+| one heir | C4F2P1-B0H4-X2-L4K0 | 1.1, 1.6, 1.7 | 1.0, 1.9, 4.1 | 0.05 | no |
+| no passages | C4F2P3-B1H4-X2-L4K0 | 4.4, 4.1, 1.7 | 3.4, 3.9, 1.4 | 0.04 | no |
 
 With X 2 the same two laws reach 18.6 and 28.2, and 22.3 and 20.6 (I4).
 
-1. **Wrong.** “Neighbours join hands” and “one heir” were not to rise in any law. Each does in one, 402104240. And only 2 of 7 laws are near-trees with fewer than 1.3 links per agent under each of them, not 5.
+1. **Wrong.** “Neighbours join hands” and “one heir” were not to rise in any law. Each does in one, C4F2P1-B0H4-X2-L4K0. And only 2 of 7 laws are near-trees with fewer than 1.3 links per agent under each of them, not 5.
 2. **Wrong.** “No passages” rises in 1 of 7 laws, not in 3.
 3. **Wrong.** No local rule does the job.
 4. **Wrong.** The two starts come out alike in 1 of 3 cases. The flow world does not forget its start under these rules.
 
-**What happens instead: hunger beside full plates.** Many of these worlds shrink to a tenth and fill up again much later. In `402104040-g0-m2-u4-t16384-s8-f32` there are 2,623 agents after 256 steps, 290 after 8,192, and 6,086 after 32,768. When it is emptiest, 97 of 100 tokens lie on the ground, and between steps 2,048 and 8,192 not one child is born. With X 2 the same world keeps about 2,500 agents and 3 to 7 of 100 tokens on the ground after 1,024 steps and later.
+**What happens instead: hunger beside full plates.** Many of these worlds shrink to a tenth and fill up again much later. In `C4F2P1-B0H4-X0-L4K0-M2-R0f32-T16384-S8` there are 2,623 agents after 256 steps, 290 after 8,192, and 6,086 after 32,768. When it is emptiest, 97 of 100 tokens lie on the ground, and between steps 2,048 and 8,192 not one child is born. With X 2 the same world keeps about 2,500 agents and 3 to 7 of 100 tokens on the ground after 1,024 steps and later.
 
 **A likely reason,** read afterwards and not tested: an agent eats one token a step and loses 1 in 32 of what it holds, so it can hardly hold more than about 32. A child is only born to a parent with twice as many tokens as it has places, one for each link and one for itself. When the dead hand on their links, the living get more links than they can ever pay a child for. So the food stays where it is. X 2 hands on nothing, and it spreads the tokens of the pieces it drops over the whole world.
 
 **Where this leaves the local rule:** all six rules keep the network in one piece at any price. None lets a piece break off and live on by itself. That would be local too, and it has not been tried here.
 
 ## I6. Which laws are busy and grow as well?
-**Picked by the author.** Of the eight laws that grow only one, 402103220, is busy: its agents are replaced all the time, and half of them are younger than about ten steps. In the other seven most agents live for hundreds or thousands of steps. And 402103220 clumps least of all eight. Is there a law that is busy and has rich structure? Or does one shut out the other?
+**Picked by the author.** Of the eight laws that grow only one, C4F2P1-B0H3-X2-L2K0, is busy: its agents are replaced all the time, and half of them are younger than about ten steps. In the other seven most agents live for hundreds or thousands of steps. And C4F2P1-B0H3-X2-L2K0 clumps least of all eight. Is there a law that is busy and has rich structure? Or does one shut out the other?
 
 **Closest earlier experiments:** I1, which drew 40 of the 2,048 laws, and I4. Here all 2,048 are played.
 
@@ -304,7 +304,7 @@ Whoever is best of 2,048 is partly lucky. That is why the third stage uses seeds
 
 **Prediction, written on 22 December 2026 before these runs:**
 1. Between a quarter and a half of all laws are busy. Of the 17 laws drawn evenly in I1, seven were.
-2. At least 3 laws besides 402103220 are busy and grow in the third stage.
+2. At least 3 laws besides C4F2P1-B0H3-X2-L2K0 are busy and grow in the third stage.
 3. None of them reaches a clumping of 10 from both starts at 65,536 tokens. Being busy costs structure.
 4. All laws that are busy and grow have X 2.
 
@@ -318,37 +318,37 @@ Queued with `lab/design.py flow-busy`, called again after each stage. Read with 
 
 | law | from the ring | from 32 founders | births for 1,000 agents in a step | half are younger than | largest hub | busy |
 |---|---|---|---|---|---|---|
-| **403002340** | 3.2, 7.1, 10.4 | 3.5, 7.1, 10.1 | 13 | 190 | 0.005 | **yes** |
-| **403103220** | 2.0, 3.3, 4.8 | 2.8, 4.1, 5.3 | 67 | 10 | 0.002 | **yes** |
-| 403002240 | 3.5, 21.4, 38.8 | 3.3, 22.7, 56.1 | 10 | 100 | 0.010 | just not |
+| **C4F3P0-B0H2-X3-L4K0** | 3.2, 7.1, 10.4 | 3.5, 7.1, 10.1 | 13 | 190 | 0.005 | **yes** |
+| **C4F3P1-B0H3-X2-L2K0** | 2.0, 3.3, 4.8 | 2.8, 4.1, 5.3 | 67 | 10 | 0.002 | **yes** |
+| C4F3P0-B0H2-X2-L4K0 | 3.5, 21.4, 38.8 | 3.3, 22.7, 56.1 | 10 | 100 | 0.010 | just not |
 
-The long ruler of tree K says the same for all 12 laws. 403002240 misses “busy” by a hair: from 32 founders 9.8 births for 1,000 agents, where 10 were asked for. The rule was written before the runs, so it does not count.
+The long ruler of tree K says the same for all 12 laws. C4F3P0-B0H2-X2-L4K0 misses “busy” by a hair: from 32 founders 9.8 births for 1,000 agents, where 10 were asked for. The rule was written before the runs, so it does not count.
 
 1. **Right,** see above.
 2. **Wrong.** At least 3 laws were to be busy and grow. Two are.
-3. **Wrong,** if only just. 403002340 reaches 10.4 and 10.1.
-4. **Wrong.** All were to have X 2. 403002340 has X 3, a rule that agents can follow. In all its worlds nobody was ever dropped.
+3. **Wrong,** if only just. C4F3P0-B0H2-X3-L4K0 reaches 10.4 and 10.1.
+4. **Wrong.** All were to have X 2. C4F3P0-B0H2-X3-L4K0 has X 3, a rule that agents can follow. In all its worlds nobody was ever dropped.
 
 **So one law of the flow world grows, is busy, and needs no view of the whole network.** But look at what grows in it.
 
-**One centre or many?** This was asked after the result, so it is a hint and no test. The page World shows 403002340 as one crowded centre with thin arms. `lab/knots.py` counts such centres: it takes away the agents with few links, more and more of them, and looks into how many parts the rest splits. The number of centres after 4,096 steps, seeds 7 to 9, at 4,096, 16,384 and 65,536 tokens:
+**One centre or many?** This was asked after the result, so it is a hint and no test. The page World shows C4F3P0-B0H2-X3-L4K0 as one crowded centre with thin arms. `lab/knots.py` counts such centres: it takes away the agents with few links, more and more of them, and looks into how many parts the rest splits. The number of centres after 4,096 steps, seeds 7 to 9, at 4,096, 16,384 and 65,536 tokens:
 
 | law | X | from the ring, middle of three | from 32 founders | each seed at 65,536 tokens |
 |---|---|---|---|---|
-| 403002340 | 3 | 1, 1, 1 | 1, 1, 1 | 1, 1, 1 and 1, 1, 1 |
-| 403002240 | 2 | 1, 2, 3 | 1, 2, 8 | 3, 2, 3 and 8, 8, 2 |
-| 403103220 | 2 | 3, 9, 36 | 6, 18, 48 | 33, 36, 43 and 48, 48, 51 |
-| 402303240 (from I4) | 2 | 3, 12, 22 | 1, 9, 16 | 30, 17, 22 and 16, 22, 7 |
+| C4F3P0-B0H2-X3-L4K0 | 3 | 1, 1, 1 | 1, 1, 1 | 1, 1, 1 and 1, 1, 1 |
+| C4F3P0-B0H2-X2-L4K0 | 2 | 1, 2, 3 | 1, 2, 8 | 3, 2, 3 and 8, 8, 2 |
+| C4F3P1-B0H3-X2-L2K0 | 2 | 3, 9, 36 | 6, 18, 48 | 33, 36, 43 and 48, 48, 51 |
+| C4F2P3-B0H3-X2-L4K0 (from I4) | 2 | 3, 12, 22 | 1, 9, 16 | 30, 17, 22 and 16, 22, 7 |
 
-Dealt out again by chance, each of these networks has one centre. In the local law the same centre only gets larger: 82, 417 and 1,750 agents from the ring. So a larger world is no richer in places. In 403103220 and 402303240 a larger world has more centres. The clumping cannot tell the two apart. And 403002240, whose clumping is among the highest of all, has only a few. The count has a limit too: two centres joined by many links are counted as one.
+Dealt out again by chance, each of these networks has one centre. In the local law the same centre only gets larger: 82, 417 and 1,750 agents from the ring. So a larger world is no richer in places. In C4F3P1-B0H3-X2-L2K0 and C4F2P3-B0H3-X2-L4K0 a larger world has more centres. The clumping cannot tell the two apart. And C4F3P0-B0H2-X2-L4K0, whose clumping is among the highest of all, has only a few. The count has a limit too: two centres joined by many links are counted as one.
 
-**What the search can miss:** 402103220 is busy and grew in I4, but it did not pass the first stage, because one seed is little. So there can be more such laws than these two.
+**What the search can miss:** C4F2P1-B0H3-X2-L2K0 is busy and grew in I4, but it did not pass the first stage, because one seed is little. So there can be more such laws than these two.
 
 ## I7. Pieces that break off live on
 **Picked by the author.** All rules of I5 keep the network in one piece at any price. Here it may fall apart, and every piece lives on by itself. No agent has to know which piece is the largest. Two trials stand in the place of X 2:
 
-- `-d9`, **pieces live on:** links are cut as freely as under X 2, and the links of the dead vanish. But nobody is dropped.
-- `-d10`, **who is alone meets a stranger:** besides, an agent without any link is linked to one other agent out of all, by chance. It has to know only that it is alone. But the stranger can be anywhere, so news can jump. This is not local in the strict sense.
+- `Xt9`, **pieces live on:** links are cut as freely as under X 2, and the links of the dead vanish. But nobody is dropped.
+- `Xt10`, **who is alone meets a stranger:** besides, an agent without any link is linked to one other agent out of all, by chance. It has to know only that it is alone. But the stranger can be anywhere, so news can jump. This is not local in the strict sense.
 
 **Closest earlier experiment:** G-E82 in a world with fights. It took the dropping away, and the network fell apart into lone agents.
 
@@ -356,7 +356,7 @@ Dealt out again by chance, each of these networks has one centre. In the local l
 
 **Played:** the seven laws of I5, both trials, both starts, 4,096 and 16,384 tokens, seeds 1 to 3, 4,096 steps: 168 worlds.
 
-**Seen before the prediction:** while the rule was built, 402103220 and 403103240 were played with seed 99 for 1,024 steps. All four worlds fell into thousands of pieces, and the largest had less than 1 in 100 agents. So the first point below is no brave one.
+**Seen before the prediction:** while the rule was built, C4F2P1-B0H3-X2-L2K0 and C4F3P1-B0H3-X2-L4K0 were played with seed 99 for 1,024 steps. All four worlds fell into thousands of pieces, and the largest had less than 1 in 100 agents. So the first point below is no brave one.
 
 **Prediction, written on 22 December 2026 before these runs:**
 1. No law holds under either trial.
@@ -367,15 +367,15 @@ Queued with `lab/design.py flow-apart`. Read with `lab/apart.py`.
 
 **Result, 22 December 2026.** 168 worlds. **No law holds, under either trial.** With 16,384 tokens, both starts together, the middle of six worlds:
 
-| law | `-d9`: agents, pieces | largest piece | alone | `-d10`: agents, pieces | largest piece |
+| law | `Xt9`: agents, pieces | largest piece | alone | `Xt10`: agents, pieces | largest piece |
 |---|---|---|---|---|---|
-| 402103220 | 12,791 in 12,791 | 1 | 100% | 6,068 in 2,192 | 9 |
-| 402314240 | 6,644 in 4,590 | 5 | 39% | 8,569 in 4,056 | 5 |
-| 402303240 | 3,602 in 2,104 | 10 | 25% | 5,795 in 1,997 | 12 |
-| 403103240 | 4,988 in 2,938 | 8 | 32% | 6,416 in 2,364 | 10 |
-| 402104240 | 4,534 in 2,566 | 6 | 28% | 6,092 in 2,142 | 14 |
-| 402103200 | 3,336 in 2,040 | 16 | 24% | 6,281 in 2,292 | 11 |
-| 403103200 | 4,230 in 2,513 | 65 | 25% | 6,616 in 2,498 | 9 |
+| C4F2P1-B0H3-X2-L2K0 | 12,791 in 12,791 | 1 | 100% | 6,068 in 2,192 | 9 |
+| C4F2P3-B1H4-X2-L4K0 | 6,644 in 4,590 | 5 | 39% | 8,569 in 4,056 | 5 |
+| C4F2P3-B0H3-X2-L4K0 | 3,602 in 2,104 | 10 | 25% | 5,795 in 1,997 | 12 |
+| C4F3P1-B0H3-X2-L4K0 | 4,988 in 2,938 | 8 | 32% | 6,416 in 2,364 | 10 |
+| C4F2P1-B0H4-X2-L4K0 | 4,534 in 2,566 | 6 | 28% | 6,092 in 2,142 | 14 |
+| C4F2P1-B0H3-X2-L0K0 | 3,336 in 2,040 | 16 | 24% | 6,281 in 2,292 | 11 |
+| C4F3P1-B0H3-X2-L0K0 | 4,230 in 2,513 | 65 | 25% | 6,616 in 2,498 | 9 |
 
 1. **Right.** No law holds.
 2. **Right.** The largest piece has at most 65 agents.
@@ -388,7 +388,7 @@ In I5 the laws that grow got a local rule in place of X 2, and nothing else was 
 
 **Closest earlier experiment:** I5. There six local rules met seven laws. Here every local law of the flow world is asked.
 
-**Seen before the prediction:** 1,997 of the 2,048 laws with one seed. Of the local ones 89 rise from both starts, 51 of them with X 3. Many of the best are close relatives: 403112360, 403114360, 403113360, 403114340 and 403111340. They have X 3, F 3 and B 1. In them children are born all the time, and only 5 to 9 of 100 tokens lie on the ground. So they do not starve beside their food as the worlds of I5 did. Their clumping is 5 to 9 at 16,384 tokens, where the best laws with X 2 reach 25.
+**Seen before the prediction:** 1,997 of the 2,048 laws with one seed. Of the local ones 89 rise from both starts, 51 of them with X 3. Many of the best are close relatives: C4F3P1-B1H2-X3-L6K0, C4F3P1-B1H4-X3-L6K0, C4F3P1-B1H3-X3-L6K0, C4F3P1-B1H4-X3-L4K0 and C4F3P1-B1H1-X3-L4K0. They have X 3, F 3 and B 1. In them children are born all the time, and only 5 to 9 of 100 tokens lie on the ground. So they do not starve beside their food as the worlds of I5 did. Their clumping is 5 to 9 at 16,384 tokens, where the best laws with X 2 reach 25.
 
 **Played,** in the same stages as I6:
 1. Done by I6: all laws with seed 1.
@@ -403,7 +403,7 @@ In I5 the laws that grow got a local rule in place of X 2, and nothing else was 
 3. In all of them at least 1 child is born for every 100 agents in a step.
 4. None reaches a clumping of 20 from both starts at 65,536 tokens. Local rules give less structure than X 2.
 
-**Added on 22 December 2026,** after I6 was read and before the third stage of I8 was: 403002340, a local law, grows, but has one crowded centre at every size. So the centres are counted here too, with `lab/knots.py` as in I6, in every law that grows.
+**Added on 22 December 2026,** after I6 was read and before the third stage of I8 was: C4F3P0-B0H2-X3-L4K0, a local law, grows, but has one crowded centre at every size. So the centres are counted here too, with `lab/knots.py` as in I6, in every law that grows.
 
 5. In at least half of the laws that grow, the number of centres does not rise from 4,096 to 65,536 tokens. Then a local rule gives a larger crowd, but not more places.
 
@@ -413,25 +413,25 @@ Queued with `lab/design.py flow-followed`. Read with `lab/busy.py local`.
 
 | law | X | from the ring | from 32 founders | births for 1,000 agents in a step | half are younger than | centres |
 |---|---|---|---|---|---|---|
-| 402300040 | 0 | 0.8, 1.5, 6.9 | 1.0, 1.3, 4.9 | 0.0 | 15,618 | 1, 1, 2 and 1, 1, 1 |
-| 402301040 | 0 | 0.8, 1.4, 6.1 | 1.6, 2.5, 42.3 | 0.0 | 15,769 | 1, 1, 1 and 1, 1, 1 |
-| 402301140 | 1 | 0.9, 2.0, 7.0 | 1.3, 1.5, 15.8 | 0.0 | 15,804 | 1, 1, 1 and 1, 1, 1 |
-| **403002360** | 3 | 3.1, 5.0, 7.2 | 3.1, 4.7, 8.9 | 3.9 | 4,678 | 1, 1, 1 and 1, 1, 1 |
+| C4F2P3-B0H0-X0-L4K0 | 0 | 0.8, 1.5, 6.9 | 1.0, 1.3, 4.9 | 0.0 | 15,618 | 1, 1, 2 and 1, 1, 1 |
+| C4F2P3-B0H1-X0-L4K0 | 0 | 0.8, 1.4, 6.1 | 1.6, 2.5, 42.3 | 0.0 | 15,769 | 1, 1, 1 and 1, 1, 1 |
+| C4F2P3-B0H1-X1-L4K0 | 1 | 0.9, 2.0, 7.0 | 1.3, 1.5, 15.8 | 0.0 | 15,804 | 1, 1, 1 and 1, 1, 1 |
+| **C4F3P0-B0H2-X3-L6K0** | 3 | 3.1, 5.0, 7.2 | 3.1, 4.7, 8.9 | 3.9 | 4,678 | 1, 1, 1 and 1, 1, 1 |
 
 1. **Right.** At least 2 laws were to grow, and 4 do.
 2. **Wrong.** All were to have X 3 and F 3. One does.
 3. **Wrong.** All were to have at least 10 births for 1,000 agents. None does.
 4. **Right.** None reaches 20 from both starts.
-5. **Right.** From both starts the number of centres does not rise in 403002360, 402301040 and 402301140. In 402300040 it goes from 1 to 2 from the ring, and stays 1 from 32 founders.
+5. **Right.** From both starts the number of centres does not rise in C4F3P0-B0H2-X3-L6K0, C4F2P3-B0H1-X0-L4K0 and C4F2P3-B0H1-X1-L4K0. In C4F2P3-B0H0-X0-L4K0 it goes from 1 to 2 from the ring, and stays 1 from 32 founders.
 
-**Three of the four are at rest.** In 402300040, 402301040 and 402301140 hardly anyone is born or dies after the beginning. Half of the agents are nearly as old as the world. From the ring they have barely more than one link per agent, and two agents are up to 175 steps apart: the ring they began with is still there. From 32 founders half or more of the food lies on the ground in the largest worlds. So the rule that was set before calls this growth, but nothing is built by agents that come and go.
+**Three of the four are at rest.** In C4F2P3-B0H0-X0-L4K0, C4F2P3-B0H1-X0-L4K0 and C4F2P3-B0H1-X1-L4K0 hardly anyone is born or dies after the beginning. Half of the agents are nearly as old as the world. From the ring they have barely more than one link per agent, and two agents are up to 175 steps apart: the ring they began with is still there. From 32 founders half or more of the food lies on the ground in the largest worlds. So the rule that was set before calls this growth, but nothing is built by agents that come and go.
 
-**The lead is gone.** The close relatives 403112360, 403114360, 403312360, 403313360, 403314340 and 403314360 looked best with one seed. None grows. At 65,536 tokens from 32 founders five of the six have a clumping below 4. From the ring 403112360 and 403114360 reach 17, so one start alone would have fooled us again.
+**The lead is gone.** The close relatives C4F3P1-B1H2-X3-L6K0, C4F3P1-B1H4-X3-L6K0, C4F3P3-B1H2-X3-L6K0, C4F3P3-B1H3-X3-L6K0, C4F3P3-B1H4-X3-L4K0 and C4F3P3-B1H4-X3-L6K0 looked best with one seed. None grows. At 65,536 tokens from 32 founders five of the six have a clumping below 4. From the ring C4F3P1-B1H2-X3-L6K0 and C4F3P1-B1H4-X3-L6K0 reach 17, so one start alone would have fooled us again.
 
-**What this means:** together with 403002340 from I6 there are two local laws in which agents come and go and the clumping grows. They are neighbours: only the last way of moving links differs (L 4 or 6). When the seeds are drawn again by chance, 403002340 still grows in 100 of 100 cases and 403002360 in 95. But both have one crowded centre at every size. **So a local rule can make a crowd that grows. That it makes more and more places, as “only the largest piece lives on” does, is not shown.** 403002340 was not among the 12 here: by clumping it was 18th of 81. So there can be more like it.
+**What this means:** together with C4F3P0-B0H2-X3-L4K0 from I6 there are two local laws in which agents come and go and the clumping grows. They are neighbours: only the last way of moving links differs (L 4 or 6). When the seeds are drawn again by chance, C4F3P0-B0H2-X3-L4K0 still grows in 100 of 100 cases and C4F3P0-B0H2-X3-L6K0 in 95. But both have one crowded centre at every size. **So a local rule can make a crowd that grows. That it makes more and more places, as “only the largest piece lives on” does, is not shown.** C4F3P0-B0H2-X3-L4K0 was not among the 12 here: by clumping it was 18th of 81. So there can be more like it.
 
 ## I9. Do the two local laws stand every test?
-**Picked by the author.** In I6 and I8 two laws with rules that agents can follow grow while agents come and go: 403002340 and 403002360. The laws with X 2 had to stand more tests than that: other rates (I2), a larger world (I3, I4), and their structure destroyed (J2). Here the two local laws take the same tests, by the same rules.
+**Picked by the author.** In I6 and I8 two laws with rules that agents can follow grow while agents come and go: C4F3P0-B0H2-X3-L4K0 and C4F3P0-B0H2-X3-L6K0. The laws with X 2 had to stand more tests than that: other rates (I2), a larger world (I3, I4), and their structure destroyed (J2). Here the two local laws take the same tests, by the same rules.
 
 **Played:**
 1. **Other rates.** Tokens wear off twice as fast or half as fast, or copies change twice as often or half as often. 4,096, 16,384 and 65,536 tokens, both starts, new seeds 13 to 18, 16,384 steps: 288 worlds. A law grows by the rule of I8: the median clumping over the twin rises with both steps of the size from both starts, and is at least 2 at the largest, with a largest hub below a tenth.
@@ -446,14 +446,14 @@ Queued with `lab/design.py flow-followed`. Read with `lab/busy.py local`.
 **Seen before the prediction:** all worlds of I6 and I8 with these two laws, seeds 1 to 3 and 7 to 12, at the usual rates and up to 65,536 tokens. None at another rate, none larger, none dealt out again.
 
 **Prediction, written on 22 December 2026 before these runs:**
-1. 403002340 grows at all four other rates.
-2. 403002360 grows at two or three of them, not at all four.
-3. 403002340 goes on. Its clumping at 262,144 tokens is between 12 and 15 from both starts. So far each step of the size added a bit more than 3.
-4. 403002360 does not go on.
-5. In both laws the structure is made again. In 403002340 at least half of it is back after 256 steps.
-6. In 403002340 there is still one crowded centre in at least 5 of the 6 worlds with 262,144 tokens.
+1. C4F3P0-B0H2-X3-L4K0 grows at all four other rates.
+2. C4F3P0-B0H2-X3-L6K0 grows at two or three of them, not at all four.
+3. C4F3P0-B0H2-X3-L4K0 goes on. Its clumping at 262,144 tokens is between 12 and 15 from both starts. So far each step of the size added a bit more than 3.
+4. C4F3P0-B0H2-X3-L6K0 does not go on.
+5. In both laws the structure is made again. In C4F3P0-B0H2-X3-L4K0 at least half of it is back after 256 steps.
+6. In C4F3P0-B0H2-X3-L4K0 there is still one crowded centre in at least 5 of the 6 worlds with 262,144 tokens.
 
-So 403002340 stands every test, and 403002360 does not.
+So C4F3P0-B0H2-X3-L4K0 stands every test, and C4F3P0-B0H2-X3-L6K0 does not.
 
 Queued with `lab/design.py flow-crowd`. Read with `lab/crowd.py`, `lab/crowd.py centres` and `lab/deal.py read crowd`.
 
@@ -461,7 +461,7 @@ Queued with `lab/design.py flow-crowd`. Read with `lab/crowd.py`, `lab/crowd.py 
 
 Clumping over the twin at 4,096, 16,384 and 65,536 tokens, the middle of six seeds:
 
-| rate | 403002340: ring | 32 founders | 403002360: ring | 32 founders |
+| rate | C4F3P0-B0H2-X3-L4K0: ring | 32 founders | C4F3P0-B0H2-X3-L6K0: ring | 32 founders |
 |---|---|---|---|---|
 | tokens wear off twice as fast | 2.0, 1.6, 2.8 | 2.4, 1.8, 2.6 | 2.7, 5.9, 3.2 | 2.8, 6.4, 2.8 |
 | half as fast | 2.9, 5.1, 11.9 | 3.0, 5.3, 11.5 | 2.7, 5.9, 12.2 | 2.5, 5.7, 12.8 |
@@ -472,19 +472,19 @@ And four times larger, 65,536 and 262,144 tokens:
 
 | law | ring | 32 founders |
 |---|---|---|
-| 403002340 | 10.3, 23.7 | 10.2, 10.7 |
-| 403002360 | 6.8, 2.4 | 9.0, 3.0 |
+| C4F3P0-B0H2-X3-L4K0 | 10.3, 23.7 | 10.2, 10.7 |
+| C4F3P0-B0H2-X3-L6K0 | 6.8, 2.4 | 9.0, 3.0 |
 
-1. **Wrong.** 403002340 grows at three of the four other rates. When tokens wear off twice as fast, almost nothing is built.
-2. **Right.** 403002360 grows at three too, and fails at the same one.
-3. **Wrong.** 403002340 does not go on. From the ring its clumping more than doubles. From 32 founders it stays, and the six worlds differ widely, from 3 to 27.
-4. **Right.** 403002360 does not go on. At 262,144 tokens it comes to rest: hardly anyone is born, and its structure is gone but for a trace.
-5. **Right.** Both make their structure again after it was dealt out, 88 to 111 of 100 of it. In 403002340 more than half is back after 256 steps.
+1. **Wrong.** C4F3P0-B0H2-X3-L4K0 grows at three of the four other rates. When tokens wear off twice as fast, almost nothing is built.
+2. **Right.** C4F3P0-B0H2-X3-L6K0 grows at three too, and fails at the same one.
+3. **Wrong.** C4F3P0-B0H2-X3-L4K0 does not go on. From the ring its clumping more than doubles. From 32 founders it stays, and the six worlds differ widely, from 3 to 27.
+4. **Right.** C4F3P0-B0H2-X3-L6K0 does not go on. At 262,144 tokens it comes to rest: hardly anyone is born, and its structure is gone but for a trace.
+5. **Right.** Both make their structure again after it was dealt out, 88 to 111 of 100 of it. In C4F3P0-B0H2-X3-L4K0 more than half is back after 256 steps.
 6. **Right.** All worlds with 262,144 tokens still have one crowded centre, in both laws.
 
 **What this means:** a rule that agents can follow can build structure and repair it. But it makes one crowd in the middle, and that crowd does not go on growing in both kinds of start. The laws where only the largest piece lives on make many centres, and four of them go on (K1). So the question for a local rule stays open.
 
 ## I10. Small pieces that break off die
-**Picked by the author, built, and set aside for branch L. Not played, so there is no result and no prediction yet.** `-k8` behind `-d9`: a piece that breaks off dies if it has at most 8 agents. Its tokens go to those it broke off from. Its members can see all of such a piece, so nobody needs to know the whole network. Larger pieces live on by themselves. If the number is larger than the world, the rule plays the same world as the trial `-d2` of A5, to the last token. That is tested.
+**Picked by the author, built, and set aside for branch L. Not played, so there is no result and no prediction yet.** `Xk8` behind `Xt9`: a piece that breaks off dies if it has at most 8 agents. Its tokens go to those it broke off from. Its members can see all of such a piece, so nobody needs to know the whole network. Larger pieces live on by themselves. If the number is larger than the world, the rule plays the same world as the trial `Xt2` of A5, to the last token. That is tested.
 
 **A doubt to start from:** in K1 pieces of every size broke off, large ones too. With this rule alone those would never come back. So it should be tried with pieces that meet (`-j`, K2) as well.

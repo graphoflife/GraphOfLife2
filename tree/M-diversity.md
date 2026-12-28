@@ -8,7 +8,7 @@ closest: G-E38, G-E17, S-E029
 ---
 ## Summary
 - **Asked:** Which worlds are healthy, and which hold many kinds of lives?
-- **Found:** Healthy worlds are rare: none of our own 276 laws was at first, and 3 of 400 worlds drawn from both projects. But one change makes the first project's B2 healthy: never cut unused links. All five such worlds stayed healthy with new seeds, in 28 of 30 worlds. The best of our own laws, 403204300-w7, needs 32 founders and fades with age. Variety does not grow: four times the room gave 41 kinds of lives instead of 42.
+- **Found:** Healthy worlds are rare: none of 276 laws was at first, and 3 of 400 worlds drawn from all settings. But one change makes the world B2 healthy: never cut unused links. All five such worlds stayed healthy with new seeds, in 28 of 30 worlds. The best of the laws, C4w7F3P2-B0H4-X3-L0K0, needs 32 founders and fades with age. Variety does not grow: four times the room gave 41 kinds of lives instead of 42.
 - **Open:** Whether they stay healthy when larger. What would let a larger world hold more ways to live.
 - **Stands:** Running. M8 plays three of them four times larger.
 
@@ -49,11 +49,11 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 - 200 laws drawn by chance: with fights, with a local rule for the dead, never played before. The options of all digits are spread evenly.
 - The 60 local laws that come closest to healthy in the atlas.
 - The 14 laws whose structure grows.
-- Two laws with the old rule that only the largest piece lives on: the first Graph of Life itself, and 311203222.
+- Two laws with the old rule that only the largest piece lives on: the first Graph of Life itself, and C3D1F1P2-B0H3-X2-L2K2.
 
 **Closest earlier experiment:** `G-E38`. It drew settings of one game. Here the rules themselves are drawn.
 
-**Seen before the prediction:** the atlas as told above, and the new number for three worlds after 1,024 steps: 8.5 kinds of lives in 403103240, which grows without a scale, 18 in the first Graph of Life and 46 in 311203222.
+**Seen before the prediction:** the atlas as told above, and the new number for three worlds after 1,024 steps: 8.5 kinds of lives in C4F3P1-B0H3-X2-L4K0, which grows without a scale, 18 in the first Graph of Life and 46 in C3D1F1P2-B0H3-X2-L2K2.
 
 **Prediction, written on 23 December 2026 before these worlds were played:**
 1. At most 3 of the 200 drawn laws are healthy from both starts, and at most 6 of all 276.
@@ -79,30 +79,30 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 
 **What we learned.** Many laws with a rich mix of lives have the shape of a random network: two agents are no farther apart than in the random twin. They are mixed because everything is stirred. Laws with room are mostly even. The lines do not forbid each other, but nothing brings them together either.
 
-**Three laws miss a single line, the same one from both starts:** 403004300 and 403204300 are only too even, and 323222332 only has no room.
+**Three laws miss a single line, the same one from both starts:** C4F3P0-B0H4-X3-L0K0 and C4F3P2-B0H4-X3-L0K0 are only too even, and C3D2F3P2-B2H2-X3-L3K2 only has no room.
 
 ## M2. Next door to healthy
-**Played:** the three laws that miss one line, and every local law that differs from one of them in a single digit. For the two flow laws also three other rates at which tokens wear off (`-w4`, `-w6`, `-w7`). Both starts, seed 71, 16,384 tokens, 4,096 steps. 106 worlds, 20 of them known from M1.
+**Played:** the three laws that miss one line, and every local law that differs from one of them in a single digit. For the two flow laws also three other rates at which tokens wear off (`Cw4`, `Cw6`, `Cw7`). Both starts, seed 71, 16,384 tokens, 4,096 steps. 106 worlds, 20 of them known from M1.
 
 **Closest earlier experiments:** M1, and I2 for the rates.
 
 **Prediction, written on 23 December 2026 before the other 86 worlds were played:**
 1. At most two of these laws are healthy from both starts.
-2. When tokens wear off more slowly (`-w6`), both flow laws become less even, but stay below the line of 0.46.
+2. When tokens wear off more slowly (`Cw6`), both flow laws become less even, but stay below the line of 0.46.
 
 **What follows:** a law that is healthy here has been picked out of many, so it may be luck. It counts only if at least 8 of 12 worlds with new seeds are healthy too.
 
-**Result, 23 December 2026. No law is healthy from both starts, but two are from one start: 323122332 and 323223332.** They are the first healthy worlds of this branch. Read with `lab/variety.py near`.
+**Result, 23 December 2026. No law is healthy from both starts, but two are from one start: C3D2F3P1-B2H2-X3-L3K2 and C3D2F3P2-B2H3-X3-L3K2.** They are the first healthy worlds of this branch. Read with `lab/variety.py near`.
 
 1. *At most two laws healthy from both starts: right.* There is none.
-2. *Slower wearing off makes flow laws less even, but not enough: right for `-w6`.* The inequality rises from about 0.30 to 0.40 at most. With `-w7` it goes on to 0.49 and 0.50 from 32 founders, which is over the line. But then one agent is linked with 6 or 7% of the others, and the line for "no centre" is 5%.
+2. *Slower wearing off makes flow laws less even, but not enough: right for `Cw6`.* The inequality rises from about 0.30 to 0.40 at most. With `Cw7` it goes on to 0.49 and 0.50 from 32 founders, which is over the line. But then one agent is linked with 6 or 7% of the others, and the line for "no centre" is 5%.
 
-**What we learned.** 323122332 holds about 42 kinds of lives, more in its poorer start than all but one of the laws beside it (313222332, with about 55, whose shape is like chance). In 7 of the 18 other laws next to 323222332 everybody dies, or nearly. So these laws live close to an edge.
+**What we learned.** C3D2F3P1-B2H2-X3-L3K2 holds about 42 kinds of lives, more in its poorer start than all but one of the laws beside it (C3D1F3P2-B2H2-X3-L3K2, with about 55, whose shape is like chance). In 7 of the 18 other laws next to C3D2F3P2-B2H2-X3-L3K2 everybody dies, or nearly. So these laws live close to an edge.
 
-**Then we looked at the healthy world of 323122332, and it is no place to live.** 441 agents are left, and the richest of them holds 13% of all tokens. A few giants own nearly everything. Our lines let this pass: they ask that nobody has too many links, not that nobody has too many tokens. The first Graph of Life gave worlds a lower score for it, but drew no line. We leave the lines as they are, because moving them after a look would be cheating. From now on the share of the richest stands beside the result.
+**Then we looked at the healthy world of C3D2F3P1-B2H2-X3-L3K2, and it is no place to live.** 441 agents are left, and the richest of them holds 13% of all tokens. A few giants own nearly everything. Our lines let this pass: they ask that nobody has too many links, not that nobody has too many tokens. The first Graph of Life gave worlds a lower score for it, but drew no line. We leave the lines as they are, because moving them after a look would be cheating. From now on the share of the richest stands beside the result.
 
 ## M4. Law or luck?
-**Played:** the two laws with a healthy world, 323122332 and 323223332, and the two flow laws that missed one line by little, 403004300-w7 and 403204300-w7. Six new seeds (72 to 77) from both starts, with 16,384 and with 65,536 tokens, 4,096 steps. 96 worlds.
+**Played:** the two laws with a healthy world, C3D2F3P1-B2H2-X3-L3K2 and C3D2F3P2-B2H3-X3-L3K2, and the two flow laws that missed one line by little, C4w7F3P0-B0H4-X3-L0K0 and C4w7F3P2-B0H4-X3-L0K0. Six new seeds (72 to 77) from both starts, with 16,384 and with 65,536 tokens, 4,096 steps. 96 worlds.
 
 **Closest earlier experiment:** M2, the same laws with one seed and one size.
 
@@ -117,33 +117,33 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 
 | law | 16,384 tokens | 65,536 tokens | kinds of lives, larger | the richest holds | inequality |
 |---|---|---|---|---|---|
-| 323122332 | 0 + 0 | **6 + 6** | 49 | 6.2% | 0.88 |
-| 323223332 | 2 + 0 | 4 + 0 | 14 | 1.3% | 0.57 |
-| 403004300-w7 | 0 + 0 | 0 + 3 | 37 | 0.2% | 0.44 |
-| 403204300-w7 | 0 + 0 | 0 + **6** | 38 | 0.2% | 0.41 |
+| C3D2F3P1-B2H2-X3-L3K2 | 0 + 0 | **6 + 6** | 49 | 6.2% | 0.88 |
+| C3D2F3P2-B2H3-X3-L3K2 | 2 + 0 | 4 + 0 | 14 | 1.3% | 0.57 |
+| C4w7F3P0-B0H4-X3-L0K0 | 0 + 0 | 0 + 3 | 37 | 0.2% | 0.44 |
+| C4w7F3P2-B0H4-X3-L0K0 | 0 + 0 | 0 + **6** | 38 | 0.2% | 0.41 |
 
 1. *No law reaches the bar in the small worlds: right.*
 2. *The largest hub becomes a smaller share in larger worlds: right* in all four.
 3. *At least as many healthy worlds in the larger size: right* in all four.
 
-**323122332 is healthy by the letter: 12 of 12 larger worlds, with new seeds, from both starts.** But it is a world of a few giants. In the world we followed, 10,824 agents lived after 128 steps and 939 after 4,096. In the twelve larger worlds the richest agent holds 4 to 10% of all tokens. Our lines do not ask about this. In small worlds it misses "has room", mostly because the dimension stays just below 2.
+**C3D2F3P1-B2H2-X3-L3K2 is healthy by the letter: 12 of 12 larger worlds, with new seeds, from both starts.** But it is a world of a few giants. In the world we followed, 10,824 agents lived after 128 steps and 939 after 4,096. In the twelve larger worlds the richest agent holds 4 to 10% of all tokens. Our lines do not ask about this. In small worlds it misses "has room", mostly because the dimension stays just below 2.
 
-**403204300-w7 is what we were looking for, when it begins small.** From 32 founders all six larger worlds are healthy. Some 7,000 agents live there, the richest holds 0.2 to 0.5% of the tokens, the dimension is 2.7 to 3.0, and there are about 42 kinds of lives. Nobody fights in this world, and all its rules are local. From the ring it fails, and we think we know why: it is still the thin ring it began as, with a dimension of 1.1. So it does not clear the bar, which asked for both starts.
+**C4w7F3P2-B0H4-X3-L0K0 is what we were looking for, when it begins small.** From 32 founders all six larger worlds are healthy. Some 7,000 agents live there, the richest holds 0.2 to 0.5% of the tokens, the dimension is 2.7 to 3.0, and there are about 42 kinds of lives. Nobody fights in this world, and all its rules are local. From the ring it fails, and we think we know why: it is still the thin ring it began as, with a dimension of 1.1. So it does not clear the bar, which asked for both starts.
 
 ## M5. Does the healthy flow world stand?
-**Played:** 403204300-w7 and its neighbour 403004300-w7, with six new seeds (78 to 83) and 65,536 tokens: from 4, 32 and 256 founders, from 32 founders four times longer, from the ring four times longer, and from 32 founders with 262,144 tokens. 72 worlds.
+**Played:** C4w7F3P2-B0H4-X3-L0K0 and its neighbour C4w7F3P0-B0H4-X3-L0K0, with six new seeds (78 to 83) and 65,536 tokens: from 4, 32 and 256 founders, from 32 founders four times longer, from the ring four times longer, and from 32 founders with 262,144 tokens. 72 worlds.
 
 **Closest earlier experiment:** M4. The seeds are new, because the six healthy worlds there were what drew our eye.
 
 **Prediction, written on 23 December 2026 before these worlds were played:**
-1. 403204300-w7 is healthy in at least 5 of 6 worlds from 4, from 32 and from 256 founders.
+1. C4w7F3P2-B0H4-X3-L0K0 is healthy in at least 5 of 6 worlds from 4, from 32 and from 256 founders.
 2. It stays so in at least 5 of 6 when played four times longer, and in the larger world.
 3. From the ring it is healthy in none of the six, even four times longer. A thin ring of this size does not close in that time.
 4. The kinds of lives in the larger world are fewer than a quarter more. Variety grows more slowly than the world.
 
 **Result, 23 December 2026. From 32 founders the flow worlds are healthy again and again. From other starts they are not, and with age it fades.** Read with `lab/variety.py stands`. Healthy worlds of six:
 
-| beginning | 403004300-w7 | 403204300-w7 |
+| beginning | C4w7F3P0-B0H4-X3-L0K0 | C4w7F3P2-B0H4-X3-L0K0 |
 |---|---|---|
 | 32 founders | 3 | 5 |
 | 32 founders, four times larger | **6** | **6** |
@@ -157,7 +157,7 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 3. *Never from the ring: right.*
 4. *Few new kinds of lives in the larger world: right.* 42 kinds with 65,536 tokens, 41 with 262,144.
 
-**So no law is shown to be healthy by itself.** Counting M4, 403204300-w7 gave 17 healthy worlds of 18 from 32 founders with 65,536 tokens or more, after 4,096 steps. In the picture one such world (403204300-g0-m3-u4-t65536-s72-f32-w7) is a necklace of about seven dense towns. The founders began on a ring, and we think the necklace is what is left of it. So the room in these worlds comes from the beginning. The rules keep it for a while, but do not make it.
+**So no law is shown to be healthy by itself.** Counting M4, C4w7F3P2-B0H4-X3-L0K0 gave 17 healthy worlds of 18 from 32 founders with 65,536 tokens or more, after 4,096 steps. In the picture one such world (C4w7F3P2-B0H4-X3-L0K0-M3-R0f32-T65536-S72) is a necklace of about seven dense towns. The founders began on a ring, and we think the necklace is what is left of it. So the room in these worlds comes from the beginning. The rules keep it for a while, but do not make it.
 
 **The variety does not grow with the world.** Four times the tokens and four times the agents bring no new kinds of lives. That is what `S-E029` found, even more sharply.
 
@@ -175,27 +175,27 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 
 | law | 16,384 tokens, 4,096 steps | four times longer | four times larger |
 |---|---|---|---|
-| 311203222 | 45, 41 | 56, 48 | 51, 47 |
-| 403002340 | 40, 36 | 43, 43 | 36, 24 |
-| 310003132 | 38, 38 | 38, 40 | 35, 35 |
-| 402014320 | 37, 30 | 38, 29 | 37, 31 |
-| 300303032 | 37, 36 | 43, 43 | 35, 33 |
-| 403003170 | 36, 35 | 36, 35 | 42, 40 |
-| 403013300 | 34, 36 | 33, 33 | 34, 35 |
-| 403004050 | 33, 35 | 34, 34 | 41, 38 |
-| 403204300 | 32, 34 | 32, 32 | 32, 33 |
-| 101201360 | 31, 29 | 31, 29 | 31, 32 |
-| 211001310 | 27, 35 | **10, 11** | 30, 37 |
-| 320003372 | 27, 26 | 27, 27 | 27, 26 |
+| C3D1F1P2-B0H3-X2-L2K2 | 45, 41 | 56, 48 | 51, 47 |
+| C4F3P0-B0H2-X3-L4K0 | 40, 36 | 43, 43 | 36, 24 |
+| C3D1F0P0-B0H3-X1-L3K2 | 38, 38 | 38, 40 | 35, 35 |
+| C4F2P0-B1H4-X3-L2K0 | 37, 30 | 38, 29 | 37, 31 |
+| C3D0F0P3-B0H3-X0-L3K2 | 37, 36 | 43, 43 | 35, 33 |
+| C4F3P0-B0H3-X1-L7K0 | 36, 35 | 36, 35 | 42, 40 |
+| C4F3P0-B1H3-X3-L0K0 | 34, 36 | 33, 33 | 34, 35 |
+| C4F3P0-B0H4-X0-L5K0 | 33, 35 | 34, 34 | 41, 38 |
+| C4F3P2-B0H4-X3-L0K0 | 32, 34 | 32, 32 | 32, 33 |
+| C1F1P2-B0H1-X3-L6K0 | 31, 29 | 31, 29 | 31, 32 |
+| C2D1F1P0-B0H1-X3-L1K0 | 27, 35 | **10, 11** | 30, 37 |
+| C3D2F0P0-B0H3-X3-L7K2 | 27, 26 | 27, 27 | 27, 26 |
 
-1. **Held.** 11 of 12 laws keep their variety. The one that does not is 211001310: more than half of its agents stop dying. Their middle age goes from under 10 steps to more than 10,000, and all twelve worlds end with 10 or 11 kinds of lives.
+1. **Held.** 11 of 12 laws keep their variety. The one that does not is C2D1F1P0-B0H1-X3-L1K0: more than half of its agents stop dying. Their middle age goes from under 10 steps to more than 10,000, and all twelve worlds end with 10 or 11 kinds of lives.
 2. **Held.** No law holds a quarter more kinds in the larger world, 0 of 12.
 3. **Held.** None of the 144 worlds is healthy. Most miss "has room" and "uneven": they are rich inside, but shaped like a random network, or everybody owns about the same.
 
-**What we learn.** `G-E17` saw rich worlds fade. Here they do not, except where agents stopped dying. But the middle worlds stay below 60 kinds, also when they are longer or larger. In 311203222, the law with the most kinds, the single worlds differ widely, from 4 to 64.
+**What we learn.** `G-E17` saw rich worlds fade. Here they do not, except where agents stopped dying. But the middle worlds stay below 60 kinds, also when they are longer or larger. In C3D1F1P2-B0H3-X2-L2K2, the law with the most kinds, the single worlds differ widely, from 4 to 64.
 
-## M6. All settings, both projects mixed
-*The worlds are named by their numbers since the afternoon of 27 December 2026. The draw is the same. 47 of the 581 are a little different since then: brains no longer carry a question that nobody asks (tree S). One of them had been played, and it is played again.*
+## M6. All settings mixed
+*In this part "either project" means the two lists of settings that there were then. They are one list since 28 December 2026. The worlds are named by their numbers since the afternoon of 27 December 2026. The draw is the same. 47 of the 581 are a little different since then: brains no longer carry a question that nobody asks (tree S). One of them had been played, and it is played again.*
 
 **Why.** Since 27 December 2026 each part of a step can follow the rules of either project. Most of these worlds nobody has ever seen. The author picked this search.
 
@@ -205,7 +205,7 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 
 - **400 worlds drawn by chance.** Each of the six parts of a step follows either project with even chances. One other setting in three is drawn anew.
 - **124 worlds beside B2,** the first project's second baseline: every single change of one setting, and B2 itself.
-- **57 worlds beside 403204300-w7 from 32 founders,** the healthiest world of M4 and M5, in the same way.
+- **57 worlds beside C4w7F3P2-B0H4-X3-L0K0 from 32 founders,** the healthiest world of M4 and M5, in the same way.
 
 **The lines for healthy stay as they are.** M2 found that they let worlds of a few giants pass, and other branches found worlds that look rich but have stopped. So two more marks are set now, before anything is played. A world is **good** if it is healthy, its richest agent holds at most 2% of all tokens, and in each step at least 1 agent in 1,000 has a child.
 
@@ -249,7 +249,7 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 **Prediction, written on 28 December 2026 before these worlds were played:**
 1. **M7a.** At most 4 of the 12 are healthy as laws.
 2. **M7b.** B2 itself is not.
-3. **M7c.** The only good world among the 400 drawn ones, 500003260-b1, is not. At step 1,024 it still missed three lines.
+3. **M7c.** The only good world among the 400 drawn ones, C5D2P0-B0m1H3-X2-L6K0-M2c0, is not. At step 1,024 it still missed three lines.
 4. **M7d.** Worlds gain room with age: in at least 8 of the 12 the middle world is farther above its twin at step 4,096 than at step 2,048.
 5. **M7e.** At least one of the four rich worlds keeps more than 56 kinds of lives in the middle of its six, the most of M3. None keeps more than 70.
 
@@ -261,36 +261,36 @@ Nearly all laws played so far are flow laws. Of the laws with fights and with ru
 
 | world | unused links | healthy | room over the twin | clumping over the twin | kinds of lives |
 |---|---|---|---|---|---|
-| 500030480-L3 | never cut | 6 of 6 | 1.47 | 1.9 | 18 |
-| 500030440 | never cut | 6 of 6 | 1.43 | 1.4 | 17 |
-| 500030450 | never cut | 6 of 6 | 1.39 | 1.4 | 18 |
-| 500030410 | never cut | 5 of 6 | 1.39 | 1.5 | 19 |
-| 500030440-C011 | never cut | 5 of 6 | 2.00 | 5.4 | 30 |
+| C5D2P0-B3-X4c1-L8p3-M2c0 | never cut | 6 of 6 | 1.47 | 1.9 | 18 |
+| C5D2P0-B3-X4c1-L4K0-M2c0 | never cut | 6 of 6 | 1.43 | 1.4 | 17 |
+| C5D2P0-B3-X4c1-L5K0-M2c0 | never cut | 6 of 6 | 1.39 | 1.4 | 18 |
+| C5D2P0-B3-X4c1-L1K0-M2c0 | never cut | 5 of 6 | 1.39 | 1.5 | 19 |
+| C5D2r1P0-B3-X4c1-L4K0-M2c0 | never cut | 5 of 6 | 2.00 | 5.4 | 30 |
 | six more beside B2 | cut | 0 to 3 of 6 | 1.18 to 1.30 | 2.8 to 4.1 | 24 to 41 |
 | B2 itself | cut | 0 of 6 | 1.18 | 3.0 | 27 |
-| 500003260-b1, drawn by chance | cut | 0 of 6 | 2.98 | 5.8 | 33 |
+| C5D2P0-B0m1H3-X2-L6K0-M2c0, drawn by chance | cut | 0 of 6 | 2.98 | 5.8 | 33 |
 | four with the most kinds of lives | cut in two | 0 of 24 | 1.00 to 1.55 | 1.1 to 2.4 | 46 to 87 |
 
 The names are shortened here. The whole numbers are in `notebook/data/healthy-again-chosen.json`.
 
 1. **M7a. Failed.** 5 of the 12 are healthy as laws, and at most 4 were foreseen. In these five, 28 of 30 worlds are healthy, and all 28 are good.
 2. **M7b. Held.** None of six worlds of B2 is healthy. All miss "has room".
-3. **M7c. Held.** 500003260-b1 is healthy in none of six.
+3. **M7c. Held.** C5D2P0-B0m1H3-X2-L6K0-M2c0 is healthy in none of six.
 4. **M7d. Failed.** Room grows from step 2,048 to step 4,096 in 5 of 12 only. It mostly shrinks a little.
-5. **M7e. Failed.** 500003072 keeps 87 kinds of lives, more than any world before. All its worlds have a centre and no room.
+5. **M7e. Failed.** C5D2P0-B0H3-X0-L7K2-M2c0 keeps 87 kinds of lives, more than any world before. All its worlds have a centre and no room.
 
 **Read afterwards, not foreseen: whether unused links are cut decides it.** The five that are healthy as laws are exactly the five whose links are never cut for lack of use. In M6 it was the same: beside B2, all five rules that never cut gave a healthy world. All four of our rules that cut did not, and neither did other ways to cut in B2. Links still come and go there, one new link for ten agents in each step, mostly through births and deaths. But this holds near B2 only: two of the four rich worlds never cut links either, and they are not healthy.
 
-There is a price. These worlds hold fewer kinds of lives than B2, and most clump less. One is different: 500030440-C011 is healthy, has twice the room of its twin, clumps 5.4 times as much and holds 30 kinds of lives. There the contest comes before the births, agents send no messages, a stake at home counts no more than one elsewhere, and all brains change after every game.
+There is a price. These worlds hold fewer kinds of lives than B2, and most clump less. One is different: C5D2r1P0-B3-X4c1-L4K0-M2c0 is healthy, has twice the room of its twin, clumps 5.4 times as much and holds 30 kinds of lives. There the contest comes before the births, agents send no messages, a stake at home counts no more than one elsewhere, and all brains change after every game.
 
 ## M8. Do they stay healthy when larger?
 **Closest earlier experiment:** M3, where four times the room brought no new kinds of lives. New here: worlds that are healthy as laws, with rules of both projects.
 
-**Played** (`lab/stays.py play-larger`): three of the five: 500030480-L3, where links are never cut, 500030440, where agents may buy a link, and 500030440-C011. With 65,536 tokens, six new seeds and 4,096 steps. They are compared with their worlds of 16,384 tokens in M7.
+**Played** (`lab/stays.py play-larger`): three of the five: C5D2P0-B3-X4c1-L8p3-M2c0, where links are never cut, C5D2P0-B3-X4c1-L4K0-M2c0, where agents may buy a link, and C5D2r1P0-B3-X4c1-L4K0-M2c0. With 65,536 tokens, six new seeds and 4,096 steps. They are compared with their worlds of 16,384 tokens in M7.
 
 **Prediction, written on 28 December 2026 before these worlds were played:**
 1. **M8a.** All three are healthy as laws, with at least 4 of 6 worlds.
-2. **M8b.** 500030440-C011 clumps at least 1.4 times as much over its twin as with 16,384 tokens, so 7.5 times or more.
+2. **M8b.** C5D2r1P0-B3-X4c1-L4K0-M2c0 clumps at least 1.4 times as much over its twin as with 16,384 tokens, so 7.5 times or more.
 3. **M8c.** Variety does not grow: none of the three holds 1.2 times as many kinds of lives as before, or more.
 
 **What it cannot tell:** whether "never cut" makes other worlds healthy than those near B2. For that, worlds drawn by chance must be played with and without it (tree U).

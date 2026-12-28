@@ -27,7 +27,7 @@ The minds of the original were nets with five layers and 200 hidden units. Here 
 **One mistake is not the same in every mind.** Measured before any world was played (`gol2 mistakes`, 4,000 minds of each kind): a mistake changes on average 2.1% of the answers of a listener (mind 3) and 2.1% of the small net's, but 0.9% of the large net's and 0.7% of the net that sees more. So the large nets are also played with more mistakes: mind 5 with one in 8 copies, mind 6 with one in 4. Then all change about as fast.
 
 ## F1. Do the worlds differ?
-The original law 321213222 and the two laws that keep growing, 101103201 and 212303200, with minds 0, 3, 4, 5 and 6 at one mistake in 16 copies, mind 5 also at one in 8 and mind 6 at one in 4. 4,096 and 16,384 tokens, seeds 1 to 6, 4,096 steps, 252 worlds. Without signals in the law, mind 3 is mind 2.
+The original law C3D2F1P2-B1H3-X2-L2K2 and the two laws that keep growing, C1F1P1-B0H3-X2-L0K1 and C2D1F2P3-B0H3-X2-L0K0, with minds 0, 3, 4, 5 and 6 at one mistake in 16 copies, mind 5 also at one in 8 and mind 6 at one in 4. 4,096 and 16,384 tokens, seeds 1 to 6, 4,096 steps, 252 worlds. Without signals in the law, mind 3 is mind 2.
 
 **Two minds differ** in a reading if its medians are at least a fifth apart and at most 5 of the 36 pairs of worlds fall the other way. It counts only if this holds in two laws, or at both sizes in one law. The readings are agents, links per agent, loops per agent and clumping over the twin. The pairs are 0 and 3, 3 and 4, 4 and 5, 5 and 6, and the last two also with the faster large nets.
 
@@ -39,7 +39,7 @@ The original law 321213222 and the two laws that keep growing, 101103201 and 212
 **What would refute 2 and 3:** any difference that counts.
 
 ## F2. Which one spreads?
-Two kinds of mind in one world: every second founder has the other kind (`-r5` behind the address). Children keep the kind of their parent. After 1,024 steps we ask which kind has more than half of the agents. A few tries while building showed that one kind then holds the whole world, so each world is one vote.
+Two kinds of mind in one world: every second founder has the other kind (`Mr5` behind its number). Children keep the kind of their parent. After 1,024 steps we ask which kind has more than half of the agents. A few tries while building showed that one kind then holds the whole world, so each world is one vote.
 
 The three laws at 4,096 tokens with seeds 11 to 58, so 48 votes for each pair: 0 against 3, 3 against 4, 4 against 5, 5 against 6. The pair 4 against 5 also without any mistakes, because the large net hears fewer of them. 720 worlds.
 
@@ -50,7 +50,7 @@ The three laws at 4,096 tokens with seeds 11 to 58, so 48 votes for each pair: 0
 **Limit of this test:** the minds meet as founders drawn by chance, and it is soon over. It says which kind is better from the start, not which one learns more in the end.
 
 **Result of F1, 22 December 2026:** all three predictions held.
-1. In the two laws that grow, the fixed mind gives fewer agents with more links and loops than one that remembers, for example 1,328 agents with 3.3 links each against 2,148 with 2.5 in 212303200 at 16,384 tokens. In the original law its worlds live while the others die.
+1. In the two laws that grow, the fixed mind gives fewer agents with more links and loops than one that remembers, for example 1,328 agents with 3.3 links each against 2,148 with 2.5 in C2D1F2P3-B0H3-X2-L0K0 at 16,384 tokens. In the original law its worlds live while the others die.
 2. The small and the large net give no difference that counts. They differ in one law at one size, in the original law at 16,384 tokens.
 3. Seeing more gives none that counts either.
 
@@ -60,16 +60,16 @@ The three laws at 4,096 tokens with seeds 11 to 58, so 48 votes for each pair: 0
 
 | wins of the second kind, of 48 | 0 and 3 | 3 and 4 | 4 and 5 | 5 and 6 | 4 and 5, no mistakes |
 |---|---|---|---|---|---|
-| 321213222 | 23 | 27 | 16 | 26 | 20 |
-| 101103201 | 21 | 23 | 25 | 24 | 21 |
-| 212303200 | 22 | 35 | 22 | 17 | 25 |
+| C3D2F1P2-B1H3-X2-L2K2 | 23 | 27 | 16 | 26 | 20 |
+| C1F1P1-B0H3-X2-L0K1 | 21 | 23 | 25 | 24 | 21 |
+| C2D1F2P3-B0H3-X2-L0K0 | 22 | 35 | 22 | 17 | 25 |
 
-One of the 15 series passes 33: the small net against the listener in 212303200. In the last two laws most worlds still held both kinds after 1,024 steps, so a win there means more than half of the agents, not all.
+One of the 15 series passes 33: the small net against the listener in C2D1F2P3-B0H3-X2-L0K0. In the last two laws most worlds still held both kinds after 1,024 steps, so a win there means more than half of the agents, not all.
 
 ## F3. Size, or pace?
 Worlds of the original law with the large net died less often. Either a larger net keeps a world alive, or minds that change slowly do, and the large net changes slowly because one mistake does less in it.
 
-**The test:** the original law 321213222 at 4,096 and 16,384 tokens, twelve new seeds, 7 to 18, 4,096 steps, so 24 worlds for each mind. Minds 3, 4 and 5 at three paces each: mind 3 and 4 with one mistake in 8, 16 and 32 copies, mind 5 with one in 4, 8 and 16. Counted in answers changed for each copy, mind 5 at one in 16 is as fast as mind 4 at one in 32, and so on. 216 worlds. **Closest earlier experiments:** F1, and G-E09 on the pace of change, which did not ask who dies.
+**The test:** the original law C3D2F1P2-B1H3-X2-L2K2 at 4,096 and 16,384 tokens, twelve new seeds, 7 to 18, 4,096 steps, so 24 worlds for each mind. Minds 3, 4 and 5 at three paces each: mind 3 and 4 with one mistake in 8, 16 and 32 copies, mind 5 with one in 4, 8 and 16. Counted in answers changed for each copy, mind 5 at one in 16 is as fast as mind 4 at one in 32, and so on. 216 worlds. **Closest earlier experiments:** F1, and G-E09 on the pace of change, which did not ask who dies.
 
 **A world has died out** if it has fewer than 8 agents. **Two groups of 24 differ** if at least 9 worlds lie between them.
 

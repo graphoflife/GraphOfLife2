@@ -11,6 +11,7 @@ worse, 0 worse, and 0 for both worlds when neither was liked.
 import collections, json, sys
 import numpy as np
 import atlas, beauty, forecast
+from number import TRIALS, bare, beside, digit, nine
 
 ASIDE = {"step", "all_agents", "tokens"}
 KINDS = ("a few loops", "a pure tree", "more loops")
@@ -76,10 +77,10 @@ def draw():
     chosen, pools = json.load(open(beauty.CHOSEN)), {k: collections.defaultdict(dict) for k in KINDS}
     old = {law for laws in chosen["drawn"].values() for law in laws}
     for row in atlas.connect().execute("select address, steps, readings from runs where state='done' and ending!='dead' and steps>=1024 and tokens in (4096,16384) order by steps"):
-        law, *behind = row["address"].split("-")
+        law = bare(row["address"])
         r = json.loads(row["readings"])
-        if law[6] != "2" and law not in old and not any(p[0] in "drjkyw" for p in behind) and beauty.busy(r, row["steps"]):
-            pools[kind(r)][law[0]][law] = r
+        if digit(law, "X") != "2" and law not in old and not beside(row["address"], *TRIALS) and beauty.busy(r, row["steps"]):
+            pools[kind(r)][digit(law, "C")][law] = r
     chosen["second"] = {}
     for k, of in pools.items():
         # Contests with few such laws give all they have, the others share the rest.
@@ -95,7 +96,7 @@ def draw():
 def wanted():
     for laws in json.load(open(beauty.CHOSEN))["second"].values():
         for law in laws:
-            yield beauty.TOKENS, forecast.address(law, beauty.TOKENS, beauty.SEED, "-f32"), beauty.STEPS
+            yield beauty.TOKENS, forecast.address(law, beauty.TOKENS, beauty.SEED, "-Rf32"), beauty.STEPS
 
 
 def keep():
@@ -136,7 +137,7 @@ def read():
     keys = ("agents", "links_per_agent", "in_core", "clustering", "distance", "dimension", "top_hub", "gini", "births", "life_kinds")
     print("liked  shown  law        " + " ".join(f"{k[:9]:>9}" for k in keys))
     for w in worlds:
-        print(f"{like[w]:5.2f}  {shown[w]:5}  {w[:9]}  " + " ".join(f"{seen[w].get(k) or 0:9.3g}" for k in keys))
+        print(f"{like[w]:5.2f}  {shown[w]:5}  {bare(w)}  " + " ".join(f"{seen[w].get(k) or 0:9.3g}" for k in keys))
 
     kinds(like, seen, "\nfirst round: how much each kind of world was liked")
     if new:
@@ -162,7 +163,7 @@ def read():
     for i, q in enumerate("CDFPBHXLK"):
         of = collections.defaultdict(list)
         for w in worlds:
-            of[w[i]].append(like[w])
+            of[nine(w)[i]].append(like[w])
         print(f"  {q}  " + "   ".join(f"{d}: {np.mean(v):.2f} ({len(v)})" for d, v in sorted(of.items())))
 
 

@@ -38,16 +38,18 @@ onmessage = async ({ data }) => {
   // One step after the other in slow motion, for the page Learn.
   if ('slow' in data) {
     // So small a world often dies at once: the first seed that lives on is taken, or the one that lived longest.
-    const first = +(/-s(\d+)/.exec(data.slow)?.[1] ?? 1);
+    const start = text => { const given = new TextEncoder().encode(text).slice(0, 2048); new Uint8Array(memory.buffer, gol.inbox(), 2048).set(given); return gol.open(given.length, true); };
+    const n = start(data.slow);
+    if (n < 0) { postMessage({ wrong: words(-n) }); return; }
+    const number = words(n), told = JSON.parse(words(gol.settings())), first = +told.is.seed[0];
+    if (!told.explained) { postMessage({ wrong: 'This page cannot explain this world yet. It knows neither brains with real numbers nor births, stakes, links and deaths that are set by themselves. The page World plays it.' }); return; }
     let best = null;
     for (let seed = first; seed < first + 60 && !(best?.steps.length >= data.steps); seed++) {
-      const given = new TextEncoder().encode(data.slow.replace(/-s\d+/, `-s${seed}`)).slice(0, 2048);
-      new Uint8Array(memory.buffer, gol.inbox(), 2048).set(given);
-      const n = gol.open(given.length, true);
+      const n = start(`${number};${data.small},seed=${seed}`);
       if (n < 0) { postMessage({ wrong: words(-n) }); return; }
-      const address = words(n), beats = JSON.parse(words(gol.beats())), steps = [];
+      const beats = JSON.parse(words(gol.beats())), steps = [];
       while (steps.length < data.steps) { const s = JSON.parse(words(gol.slow_step())); if (!s) break; steps.push(s); }
-      if (!best || steps.length > best.steps.length) best = { address, beats, steps };
+      if (!best || steps.length > best.steps.length) best = { address: number, told, beats, steps };
     }
     postMessage({ slow: best });
     return;

@@ -12,6 +12,7 @@ neighbours of its parent it has room for (H 3), only the largest piece lives on 
 import itertools, math, sys, zlib
 import numpy as np
 import atlas, forecast, growth
+from number import bare, beside, change, digit, nine, read as read_number
 
 SIZE, LARGE = 16384, 65536
 SEEDS, LARGE_SEEDS = (1, 2), (1, 2, 3)
@@ -20,12 +21,12 @@ ORDER, EXPLAINED = 0.65, 0.25  # the forecast works from here on
 
 
 def corner(law):
-    return law[4:7] == "032" and law[0] != "0" and law[7] < "4"
+    return nine(law)[4:7] == "032" and digit(law, "C") != "0" and digit(law, "L") < "4"
 
 
 def one_name(law):
     """A locked token is only kept out of stakes. Without stakes K 1 is K 0: the same worlds, agent by agent."""
-    return law[:8] + "0" if law[0] in "01" and law[8] == "1" else law
+    return change(law, K=0) if digit(law, "C") in "01" and digit(law, "K") == "1" else law
 
 
 def of_world(run):
@@ -47,10 +48,10 @@ def worlds(db, laws, tokens, seeds=None):
     laws, out = {one_name(law) for law in laws}, {}
     for branch in "AE":
         for run in atlas.finished(db, branch):
-            law, parts = one_name(run["law"][:9]), run["address"].split("-")[1:]
-            if law in laws and run["steps"] == 4096 and run["tokens"] == tokens and "u4" in parts and not any(p[0] in "dr" for p in parts):
+            law, a = one_name(bare(run["law"])), run["address"]
+            if law in laws and run["steps"] == 4096 and run["tokens"] == tokens and not beside(a, "Mu", "Xt", "Mr"):
                 if seeds is None or run["seed"] in seeds:
-                    out.setdefault(law, {}).setdefault("-f32" if "f32" in parts else "", {})[run["seed"]] = of_world(run)
+                    out.setdefault(law, {}).setdefault("-Rf32" if read_number(a).get("Rf") == "32" else "", {})[run["seed"]] = of_world(run)
     return out
 
 
@@ -65,7 +66,7 @@ OLD = tuple(sorted({one_name(law) for law in forecast.WINNER + forecast.ELSE + f
 
 def numbers(law):
     """Three numbers worked out from the rules, each with its reason."""
-    c, d, f, p, b, h, x, l, k = map(int, law)
+    c, d, f, p, b, h, x, l, k = map(int, nine(law))
     # A link can go although both its ends live and have room: it steps on, it is cut when idle, or it costs nothing and only use holds it.
     kept = 0.5 ** ((l & 1) + (l >> 1 & 1) + (k == 2))
     # Tokens that pass to the poorest neighbour keep it alive, and with it its links. They pass along links, so these must stay.
@@ -144,17 +145,17 @@ def learn(db):
     print("\nfitted on all: " + " ".join(f"{w:.2f}" for w in np.linalg.lstsq(x, np.array(row), rcond=None)[0]) + f", used: {WEIGHTS}")
     print("\nways a link can go, tokens pass: laws, mean")
     for passes, ways in itertools.product((1, 0), range(4)):
-        some = [y[law] for law in OLD if int(law[3]) & 1 == passes and numbers(law)[0] == 0.5 ** ways]
+        some = [y[law] for law in OLD if int(digit(law, "P")) & 1 == passes and numbers(law)[0] == 0.5 ** ways]
         print(f"  {ways}  {'yes' if passes else 'no '}   {len(some):>2}   {np.mean(some):.2f}" if some else f"  {ways}  {'yes' if passes else 'no '}    0")
     # Outside the corner there are only short worlds from the ring with one seed. They serve as a warning, not as a test.
-    short = {law: of_world(r[SIZE, 1]) for law, r in growth.by_law(db, "A").items() if len(law) == 9 and (SIZE, 1) in r}
-    some = [law for law in short if law[5] in "23" and law[0] != "0" and not corner(law)]
+    short = {law: of_world(r[SIZE, 1]) for law, r in growth.by_law(db, "A").items() if bare(law) == law and (SIZE, 1) in r}
+    some = [law for law in short if digit(law, "H") in "23" and digit(law, "C") != "0" and not corner(law)]
     print(f"\noutside the corner, {len(some)} laws of the first screen that can add loops at birth: order {order([formula(law) for law in some], [short[law] for law in some]):.2f}")
 
 
 def draw(db):
     from design import laws, spread
-    played = {one_name(row[0][:9]) for row in db.execute("select distinct law from runs")}
+    played = {one_name(bare(row[0])) for row in db.execute("select distinct law from runs")}
     pool = [law for law in laws() if corner(law) and one_name(law) == law and law not in played]
     chosen = sorted(spread(pool, 80, 7))
     cells = worlds(db, OLD, SIZE)
@@ -168,28 +169,28 @@ def draw(db):
 
 # Drawn and frozen before any of them was played: the law, what the worked-out numbers say, what the bare digits say.
 FROZEN = """
-    101003200 1.60 1.74   101003232 0.81 0.52   101103232 0.97 1.40   101203210 1.15 1.28   101203220 1.15 0.91
-    101203222 0.92 0.37   101303232 0.97 1.28   102003232 0.81 0.35   102103222 1.25 0.93   102203210 1.15 1.11
-    102203222 0.92 0.20   102303200 2.90 2.33   102303210 1.80 1.73   102303232 0.97 1.11   103003222 0.92 -0.07
-    103003230 0.92 0.77   103103200 2.90 2.32   103103210 1.80 1.72   103103220 1.80 1.34   103203200 1.60 1.59
-    200003201 1.60 1.74   200003222 0.92 0.36   200203211 1.15 1.28   200303211 1.80 1.89   200303220 1.80 1.65
-    200303231 1.25 1.82   202203232 0.81 0.70   203103201 2.90 2.38   203303211 1.80 1.66   210003222 0.92 0.55
-    210103201 2.90 2.80   210103220 1.80 1.96   210203201 1.60 2.07   210303232 0.97 1.60   211003231 0.92 1.32
-    211203211 1.15 1.54   211203232 0.81 1.05   211303200 2.90 2.88   211303201 2.90 2.75   211303222 1.25 1.37
-    212003200 1.60 1.96   212003232 0.81 0.74   212103211 1.80 2.10   212103230 1.25 2.15   212203211 1.15 1.37
-    213003211 1.15 1.10   213103222 1.25 1.19   213103230 1.25 2.03   213303210 1.80 1.99   301103201 3.40 2.99
-    302303221 2.30 1.73   310203222 1.42 1.00   311203200 2.10 2.58   311303222 1.75 1.68   312003210 1.65 1.67
-    312203231 1.42 1.60   313003201 2.10 2.01   313303201 3.40 2.77   320003231 1.42 1.55   320103221 2.30 2.13
-    320103232 1.48 2.02   320203210 1.65 1.91   320203211 1.65 1.77   320303200 3.40 3.12   320303210 2.30 2.52
-    321003210 1.65 1.83   321003220 1.65 1.46   321103210 2.30 2.70   321103211 2.30 2.57   322003222 1.42 0.75
-    322103231 1.75 2.33   322203200 2.10 2.41   322303200 3.40 3.02   322303221 2.30 1.91   323003231 1.42 1.33
-    323103232 1.48 1.79   323203201 2.10 2.15   323203222 1.42 0.77   323203232 1.31 1.06   323303222 1.75 1.38
+    C1F1P0-B0H3-X2-L0K0 1.60 1.74   C1F1P0-B0H3-X2-L3K2 0.81 0.52   C1F1P1-B0H3-X2-L3K2 0.97 1.40   C1F1P2-B0H3-X2-L1K0 1.15 1.28   C1F1P2-B0H3-X2-L2K0 1.15 0.91
+    C1F1P2-B0H3-X2-L2K2 0.92 0.37   C1F1P3-B0H3-X2-L3K2 0.97 1.28   C1F2P0-B0H3-X2-L3K2 0.81 0.35   C1F2P1-B0H3-X2-L2K2 1.25 0.93   C1F2P2-B0H3-X2-L1K0 1.15 1.11
+    C1F2P2-B0H3-X2-L2K2 0.92 0.20   C1F2P3-B0H3-X2-L0K0 2.90 2.33   C1F2P3-B0H3-X2-L1K0 1.80 1.73   C1F2P3-B0H3-X2-L3K2 0.97 1.11   C1F3P0-B0H3-X2-L2K2 0.92 -0.07
+    C1F3P0-B0H3-X2-L3K0 0.92 0.77   C1F3P1-B0H3-X2-L0K0 2.90 2.32   C1F3P1-B0H3-X2-L1K0 1.80 1.72   C1F3P1-B0H3-X2-L2K0 1.80 1.34   C1F3P2-B0H3-X2-L0K0 1.60 1.59
+    C2D0F0P0-B0H3-X2-L0K1 1.60 1.74   C2D0F0P0-B0H3-X2-L2K2 0.92 0.36   C2D0F0P2-B0H3-X2-L1K1 1.15 1.28   C2D0F0P3-B0H3-X2-L1K1 1.80 1.89   C2D0F0P3-B0H3-X2-L2K0 1.80 1.65
+    C2D0F0P3-B0H3-X2-L3K1 1.25 1.82   C2D0F2P2-B0H3-X2-L3K2 0.81 0.70   C2D0F3P1-B0H3-X2-L0K1 2.90 2.38   C2D0F3P3-B0H3-X2-L1K1 1.80 1.66   C2D1F0P0-B0H3-X2-L2K2 0.92 0.55
+    C2D1F0P1-B0H3-X2-L0K1 2.90 2.80   C2D1F0P1-B0H3-X2-L2K0 1.80 1.96   C2D1F0P2-B0H3-X2-L0K1 1.60 2.07   C2D1F0P3-B0H3-X2-L3K2 0.97 1.60   C2D1F1P0-B0H3-X2-L3K1 0.92 1.32
+    C2D1F1P2-B0H3-X2-L1K1 1.15 1.54   C2D1F1P2-B0H3-X2-L3K2 0.81 1.05   C2D1F1P3-B0H3-X2-L0K0 2.90 2.88   C2D1F1P3-B0H3-X2-L0K1 2.90 2.75   C2D1F1P3-B0H3-X2-L2K2 1.25 1.37
+    C2D1F2P0-B0H3-X2-L0K0 1.60 1.96   C2D1F2P0-B0H3-X2-L3K2 0.81 0.74   C2D1F2P1-B0H3-X2-L1K1 1.80 2.10   C2D1F2P1-B0H3-X2-L3K0 1.25 2.15   C2D1F2P2-B0H3-X2-L1K1 1.15 1.37
+    C2D1F3P0-B0H3-X2-L1K1 1.15 1.10   C2D1F3P1-B0H3-X2-L2K2 1.25 1.19   C2D1F3P1-B0H3-X2-L3K0 1.25 2.03   C2D1F3P3-B0H3-X2-L1K0 1.80 1.99   C3D0F1P1-B0H3-X2-L0K1 3.40 2.99
+    C3D0F2P3-B0H3-X2-L2K1 2.30 1.73   C3D1F0P2-B0H3-X2-L2K2 1.42 1.00   C3D1F1P2-B0H3-X2-L0K0 2.10 2.58   C3D1F1P3-B0H3-X2-L2K2 1.75 1.68   C3D1F2P0-B0H3-X2-L1K0 1.65 1.67
+    C3D1F2P2-B0H3-X2-L3K1 1.42 1.60   C3D1F3P0-B0H3-X2-L0K1 2.10 2.01   C3D1F3P3-B0H3-X2-L0K1 3.40 2.77   C3D2F0P0-B0H3-X2-L3K1 1.42 1.55   C3D2F0P1-B0H3-X2-L2K1 2.30 2.13
+    C3D2F0P1-B0H3-X2-L3K2 1.48 2.02   C3D2F0P2-B0H3-X2-L1K0 1.65 1.91   C3D2F0P2-B0H3-X2-L1K1 1.65 1.77   C3D2F0P3-B0H3-X2-L0K0 3.40 3.12   C3D2F0P3-B0H3-X2-L1K0 2.30 2.52
+    C3D2F1P0-B0H3-X2-L1K0 1.65 1.83   C3D2F1P0-B0H3-X2-L2K0 1.65 1.46   C3D2F1P1-B0H3-X2-L1K0 2.30 2.70   C3D2F1P1-B0H3-X2-L1K1 2.30 2.57   C3D2F2P0-B0H3-X2-L2K2 1.42 0.75
+    C3D2F2P1-B0H3-X2-L3K1 1.75 2.33   C3D2F2P2-B0H3-X2-L0K0 2.10 2.41   C3D2F2P3-B0H3-X2-L0K0 3.40 3.02   C3D2F2P3-B0H3-X2-L2K1 2.30 1.91   C3D2F3P0-B0H3-X2-L3K1 1.42 1.33
+    C3D2F3P1-B0H3-X2-L3K2 1.48 1.79   C3D2F3P2-B0H3-X2-L0K1 2.10 2.15   C3D2F3P2-B0H3-X2-L2K2 1.42 0.77   C3D2F3P2-B0H3-X2-L3K2 1.31 1.06   C3D2F3P3-B0H3-X2-L2K2 1.75 1.38
 """
 SAID = {law: (float(a), float(b)) for law, a, b in zip(*[iter(FROZEN.split())] * 3)}
 # What the same number for every law would be: the mean of the old laws.
 SAME = 1.95
 # The eight with the highest and the eight with the lowest forecast are played larger too. Ties are broken by a sum over the digits.
-RANKED = sorted(SAID, key=lambda law: (-SAID[law][0], zlib.crc32(law.encode())))
+RANKED = sorted(SAID, key=lambda law: (-SAID[law][0], zlib.crc32(nine(law).encode())))
 HIGH, LOW = RANKED[:8], RANKED[-8:]
 
 

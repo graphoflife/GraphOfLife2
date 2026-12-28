@@ -10,13 +10,14 @@
 import math, statistics, sys, zlib
 import numpy as np
 import atlas, growth
+from number import bare, beside, digit, name as numbered, nine, read
 
 ENOUGH = 0.1  # loops per agent: from here on a law "makes loops"
 
 
 def account(law):
     """Numbers worked out from the rules, for an agent with four links that has just enough to have a child."""
-    c, d, f, p, b, h, x, l, k = map(int, law)
+    c, d, f, p, b, h, x, l, k = map(int, nine(law))
     # Tokens the child gets: enough for all its links, or by choice (one answer in three is "half"), or half of a win of four.
     share, given = ((1, 5), (1 / 3, 5), (1, 2))[b]
     room = given - 1
@@ -40,7 +41,7 @@ def numbers(law):
 
 def digits(law):
     """The same without any thinking: one number for each option of each digit."""
-    return [float(law[i] == str(o)) for i, n in enumerate((4, 3, 4, 4, 3, 4, 3, 4, 3)) for o in range(n)]
+    return [float(nine(law)[i] == str(o)) for i, n in enumerate((4, 3, 4, 4, 3, 4, 3, 4, 3)) for o in range(n)]
 
 
 def fit(rows, hits, pull=1.0):
@@ -66,7 +67,7 @@ def screened(db):
     """The laws of the first screen, and loops, loops per agent and agents of their worlds at 16,384 tokens."""
     out = {}
     for law, r in growth.by_law(db, "A").items():
-        if len(law) == 9 and (4096, 1) in r and (16384, 1) in r:
+        if bare(law) == law and (4096, 1) in r and (16384, 1) in r:
             v = r[16384, 1]["readings"]
             loops = v["links"] - v["agents"] + 1
             out[law] = (loops, loops / max(v["agents"], 1), v["agents"])
@@ -74,7 +75,7 @@ def screened(db):
 
 
 def halves(laws):
-    mine = [law for law in sorted(laws) if zlib.crc32(law.encode()) % 2 == 0]
+    mine = [law for law in sorted(laws) if zlib.crc32(nine(law).encode()) % 2 == 0]
     return mine, [law for law in sorted(laws) if law not in set(mine)]
 
 
@@ -113,44 +114,44 @@ def loops(db, last):
 
 # E2. Every place and its neighbours are copied at birth, and what hangs loose is lost.
 def named(law):
-    return law[4] == "0" and law[5] == "3" and law[6] == "2"
+    return digit(law, "B") == "0" and digit(law, "H") == "3" and digit(law, "X") == "2"
 
 
 def misses_one(law):
     """Can make loops, but one of the three digits is another."""
-    return law[5] in "23" and (law[4] == "0") + (law[5] == "3") + (law[6] == "2") == 2
+    return digit(law, "H") in "23" and (digit(law, "B") == "0") + (digit(law, "H") == "3") + (digit(law, "X") == "2") == 2
 
 
-FIRST = (("WINNER", lambda l: named(l) and l[2] == "1", 10, 2), ("ELSE", lambda l: named(l) and l[2] != "1", 10, 3), ("MISSES", misses_one, 20, 4))
-SECOND = (("STAY", lambda l: named(l) and l[3] != "0" and l[7] == "0", 20, 5), ("MOVE", lambda l: named(l) and l[3] != "0" and l[7] in "123", 20, 6))
+FIRST = (("WINNER", lambda l: named(l) and digit(l, "F") == "1", 10, 2), ("ELSE", lambda l: named(l) and digit(l, "F") != "1", 10, 3), ("MISSES", misses_one, 20, 4))
+SECOND = (("STAY", lambda l: named(l) and digit(l, "P") != "0" and digit(l, "L") == "0", 20, 5), ("MOVE", lambda l: named(l) and digit(l, "P") != "0" and digit(l, "L") in "123", 20, 6))
 
 
 def draw(db, groups):
     from design import laws, spread
-    played = {row[0][:9] for row in db.execute("select distinct law from runs")}
-    pool = [law for law in laws() if law[0] in "123" and law[7] < "4" and law not in played]
+    played = {bare(row[0]) for row in db.execute("select distinct law from runs")}
+    pool = [law for law in laws() if digit(law, "C") in "123" and digit(law, "L") < "4" and law not in played]
     for name, group, n, luck in groups:
         some = [law for law in pool if group(law)]
         print(f"# {len(some)} laws to draw from\n{name} = {tuple(sorted(spread(some, n, luck)))}")
 
 
 # Drawn on 22 December 2026, before any of them was played.
-WINNER = ("101003210", "101203201", "101303200", "211003200", "211103222", "211303231", "301003232", "311203222", "321103220", "321203211")
-ELSE = ("102103210", "103003232", "103203211", "212003221", "212303222", "213203200", "303303201", "310303211", "320103220", "320203232")
-MISSES = ("101003332", "102202222", "102203110", "103313221", "200103101", "200302222", "203023210", "211013201", "211223220", "212303032",
-    "213102231", "300002210", "311103322", "313203001", "313303310", "320003122", "320323200", "321302211", "322113232", "322123230")
+WINNER = ("C1F1P0-B0H3-X2-L1K0", "C1F1P2-B0H3-X2-L0K1", "C1F1P3-B0H3-X2-L0K0", "C2D1F1P0-B0H3-X2-L0K0", "C2D1F1P1-B0H3-X2-L2K2", "C2D1F1P3-B0H3-X2-L3K1", "C3D0F1P0-B0H3-X2-L3K2", "C3D1F1P2-B0H3-X2-L2K2", "C3D2F1P1-B0H3-X2-L2K0", "C3D2F1P2-B0H3-X2-L1K1")
+ELSE = ("C1F2P1-B0H3-X2-L1K0", "C1F3P0-B0H3-X2-L3K2", "C1F3P2-B0H3-X2-L1K1", "C2D1F2P0-B0H3-X2-L2K1", "C2D1F2P3-B0H3-X2-L2K2", "C2D1F3P2-B0H3-X2-L0K0", "C3D0F3P3-B0H3-X2-L0K1", "C3D1F0P3-B0H3-X2-L1K1", "C3D2F0P1-B0H3-X2-L2K0", "C3D2F0P2-B0H3-X2-L3K2")
+MISSES = ("C1F1P0-B0H3-X3-L3K2", "C1F2P2-B0H2-X2-L2K2", "C1F2P2-B0H3-X1-L1K0", "C1F3P3-B1H3-X2-L2K1", "C2D0F0P1-B0H3-X1-L0K1", "C2D0F0P3-B0H2-X2-L2K2", "C2D0F3P0-B2H3-X2-L1K0", "C2D1F1P0-B1H3-X2-L0K1", "C2D1F1P2-B2H3-X2-L2K0", "C2D1F2P3-B0H3-X0-L3K2",
+    "C2D1F3P1-B0H2-X2-L3K1", "C3D0F0P0-B0H2-X2-L1K0", "C3D1F1P1-B0H3-X3-L2K2", "C3D1F3P2-B0H3-X0-L0K1", "C3D1F3P3-B0H3-X3-L1K0", "C3D2F0P0-B0H3-X1-L2K2", "C3D2F0P3-B2H3-X2-L0K0", "C3D2F1P3-B0H2-X2-L1K1", "C3D2F2P1-B1H3-X2-L3K2", "C3D2F2P1-B2H3-X2-L3K0")
 # Drawn on the same day, after E2 was read and before any of these was played.
-STAY = ("101103200", "101203200", "102103200", "102203201", "103303201", "203203201", "210203200", "211103201", "212203200", "212303201",
-    "213103201", "213303200", "300303200", "311303201", "320103201", "320203200", "320303201", "321303201", "322103200", "323203200")
-MOVE = ("101103210", "101303231", "102103220", "102203221", "103203232", "103303220", "200103231", "200203230", "203203222", "211103211",
-    "211203210", "212303232", "310303220", "311103222", "313103231", "320303211", "321203232", "322103210", "322303222", "323303211")
+STAY = ("C1F1P1-B0H3-X2-L0K0", "C1F1P2-B0H3-X2-L0K0", "C1F2P1-B0H3-X2-L0K0", "C1F2P2-B0H3-X2-L0K1", "C1F3P3-B0H3-X2-L0K1", "C2D0F3P2-B0H3-X2-L0K1", "C2D1F0P2-B0H3-X2-L0K0", "C2D1F1P1-B0H3-X2-L0K1", "C2D1F2P2-B0H3-X2-L0K0", "C2D1F2P3-B0H3-X2-L0K1",
+    "C2D1F3P1-B0H3-X2-L0K1", "C2D1F3P3-B0H3-X2-L0K0", "C3D0F0P3-B0H3-X2-L0K0", "C3D1F1P3-B0H3-X2-L0K1", "C3D2F0P1-B0H3-X2-L0K1", "C3D2F0P2-B0H3-X2-L0K0", "C3D2F0P3-B0H3-X2-L0K1", "C3D2F1P3-B0H3-X2-L0K1", "C3D2F2P1-B0H3-X2-L0K0", "C3D2F3P2-B0H3-X2-L0K0")
+MOVE = ("C1F1P1-B0H3-X2-L1K0", "C1F1P3-B0H3-X2-L3K1", "C1F2P1-B0H3-X2-L2K0", "C1F2P2-B0H3-X2-L2K1", "C1F3P2-B0H3-X2-L3K2", "C1F3P3-B0H3-X2-L2K0", "C2D0F0P1-B0H3-X2-L3K1", "C2D0F0P2-B0H3-X2-L3K0", "C2D0F3P2-B0H3-X2-L2K2", "C2D1F1P1-B0H3-X2-L1K1",
+    "C2D1F1P2-B0H3-X2-L1K0", "C2D1F2P3-B0H3-X2-L3K2", "C3D1F0P3-B0H3-X2-L2K0", "C3D1F1P1-B0H3-X2-L2K2", "C3D1F3P1-B0H3-X2-L3K1", "C3D2F0P3-B0H3-X2-L1K1", "C3D2F1P2-B0H3-X2-L3K2", "C3D2F2P1-B0H3-X2-L1K0", "C3D2F2P3-B0H3-X2-L2K2", "C3D2F3P3-B0H3-X2-L1K1")
 
-SIZES, STARTS = (4096, 16384, 65536), ("", "-f32")
+SIZES, STARTS = (4096, 16384, 65536), ("", "-Rf32")
 
 
 def address(law, tokens, seed, start):
-    # Listening is remembering where a law has no signals.
-    return f"{law}-g{8 if law[0] == '1' else 0}-m{3 if law[3] in '23' else 2}-u4-t{tokens}-s{seed}{start}"
+    # Listening is remembering where a law has no signals. The engine writes it so.
+    return numbered(f"{law}-M3-T{tokens}-S{seed}{start}")
 
 
 def cells(db, branch="E"):
@@ -159,10 +160,10 @@ def cells(db, branch="E"):
     out = {}
     for r in atlas.finished(db, branch):
         # The same laws at other rates (I2) and played longer (I4) are read by lab/flow.py.
-        if "-u4-" not in r["address"] or "-w" in r["address"] or r["steps"] != 4096:
+        if beside(r["address"], "Mu", "Cw") or r["steps"] != 4096:
             continue
-        start = "-f32" if "-f32" in r["address"] else ""
-        out[r["law"][:9], start, r["tokens"], r["seed"]] = (0 if r["ending"] == "dead" else ratio(r["readings"]) or 0, r["readings"])
+        start = "-Rf32" if read(r["address"]).get("Rf") == "32" else ""
+        out[bare(r["law"]), start, r["tokens"], r["seed"]] = (0 if r["ending"] == "dead" else ratio(r["readings"]) or 0, r["readings"])
     return out
 
 

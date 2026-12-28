@@ -1,4 +1,4 @@
-//! Neighbours with the same brain can play as one (`islands=on`): the rules of the first Graph of Life.
+//! Neighbours with the same brain can play as one (`islands=on`).
 
 use super::*;
 

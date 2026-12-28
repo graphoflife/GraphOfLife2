@@ -20,11 +20,11 @@ Three laws were played with each mind, 252 worlds for 4,096 steps. Between the s
 
 ## Against each other
 
-Half of the founders got one mind and half the other, 48 times for each pair and law. In 14 of 15 such series neither side won clearly. Even remembering did not beat always doing the same. You can watch one: `101103201-g8-m4-u4-t4096-s12-r5` starts with small and large nets.
+Half of the founders got one mind and half the other, 48 times for each pair and law. In 14 of 15 such series neither side won clearly. Even remembering did not beat always doing the same. You can watch one: `C1F1P1-B0H3-X2-L0K1-M4r5-T4096-S12` starts with small and large nets.
 
 ## Who dies out
 
-Under the original law 321213222 most small worlds die within 4,096 steps. Worlds of 24 that died, at three speeds of change:
+Under the original law C3D2F1P2-B1H3-X2-L2K2 most small worlds die within 4,096 steps. Worlds of 24 that died, at three speeds of change:
 
 | mind | slow | middle | fast |
 |---|---|---|---|

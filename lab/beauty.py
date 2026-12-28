@@ -7,12 +7,13 @@
 """
 import collections, json, math, os, sys
 import atlas, forecast
+from number import TRIALS, bare, beside, digit
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHOSEN = f"{HERE}/notebook/data/beauty.json"
 TOKENS, STEPS, SEED, EACH, KEPT = 4096, 2048, 1, 30, 10
 # For comparison: the original law, whose rule for broken pieces no agent could follow, and the healthy law with and without two trades.
-GUESTS = ("321213222-g0-m4-u4-t4096-s1-f32", "403204300-g0-m3-u4-t4096-s1-f32-w7", "403204300-g0-m3-u4-t4096-s1-f32-w7-y6")
+GUESTS = ("C3D2F1P2-B1H3-X2-L2K2-M4-R0f32-T4096-S1", "C4w7F3P2-B0H4-X3-L0K0-M3-R0f32-T4096-S1", "C4w7y6F3P2-B0H4-X3-L0K0-M3-R0f32-T4096-S1")
 # What makes two worlds look different.
 LOOKS = {"agents": 1, "links_per_agent": 1, "births": 1, "distance": 1, "clustering": 0, "dimension": 0, "gini": 0, "in_core": 0}
 SAY = {"life_kinds": "kinds of lives", "strategies": "kinds of mind", "births": "births", "gini": "inequality", "agents": "agents", "links_per_agent": "links per agent",
@@ -50,11 +51,11 @@ def spread(pool, n):
 def choose():
     kinds = collections.defaultdict(dict)
     for row in atlas.connect().execute("select address, steps, readings from runs where state='done' and ending!='dead' and steps>=1024 and tokens in (4096,16384) order by steps"):
-        law, *behind = row["address"].split("-")
+        law = bare(row["address"])
         r = json.loads(row["readings"])
         # Only rules that agents can follow, and no trials.
-        if law[6] != "2" and not any(p[0] in "drjkyw" for p in behind) and busy(r, row["steps"]):
-            kinds[law[0]][law] = r
+        if digit(law, "X") != "2" and not beside(row["address"], *TRIALS) and busy(r, row["steps"]):
+            kinds[digit(law, "C")][law] = r
     drawn = {c: spread(pool, EACH) for c, pool in sorted(kinds.items())}
     json.dump({"drawn": drawn}, open(CHOSEN, "w"), indent=0)
     print({c: f"{len(drawn[c])} of {len(pool)}" for c, pool in kinds.items()})
@@ -63,7 +64,7 @@ def choose():
 def wanted():
     for laws in json.load(open(CHOSEN))["drawn"].values():
         for law in laws:
-            yield TOKENS, forecast.address(law, TOKENS, SEED, "-f32"), STEPS
+            yield TOKENS, forecast.address(law, TOKENS, SEED, "-Rf32"), STEPS
     for address in GUESTS:
         yield TOKENS, address, STEPS
 
@@ -73,7 +74,7 @@ def keep():
     seen = {r["address"]: json.loads(r["readings"]) for r in db.execute("select address, readings from runs where state='done' and steps=? and tokens=?", (STEPS, TOKENS))}
     worlds = []
     for c, laws in chosen["drawn"].items():
-        pool = {a: seen[a] for a in (forecast.address(law, TOKENS, SEED, "-f32") for law in laws) if a in seen and busy(seen[a], STEPS)}
+        pool = {a: seen[a] for a in (forecast.address(law, TOKENS, SEED, "-Rf32") for law in laws) if a in seen and busy(seen[a], STEPS)}
         worlds += spread(pool, KEPT)
         print(f"contest {c}: {len(pool)} of {len(laws)} live and are busy")
     chosen["worlds"] = worlds + list(GUESTS)

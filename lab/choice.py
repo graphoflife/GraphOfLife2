@@ -7,20 +7,21 @@ import statistics
 import sys
 import atlas
 from export import ratio
+from number import beside, change, digit, name as numbered, read
 
-LAWS = {"101103201": "g8-m2", "212303200": "g0-m3", "321213222": "g0-m4"}
+LAWS = {"C1F1P1-B0H3-X2-L0K1": "M2", "C2D1F2P3-B0H3-X2-L0K0": "M3", "C3D2F1P2-B1H3-X2-L2K2": "M4"}
 SIZES, SEEDS = (4096, 16384), range(11, 23)
 # The law as it is; a child's links and bought links: chosen, by chance, and chosen by minds that never change.
-KINDS = ("old", "child", "child-d8", "child-u63", "buy", "buy-d8", "buy-u63")
-COMPARED = (("child", "child-d8"), ("buy", "buy-d8"), ("child", "child-u63"), ("buy", "buy-u63"), ("old", "child"), ("old", "buy"))
+KINDS = ("old", "child", "child-chance", "child-still", "buy", "buy-chance", "buy-still")
+COMPARED = (("child", "child-chance"), ("buy", "buy-chance"), ("child", "child-still"), ("buy", "buy-still"), ("old", "child"), ("old", "buy"))
 READINGS = {"agents": lambda r: r["agents"], "links per agent": lambda r: r.get("links_per_agent", 0),
             "clustering": lambda r: r.get("clustering", 0), "clumping": lambda r: ratio(r) or 0}
 
 
 def address(law, kind, tokens, seed):
     rule, _, other = kind.partition("-")
-    digits = law[:5] + "4" + law[6:] if rule == "child" else law[:7] + str(int(law[7]) + 4) + law[8:] if rule == "buy" else law
-    return f"{digits}-{LAWS[law]}-{'u63' if other == 'u63' else 'u4'}-t{tokens}-s{seed}" + ("-d8" if other == "d8" else "")
+    asked = change(law, H=4) if rule == "child" else change(law, L=int(digit(law, "L")) + 4) if rule == "buy" else law
+    return numbered(f"{asked}-{LAWS[law]}-T{tokens}-S{seed}" + {"still": "-Mu63", "chance": "-Xt8"}.get(other, ""))
 
 
 def differ(a, b):
@@ -36,15 +37,15 @@ def played(db):
     return {r["address"]: r["readings"] for branch in "ABCF" for r in atlas.finished(db, branch) if r["steps"] == 4096}
 
 
-AGAIN = [address(law, kind, 16384, seed) for law in ("101103201", "212303200") for seed in range(31, 55) for kind in ("buy", "buy-d8")]
-STILL = [address("321213222", "old-u63", tokens, seed) for tokens in SIZES for seed in SEEDS]
+AGAIN = [address(law, kind, 16384, seed) for law in ("C1F1P1-B0H3-X2-L0K1", "C2D1F2P3-B0H3-X2-L0K0") for seed in range(31, 55) for kind in ("buy", "buy-chance")]
+STILL = [address("C3D2F1P2-B1H3-X2-L2K2", "old-still", tokens, seed) for tokens in SIZES for seed in SEEDS]
 
 
 def again(db):
     runs = played(db)
     print(sum(a in runs for a in AGAIN + STILL), "of", len(AGAIN + STILL), "played")
-    for law in ("101103201", "212303200"):
-        chosen, chance = ([runs[a] for a in AGAIN if a.startswith(law[:7]) and a.endswith("-d8") == twin and a in runs] for twin in (False, True))
+    for law in ("C1F1P1-B0H3-X2-L0K1", "C2D1F2P3-B0H3-X2-L0K0"):
+        chosen, chance = ([runs[a] for a in AGAIN if digit(a, "C") == digit(law, "C") and bool(beside(a, "Xt")) == twin and a in runs] for twin in (False, True))
         print(f"\n{law}, 16,384 tokens, bought links      chosen   by chance   pairs with more by choice")
         for name, f in READINGS.items():
             a, b = list(map(f, chosen)), list(map(f, chance))
@@ -53,8 +54,8 @@ def again(db):
             more, less = (sum(s * r["buy_would_richer"] > s * r["buy_would_poorer"] for r in row) for s in (1, -1))
             print(f"  yes more often to the richer, {name}: {more} of {len(row)}, less often {less}")
     for tokens in SIZES:
-        row = [runs[a] for a in STILL if f"-t{tokens}-" in a and a in runs]
-        print(f"\n321213222 with minds that never change, {tokens:,} tokens: {sum(r['agents'] < 8 for r in row)} of {len(row)} died")
+        row = [runs[a] for a in STILL if read(a)["T"] == str(tokens) and a in runs]
+        print(f"\nC3D2F1P2-B1H3-X2-L2K2 with minds that never change, {tokens:,} tokens: {sum(r['agents'] < 8 for r in row)} of {len(row)} died")
 
 
 def main(db):

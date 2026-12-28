@@ -7,6 +7,7 @@ One line for each world goes to notebook/data/fresh-bigger.jsonl. The choice is 
 """
 import json, os, random, statistics, sys
 import fresh, healthy, shared
+from number import name as numbered, read as read_number
 
 CHOSEN, STORE = (f"{healthy.HERE}/notebook/data/fresh-bigger{x}" for x in ("-chosen.json", ".jsonl"))
 SMALL, LARGE, STEPS, OTHERS, NEW, PATIENCE = 4096, 16384, 1024, 40, (1000, 2000, 3000), 7200
@@ -18,8 +19,7 @@ def living():
 
 def sized(address, tokens, more=0):
     """The same world with other tokens and another seed."""
-    seed = int(address.split("-s")[1].split("-")[0])
-    return address.replace(f"-t{SMALL}-", f"-t{tokens}-").replace(f"-s{seed}", f"-s{seed + more}", 1)
+    return numbered(f"{address}-T{tokens}-S{int(read_number(address)['S']) + more}")
 
 
 def first():

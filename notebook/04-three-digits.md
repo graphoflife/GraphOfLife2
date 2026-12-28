@@ -1,6 +1,6 @@
 # Growth needs three rules together, and one of them is not local
 
-Three laws grow clearly in structure, and three of their nine digits are the same. We changed each of those digits alone and played 21 changed laws at three sizes with three seeds. **Only one of the 21 still grows, and weakly.** All three rules are needed together:
+Three laws grow clearly in structure, and three of their nine answers are the same. We changed each of those answers alone and played 21 changed laws at three sizes with three seeds. **Only one of the 21 still grows, and weakly.** All three rules are needed together:
 
 - a child is born as soon as there is enough for two,
 - it is linked to as many of its parent's neighbours as it has room for,

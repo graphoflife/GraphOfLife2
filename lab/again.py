@@ -13,25 +13,25 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GOL2 = os.environ.get("GOL2", f"{HERE}/engine/target/release/gol2")
 STORE = f"{HERE}/notebook/data/again.jsonl"
 
-# The recipes are those of the first project's book (book/experiments), under the names of its settings.
-SIMPLEST = "exchange_messages=off,message_prepass=off,allow_handover=off,allow_revolutions=off,mutate_on_replication=on"
+# The recipes are those of the first project's book (book/experiments), under our names of its settings. It gave a founder of a large world more links on the ring: one for every hundred founders, and at least 4.
+SIMPLEST = "exchange_messages=off,message_prepass=off,allow_handover=off,winner=larger,mutate_on_replication=on"
 SMALL = "hidden_layers=16-16-16,hidden_activation=tanh"
 LONG = ("message_amount=4,random_input_amount=2,message_prepass=off,hidden_activation=tanh,hidden_layers=50-50-50-50-50,allow_handover=off,mutate_on_replication=on,"
-        "mend_on_death=on,redistribution=children,link_search=walk,link_consent=forced,link_token=on")
+        "mend_on_death=on,redistribution=children,link_search=walk,link_consent=forced,link_cost=held")
 APART = {
     "B1": (10000, "cull=off"),
-    "3026": (30000, "hidden_layers=50-50-50,hidden_activation=tanh,message_amount=16,random_input_amount=0,allow_revolutions=off,redistribution=local,mutate_on_replication=on,"
-                    "mend_on_death=on,valence=16,mutation_noise_std=0.4,cull=off,n_nodes=150"),
-    "3004": (30000, "hidden_layers=16-16-16-16,hidden_activation=tanh,message_prepass=off,allow_handover=off,allow_revolutions=off,contest=lottery,allow_gifting=on,mutate_on_replication=on,"
-                    "mend_on_death=on,link_token=on,mutation_probability=0.1,cull=off,redistribution=local,n_nodes=150"),
-    "3080": (30000, "hidden_layers=16-16-16-16-16,hidden_activation=tanh,message_amount=4,random_input_amount=0,allow_gifting=on,redistribution=local,mend_on_death=on,valence=16,link_token=on,"
+    "3026": (30000, "hidden_layers=50-50-50,hidden_activation=tanh,message_amount=16,random_input_amount=0,winner=larger,redistribution=local,mutate_on_replication=on,"
+                    "mend_on_death=on,valence=16,mutation_noise_std=0.4,cull=off,founders=150"),
+    "3004": (30000, "hidden_layers=16-16-16-16,hidden_activation=tanh,message_prepass=off,allow_handover=off,winner=lottery,allow_gifting=on,mutate_on_replication=on,"
+                    "mend_on_death=on,link_cost=held,mutation_probability=0.1,cull=off,redistribution=local,founders=150"),
+    "3080": (30000, "hidden_layers=16-16-16-16-16,hidden_activation=tanh,message_amount=4,random_input_amount=0,allow_gifting=on,redistribution=local,mend_on_death=on,valence=16,link_cost=held,"
                     "link_search=jump,mutation_probability=0.4,mutation_noise_std=0.4,cull=off"),
 }
 WHOLE = {"all the rules": "", "without mending": "mend_on_death=off", "every unused link ends": "prune_needs=0", "no links at birth": "birth_links=0", "no limit on links": "valence=0", "links handed over": "allow_handover=on"}
-POOR = {"all the rules": "", "only the last token kept": "keep_home=0.01", "nothing kept": "keep_home=0", "half kept": "keep_home=0.5", "children of any size": "min_child=1", "no old age": "max_age=0"}
-CHANGED = {"as it is": "", "a raffle": "contest=lottery,allow_revolutions=off", "no coalitions": "allow_revolutions=off", "no messages": "exchange_messages=off,message_prepass=off",
+POOR = {"all the rules": "", "only the last token kept": "keep_home=0.01", "nothing kept": "keep_home=0,parent_keeps=off", "half kept": "keep_home=0.5", "children of any size": "least_child=1", "no old age": "max_age=0"}
+CHANGED = {"as it is": "", "a raffle": "winner=lottery", "no coalitions": "winner=larger", "no messages": "exchange_messages=off,message_prepass=off",
            "no links handed over": "allow_handover=off", "neighbours of the dead join hands": "mend_on_death=on", "tokens of the dead stay near": "redistribution=local",
-           "local rules only": "cull=off,mend_on_death=on,redistribution=local", "links cost tokens": "link_token=on"}
+           "local rules only": "cull=off,mend_on_death=on,redistribution=local", "links cost tokens": "link_cost=held"}
 SIZES, LIVES, TWO = (3200, 12800, 51200, 204800), (2500, 5000, 10000, 20000, 40000), (12800, 51200)
 KEEP = ("agents links links_per_agent top_hub clustering in_core distance dimension clump_links twin.clump_links twin.dimension twin.clustering life.size life.single life.alone life.pieces "
         "life.largest_piece life.births life.starved life.aged life.cut_off life.won life.gini life.richest life.age life.kinds life.commonest").split()
@@ -60,16 +60,16 @@ def recipes():
     for kind, change in WHOLE.items():
         yield from many("whole", kind, "B2", 5000, change, range(401, 417), 1000, 50)
     for brain, more in (("large brain", ""), ("small brain", "," + SMALL)):
-        for who, contest in (("highest bidder", ""), ("raffle", ",contest=lottery")):
+        for who, contest in (("highest bidder", ""), ("raffle", ",winner=lottery")):
             yield from many("bidder", f"{who}, {brain}", "B1", 10000, SIMPLEST + more + contest, range(401, 413), 3000, 100)
     for kind, change in (("by chance", "random_decisions=on"), ("minds that change", ""), ("minds that never do", "mutation_sparsity=0")):
         yield from many("minds", kind, "B1", 10000, change, range(401, 425), 3000, 100)
     for tokens in LIVES:
-        yield from many("lives", tokens, "B1", tokens, f"{LONG},n_nodes={tokens // 50}", range(401, 409), 3000, 100)
+        yield from many("lives", tokens, "B1", tokens, f"{LONG},founders={tokens // 50}" + ",ring_links=8" * (tokens == 40000), range(401, 409), 3000, 100)
     for kind, (tokens, change) in APART.items():
         yield from many("apart", kind, "B1", tokens, change, range(401, 407 if kind == "B1" else 405), 1000, 100)
     for tokens in SIZES:
-        yield from many("sizes", "as it is", "B1", tokens, "", range(401, 407), 600, 50)
+        yield from many("sizes", "as it is", "B1", tokens, "ring_links=20" * (tokens == 204800), range(401, 407), 600, 50)
     for tokens in TWO:
         for kind, change in CHANGED.items():
             if change:

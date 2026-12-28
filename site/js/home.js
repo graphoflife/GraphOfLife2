@@ -1,7 +1,7 @@
 // The front page: the eyes, or a world that is alive right now, behind the title.
 import { LiveWorld } from './world.js';
 
-const WORLD = '212303200-g0-m3-u4-t4096-s2', KEY = 'gol.home.backdrop';
+const WORLD = 'C2D1F2P3-B0H3-X2-L0K0-M3-T4096-S2', KEY = 'gol.home.backdrop';
 let stage, canvas, world, active = false, full = false, backdrop = 'eyes', last = 0, loop = 0;
 
 export function init() {

@@ -8,33 +8,33 @@ Every world starts as one large ring of agents. Seven of the ten laws build hard
 
 | world | what it is |
 |---|---|
-| `103310110-g8-m3-u4-t4096-s2` | from the large ring: still a ring with branches |
-| `103310110-g8-m3-u4-t4096-s2-f32` | the same law from 32 agents: a branched tree |
-| `212303200-g0-m3-u4-t4096-s2-f32` | a law that holds: groups of many sizes, joined by loops |
+| `C1F3P3-B1H0-X1-L1K0-M3-T4096-S2` | from the large ring: still a ring with branches |
+| `C1F3P3-B1H0-X1-L1K0-M3-R0f32-T4096-S2` | the same law from 32 agents: a branched tree |
+| `C2D1F2P3-B0H3-X2-L0K0-M3-R0f32-T4096-S2` | a law that holds: groups of many sizes, joined by loops |
 
 ## The three laws with loops
 
-Clumping in the world, divided by clumping in its random twin, after 4,096 steps. Medians of three worlds, and of six for 321303221:
+Clumping in the world, divided by clumping in its random twin, after 4,096 steps. Medians of three worlds, and of six for C3D2F1P3-B0H3-X2-L2K1:
 
 | law | start | 4,096 tokens | 16,384 | 65,536 | keeps growing |
 |---|---|---|---|---|---|
-| 101103201 | ring | 7.6 | 9.9 | 27.4 | yes |
+| C1F1P1-B0H3-X2-L0K1 | ring | 7.6 | 9.9 | 27.4 | yes |
 | | 32 agents | 4.4 | 8.7 | 13.4 | yes |
-| 212303200 | ring | 4.2 | 18.4 | 29.2 | yes |
+| C2D1F2P3-B0H3-X2-L0K0 | ring | 4.2 | 18.4 | 29.2 | yes |
 | | 32 agents | 4.7 | 8.9 | 40.3 | yes |
-| 321303221 | ring | 3.1 | 7.0 | 6.9 | no |
+| C3D2F1P3-B0H3-X2-L2K1 | ring | 3.1 | 7.0 | 6.9 | no |
 | | 32 agents | 2.9 | 6.2 | 10.4 | yes |
 
-321303221 is the one closest to the original Graph of Life. After 1,024 steps it still passed. Played longer, it levels off from the ring, first with three seeds and then again with six new ones.
+C3D2F1P3-B0H3-X2-L2K1 is the one closest to the original Graph of Life. After 1,024 steps it still passed. Played longer, it levels off from the ring, first with three seeds and then again with six new ones.
 
-212303200 looks best. In the worlds we drew it has no single centre, but many groups of all sizes. Agents stake tokens on their links there, and a lottery decides who wins.
+C2D1F2P3-B0H3-X2-L0K0 looks best. In the worlds we drew it has no single centre, but many groups of all sizes. Agents stake tokens on their links there, and a lottery decides who wins.
 
 ## What we foresaw and what we did not
 
 - That most of the seven laws would fail: foreseen, and right.
-- That 212303200 would fail: wrong. Three seeds had misled us, and six new ones made it the clearest case.
+- That C2D1F2P3-B0H3-X2-L0K0 would fail: wrong. Three seeds had misled us, and six new ones made it the clearest case.
 - That all three laws with loops would last: wrong. One does not.
-- Two other laws nearly die out when played longer. From the ring, 210321020 goes from 26,000 agents to 3,600. So 1,024 steps were too few to judge by.
+- Two other laws nearly die out when played longer. From the ring, C2D1F0P3-B2H1-X0-L2K0 goes from 26,000 agents to 3,600. So 1,024 steps were too few to judge by.
 
 ## How sure is this?
 

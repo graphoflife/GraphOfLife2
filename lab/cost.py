@@ -2,7 +2,7 @@
 
     python3.12 lab/cost.py [workers]
 
-The two worlds are drawn from no earlier result: B1, the plain first project with a middle-sized brain, and the same with our smallest net.
+The two worlds are drawn from no earlier result: B1, the plain large rules with a middle-sized brain, and the same with a small net.
 One world for each says little about how many agents a setting brings, but much about the time an agent takes. Shown is what takes twice as long
 for each agent, or half as long, in worlds with at least 50 agents.
 """

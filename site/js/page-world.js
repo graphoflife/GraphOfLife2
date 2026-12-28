@@ -85,9 +85,9 @@ export function show(page, [given]) {
     known = told;
     rules.fill(address, told);
     view.trades(trades());
-    const law = told.ours, learn = document.getElementById('toLearn');
-    learn.hidden = !law;
-    if (law) learn.href = `#/learn/${address}`;
+    const learn = document.getElementById('toLearn');
+    learn.hidden = !told.explained;
+    if (told.explained) learn.href = `#/learn/${address}`;
     document.getElementById('toStructure').href = `#/structure/${address}`;
   }
   // A choice may have no meaning beside the other rules. Then the engine leaves it out, and this says so.
@@ -97,13 +97,13 @@ export function show(page, [given]) {
     wish = null;
     if (!have || have[0] === value) return;
     const [, label, values] = SETTINGS.get(name) || [, name, []], say = v => values.find(x => x[0] === v)?.[1] || v;
-    wrong.textContent = `${label.replace(/^[A-Z] {2}/, '')} “${say(value)}” has no meaning beside the other rules here. It stays “${say(have[0])}”.`;
+    wrong.textContent = `${label.replace('?', '')}: “${say(value)}” has no meaning beside the other rules here. It stays “${say(have[0])}”.`;
   }
   function anyChange() {
     if (!known) return;
     const [next, name] = chance(address, known.is);
     go(next);
-    told.textContent = `Changed: ${SETTINGS.get(name)[1].replace(/^[A-Z] {2}/, '').toLowerCase()}`;
+    told.textContent = `Changed: ${SETTINGS.get(name)[1].replace('?', '').toLowerCase()}`;
   }
   function go(next) {
     history = {}; told.textContent = ''; wish = next;

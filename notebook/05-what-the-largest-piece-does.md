@@ -17,7 +17,7 @@ An agent goes when it holds nothing together:
 - it has only one link, or
 - it has just two, to two agents that are not linked to each other, and is poorer than both. Those two are then linked instead.
 
-Its tokens go to the neighbours it had. The network never breaks, and there is no number to tune. In an address it is the digit X 3. Four other local rules did worse.
+Its tokens go to the neighbours it had. The network never breaks, and there is no number to tune. In a number it is X 3. Four other local rules did worse.
 
 ## How we nearly fooled ourselves
 
@@ -27,9 +27,9 @@ So the worlds were played again from 32 agents instead of a large ring. Clumping
 
 | world | old rule, large ring | old rule, small start | new rule, large ring | new rule, small start |
 |---|---|---|---|---|
-| `101103301-g8-m3-u4-t4096-s5` | 26.0 | 25.4 | 25.5 | 0.9 |
-| `321303321-g0-m3-u4-t4096-s5` | 15.4 | 16.1 | 7.7 | 3.1 |
-| `212303300-g0-m3-u4-t4096-s5` | 24.3 | 8.8 | 3.4 | 7.4 |
+| `C1F1P1-B0H3-X3-L0K1-M2-T4096-S5` | 26.0 | 25.4 | 25.5 | 0.9 |
+| `C3D2F1P3-B0H3-X3-L2K1-M3-T4096-S5` | 15.4 | 16.1 | 7.7 | 3.1 |
+| `C2D1F2P3-B0H3-X3-L0K0-M3-T4096-S5` | 24.3 | 8.8 | 3.4 | 7.4 |
 
 In the first two laws the old rule gives the same from both starts. The new one does not. What had grown were patches along the old ring.
 

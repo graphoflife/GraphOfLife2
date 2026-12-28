@@ -13,11 +13,12 @@ import json, os, random, resource, statistics, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import numpy as np
 import atlas, space
+from number import bare, name as numbered, read
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GOL2, STORE = f"{HERE}/engine/target/release/gol2", f"{HERE}/notebook/data/cores.jsonl"
 DRAWN, FINAL = 3000, 40
-AGAIN = [f"203203200-g0-m2-u4-t262144-s{s}" for s in range(8, 14)]
+AGAIN = [f"C2D0F3P2-B0H3-X2-L0K0-M2-T262144-S{s}" for s in range(8, 14)]
 SMALL, LARGE = (16384, 1024), (262144, 4096)  # tokens and steps
 
 
@@ -25,11 +26,11 @@ def first_round():
     """The games and minds of a law that was played are those of its world with the most agents."""
     best = {}
     for address, law, n in atlas.connect().execute("select address, law, json_extract(readings, '$.agents') from runs where state='done'"):
-        if (n or 0) >= best.get(law[:9], (-1,))[0]:
-            best[law[:9]] = (n or 0, "-".join(address.split("-")[:4]))
+        if (n or 0) >= best.get(bare(law), (-1,))[0]:
+            best[bare(law)] = (n or 0, f"{bare(law)}-M{read(address)['M']}" + "".join(f"-{at}{read(address)[at]}" for at in ("Mu", "Cg") if at in read(address)))
     every = subprocess.run([GOL2, "laws"], capture_output=True, text=True, check=True).stdout.split()
     new = random.Random("T6").sample([law for law in every if law not in best], DRAWN)
-    return [f"{name}-t{SMALL[0]}-s7" for _, name in best.values()], [f"{law}-g{8 if law[0] == '1' else 0}-m2-u4-t{SMALL[0]}-s7" for law in new]
+    return [numbered(f"{world}-T{SMALL[0]}-S7") for _, world in best.values()], [numbered(f"{law}-M2-T{SMALL[0]}-S7") for law in new]
 
 
 def bounded():
@@ -77,7 +78,7 @@ def report(names):
         print(f"\n{title}: {len(rows)} of {len(part)} read, {sum('stopped' in r for r in rows.values())} without an end or empty, {len(cores)} with a core of 300 agents or more")
         print("  of so many dimensions, and it holds:", ", ".join(f"{d}: {sum(is_core(r, d) for r in cores.values())}" for d in (1, 2, 3, 4)))
         table(sorted(cores.items(), key=lambda x: off(x[1]))[:10])
-    large = {a: r for a, r in have.items() if f"-t{LARGE[0]}-" in a and a not in AGAIN}
+    large = {a: r for a, r in have.items() if read(a)["T"] == str(LARGE[0]) and a not in AGAIN}
     print(f"\nthe nearest ones, played with {LARGE[0]} tokens: {len(large)} read, {sum(is_core(r) for r in large.values())} have a core of three dimensions")
     table(sorted(((a, r) for a, r in large.items() if r["agents"] >= 300), key=lambda x: off(x[1])))
 
@@ -109,5 +110,5 @@ if __name__ == "__main__":
         play([(a, SMALL[1]) for a in names[0] + names[1]], workers)
         have = kept()
         near = sorted((a for part in names for a in part if have[a]["agents"] >= 300 and have[a]["torn"] >= 0.9 and off(have[a]) <= 1), key=lambda a: off(have[a]))
-        play([(a.replace(f"-t{SMALL[0]}-", f"-t{LARGE[0]}-"), LARGE[1]) for a in near[:FINAL]], workers)
+        play([(numbered(f"{a}-T{LARGE[0]}"), LARGE[1]) for a in near[:FINAL]], workers)
     report(names)

@@ -8,7 +8,7 @@ Trial 9: links are cut as freely as before, and nobody is dropped. Trial 10: bes
 import statistics
 import atlas, forecast, local
 
-RULES = {"pieces live on": "-d9", "who is alone meets a stranger": "-d10"}
+RULES = {"pieces live on": "-Xt9", "who is alone meets a stranger": "-Xt10"}
 SEEDS, SIZES, STEPS = (1, 2, 3), (4096, 16384), 4096
 HOLDS = 0.5  # So large a share of all agents must be in the largest piece.
 

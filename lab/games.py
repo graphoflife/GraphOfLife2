@@ -6,9 +6,10 @@
 import itertools, math, statistics, sys
 import atlas
 from export import ratio
+from number import name as numbered
 
-LAW, SIZES, SEEDS = "101103201", (4096, 16384), (1, 2, 3)
-LARGER, NEW_SEEDS, STARTS = (4096, 16384, 65536), range(4, 10), ("", "-f32")
+LAW, SIZES, SEEDS = "C1F1P1-B0H3-X2-L0K1", (4096, 16384), (1, 2, 3)
+LARGER, NEW_SEEDS, STARTS = (4096, 16384, 65536), range(4, 10), ("", "-Rf32")
 READINGS = ("clumping", "moved", "births", "agents", "links_per_agent", "clustering", "top_hub")
 
 
@@ -38,7 +39,7 @@ def circle(g):
 
 
 def address(game, tokens, seed, start=""):
-    return f"{LAW}-g{game}-m2-u4-t{tokens}-s{seed}{start}"
+    return numbered(f"{LAW}-Cg{game}-M2-T{tokens}-S{seed}{start}")
 
 
 def readings(db):

@@ -50,11 +50,11 @@ It grows about as the 0.55, 0.47 and 0.35 power of the tokens. Single worlds dif
 **Checked again on 25 December 2026 (branch S, S8):** two things weaken this table. The three worlds of 12,800 tokens were low by luck: with six seeds the middle after 149 iterations is 2.1, not 1.0. And founders in worlds of 102,400 tokens and more began with 10 to 40 links instead of 4. In worlds of 12,800 tokens 40 links did not make more clumping, so this is probably not the reason for the rise. The rise itself stays, but from 12,800 to 409,600 tokens it is 3.6 times and not 7.5 times.
 
 ## B3. The original with tiny minds, each digit changed alone
-Law 321213222 and every law that differs from it in one digit, at 4,096, 16,384 and 65,536 tokens with seeds 2, 3 and 4. A world that died counts as 0.
+Law C3D2F1P2-B1H3-X2-L2K2 and every law that differs from it in one digit, at 4,096, 16,384 and 65,536 tokens with seeds 2, 3 and 4. A world that died counts as 0.
 
 **Known before:** in a first try at 1,024 to 8,192 tokens (steps 1,024), 4 of 8 worlds of the original died. With 1,024 tokens it holds 0.14 agents per token, as the old project's worlds did.
 
-**Prediction, written on 21 December 2026 before these runs:** the original itself does not keep growing here, because more than a third of its nine worlds die, which the old project's larger brains avoided. The one change that helps most is B 0: a child as soon as there is enough for two, instead of by choice. It makes the law 321203222, close to the three laws with loops that grow.
+**Prediction, written on 21 December 2026 before these runs:** the original itself does not keep growing here, because more than a third of its nine worlds die, which the old project's larger brains avoided. The one change that helps most is B 0: a child as soon as there is enough for two, instead of by choice. It makes the law C3D2F1P2-B0H3-X2-L2K2, close to the three laws with loops that grow.
 
 **Result, 21 December 2026: half right.** The original does keep growing by the rule used here (at 16,384 and 65,536 tokens 2.2 and 5.4), and none of its nine worlds died, against the prediction. Its 0 at 4,096 tokens means that too few agents were left to read, so the growth rests on one step up in size. B 0 helps most, as foreseen: 1.9, 3.3, 7.0.
 
@@ -62,7 +62,7 @@ Law 321213222 and every law that differs from it in one digit, at 4,096, 16,384 
 - **Not needed:** the choice of the largest piece. With one heir taking the links instead (X 1) it still grows (1.0, 1.5, 3.7), though as a near-tree.
 
 ## B4. The original with the local rule X 3
-Law 321213322 is the original with X 3: one heir, and who hangs on one link or only passes between two strangers goes too (branch A, A8). It is played at 4,096, 16,384 and 65,536 tokens with seeds 2, 3 and 4.
+Law C3D2F1P2-B1H3-X3-L2K2 is the original with X 3: one heir, and who hangs on one link or only passes between two strangers goes too (branch A, A8). It is played at 4,096, 16,384 and 65,536 tokens with seeds 2, 3 and 4.
 
 **Closest earlier experiment:** B3, where X 1 instead of X 2 still grew (1.0, 1.5, 3.7), as a near-tree.
 
@@ -81,7 +81,7 @@ A local rule for the original that spares the poor and still drops what holds no
 ## B5. Which rule of the real algorithm gives structure to larger worlds?
 **Why.** B3 and B4 asked this with a law that is only like the original. Since S11 the algorithm itself is here.
 
-**Closest earlier experiment:** B3, which changed the digits of law 321213222 one by one. Here the settings of B1 itself are changed one by one, in worlds of 12,800 and 51,200 tokens, six of each, 600 steps (`lab/again.py`). Measured is clumping over that of the random twin, as in B2, over the last three looks. A world that died counts as 0.
+**Closest earlier experiment:** B3, which changed the digits of law C3D2F1P2-B1H3-X2-L2K2 one by one. Here the settings of B1 itself are changed one by one, in worlds of 12,800 and 51,200 tokens, six of each, 600 steps (`lab/again.py`). Measured is clumping over that of the random twin, as in B2, over the last three looks. A world that died counts as 0.
 
 The eight changes: a raffle, no coalitions, no messages, no links handed over, neighbours of the dead join hands, tokens of the dead stay near, links cost tokens, and **local rules only**: no cull, neighbours join hands, tokens stay near. The last one takes the place of B4.
 

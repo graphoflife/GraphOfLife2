@@ -10,6 +10,7 @@ The start of the first Graph of Life: one founder for 100 tokens, linked to the 
 import json, random, statistics, sys
 import atlas, first, flow, forecast, growth
 from export import ratio
+from number import bare, name as numbered
 
 SIZES, SIX, TWELVE = (4096, 16384, 65536), range(1, 7), range(1, 13)
 LAWS = {law: 4096 for law in growth.GROWING} | {law: 16384 for law in flow.GROW}
@@ -17,19 +18,19 @@ NEAR = 1.5  # Two starts end alike if the middle clumping of one is at most so m
 
 
 def old_start(tokens, links=4):
-    return f"-f{tokens // 100}-q{links}-p20"
+    return f"-Rf{tokens // 100}-Rl{links}-Rp20"
 
 
 # S2. The first screen of branch A again: the 20 laws that passed, and 180 of the others.
 def screened(db):
-    laws = {law: (r[4096, 1], r[16384, 1]) for law, r in growth.by_law(db, "A").items() if (4096, 1) in r and (16384, 1) in r and "-" not in law}
+    laws = {law: (r[4096, 1], r[16384, 1]) for law, r in growth.by_law(db, "A").items() if (4096, 1) in r and (16384, 1) in r and bare(law) == law}
     won = sorted(law for law, pair in laws.items() if growth.passes(*pair))
     return won, sorted(random.Random(5).sample(sorted(set(laws) - set(won)), 180))
 
 
 def look(law, tokens, kind):
-    base = f"{law}-g{8 if law[0] == '1' else 0}-m{3 if law[3] in '23' else 2}-u4-t{tokens}"
-    return f"{base}-s2" if kind == "ring" else f"{base}-s1{old_start(tokens)}"
+    base = f"{law}-M3-T{tokens}"
+    return numbered(f"{base}-S2" if kind == "ring" else f"{base}-S1{old_start(tokens)}")
 
 
 # S3. The laws that grow.
@@ -39,12 +40,12 @@ def grown(law, tokens, seed):
 
 # S4. The original's law, closer and closer to the first program.
 ORIGINAL = {
-    "our start, copies change": ("u4", lambda t: ""),
-    "our start, every mind changes": ("u4", lambda t: "-l2"),
-    "old start, copies change": ("u4", lambda t: old_start(t)),
-    "old start, every mind changes": ("u4", lambda t: f"-f{t // 100}-l2-q4-p20"),
-    "our start, minds never change": ("u63", lambda t: ""),
-    "old start, minds never change": ("u63", lambda t: old_start(t)),
+    "our start, copies change": ("Mu4", lambda t: ""),
+    "our start, every mind changes": ("Mu4", lambda t: "-Ml2"),
+    "old start, copies change": ("Mu4", lambda t: old_start(t)),
+    "old start, every mind changes": ("Mu4", lambda t: f"-Rf{t // 100}-Ml2-Rl4-Rp20"),
+    "our start, minds never change": ("Mu63", lambda t: ""),
+    "old start, minds never change": ("Mu63", lambda t: old_start(t)),
 }
 
 
@@ -55,12 +56,12 @@ def original(kind, tokens, seed):
 
 # S5. More links at the start, as the larger worlds of the first project had.
 MANY, STEPS = (4, 16, 40), (600, 4096)
-THREE = ("321213222", "101103201", "212303200")
+THREE = ("C3D2F1P2-B1H3-X2-L2K2", "C1F1P1-B0H3-X2-L0K1", "C2D1F2P3-B0H3-X2-L0K0")
 
 
 def linked(law, links, seed):
-    base = first.world(16384, seed) if law == "321213222" else forecast.address(law, 16384, seed, "")
-    return base + old_start(16384, links)
+    base = first.world(16384, seed) if law == "C3D2F1P2-B1H3-X2-L2K2" else forecast.address(law, 16384, seed, "")
+    return numbered(base + old_start(16384, links))
 
 
 def wanted(db):
@@ -89,7 +90,7 @@ def wanted(db):
 def read(db):
     seen = {}
     for r in db.execute("select address, steps, ending, readings from runs where state='done'"):
-        if r["address"].split("-")[0] in WANTED or r["steps"] == 1024:
+        if bare(r["address"]) in WANTED or r["steps"] == 1024:
             seen[r["address"], r["steps"]] = {"ending": r["ending"], "readings": json.loads(r["readings"])}
     dead = lambda r: r["ending"] == "dead" or r["readings"].get("agents", 0) < first.DEAD
     value = lambda r: 0 if r["ending"] == "dead" else ratio(r["readings"]) or 0
@@ -115,7 +116,7 @@ def read(db):
     grows = alike = done = 0
     for law, steps in LAWS.items():
         cells = {}
-        for name, end in (("ring", lambda t: ""), ("32", lambda t: "-f32"), ("old", old_start)):
+        for name, end in (("ring", lambda t: ""), ("32", lambda t: "-Rf32"), ("old", old_start)):
             parts = []
             for t in SIZES:
                 found = [r for s in range(1, 20) if (r := seen.get((forecast.address(law, t, s, end(t)), steps)))]

@@ -4,16 +4,16 @@ The author asked: can every world of the first Graph of Life be made here? **The
 
 ## What was missing
 
-Our laws were made to be simple and fast. An agent acts once in a step and picks from a few answers. In the first project a step has two halves, births and then the game. Each brain is a neural net that works with real numbers and writes messages to its neighbours. No digits of ours could give that. Our law 321213222, which we called "the original", is only like it.
+Our laws were made to be simple and fast. An agent acts once in a step and picks from a few answers. In the first project a step has two halves, births and then the game. Each brain is a neural net that works with real numbers and writes messages to its neighbours. No digits of ours could give that. Our law C3D2F1P2-B1H3-X2-L2K2, which we called "the original", is only like it.
 
 ## What is here now
 
-The algorithm itself, with all 70 settings under their old names, in every combination the old program allows. On the page [World](#/world/500030480-m8-t10000-s1-o1-Ci1.5k0.3-B01l2c10-X1a100-Ln2v8-M110h16w8p0.2) begin with B1 or B2 and change what you like. Some worlds to begin with:
+The algorithm itself, with all 70 settings under their old names, in every combination the old program allows. On the page [World](#/world/C5i1.5k0.3D2P0-B3c10k1l2-X4c1m1o100-L8n2v8K2-M8-R1f1:100l4p20-T10000-S1) begin with B1 or B2 and change what you like. Some worlds to begin with:
 
-- B1, `500030480-m8-t10000-s1-o1-M1w30p0.2`: the plain first Graph of Life, with large brains. It plays slowly.
-- B2, `500030480-m8-t10000-s1-o1-Ci1.5k0.3-B01l2c10-X1a100-Ln2v8-M110h16w8p0.2`: its second baseline, whose network cannot break.
-- `500030480-m8-t10000-s1-o1-Ci1.5k0.3-B01l2c10-X1a100-Ln2-M110h16w8p0.2`: B2 without a limit on links.
-- `500030480-m8-t10000-s1-o1-C10i1.5k0.3-B01l2c10-X1a100-Ln2v8-M110h16w8p0.2`: chance decides who wins a place.
+- B1, `C5D2P0-B3h1-X4c1-L8K2-M8c0f1h50.45.40.35.30w30-R1f1:100l4p20-T10000-S1`: the plain first Graph of Life, with large brains. It plays slowly.
+- B2, `C5i1.5k0.3D2P0-B3c10k1l2-X4c1m1o100-L8n2v8K2-M8-R1f1:100l4p20-T10000-S1`: its second baseline, whose network cannot break.
+- `C5i1.5k0.3D2P0-B3c10k1l2-X4c1m1o100-L8n2K2-M8-R1f1:100l4p20-T10000-S1`: B2 without a limit on links.
+- `C5i1.5k0.3D1P0-B3c10k1l2-X4c1m1o100-L8n2v8K2-M8-R1f1:100l4p20-T10000-S1`: chance decides who wins a place.
 
 ## How we know that it is the same
 
@@ -33,7 +33,7 @@ Then both programs played B1 and B2 for 1,000 steps, each with its own luck: 8 w
 
 ## Which results stay
 
-No address of ours has changed its meaning. So whatever we found out about our own laws stays true.
+Our laws play what they played before. So whatever we found out about our own laws stays true.
 
 | branch | what happens |
 |---|---|
@@ -69,17 +69,17 @@ Under our own law, which only looks like this one, most of these findings had no
 
 ## What comes next
 
-1. **Healthy worlds.** We searched all the settings of both projects. Of 400 worlds drawn by chance, 3 were healthy, and of 124 that differ from B2 in one setting, 11. The first project looked at 50 and found none. One lucky world proves nothing, so we played the best 12 again with new seeds. Seven had been lucky, but five are really healthy: 28 of their 30 worlds. They share one thing: **a link is never cut because nobody uses it.** B2 itself, which cuts such links, is healthy in none of six worlds. Next we ask whether they stay healthy in larger worlds (branch M).
+1. **Healthy worlds.** We searched all settings. Of 400 worlds drawn by chance, 3 were healthy, and of 124 that differ from B2 in one setting, 11. The first project looked at 50 and found none. One lucky world proves nothing, so we played the best 12 again with new seeds. Seven had been lucky, but five are really healthy: 28 of their 30 worlds. They share one thing: **a link is never cut because nobody uses it.** B2 itself, which cuts such links, is healthy in none of six worlds. Next we ask whether they stay healthy in larger worlds (branch M).
 
 ## One engine for all worlds
 
-At first the first project's algorithm stood beside our laws, as an engine of its own. Since 27 December 2026 both are one. A world is one number, and it names every setting that is not the usual one.
+At first the first project's algorithm stood beside our laws, as an engine of its own. Since 27 December 2026 both are one engine, and since 28 December they have one list of settings. Nothing in a number says any more from which project a rule came. A world is one number, and it names every setting that is not the usual one.
 
 A step has six parts: what is contested, when a child is born, what happens at a death, how links move, which minds decide, and what comes first. **Each part can follow the rules of either project.** So there are worlds now that neither project could make:
 
-- `500030480-m4-u4-t10000-s1-o1-Ci1.5k0.3-B11l2c10-X1a100-Ln2v8`: B2 with our small neural nets in place of its brains. It plays some ten times faster.
-- `402030480-m8-t10000-s1-o1-Ck0.3-B01l2c10-X1a100-Ln2v8-M110h16w8p0.2`: B2 without fights. Food runs downhill, as in our quietest laws.
-- `321213422-m2-u4-t4096-s1-X1`: one of our laws, where the dead are treated as in the first project.
+- `C5i1.5k0.3D2P0-B3c10k1l2-X4c1m1o100-L8n2v8K2-M4-R1f1:100l4p20-T10000-S1`: B2 with our small neural nets in place of its brains. It plays some ten times faster.
+- `C4F2P0-B3c10k1l2-X4c1m1o100-L8n2v8K0-M8-R1f1:100l4p20-T10000-S1`: B2 without fights. Food runs downhill, as in our quietest laws.
+- `C3D2F1P2-B1H3-X4c1m1-L2K2-M2-T4096-S1`: one of our laws, where the dead are treated as in the first project.
 
 Some rules only look alike in the two projects. Then both are there, under different names. Where two rules do not go together, the engine refuses and says why.
 

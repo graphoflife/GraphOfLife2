@@ -1,6 +1,6 @@
 //! The lab's side of the engine. Every command prints plain JSON lines.
 
-use gol2::{groups::{self, Follower, Look}, law::{self, Spec}, measure::{self, Tally}, mind::{self, Mind, Side}, rng::{below, mix2}, rules::{Rules, OURS}, structure::{self, known, Net, Reading}, world::{hand, Luck, World}};
+use gol2::{groups::{self, Follower, Look}, law::{self, Spec}, measure::{self, Tally}, mind::{self, Mind, Side}, rng::{below, mix2}, names::SETTINGS, rules::Rules, structure::{self, known, Net, Reading}, world::{hand, Luck, World}};
 use std::io::{BufRead, Write};
 use std::time::Instant;
 
@@ -168,7 +168,7 @@ fn first_from_tape(rules: Rules, steps: u64, links: &str, tape: &str, hands: Opt
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let rules = |at: usize| Rules::fitted(args.get(at).map_or("", |s| s)).unwrap_or_else(|e| fail(e));
-    // Some commands know only our own laws.
+    // Some commands know only worlds that are played by small steps.
     let spec = |at: usize| Spec::parse(args.get(at).map_or("", |s| s)).unwrap_or_else(|e| fail(e));
     match args.first().map(String::as_str) {
         Some("laws") => law::all_laws().iter().for_each(|l| say(l.text())),
@@ -192,16 +192,8 @@ fn main() {
                 if after == steps || (after >= 16 && after.is_power_of_two() && after.trailing_zeros() % 2 == 0) { read(&w, &tally, after); }
             }
         }
-        // Every setting of the first Graph of Life, its values, and what the three baselines have.
-        Some("first-settings") => {
-            let of = ["gol-1", "B1", "B2"].map(|b| Rules::parse(b).unwrap().all());
-            for (k, (name, values, _)) in of[0].iter().enumerate() { say(format!("{{\"name\":\"{name}\",\"values\":{values:?},\"is\":{:?}}}", of.each_ref().map(|r| &r[k].2))); }
-        }
-        // The settings that are ours: the words for their values, and what a world of B2 and one of our laws have.
-        Some("our-settings") => {
-            let of = ["B2", "321213222,contested=shares"].map(|b| Rules::parse(b).unwrap());
-            for o in &OURS { say(format!("{{\"name\":\"{}\",\"values\":{:?},\"read_by\":{:?},\"is\":{:?}}}", o.name, o.words, o.read_by, of.each_ref().map(|r| r.say_ours(o)))); }
-        }
+        // Every setting: where it stands in the number, the words for its values (none: an amount), and its usual value.
+        Some("all-settings") => for x in &SETTINGS { say(format!("{{\"name\":\"{}\",\"at\":\"{}\",\"words\":{:?},\"usual\":\"{}\"}}", x.name, x.at, x.words, x.usual)); },
         Some(what) if what.starts_with("first") => {
             let rules = Rules::parse(args.get(1).map_or("", |s| s)).unwrap_or_else(|e| fail(e));
             let (steps, text) = (number(&args, 2, 1000), |at: usize| args.get(at).unwrap_or_else(|| fail("a file is missing".into())));
@@ -214,27 +206,30 @@ fn main() {
                     for _ in 0..steps { if !w.over() { w.step(); } }
                     if what == "first-state" { say(format!("{:016x}", w.fingerprint())); } else { for (a, b) in w.ties() { say(format!("{a} {b}")); } }
                 }
-                _ => fail("first, first-dealt, first-tape, first-links, first-state or first-settings".into()),
+                _ => fail("first, first-dealt, first-tape, first-links or first-state".into()),
             }
         }
         Some("name") => say(rules(1).text()),
         // The numbers of many worlds, one for each line of the standard input.
         Some("names") => for line in std::io::stdin().lock().lines().map_while(Result::ok) { say(Rules::fitted(&line).map_or_else(|why| format!("no world: {why}"), |r| r.text())); },
-        // The same world in words: the closest start and what is different from it.
+        // The same world in words.
         Some("words") => say(rules(1).words()),
-        // Every setting with its value, whether this world reads it, whether it is unusual, and where it stands in the number.
+        // Every setting with its value, whether it matters in this world, whether it is unusual, and how it stands in the number.
         Some("settings") => say(rules(1).told()),
-        // Which project's rules play each part of a step.
-        Some("parts") => {
-            let p = rules(1).parts;
-            let who = |first: bool| if first { "first" } else { "ours" };
-            say(format!("{{\"round\":\"{}\",\"contested\":\"{}\",\"births\":\"{}\",\"links\":\"{}\",\"deaths\":\"{}\",\"minds\":\"{}\"}}", who(p.round), who(p.contested), who(p.births), who(p.links), who(p.deaths), who(p.minds)));
-        }
         Some("state") => {
             let mut w = World::of(rules(1));
             for _ in 0..number(&args, 2, 100) { w.step(); }
             say(format!("{:016x}", w.fingerprint()));
         }
+        // The states of many worlds after so many steps, one for each line of the standard input.
+        Some("states") => for line in std::io::stdin().lock().lines().map_while(Result::ok) {
+            let state = std::panic::catch_unwind(|| {
+                let mut w = World::of(Rules::parse(&line).unwrap_or_else(|e| fail(format!("{line}: {e}"))));
+                for _ in 0..number(&args, 1, 20) { if w.over() { break; } w.step(); }
+                w.fingerprint()
+            });
+            say(format!("{line} {}", state.map_or("panic".into(), |s| format!("{s:016x}"))));
+        },
         Some("links") => {
             let mut w = World::of(rules(1));
             for _ in 0..number(&args, 2, 4096) { w.step(); }
@@ -332,6 +327,6 @@ fn main() {
                             1u32 << power, w.agents(), w.link_count, t / work.max(1) as f64, t / steps as f64 / (1u64 << power) as f64));
             }
         }
-        _ => fail("gol2 laws | run | first | deal | leave | name | state | links | minds | mistakes | groups | pieces | read | known | speed".into()),
+        _ => fail("gol2 laws | run | watch | first | deal | leave | name | names | words | settings | all-settings | state | states | links | minds | mistakes | groups | pieces | read | known | speed".into()),
     }
 }
