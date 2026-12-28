@@ -69,7 +69,7 @@ Under our own law, which only looks like this one, most of these findings had no
 
 ## What comes next
 
-1. **Healthy worlds.** We searched all settings. Of 400 worlds drawn by chance, 3 were healthy, and of 124 that differ from B2 in one setting, 11. The first project looked at 50 and found none. One lucky world proves nothing, so we played the best 12 again with new seeds. Seven had been lucky, but five are really healthy: 28 of their 30 worlds. They share one thing: **a link is never cut because nobody uses it.** B2 itself, which cuts such links, is healthy in none of six worlds. Next we ask whether they stay healthy in larger worlds (branch M).
+1. **Healthy worlds.** We searched all settings. Of 400 worlds drawn by chance, 3 were healthy, and of 124 that differ from B2 in one setting, 11. The first project looked at 50 and found none. One lucky world proves nothing, so we played the best 12 again with new seeds. Seven had been lucky, but five are really healthy: 28 of their 30 worlds. They share one thing: **a link is never cut because nobody uses it.** B2 itself, which cuts such links, is healthy in none of six worlds. Three of the five were played again with four times the tokens. They stay healthy, in 16 of 18 worlds. But they hold no more kinds of lives than before: a larger world is more of the same (branch M).
 
 ## One engine for all worlds
 

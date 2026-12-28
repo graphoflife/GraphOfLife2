@@ -8,9 +8,9 @@ closest: G-E38, G-E17, S-E029
 ---
 ## Summary
 - **Asked:** Which worlds are healthy, and which hold many kinds of lives?
-- **Found:** Healthy worlds are rare: none of 276 laws was at first, and 3 of 400 worlds drawn from all settings. But one change makes the world B2 healthy: never cut unused links. All five such worlds stayed healthy with new seeds, in 28 of 30 worlds. The best of the laws, C4w7F3P2-B0H4-X3-L0K0, needs 32 founders and fades with age. Variety does not grow: four times the room gave 41 kinds of lives instead of 42.
-- **Open:** Whether they stay healthy when larger. What would let a larger world hold more ways to live.
-- **Stands:** Running. M8 plays three of them four times larger.
+- **Found:** Healthy worlds are rare: 3 of 400 drawn from all settings. But one change makes the world B2 healthy: never cut unused links. All five such worlds stayed healthy with new seeds, in 28 of 30 worlds, and three of them also with four times the tokens, in 16 of 18. Variety does not grow: these three then hold 18, 17 and 32 kinds of lives, and 18, 17 and 30 before.
+- **Open:** Whether “never cut” helps worlds unlike B2. What would let a larger world hold more ways to live.
+- **Stands:** M8 is judged. Next: worlds drawn by chance, each with and without cutting (branch U).
 
 *Covers all up to M8. Updated on 28 December 2026.*
 
@@ -294,3 +294,22 @@ There is a price. These worlds hold fewer kinds of lives than B2, and most clump
 3. **M8c.** Variety does not grow: none of the three holds 1.2 times as many kinds of lives as before, or more.
 
 **What it cannot tell:** whether "never cut" makes other worlds healthy than those near B2. For that, worlds drawn by chance must be played with and without it (tree U).
+
+**Result** (`lab/stays.py larger`, 18 of 18 worlds, 8.8 hours; middle of six worlds each):
+
+| world | tokens | healthy | agents | room over the twin | clumping over the twin | kinds of lives |
+|---|---|---|---|---|---|---|
+| C5D2P0-B3-X4c1-L8p3-M2c0 | 16,384 | 6 of 6 | 6,584 | 1.47 | 1.9 | 18.2 |
+| | 65,536 | 6 of 6 | 26,739 | 1.35 | 1.3 | 17.8 |
+| C5D2P0-B3-X4c1-L4K0-M2c0 | 16,384 | 6 of 6 | 6,342 | 1.43 | 1.4 | 16.9 |
+| | 65,536 | 4 of 6 | 25,990 | 1.34 | 1.1 | 16.8 |
+| C5D2r1P0-B3-X4c1-L4K0-M2c0 | 16,384 | 5 of 6 | 3,980 | 2.00 | 5.4 | 29.5 |
+| | 65,536 | 6 of 6 | 15,303 | 1.84 | 7.0 | 31.7 |
+
+1. **M8a. Held.** All three stay healthy: 6, 4 and 6 of 6 worlds.
+2. **M8b. Failed.** C5D2r1P0-B3-X4c1-L4K0-M2c0 clumps 7.0 times as much as its twin, and 7.5 was foreseen. That is 1.3 times as much as before, not 1.4.
+3. **M8c. Held.** The kinds of lives stay within 0.98 and 1.08 times what they were.
+
+**What it means.** Health is no matter of size here. But a larger world is only more of the same: four times the agents, and no new ways to live. In all three the room over the twin shrinks a little, and in two the clumping too. Only the third clumps more when it is larger. So it is the one to watch if larger worlds should also become richer in form.
+
+One thing was not equal: the larger worlds of the first two begin with 6 links for each founder and the smaller ones with 4, because they have more founders.
