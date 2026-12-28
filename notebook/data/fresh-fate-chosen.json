@@ -1,0 +1,2802 @@
+[
+{
+"address": "C1c3g20F1P0-B2c5H3-X2-L8p3K0-M2u6-R1f1:100l4p20-T4096-S80000",
+"lives": 0.5062,
+"clumping over the twin": 0.481,
+"kinds of lives": 0.5234,
+"births": 0.442
+},
+{
+"address": "C5i2k0.1D2p2t0.05P0-B0H3-X4c1h3-L6v6K0-M8c0f1i1k0m1p0.5s0.3-R0f32l4p20-T4096-S80001",
+"lives": 0.9364,
+"clumping over the twin": 0.5628,
+"kinds of lives": 0.452,
+"births": 0.3409
+},
+{
+"address": "C2D0F0P0-B2m1H3-X4b1c1h4o100-L1K1-M8f1g1k0p0.5s0.3t1z0-R0f1:100l4p20-T4096-S80002",
+"lives": 0.7255,
+"clumping over the twin": 0.47,
+"kinds of lives": 0.5323,
+"births": 0.5596
+},
+{
+"address": "C1F1P1-B3c20-X4c1m1-L8n2p2K2-M0l8-R1l4p20-T4096-S80003",
+"lives": 0.6955,
+"clumping over the twin": 0.4991,
+"kinds of lives": 0.5143,
+"births": 0.4068
+},
+{
+"address": "C3k0.1D1F1P0-B1c5H3-X4b1c1h6o100-L8K2-M2-R1f256l4-T4096-S80004",
+"lives": 0.5011,
+"clumping over the twin": 0.3957,
+"kinds of lives": 0.5397,
+"births": 0.6468
+},
+{
+"address": "C5D2r1P0-B1c5H3-X4c1-L8v6K2-M2c0-R1f1:100l4p20-T4096-S80005",
+"lives": 0.6547,
+"clumping over the twin": 0.4169,
+"kinds of lives": 0.5782,
+"births": 0.6125
+},
+{
+"address": "C3k0.3D1F1P0-B3l3m1-X4c1h4m1-L8n1K1-M7c0-R0f32l10p20-T4096-S80006",
+"lives": 0.9135,
+"clumping over the twin": 0.4161,
+"kinds of lives": 0.4151,
+"births": 0.5
+},
+{
+"address": "C5i2D2w1P1-B3c10f1-X4-L7K1-M6c0u63-R1f256p20-T4096-S80007",
+"lives": 0.2845,
+"clumping over the twin": 0.5887,
+"kinds of lives": 0.4534,
+"births": 0.256
+},
+{
+"address": "C3k0.5D2F3P0-B3c10l2m1p1-X2-L2K0-M8c0d0.4e0k0l8m1p0.5s0.01w2-R1f1:100l10p100-T4096-S80008",
+"lives": 0.5895,
+"clumping over the twin": 0.5737,
+"kinds of lives": 0.6666,
+"births": 0.485
+},
+{
+"address": "C0P0-B3k1m1-X4c1-L8K2-M2c0-R1f256l4p20-T4096-S80009",
+"lives": 0.1809,
+"clumping over the twin": 0.3007,
+"kinds of lives": 0.3656,
+"births": 0.6771
+},
+{
+"address": "C0P0-B0H3-X2-L8K0-M8f1i1k0p0.05w5z0-R1f1:100l4p100-T4096-S80010",
+"lives": 0.1355,
+"clumping over the twin": 0.4378,
+"kinds of lives": 0.4802,
+"births": 0.7381
+},
+{
+"address": "C4w4y6F2P0-B0c5m2H2-X4c1m1o50-L8n1v8w1K0-M2-R0f1:100l4-T4096-S80011",
+"lives": 0.8253,
+"clumping over the twin": 0.4971,
+"kinds of lives": 0.5397,
+"births": 0.4999
+},
+{
+"address": "C3k0.1D2w1F3P0-B0m1H4-X2-L8n1w1K2-M1-R0f1:100l4-T4096-S80012",
+"lives": 0.9278,
+"clumping over the twin": 0.3809,
+"kinds of lives": 0.4089,
+"births": 0.4571
+},
+{
+"address": "C5D1P0-B3f1-X3-L1v16K0-M2c0-R0f1:100l4p100-T4096-S80013",
+"lives": 0.1951,
+"clumping over the twin": 0.6134,
+"kinds of lives": 0.6225,
+"births": 0.8086
+},
+{
+"address": "C5k0.3D2r1P2-B3-X1-L0v6K0-M2c0-R1l4p20-T4096-S80014",
+"lives": 0.6555,
+"clumping over the twin": 0.4942,
+"kinds of lives": 0.3259,
+"births": 0.4883
+},
+{
+"address": "C0P3-B0H3-X4c1m1o100-L2K1-M8k2m1p0.5s0.3t1w2-R0f1:100l4p20-T4096-S80015",
+"lives": 0.6267,
+"clumping over the twin": 0.5968,
+"kinds of lives": 0.4967,
+"births": 0.4357
+},
+{
+"address": "C2D0F1P2-B2m2H1-X0-L8p2K0-M0u2-R1l4-T4096-S80016",
+"lives": 0.1138,
+"clumping over the twin": 0.3269,
+"kinds of lives": 0.378,
+"births": 0.5422
+},
+{
+"address": "C5k0.1D0p1P1-B0c5m2H3-X4c1-L4K0-M8a1c0d0.4e0k0l8m1p1t1w5-R0f1:100l4p20-T4096-S80017",
+"lives": 0.8684,
+"clumping over the twin": 0.8426,
+"kinds of lives": 0.5846,
+"births": 0.2518
+},
+{
+"address": "C1F1P1-B0m1H3-X3-L3K2-M8e0k0m1p0.05w5-R0f1:100l4p100-T4096-S80018",
+"lives": 0.7181,
+"clumping over the twin": 0.6768,
+"kinds of lives": 0.5553,
+"births": 0.6349
+},
+{
+"address": "C5i1.5k0.1D2w3P2-B3c20f1-X2-L7v16K2-M2c0-R1f256l4p20-T4096-S80019",
+"lives": 0.6668,
+"clumping over the twin": 0.4664,
+"kinds of lives": 0.5627,
+"births": 0.3466
+},
+{
+"address": "C0P0-B1c20H1-X4c1o100-L1K0-M6u2-R1f32l4-T4096-S80020",
+"lives": 0.436,
+"clumping over the twin": 0.4052,
+"kinds of lives": 0.3949,
+"births": 0.4234
+},
+{
+"address": "C3i1.5D0F1P0-B3k1-X3a7-L0K1-M2c0u6-R1f1:100l10p20-T4096-S80021",
+"lives": 0.1862,
+"clumping over the twin": 0.6062,
+"kinds of lives": 0.5987,
+"births": 0.8219
+},
+{
+"address": "C5i2k0.5D0P3-B3c10-X2-L8n1v4K2-M0c0-R1f1:100l4-T4096-S80022",
+"lives": 0.8563,
+"clumping over the twin": 0.3647,
+"kinds of lives": 0.4474,
+"births": 0.4877
+},
+{
+"address": "C1g20F1P0-B3c5m1p1-X2-L0v6K0-M8c0d0.4f1k0p0.5t1w5z0-R1f1:100l4p20-T4096-S80023",
+"lives": 0.5992,
+"clumping over the twin": 0.5637,
+"kinds of lives": 0.6331,
+"births": 0.4333
+},
+{
+"address": "C5D2k1w1P0-B3g1l1m3-X0-L8n2p3w1K0-M8c0f1k0p0.5q1t1w2-R0f1:100l4p20-T4096-S80024",
+"lives": 0.6534,
+"clumping over the twin": 0.6206,
+"kinds of lives": 0.5322,
+"births": 0.4386
+},
+{
+"address": "C5D2p2r1t0.05P3-B3h1m1p1-X4o20-L8c1m1p2r1s2v4w1K2-M8c0f1k0m1p1s0.01t1w16-R1f1:100p20-T4096-S80025",
+"lives": 0.0447,
+"clumping over the twin": 0.5141,
+"kinds of lives": 0.4903,
+"births": 1.0621
+},
+{
+"address": "C1g20F1P0-B3k1m1p1-X4c1h5-L8s6K1-M8k0p0.5s0.01-R0f1:100l4p20-T4096-S80026",
+"lives": 0.3657,
+"clumping over the twin": 0.4298,
+"kinds of lives": 0.3909,
+"births": 0.4218
+},
+{
+"address": "C3k0.1D2F1P0-B2c20H0-X4b1c1h1o50-L5K0-M7u63-R0f1:100l4p20-T4096-S80027",
+"lives": 0.7691,
+"clumping over the twin": 0.4528,
+"kinds of lives": 0.468,
+"births": 0.2791
+},
+{
+"address": "C2D0F1P0-B0H0-X4c1h6o100-L3K0-M5-R1f1:100l4p100-T4096-S80028",
+"lives": 0.4579,
+"clumping over the twin": 0.4893,
+"kinds of lives": 0.3854,
+"births": 0.604
+},
+{
+"address": "C5D2p2t0.05P0-B3-X4h3-L7v8K2-M8c0e0k0l8m1p0.5-R1f1:100l4p100-T4096-S80029",
+"lives": 0.3391,
+"clumping over the twin": 0.5316,
+"kinds of lives": 0.4935,
+"births": 0.6141
+},
+{
+"address": "C4w7F2P0-B3c20f1g1h1m1p1-X0-L2K0-M8a1d0.4e0k0l8m1p0.5z0-R0f32l10p20-T4096-S80030",
+"lives": 0.3523,
+"clumping over the twin": 0.5126,
+"kinds of lives": 0.7529,
+"births": 0.2839
+},
+{
+"address": "C0P1-B3f1-X4c1m1-L5K0-M2u2-R1f1:100-T4096-S80031",
+"lives": 0.4433,
+"clumping over the twin": 0.577,
+"kinds of lives": 0.3726,
+"births": 0.3299
+},
+{
+"address": "C0P2-B3k1l2m1p1-X0-L6v16K2-M5c0u2-R1f1:100l4p100-T4096-S80032",
+"lives": 0.769,
+"clumping over the twin": 0.4733,
+"kinds of lives": 0.4524,
+"births": 0.3992
+},
+{
+"address": "C2c3D0F2P2-B3f1h1-X2-L4K0-M8c0e0k0l8p0.5s0.01w16-R1f1:100l4-T4096-S80033",
+"lives": 0.6015,
+"clumping over the twin": 0.5675,
+"kinds of lives": 0.5064,
+"births": 0.5228
+},
+{
+"address": "C1F1P0-B1c20m1H3-X4c1o50-L6K2-M8f1k2l8p0.5w2-R0f1:100l4p20-T4096-S80034",
+"lives": 0.6836,
+"clumping over the twin": 0.516,
+"kinds of lives": 0.6379,
+"births": 0.5566
+},
+{
+"address": "C3D2F1P0-B3c5h1m1-X4b1c1o100-L3K2-M8a1c0f1l8m1p0.5-R0f1:100-T4096-S80035",
+"lives": 0.5704,
+"clumping over the twin": 0.4316,
+"kinds of lives": 0.7241,
+"births": 0.6907
+},
+{
+"address": "C1g0F1P2-B1m1H3-X2-L8n1p2K2-M8f1k0m1p0.5s0.01w16-R0f1:100l4p20-T4096-S80036",
+"lives": 0.6349,
+"clumping over the twin": 0.4057,
+"kinds of lives": 0.403,
+"births": 0.4822
+},
+{
+"address": "C0P0-B0H3-X0-L0K0-M8f1k0l8m1p0.5w5z0-R0l4p20-T4096-S80037",
+"lives": 0.687,
+"clumping over the twin": 0.4814,
+"kinds of lives": 0.4726,
+"births": 0.1722
+},
+{
+"address": "C5k0.5D0P2-B2H3-X4b1c1o50-L4K0-M8c0f1k0m1p0.05s0.01w5-R1f1:100l4p20-T4096-S80038",
+"lives": 0.6992,
+"clumping over the twin": 0.5839,
+"kinds of lives": 0.4363,
+"births": 0.6084
+},
+{
+"address": "C5D2P3-B3c20f1-X4c1h3o300-L7v4K2-M2c0l8-R1f1:100l4p20-T4096-S80039",
+"lives": 0.4041,
+"clumping over the twin": 0.4594,
+"kinds of lives": 0.5494,
+"births": 0.4904
+},
+{
+"address": "C5k0.5D1p2t0.05P1-B2m1H2-X4c1h1m1-L8n2p1K0-M8a1f1g1k0p0.5s0.01w5-R1f1:100l10p20-T4096-S80040",
+"lives": 0.842,
+"clumping over the twin": 0.4167,
+"kinds of lives": 0.3186,
+"births": 0.3287
+},
+{
+"address": "C5D2r1w3P1-B2c5m2H2-X3a7-L7K2-M2c0u63-R1f32l4p100-T4096-S80041",
+"lives": 0.6266,
+"clumping over the twin": 0.5093,
+"kinds of lives": 0.6074,
+"births": 0.7053
+},
+{
+"address": "C5D0w2P2-B1H1-X4c1h4m1o300-L8v4K2-M4c0l8-R0f1:100l4p20-T4096-S80042",
+"lives": 0.5344,
+"clumping over the twin": 0.411,
+"kinds of lives": 0.4575,
+"births": 0.8943
+},
+{
+"address": "C5D2w1P0-B0c20H0-X0-L3v16K0-M8a1c0d0.4f1i1k0m1s0.01t1-R1f256l4p20-T4096-S80043",
+"lives": 0.6364,
+"clumping over the twin": 0.4412,
+"kinds of lives": 0.5716,
+"births": 0.3463
+},
+{
+"address": "C1c3F1P0-B3-X2-L0v16K0-M6-R1l4p20-T4096-S80044",
+"lives": 0.5216,
+"clumping over the twin": 0.4906,
+"kinds of lives": 0.4612,
+"births": 0.7086
+},
+{
+"address": "C2c3D1F1P2-B1H0-X4b1o100-L0K0-M8a1e0k0l8p0.5s0.3w5-R1l4p20-T4096-S80045",
+"lives": 0.4137,
+"clumping over the twin": 0.4556,
+"kinds of lives": 0.4718,
+"births": 0.5649
+},
+{
+"address": "C1c3g20F1P0-B2H3-X4c1-L8n2v4K2-M7l8u2-R1f1:100l4p20-T4096-S80046",
+"lives": 0.7637,
+"clumping over the twin": 0.3386,
+"kinds of lives": 0.3983,
+"births": 0.3868
+},
+{
+"address": "C5i2D2k1r1w3P0-B3k1l2-X4c1-L1v8K0-M8c0f1k0p0.05w16z0-R1f1:100l4p20-T4096-S80047",
+"lives": 0.7163,
+"clumping over the twin": 0.5345,
+"kinds of lives": 0.4712,
+"births": 0.519
+},
+{
+"address": "C1F1P0-B2H3-X2a7-L8p2K1-M7u2-R1l4p100-T4096-S80048",
+"lives": 0.2361,
+"clumping over the twin": 0.3639,
+"kinds of lives": 0.6015,
+"births": 1.0001
+},
+{
+"address": "C5D1P1-B3c5g1l2m1p1-X4c1-L1K1-M8c0f1l8p0.5w2z0-R1f1:100l4p20-T4096-S80049",
+"lives": 0.4891,
+"clumping over the twin": 0.6687,
+"kinds of lives": 0.6597,
+"births": 0.5495
+},
+{
+"address": "C1F1P0-B3g1h1-X2-L8c1e1p3u1v8w1K0-M8c0f1k0p0.05q1w16-R1f32l4p20-T4096-S80050",
+"lives": 0.2374,
+"clumping over the twin": 0.5376,
+"kinds of lives": 0.5862,
+"births": 0.8575
+},
+{
+"address": "C3i2k0.1D2w1F1P0-B3c5f1l5-X2-L5v16K0-M6c0-R1f1:100l4p20-T4096-S80051",
+"lives": 0.6813,
+"clumping over the twin": 0.5842,
+"kinds of lives": 0.5579,
+"births": 0.4046
+},
+{
+"address": "C1g0F1P3-B3f1l3m1p1-X0-L3K2-M5c0-R1f1:100l4p20-T4096-S80052",
+"lives": 0.4565,
+"clumping over the twin": 0.4521,
+"kinds of lives": 0.4865,
+"births": 0.5678
+},
+{
+"address": "C5i1.5D2w2P0-B3c10-X4b1h2o100-L8K2-M2c0u63-R1f1:100l4p100-T4096-S80053",
+"lives": 0.1147,
+"clumping over the twin": 0.4754,
+"kinds of lives": 0.6365,
+"births": 0.8832
+},
+{
+"address": "C1F1P0-B3h1l5m1p1-X4c1h5-L8p3s6w1K0-M8c0f1k0p0.5w5-R0f256l4p20-T4096-S80054",
+"lives": 0.498,
+"clumping over the twin": 0.5046,
+"kinds of lives": 0.5692,
+"births": 0.6673
+},
+{
+"address": "C0P3-B1m1H3-X0-L8n1K2-M5l8u63-R1f32l4p100-T4096-S80055",
+"lives": 0.5012,
+"clumping over the twin": 0.373,
+"kinds of lives": 0.3234,
+"births": 0.2426
+},
+{
+"address": "C3D2F2P2-B2c5H0-X1-L5K0-M8d0.4f1g1k0p0.5-R1f256l10p20-T4096-S80056",
+"lives": 0.6583,
+"clumping over the twin": 0.4195,
+"kinds of lives": 0.391,
+"births": 0.1929
+},
+{
+"address": "C5D2r1w2P0-B3f1g1h1l2-X4c1h1-L3K2-M8c0f1i1k0p0.5q1w5-R1f256l4p20-T4096-S80057",
+"lives": 0.2267,
+"clumping over the twin": 0.4793,
+"kinds of lives": 0.5813,
+"births": 0.6587
+},
+{
+"address": "C5D1P0-B0c10H0-X4c1h1o100-L1K0-M8a1d0.4f1g1k0p0.5w5z0-R1f32p20-T4096-S80058",
+"lives": 0.4105,
+"clumping over the twin": 0.6627,
+"kinds of lives": 0.6677,
+"births": 0.4702
+},
+{
+"address": "C5i2D2w1P2-B3f1h1m1-X1a7-L8m1n2s2v16K2-M8a1k0m1p0.5w2-R1p20-T4096-S80059",
+"lives": 0.2416,
+"clumping over the twin": 0.5045,
+"kinds of lives": 0.6134,
+"births": 0.5039
+},
+{
+"address": "C5i2D2p2t0.05P2-B3f1g1h1l2-X4c1h5o50-L4K0-M8c0f1k0l8p0.5q1t1w5-R1f32l4p20-T4096-S80060",
+"lives": 0.1457,
+"clumping over the twin": 0.6835,
+"kinds of lives": 0.6344,
+"births": 0.8093
+},
+{
+"address": "C5D2w1P0-B0c20m1H3-X1-L8K1-M8d0.05f1i1p1w5-R1p20-T4096-S80061",
+"lives": 0.1745,
+"clumping over the twin": 0.4729,
+"kinds of lives": 0.5857,
+"births": 0.3378
+},
+{
+"address": "C2c3D0F3P3-B3l1m3-X4c1h3-L2K0-M1l8-R1f1:100l4p20-T4096-S80062",
+"lives": 0.6988,
+"clumping over the twin": 0.5041,
+"kinds of lives": 0.2852,
+"births": 0.4983
+},
+{
+"address": "C3i1.5D2F1P0-B2m1H3-X4c1h3-L7K2-M2-R0f1:100l10p20-T4096-S80063",
+"lives": 0.8434,
+"clumping over the twin": 0.3963,
+"kinds of lives": 0.4604,
+"births": 0.4156
+},
+{
+"address": "C4e64F2P0-B1c5H3-X2a7-L2K0-M8g1p0.5s0.3w16-R0f1:100l4p20-T4096-S80064",
+"lives": 0.7641,
+"clumping over the twin": 0.5397,
+"kinds of lives": 0.7719,
+"births": 0.7878
+},
+{
+"address": "C5k0.1D2r1w3P3-B0H4-X3-L2K2-M8c0e0g1k2p0.5w5z0-R1l4p20-T4096-S80065",
+"lives": 0.711,
+"clumping over the twin": 0.572,
+"kinds of lives": 0.4495,
+"births": 0.6408
+},
+{
+"address": "C0P0-B3f1h1k1l1-X4c1-L8e1p1u1v4K2-M8c0d0.05g1k0m1p0.5t1w16-R1f1:100l4p20-T4096-S80066",
+"lives": 0.1382,
+"clumping over the twin": 0.479,
+"kinds of lives": 0.4603,
+"births": 0.6246
+},
+{
+"address": "C2D1F1P0-B1H3-X0-L7K2-M8d0.4k0p0.5w16-R1f256p100-T4096-S80067",
+"lives": 0.8746,
+"clumping over the twin": 0.4594,
+"kinds of lives": 0.4495,
+"births": 0.3501
+},
+{
+"address": "C2D0F1P0-B2m1H3-X1-L4K0-M8f1m1p0.5t1w5-R0l4-T4096-S80068",
+"lives": 0.665,
+"clumping over the twin": 0.5159,
+"kinds of lives": 0.4477,
+"births": 0.1699
+},
+{
+"address": "C5k0.5D1P0-B3f1h1k1m1p1-X4h2-L8w1K2-M8c0f1k0z0-R1f1:100l10-T4096-S80069",
+"lives": 0.0386,
+"clumping over the twin": 0.5268,
+"kinds of lives": 0.5007,
+"births": 0.4875
+},
+{
+"address": "C0P3-B3c5g1k1-X0-L8s1u2v6K1-M8a1c0k0l8p0.5q1w2-R1f1:100l4-T4096-S80070",
+"lives": 0.2644,
+"clumping over the twin": 0.5259,
+"kinds of lives": 0.5212,
+"births": 0.6431
+},
+{
+"address": "C5i2k0.3D2P3-B0c5H3-X4c1h4m1-L8n2v16K2-M6c0-R1l10p20-T4096-S80071",
+"lives": 0.9662,
+"clumping over the twin": 0.5794,
+"kinds of lives": 0.4363,
+"births": 0.11
+},
+{
+"address": "C2D0F1P3-B3f1h1m3-X2a7-L8u2K2-M8c0d0.05f1m1p0.05w16-R0f1:100l4p100-T4096-S80072",
+"lives": 0.3166,
+"clumping over the twin": 0.5018,
+"kinds of lives": 0.6452,
+"births": 0.8458
+},
+{
+"address": "C0P2-B1c5m1H1-X4c1-L3K2-M8a1f1k0p0.5s0.3w16-R1f1:100-T4096-S80073",
+"lives": 0.7095,
+"clumping over the twin": 0.3242,
+"kinds of lives": 0.3707,
+"births": 0.3037
+},
+{
+"address": "C5i1.5D2p2t0.05w1P0-B3c20-X3a7-L8n1p1w1K2-M8c0d0.05f1g1k0l8m1p1s0.01w5-R0f1:100l4p20-T4096-S80074",
+"lives": 0.2308,
+"clumping over the twin": 0.654,
+"kinds of lives": 0.7727,
+"births": 0.7581
+},
+{
+"address": "C2D0F1P0-B0H3-X4b1c1o300-L8n1w1K2-M8a1f1i1k0l8m1p0.05w5-R0f1:100l4-T4096-S80075",
+"lives": 0.8003,
+"clumping over the twin": 0.4924,
+"kinds of lives": 0.557,
+"births": 0.5631
+},
+{
+"address": "C5i2D1P3-B1c10H3-X3-L7K2-M8c0e0i1k0p0.5t1w5-R1l10p20-T4096-S80076",
+"lives": 0.4771,
+"clumping over the twin": 0.6126,
+"kinds of lives": 0.6187,
+"births": 0.7067
+},
+{
+"address": "C2D0F1P0-B0H0-X4b1c1o100-L2K2-M2u63-R1f1:100l4p20-T4096-S80077",
+"lives": 0.6499,
+"clumping over the twin": 0.438,
+"kinds of lives": 0.379,
+"births": 0.5562
+},
+{
+"address": "C1c3F1P3-B0c10H3-X0-L0K1-M1-R0f1:100l10p20-T4096-S80078",
+"lives": 0.937,
+"clumping over the twin": 0.6296,
+"kinds of lives": 0.5487,
+"births": 0.2955
+},
+{
+"address": "C3D2F1P0-B0c5m1H3-X1-L0K0-M4l8-R1f1:100l4p100-T4096-S80079",
+"lives": 0.7957,
+"clumping over the twin": 0.6208,
+"kinds of lives": 0.606,
+"births": 0.2627
+},
+{
+"address": "C5i1.5D2k1P1-B3f1g1h1l1-X3-L4K0-M8c0e0l8p1q1s0.3w16-R1f1:100l4p20-T4096-S80080",
+"lives": 0.1432,
+"clumping over the twin": 0.7874,
+"kinds of lives": 0.6518,
+"births": 0.731
+},
+{
+"address": "C1c3F1P0-B1m1H4-X4c1h6-L5K0-M8f1k2l8p0.5t1w5-R0f1:100-T4096-S80081",
+"lives": 0.7896,
+"clumping over the twin": 0.4972,
+"kinds of lives": 0.4898,
+"births": 0.4457
+},
+{
+"address": "C5i1.5D2w3P1-B3l3-X2-L2v6K1-M2c0l8-R1f1:100l4p100-T4096-S80082",
+"lives": 0.8458,
+"clumping over the twin": 0.5311,
+"kinds of lives": 0.4741,
+"births": 0.7084
+},
+{
+"address": "C4v1F2P0-B3c10-X1a7-L3v4K0-M5c0u6-R1f1:100l10p20-T4096-S80083",
+"lives": 0.7971,
+"clumping over the twin": 0.4272,
+"kinds of lives": 0.6725,
+"births": 0.6037
+},
+{
+"address": "C1c3g0F1P0-B2H0-X4-L5K0-M8f1g1k2l8m1p0.5w5-R0f1:100-T4096-S80084",
+"lives": 0.3852,
+"clumping over the twin": 0.4904,
+"kinds of lives": 0.5263,
+"births": 0.3972
+},
+{
+"address": "C5k0.1D2w2P0-B1H1-X0-L5v8K0-M4c0l8u2-R1f1:100l4-T4096-S80085",
+"lives": 0.8245,
+"clumping over the twin": 0.4909,
+"kinds of lives": 0.3409,
+"births": 0.3929
+},
+{
+"address": "C2D1F2P0-B0H3-X4c1-L8n2K2-M8a1f1g1w5z0-R1f1:100l4p20-T4096-S80086",
+"lives": 0.8183,
+"clumping over the twin": 0.5426,
+"kinds of lives": 0.4864,
+"births": 0.3708
+},
+{
+"address": "C4e8v1y63F2P0-B3f1m1p1-X1-L3K0-M0c0-R0l4p20-T4096-S80087",
+"lives": 0.5828,
+"clumping over the twin": 0.2521,
+"kinds of lives": 0.4999,
+"births": 0.4661
+},
+{
+"address": "C5k0.3D0P0-B0m1H3-X1-L0K1-M6u2-R0f1:100l10p20-T4096-S80088",
+"lives": 0.8813,
+"clumping over the twin": 0.6081,
+"kinds of lives": 0.2802,
+"births": 0.0981
+},
+{
+"address": "C5D2P0-B3c5m1p1-X1a7-L6K2-M4-R1f1:100l4-T4096-S80089",
+"lives": 0.5078,
+"clumping over the twin": 0.4742,
+"kinds of lives": 0.6364,
+"births": 0.5345
+},
+{
+"address": "C5D2w2P0-B3k1-X0a7-L8n2K2-M4c0-R1f256l4p20-T4096-S80090",
+"lives": 0.4059,
+"clumping over the twin": 0.3933,
+"kinds of lives": 0.5431,
+"births": 0.6615
+},
+{
+"address": "C5i2D0w2P0-B3c5f1k1-X4c1-L8v16w1-M2c0u6-R0f1:100-T4096-S80091",
+"lives": 0.3981,
+"clumping over the twin": 0.4481,
+"kinds of lives": 0.5592,
+"births": 0.5157
+},
+{
+"address": "C3D2w1F0P0-B0H3-X0-L8n2K2-M8a1e0i1k0l8p0.5t1w5-R0f32l10p20-T4096-S80092",
+"lives": 0.5836,
+"clumping over the twin": 0.4312,
+"kinds of lives": 0.5712,
+"births": 0.4853
+},
+{
+"address": "C0P1-B0m1H3-X4b1o100-L2K1-M8f1g1m1p0.5w16-T4096-S80093",
+"lives": 0.2488,
+"clumping over the twin": 0.5419,
+"kinds of lives": 0.4759,
+"births": 0.3082
+},
+{
+"address": "C5D0w2P0-B3f1l2m3-X0a7-L8K2-M0c0u6-R1f1:100l4p20-T4096-S80094",
+"lives": 0.0958,
+"clumping over the twin": 0.4603,
+"kinds of lives": 0.66,
+"births": 0.7524
+},
+{
+"address": "C5D2p1w3P0-B1c5H3-X4c1h2m1-L8n2p1K2-M8c0d0.05f1i1l8p1t1w2z0-R0f1:100l4p20-T4096-S80095",
+"lives": 0.9288,
+"clumping over the twin": 0.526,
+"kinds of lives": 0.619,
+"births": 0.3809
+},
+{
+"address": "C5i1.5k0.3D2P0-B1m1H3-X1a7-L2v16K2-M2u6-R1f1:100l4p20-T4096-S80096",
+"lives": 0.8886,
+"clumping over the twin": 0.4703,
+"kinds of lives": 0.3947,
+"births": 0.3395
+},
+{
+"address": "C2D0F1P2-B0c20H0-X1-L6K0-M8a1d0.05f1k0p0.05t1w5z0-R1f1:100l4p20-T4096-S80097",
+"lives": 0.6958,
+"clumping over the twin": 0.5112,
+"kinds of lives": 0.4745,
+"births": 0.2087
+},
+{
+"address": "C3k0.5D2F1P0-B3f1-X4c1-L8p2v16K2-M0c0l8-R1f1:100l4p20-T4096-S80098",
+"lives": 0.2545,
+"clumping over the twin": 0.3753,
+"kinds of lives": 0.4524,
+"births": 0.7513
+},
+{
+"address": "C1F1P1-B3k1-X3-L1K0-M2c0-R1f1:100p20-T4096-S80099",
+"lives": 0.3659,
+"clumping over the twin": 0.5929,
+"kinds of lives": 0.4659,
+"births": 0.6424
+},
+{
+"address": "C1F1P0-B3f1k1-X2-L8p2v6K2-M0c0-R1f256l4p100-T4096-S80100",
+"lives": 0.2224,
+"clumping over the twin": 0.3631,
+"kinds of lives": 0.5296,
+"births": 0.6692
+},
+{
+"address": "C5k0.3D1k1p2t0.05P1-B1H1-X4b1c1h6o100-L6v4K2-M8c0i1k0p0.5w16z0-R1f1:100l4p100-T4096-S80101",
+"lives": 0.8502,
+"clumping over the twin": 0.3885,
+"kinds of lives": 0.321,
+"births": 0.5398
+},
+{
+"address": "C5D2p2t0.05P3-B3f1h1k1m1-X3-L4K0-M8c0d0.05f1k2l8p0.05s0.01t1w5-R0f1:100l4p20-T4096-S80102",
+"lives": 0.0945,
+"clumping over the twin": 0.6728,
+"kinds of lives": 0.5192,
+"births": 0.4663
+},
+{
+"address": "C1F3P3-B3c5f1-X1a7-L3K0-M5c0u63-R1f32l10p20-T4096-S80103",
+"lives": 0.6131,
+"clumping over the twin": 0.4958,
+"kinds of lives": 0.6407,
+"births": 0.7069
+},
+{
+"address": "C1F2P0-B3-X4b1c1h3o100-L8w1K0-M0c0l8-R1f32l4p20-T4096-S80104",
+"lives": 0.3024,
+"clumping over the twin": 0.343,
+"kinds of lives": 0.5234,
+"births": 1.0418
+},
+{
+"address": "C3k0.1D2F1P1-B0m1H3-X2a7-L5K0-M8f1k0p1s0.3w5-R1f32p20-T4096-S80105",
+"lives": 0.8149,
+"clumping over the twin": 0.6491,
+"kinds of lives": 0.5927,
+"births": 0.5326
+},
+{
+"address": "C1c3F3P0-B0c20H3-X1-L8p1v6K2-M7-R0f1:100l10p20-T4096-S80106",
+"lives": 0.4052,
+"clumping over the twin": 0.5234,
+"kinds of lives": 0.5019,
+"births": 0.4364
+},
+{
+"address": "C3D2F1P0-B3c10h1m1p1-X2-L2K2-M8c0f1i1k0p0.5w5-R1f32l4p20-T4096-S80107",
+"lives": 0.2464,
+"clumping over the twin": 0.5315,
+"kinds of lives": 0.6949,
+"births": 0.5316
+},
+{
+"address": "C1F1P0-B1c20H2-X2-L6K2-M2-R1l4p20-T4096-S80108",
+"lives": 0.6963,
+"clumping over the twin": 0.4257,
+"kinds of lives": 0.6249,
+"births": 0.452
+},
+{
+"address": "C2D0F1P0-B3-X4b1m1o100-L5v6K0-M1-R1f1:100l4p20-T4096-S80109",
+"lives": 0.3627,
+"clumping over the twin": 0.6228,
+"kinds of lives": 0.4448,
+"births": 0.6672
+},
+{
+"address": "C2D0F1P0-B1c10m1H3-X4c1h6o100-L3K2-M5-R0f32l10p20-T4096-S80110",
+"lives": 0.5649,
+"clumping over the twin": 0.5143,
+"kinds of lives": 0.4843,
+"births": 0.5306
+},
+{
+"address": "C2c3D0F1P2-B1H4-X4o300-L4K0-M8f1g1k2l8s0.01t1w16-R1f1:100l4p20-T4096-S80111",
+"lives": 0.3712,
+"clumping over the twin": 0.5725,
+"kinds of lives": 0.3623,
+"births": 0.396
+},
+{
+"address": "C5i1.5k0.3D0P0-B3h1l3m3-X4c1h3o20-L3K2-M8c0d0.05e0k2p0.05w2-R1l4-T4096-S80112",
+"lives": 0.3477,
+"clumping over the twin": 0.4624,
+"kinds of lives": 0.4588,
+"births": 0.8701
+},
+{
+"address": "C5i2D1P3-B3-X4-L5v4K0-M5l8-R1f1:100l4p100-T4096-S80113",
+"lives": 0.4349,
+"clumping over the twin": 0.6311,
+"kinds of lives": 0.3548,
+"births": 0.5352
+},
+{
+"address": "C3i2D2F2P0-B3c10h1-X3-L1K0-M8c0k0s0.3w16-R0f1:100-T4096-S80114",
+"lives": 0.2044,
+"clumping over the twin": 0.559,
+"kinds of lives": 0.6779,
+"births": 0.6242
+},
+{
+"address": "C5D2w3P0-B3m1-X1-L8n2p1K0-M6c0u2-R0f1:100l4p20-T4096-S80115",
+"lives": 0.6584,
+"clumping over the twin": 0.4425,
+"kinds of lives": 0.3106,
+"births": 0.5584
+},
+{
+"address": "C1g0F1P1-B3-X4c1h6-L3v4K0-M1c0-R0f1:100l4p20-T4096-S80116",
+"lives": 0.7618,
+"clumping over the twin": 0.3709,
+"kinds of lives": 0.3263,
+"births": 0.7778
+},
+{
+"address": "C5i1.5k0.3D2r1P3-B1m1H0-X3-L8n2p1K2-M8c0f1k0m1p0.5s0.01w5-R1f256l4p100-T4096-S80117",
+"lives": 0.3825,
+"clumping over the twin": 0.4448,
+"kinds of lives": 0.3415,
+"births": 0.6664
+},
+{
+"address": "C1F3P3-B3g1h1m1p1-X4o100-L8c2p2u1K1-M8e0g1p1q1t1w2z0-R1f32l4-T4096-S80118",
+"lives": 0.049,
+"clumping over the twin": 0.5488,
+"kinds of lives": 0.5662,
+"births": 0.9722
+},
+{
+"address": "C5D2w1P0-B1c20H3-X4-L4v6K0-M8e0g1k2l8p0.5w2-R0f1:100l10p20-T4096-S80119",
+"lives": 0.6024,
+"clumping over the twin": 0.7412,
+"kinds of lives": 0.7041,
+"births": 0.2758
+},
+{
+"address": "C4e64w7y6F2P1-B3h1l1m1p1-X4b1h1o100-L7v4K0-M8c0f1k0m1p0.5w16z0-R1f1:100p20-T4096-S80120",
+"lives": 0.325,
+"clumping over the twin": 0.5357,
+"kinds of lives": 0.5119,
+"births": 0.5964
+},
+{
+"address": "C2c3D0F1P2-B0H3-X3a7-L3K2-M1-R1f32l4p20-T4096-S80121",
+"lives": 0.635,
+"clumping over the twin": 0.5708,
+"kinds of lives": 0.5778,
+"births": 0.7694
+},
+{
+"address": "C5D2w1P3-B3f1l2-X3a7-L0v6K0-M6c0-R1f1:100l4p20-T4096-S80122",
+"lives": 0.1922,
+"clumping over the twin": 0.6691,
+"kinds of lives": 0.5868,
+"births": 0.73
+},
+{
+"address": "C5i2D1k1w2P0-B1m1H3-X2-L7K2-M8c0d0.4f1k0l8m1p0.5t1w5-R0l4p20-T4096-S80123",
+"lives": 0.8605,
+"clumping over the twin": 0.5194,
+"kinds of lives": 0.6512,
+"births": 0.7865
+},
+{
+"address": "C4F3P0-B0H4-X3-L8n1v6K0-M8a1d0.05g1k0p0.5w16-R0f32l4p20-T4096-S80124",
+"lives": 0.5101,
+"clumping over the twin": 0.6356,
+"kinds of lives": 0.557,
+"births": 0.7032
+},
+{
+"address": "C0P1-B3f1-X0-L8K1-M2c0-R1f1:100l4p100-T4096-S80125",
+"lives": 0.0781,
+"clumping over the twin": 0.4017,
+"kinds of lives": 0.4018,
+"births": 0.7498
+},
+{
+"address": "C5D0p1P0-B3h1m3-X4h1-L8c2e1n1u1-M8c0f1k0l8p0.5w16-R0f1:100l4p20-T4096-S80126",
+"lives": 0.16,
+"clumping over the twin": 0.4778,
+"kinds of lives": 0.5238,
+"births": 0.6152
+},
+{
+"address": "C3i2D1F1P0-B2m1H3-X4b1h1m1o100-L5K0-M8a1e0i1k0l8m1p0.5z0-R1l4p100-T4096-S80127",
+"lives": 0.6493,
+"clumping over the twin": 0.669,
+"kinds of lives": 0.6254,
+"births": 0.4628
+},
+{
+"address": "C5D1P1-B3-X4-L4K0-M6u2-R0f1:100-T4096-S80128",
+"lives": 0.2974,
+"clumping over the twin": 0.6056,
+"kinds of lives": 0.3763,
+"births": 0.6718
+},
+{
+"address": "C1F1P0-B1H3-X3a7-L6K2-M5-R1f1:100l10-T4096-S80129",
+"lives": 0.6215,
+"clumping over the twin": 0.5371,
+"kinds of lives": 0.6018,
+"births": 0.8728
+},
+{
+"address": "C5i1.5D2r1P0-B0m1H3-X3a7-L8K1-M8c0f1g1i1k0m1s0.3w5-R0f1:100l4-T4096-S80130",
+"lives": 0.1078,
+"clumping over the twin": 0.6397,
+"kinds of lives": 0.7841,
+"births": 1.073
+},
+{
+"address": "C3k0.5D1F0P3-B3f1l1m3-X2-L7v6K0-M2c0l8-R0f1:100l10p20-T4096-S80131",
+"lives": 0.6474,
+"clumping over the twin": 0.4533,
+"kinds of lives": 0.5052,
+"births": 0.6233
+},
+{
+"address": "C1c3F1P0-B3f1g1h1-X4b1o100-L4v8K0-M8a1c0d0.05k0m1p0.5w5-R0f1:100-T4096-S80132",
+"lives": 0.1015,
+"clumping over the twin": 0.5966,
+"kinds of lives": 0.7338,
+"births": 0.8962
+},
+{
+"address": "C3D1F3P0-B3c5h1k1-X4c1h6-L8c2n2p1s1K2-M8c0g1i1k0m1p0.5s0.3t1w5-R1l4p100-T4096-S80133",
+"lives": 0.4514,
+"clumping over the twin": 0.5643,
+"kinds of lives": 0.6364,
+"births": 0.5696
+},
+{
+"address": "C5k0.5D2p1P1-B0c20H0-X4c1h2o50-L8n2w1K2-M8c0f1i1k0m1s0.01w5-R0f1:100l4-T4096-S80134",
+"lives": 0.6949,
+"clumping over the twin": 0.4689,
+"kinds of lives": 0.4486,
+"births": 0.4213
+},
+{
+"address": "C1F1P2-B0m1H2-X2-L7K2-M4-R1f1:100l4p100-T4096-S80135",
+"lives": 0.8286,
+"clumping over the twin": 0.4932,
+"kinds of lives": 0.535,
+"births": 0.5491
+},
+{
+"address": "C1g20F3P0-B2H3-X1-L4K0-M7l8u63-R0f1:100l4p20-T4096-S80136",
+"lives": 0.852,
+"clumping over the twin": 0.5524,
+"kinds of lives": 0.3477,
+"births": 0.2022
+},
+{
+"address": "C3i2D2F1P3-B0H2-X0-L8K2-M6l8u6-R1l4p20-T4096-S80137",
+"lives": 0.4907,
+"clumping over the twin": 0.3627,
+"kinds of lives": 0.4354,
+"births": 0.5479
+},
+{
+"address": "C5D2w2P1-B3f1g1h1-X0a7-L1K0-M8c0d0.05e0k0m1p0.5q1w5z0-R1p100-T4096-S80138",
+"lives": 0.241,
+"clumping over the twin": 0.5618,
+"kinds of lives": 0.6994,
+"births": 0.8866
+},
+{
+"address": "C5i2D2P1-B3c20m1-X1-L0K0-M2c0l8-R1f1:100l4-T4096-S80139",
+"lives": 0.6739,
+"clumping over the twin": 0.6008,
+"kinds of lives": 0.4998,
+"births": 0.3614
+},
+{
+"address": "C3i2k0.5D2w1F0P0-B3f1g1m3-X3-L7K2-M8f1g1k2l8m1p0.5q1s0.01w2z0-R1l4p20-T4096-S80140",
+"lives": 0.2383,
+"clumping over the twin": 0.518,
+"kinds of lives": 0.4808,
+"births": 0.332
+},
+{
+"address": "C3D1F1P0-B3g1h1l1-X4c1m1o20-L3v6K2-M8c0f1g1k0p1s0.01w2-R1f1:100-T4096-S80141",
+"lives": 0.5697,
+"clumping over the twin": 0.5592,
+"kinds of lives": 0.6034,
+"births": 0.9284
+},
+{
+"address": "C1c3F1P2-B1H3-X2-L3K2-M6-R1f1:100l4p20-T4096-S80142",
+"lives": 0.7391,
+"clumping over the twin": 0.4379,
+"kinds of lives": 0.4013,
+"births": 0.6566
+},
+{
+"address": "C1c3F1P1-B3c5f1-X3-L8v6K2-M6u6-R1f256l4p20-T4096-S80143",
+"lives": 0.0925,
+"clumping over the twin": 0.6022,
+"kinds of lives": 0.468,
+"births": 0.6332
+},
+{
+"address": "C5D2w1P2-B3-X2-L8n2K2-M0c0-R0l4p20-T4096-S80144",
+"lives": 0.8269,
+"clumping over the twin": 0.3333,
+"kinds of lives": 0.4617,
+"births": 0.5617
+},
+{
+"address": "C5i2D2k1w3P0-B1H3-X2-L8K0-M8c0d0.05f1k0m1p0.5s0.01z0-R1f256p100-T4096-S80145",
+"lives": 0.6573,
+"clumping over the twin": 0.3857,
+"kinds of lives": 0.5234,
+"births": 0.9206
+},
+{
+"address": "C1c3F1P0-B3g1k1-X4b1c1m1o100-L7v4K2-M8e0g1k0l8m1p0.5q1s0.01w16-R1f1:100l4p20-T4096-S80146",
+"lives": 0.8066,
+"clumping over the twin": 0.4769,
+"kinds of lives": 0.5614,
+"births": 0.6444
+},
+{
+"address": "C3k0.5D2F0P0-B3f1l5m1p1-X3-L8v16K2-M4c0-R1f1:100l4p20-T4096-S80147",
+"lives": 0.0506,
+"clumping over the twin": 0.506,
+"kinds of lives": 0.5277,
+"births": 0.814
+},
+{
+"address": "C5i1.5D2k1P0-B2c5H0-X4-L6K0-M8c0f1k0l8p0.5w16-R0l4p20-T4096-S80148",
+"lives": 0.5268,
+"clumping over the twin": 0.4556,
+"kinds of lives": 0.6517,
+"births": 0.4615
+},
+{
+"address": "C5k0.3D0P2-B2m1H3-X2-L5K0-M2c0-R0f32l4p20-T4096-S80149",
+"lives": 0.9199,
+"clumping over the twin": 0.6218,
+"kinds of lives": 0.4976,
+"births": 0.5137
+},
+{
+"address": "C3i2D0F1P3-B2m1H3-X4b1c1o100-L8p3v4K0-M8f1i1k0m1p0.5t1w5z0-R1f1:100l4p100-T4096-S80150",
+"lives": 0.6622,
+"clumping over the twin": 0.4621,
+"kinds of lives": 0.4707,
+"births": 0.5969
+},
+{
+"address": "C5i1.5D2k1r1w1P0-B3g1h1m3-X1-L8m1p1s6v6K0-M8a1f1k0p0.5w5z0-R1f1:100l4p20-T4096-S80151",
+"lives": 0.1842,
+"clumping over the twin": 0.544,
+"kinds of lives": 0.4306,
+"births": 0.7231
+},
+{
+"address": "C5i1.5k0.3D1P0-B3h1m1p1-X4c1m1o50-L1v16K0-M8c0f1k0l8w16z0-R0l4p20-T4096-S80152",
+"lives": 0.5011,
+"clumping over the twin": 0.5617,
+"kinds of lives": 0.6107,
+"births": 0.6287
+},
+{
+"address": "C4v1w6F2P0-B0H0-X3-L8v16K0-M8f1g1k2p0.5w2-R1f1:100l4p100-T4096-S80153",
+"lives": 0.1814,
+"clumping over the twin": 0.53,
+"kinds of lives": 0.4639,
+"births": 0.6318
+},
+{
+"address": "C5i1.5k0.1D2P0-B3-X4b1c1o300-L4K0-M2c0u2-R1f1:100l4p100-T4096-S80154",
+"lives": 0.5644,
+"clumping over the twin": 0.5365,
+"kinds of lives": 0.4788,
+"births": 0.6421
+},
+{
+"address": "C0P2-B3c10k1-X4c1h5-L3K2-M2u6-R1-T4096-S80155",
+"lives": 0.4082,
+"clumping over the twin": 0.4025,
+"kinds of lives": 0.4078,
+"births": 0.2304
+},
+{
+"address": "C3D2w1F1P0-B2H3-X4h5-L8n1K2-M2-R0f1:100l4p20-T4096-S80156",
+"lives": 0.6429,
+"clumping over the twin": 0.3389,
+"kinds of lives": 0.48,
+"births": 0.3782
+},
+{
+"address": "C5i1.5k0.1D2P0-B3-X4b1c1m1o100-L3K0-M2c0l8u63-R1f1:100l4p20-T4096-S80157",
+"lives": 0.6689,
+"clumping over the twin": 0.455,
+"kinds of lives": 0.4995,
+"births": 0.6799
+},
+{
+"address": "C0P0-B1m1H1-X4m1-L2K2-M5-R0f32-T4096-S80158",
+"lives": 0.4257,
+"clumping over the twin": 0.3892,
+"kinds of lives": 0.2856,
+"births": 0.3887
+},
+{
+"address": "C2D0F0P0-B2m1H2-X0-L5K0-M8d0.4f1k0p0.5s0.01w5-R0f256l10p20-T4096-S80159",
+"lives": 0.745,
+"clumping over the twin": 0.3696,
+"kinds of lives": 0.3578,
+"births": 0.307
+},
+{
+"address": "C5k0.5D2p2t0.05P1-B3c10g1l2m1-X4c1h1-L6v8K2-M8a1c0f1k0l8p0.5w5z0-R0f1:100l4-T4096-S80160",
+"lives": 0.742,
+"clumping over the twin": 0.5868,
+"kinds of lives": 0.5309,
+"births": 0.4221
+},
+{
+"address": "C5D2r1w2P0-B0H3-X1-L5K0-M2c0u2-R1f256l4-T4096-S80161",
+"lives": 0.8909,
+"clumping over the twin": 0.6129,
+"kinds of lives": 0.5179,
+"births": 0.3603
+},
+{
+"address": "C5i1.5D2k1p1w3P3-B2H3-X4c1-L8v8K2-M8c0e0k0m1p0.5t1w5-R1f32l4p20-T4096-S80162",
+"lives": 0.7777,
+"clumping over the twin": 0.3687,
+"kinds of lives": 0.4917,
+"births": 0.737
+},
+{
+"address": "C5k0.5D2P0-B0c20m1H3-X4o20-L6v4K1-M8a1c0d0.05i1k0p0.5-R0f256-T4096-S80163",
+"lives": 0.5838,
+"clumping over the twin": 0.6435,
+"kinds of lives": 0.6372,
+"births": 0.5822
+},
+{
+"address": "C1F2P0-B3m1p1-X4h1m1o300-L8n2K2-M7-R1f1:100l10-T4096-S80164",
+"lives": 0.3018,
+"clumping over the twin": 0.4604,
+"kinds of lives": 0.4503,
+"births": 0.5644
+},
+{
+"address": "C2c3D1F3P1-B3c20l2m1p1-X4c1-L8K1-M6c0l8-R0f1:100l10-T4096-S80165",
+"lives": 0.6797,
+"clumping over the twin": 0.475,
+"kinds of lives": 0.4839,
+"births": 0.6621
+},
+{
+"address": "C5D0P2-B0m1H3-X2-L0K0-M1c0l8-R0l4p20-T4096-S80166",
+"lives": 0.8964,
+"clumping over the twin": 0.6616,
+"kinds of lives": 0.597,
+"births": 0.4871
+},
+{
+"address": "C0P2-B0H3-X2-L8p1K0-M8f1g1k0p0.5w5z0-R1f256l4p20-T4096-S80167",
+"lives": 0.1427,
+"clumping over the twin": 0.4709,
+"kinds of lives": 0.475,
+"births": 0.785
+},
+{
+"address": "C4e8w4F2P0-B3c5l5m3-X4c1m1-L5K0-M1c0l8u2-R1f256l10p20-T4096-S80168",
+"lives": 0.5404,
+"clumping over the twin": 0.644,
+"kinds of lives": 0.6223,
+"births": 0.5282
+},
+{
+"address": "C5D2w3P2-B0c5m1H2-X4c1m1-L2v6K2-M1c0-R1f32l4p20-T4096-S80169",
+"lives": 0.9232,
+"clumping over the twin": 0.5357,
+"kinds of lives": 0.5772,
+"births": 0.3319
+},
+{
+"address": "C3D1F1P0-B3c20h1-X1-L8c2p2u2w1K2-M8k0p0.5w5z0-R1f1:100l4-T4096-S80170",
+"lives": 0.0977,
+"clumping over the twin": 0.5372,
+"kinds of lives": 0.5906,
+"births": 0.7945
+},
+{
+"address": "C1F2P1-B3k1-X4c1o300-L1v8K0-M4l8-R1f1:100l4p100-T4096-S80171",
+"lives": 0.645,
+"clumping over the twin": 0.4701,
+"kinds of lives": 0.3359,
+"births": 0.4525
+},
+{
+"address": "C0P0-B3h1l1-X4b1c1o100-L8s4v6w1K2-M8c0e0k2l8p0.5-R1f1:100l4p20-T4096-S80172",
+"lives": 0.3215,
+"clumping over the twin": 0.4468,
+"kinds of lives": 0.5893,
+"births": 1.0961
+},
+{
+"address": "C4e8y63F2P0-B0c5H3-X4c1h2m1-L8p3v4K0-M8a1f1k0p0.5w5-R0f1:100l4p20-T4096-S80173",
+"lives": 0.7181,
+"clumping over the twin": 0.722,
+"kinds of lives": 0.5938,
+"births": 0.3973
+},
+{
+"address": "C2c3D1F1P1-B2H3-X1-L8n2K2-M7-R1f1:100p100-T4096-S80174",
+"lives": 0.599,
+"clumping over the twin": 0.4027,
+"kinds of lives": 0.3299,
+"births": 0.2429
+},
+{
+"address": "C5k0.1D2P3-B1m2H3-X4-L8p3K0-M8c0f1k0p0.5t1-R1l4p100-T4096-S80175",
+"lives": 0.3414,
+"clumping over the twin": 0.5088,
+"kinds of lives": 0.4051,
+"births": 0.4223
+},
+{
+"address": "C0P1-B0c20H3-X2a7-L1K1-M6-R1f1:100l4p20-T4096-S80176",
+"lives": 0.6898,
+"clumping over the twin": 0.5946,
+"kinds of lives": 0.5723,
+"births": 0.2875
+},
+{
+"address": "C5D1P0-B3l5-X4c1o50-L6K2-M2c0l8u6-R0f1:100l4p20-T4096-S80177",
+"lives": 0.6651,
+"clumping over the twin": 0.4702,
+"kinds of lives": 0.5765,
+"births": 0.9042
+},
+{
+"address": "C0P0-B3c5h1l1-X0-L0K0-M8d0.05f1k0l8p0.5w16z0-R1f1:100l4p20-T4096-S80178",
+"lives": 0.5516,
+"clumping over the twin": 0.522,
+"kinds of lives": 0.5229,
+"births": 0.4156
+},
+{
+"address": "C5D2p1w1P0-B2H3-X0a7-L0v8K0-M8c0f1g1l8p0.5w5z0-R1f1:100l4-T4096-S80179",
+"lives": 0.8304,
+"clumping over the twin": 0.4853,
+"kinds of lives": 0.6197,
+"births": 0.5831
+},
+{
+"address": "C0P0-B3k1l1-X3a7-L4v8K0-M8f1k0p0.5s0.01w2-R1l4-T4096-S80180",
+"lives": 0.3645,
+"clumping over the twin": 0.5704,
+"kinds of lives": 0.5188,
+"births": 0.5041
+},
+{
+"address": "C5D2w1P0-B3c5f1g1h1-X4h5m1-L8K2-M8d0.05f1g1k0p0.05q1w5-R1l4p20-T4096-S80181",
+"lives": 0.0451,
+"clumping over the twin": 0.653,
+"kinds of lives": 0.7109,
+"births": 0.5842
+},
+{
+"address": "C5D2r1w2P0-B3c20m1p1-X2a7-L4K0-M8c0d0.4f1k2p0.5-R0f256-T4096-S80182",
+"lives": 0.4805,
+"clumping over the twin": 0.6271,
+"kinds of lives": 0.9139,
+"births": 0.6684
+},
+{
+"address": "C5D2P2-B3h1l1-X4c1-L8n2p2K2-M8c0f1i1k0w16-R1l4p20-I1-T4096-S80183",
+"lives": 0.3613,
+"clumping over the twin": 0.5,
+"kinds of lives": 0.5062,
+"births": 0.6757
+},
+{
+"address": "C5k0.1D2P0-B3g1h1l3-X4-L8n2p2K2-M8c0f1i1k0l8m1p0.5q1w16-R1f1:100l10p100-I1-T4096-S80184",
+"lives": 0.2496,
+"clumping over the twin": 0.5481,
+"kinds of lives": 0.506,
+"births": 0.6018
+},
+{
+"address": "C5D2p2t0.05w3P1-B0m1H2-X4b1h5o300-L8K0-M8c0f1k2l8p0.5-R0l4-T4096-S80185",
+"lives": 0.347,
+"clumping over the twin": 0.4635,
+"kinds of lives": 0.5687,
+"births": 0.6402
+},
+{
+"address": "C0P0-B3c5k1l1-X4c1h1m1-L8e1n1p1u1K2-M8c0f1g1k0m1p0.05t1-R0f1:100l4p20-T4096-S80186",
+"lives": 0.7521,
+"clumping over the twin": 0.5062,
+"kinds of lives": 0.5218,
+"births": 0.3767
+},
+{
+"address": "C5i2D2k1p2t0.05w3P0-B3g1h1-X4c1o300-L8p2s5u1-M8c0d0.05e0g1i1k0p0.5w16-R0f1:100l4p20-T4096-S80187",
+"lives": 0.439,
+"clumping over the twin": 0.4484,
+"kinds of lives": 0.5376,
+"births": 0.9628
+},
+{
+"address": "C4F2P0-B1H3-X3-L8v6w1K0-M5-R1f1:100p20-T4096-S80188",
+"lives": 0.2551,
+"clumping over the twin": 0.5618,
+"kinds of lives": 0.47,
+"births": 0.7599
+},
+{
+"address": "C4F3P1-B0m1H3-X4b1c1o100-L3K0-M8f1i1p0.5s0.01z0-R1f1:100l4p20-T4096-S80189",
+"lives": 0.8276,
+"clumping over the twin": 0.5526,
+"kinds of lives": 0.4255,
+"births": 0.3232
+},
+{
+"address": "C5i2D2k1p2r1t0.05P0-B3g1h1-X2-L0K0-M8c0d0.05f1k2l8p0.5q1z0-R0f1:100l4p20-T4096-S80190",
+"lives": 0.6904,
+"clumping over the twin": 0.5477,
+"kinds of lives": 0.598,
+"births": 0.8204
+},
+{
+"address": "C5k0.1D2p2t0.05P0-B1H3-X2-L8v4K2-M8c0i1k0p0.5s0.3w16-R1f1:100l4p20-T4096-S80191",
+"lives": 0.6103,
+"clumping over the twin": 0.3266,
+"kinds of lives": 0.4438,
+"births": 0.7513
+},
+{
+"address": "C5i1.5D1P3-B3c10g1h1-X2-L8m1n1s2u2v8w1K2-M8c0d0.05f1i1k0m1p0.5q1w5-R1f1:100l10p100-T4096-S80192",
+"lives": 0.6313,
+"clumping over the twin": 0.5812,
+"kinds of lives": 0.6569,
+"births": 0.6469
+},
+{
+"address": "C3k0.1D0F1P0-B0c5H0-X4c1m1-L3K2-M8f1g1p1w5-R1l4p100-T4096-S80193",
+"lives": 0.7936,
+"clumping over the twin": 0.5153,
+"kinds of lives": 0.4952,
+"births": 0.1133
+},
+{
+"address": "C3D2F1P0-B3h1-X4c1h3o50-L8c2e1m1n2p2s2u1w1K2-M8c0e0k0p0.5s0.3t1w5-R0f32l4p20-T4096-S80194",
+"lives": 0.3056,
+"clumping over the twin": 0.4154,
+"kinds of lives": 0.5422,
+"births": 1.0
+},
+{
+"address": "C5i2D1P0-B1H3-X4-L7v8K2-M8a1c0f1l8p0.5t1w5-R1f1:100l4p20-T4096-S80195",
+"lives": 0.528,
+"clumping over the twin": 0.4871,
+"kinds of lives": 0.5081,
+"births": 0.4948
+},
+{
+"address": "C0P0-B0H3-X1a7-L8n1K1-M4l8u63-R1f1:100l4p100-T4096-S80196",
+"lives": 0.2397,
+"clumping over the twin": 0.3822,
+"kinds of lives": 0.5124,
+"births": 0.4793
+},
+{
+"address": "C5D0P0-B0m1H3-X2a7-L2K2-M1c0-R1f256l4p20-T4096-S80197",
+"lives": 0.7876,
+"clumping over the twin": 0.5632,
+"kinds of lives": 0.7084,
+"births": 0.7873
+},
+{
+"address": "C1c3g20F1P1-B2H3-X1-L8n1K2-M4l8-R0f256-T4096-S80198",
+"lives": 0.7886,
+"clumping over the twin": 0.3437,
+"kinds of lives": 0.3132,
+"births": 0.2293
+},
+{
+"address": "C5k0.1D2w2P0-B0H0-X0-L8K2-M2c0-R0f1:100l4p100-T4096-S80199",
+"lives": 0.6464,
+"clumping over the twin": 0.343,
+"kinds of lives": 0.401,
+"births": 0.4521
+},
+{
+"address": "C5k0.3D2w1P0-B2m1H3-X4b1c1m1o100-L7K2-M8f1k0l8p0.5t1w16-T4096-S80200",
+"lives": 0.9207,
+"clumping over the twin": 0.4621,
+"kinds of lives": 0.5963,
+"births": 0.4019
+},
+{
+"address": "C5k0.3D2r1P0-B3f1m1p1-X2-L7K0-M1-R1f256l10-T4096-S80201",
+"lives": 0.5081,
+"clumping over the twin": 0.4722,
+"kinds of lives": 0.476,
+"births": 0.4086
+},
+{
+"address": "C2D0F1P2-B0c20m1H3-X4b1c1h6o100-L8n2K2-M1-R1f1:100l4-T4096-S80202",
+"lives": 0.5398,
+"clumping over the twin": 0.557,
+"kinds of lives": 0.5969,
+"births": 0.4101
+},
+{
+"address": "C0P0-B3h1-X4h4-L3K0-M8c0e0m1p0.5w5z0-R1f256l4-T4096-S80203",
+"lives": 0.2954,
+"clumping over the twin": 0.4597,
+"kinds of lives": 0.4762,
+"births": 0.5638
+},
+{
+"address": "C5i2D2w3P1-B3f1h1k1l3m1p1-X4c1m1-L8p1u1-M8c0d0.4f1k0l8p0.5t1w5-R0f1:100-T4096-S80204",
+"lives": 0.4515,
+"clumping over the twin": 0.548,
+"kinds of lives": 0.5768,
+"births": 0.4519
+},
+{
+"address": "C3D2F1P3-B2H1-X3a7-L2K2-M8a1f1m1p0.05s0.3w2z0-R1f256l4p20-T4096-S80205",
+"lives": 0.524,
+"clumping over the twin": 0.4878,
+"kinds of lives": 0.545,
+"births": 0.83
+},
+{
+"address": "C5D2P2-B0c10m1H2-X0a7-L0K0-M5c0l8-R1f1:100p20-T4096-S80206",
+"lives": 0.7904,
+"clumping over the twin": 0.5744,
+"kinds of lives": 0.7625,
+"births": 0.3872
+},
+{
+"address": "C5D2P1-B3-X4c1h5o300-L4K0-M1c0-R1f1:100l4p20-T4096-S80207",
+"lives": 0.3942,
+"clumping over the twin": 0.6082,
+"kinds of lives": 0.4264,
+"births": 0.7904
+},
+{
+"address": "C3k0.5D1F0P3-B1c10m1H3-X3a7-L8p3K0-M8f1i1k0m1p0.5w5z0-R1f1:100p20-T4096-S80208",
+"lives": 0.3268,
+"clumping over the twin": 0.689,
+"kinds of lives": 0.6718,
+"births": 0.6685
+},
+{
+"address": "C5D2P0-B3f1k1l1-X1-L8p1v4K2-M1u63-R1f256l4p20-T4096-S80209",
+"lives": 0.1669,
+"clumping over the twin": 0.4229,
+"kinds of lives": 0.3384,
+"births": 0.5421
+},
+{
+"address": "C5i1.5D2w2P1-B3l5m1p1-X4c1-L1v4K0-M2c0-R1f32p20-T4096-S80210",
+"lives": 0.6213,
+"clumping over the twin": 0.4837,
+"kinds of lives": 0.4745,
+"births": 0.6144
+},
+{
+"address": "C4F2P0-B3h1l5m1p1-X4c1h6-L2K0-M8c0f1g1k0l8p0.5s0.3w16-R1f32l10p20-T4096-S80211",
+"lives": 0.3644,
+"clumping over the twin": 0.5173,
+"kinds of lives": 0.5789,
+"births": 0.555
+},
+{
+"address": "C1F1P0-B0H4-X4b1o50-L6K2-M1l8u2-R1l4p20-T4096-S80212",
+"lives": 0.5846,
+"clumping over the twin": 0.5038,
+"kinds of lives": 0.5823,
+"births": 0.593
+},
+{
+"address": "C5D2k1p2t0.05P2-B3h1k1m1p1-X3-L7v6K2-M8c0f1g1i1k0p1s0.01w5-R0f1:100l4-T4096-S80213",
+"lives": 0.2139,
+"clumping over the twin": 0.5051,
+"kinds of lives": 0.4664,
+"births": 0.5171
+},
+{
+"address": "C5i1.5D2w2P0-B0H0-X0-L8p2K2-M1c0-R1f256p20-T4096-S80214",
+"lives": 0.4121,
+"clumping over the twin": 0.3404,
+"kinds of lives": 0.5018,
+"births": 0.5944
+},
+{
+"address": "C5k0.5D0w3P0-B1c5H0-X4c1o20-L5K0-M8f1k0p0.5s0.01t1w5z0-R0f256l4-T4096-S80215",
+"lives": 0.6974,
+"clumping over the twin": 0.4559,
+"kinds of lives": 0.3887,
+"births": 0.5863
+},
+{
+"address": "C3i1.5k0.3D2F1P0-B2m2H3-X4c1h6-L8p3v8K0-M8a1k0m1p0.05w2-R1f256l4p20-T4096-S80216",
+"lives": 0.5866,
+"clumping over the twin": 0.5117,
+"kinds of lives": 0.4534,
+"births": 0.3383
+},
+{
+"address": "C5D2P0-B3h1k1-X4c1-L4v4K0-M8c0f1k0l8p0.5s0.3w16-R1f1:100l4-T4096-S80217",
+"lives": 0.4689,
+"clumping over the twin": 0.599,
+"kinds of lives": 0.4945,
+"births": 0.5656
+},
+{
+"address": "C0P0-B1m1H3-X4h4-L8p2w1K2-M8d0.05f1g1k0l8p0.5w5z0-R0f1:100l4p100-T4096-S80218",
+"lives": 0.1017,
+"clumping over the twin": 0.4365,
+"kinds of lives": 0.4163,
+"births": 0.5642
+},
+{
+"address": "C5D0P0-B3l2-X0-L8w1K0-M2c0-R1f1:100l4p100-T4096-S80219",
+"lives": 0.1383,
+"clumping over the twin": 0.4812,
+"kinds of lives": 0.5149,
+"births": 0.9603
+},
+{
+"address": "C5D2P0-B2m1H2-X4o300-L5v4K0-M8a1c0p0.5-R1f1:100l4p20-T4096-S80220",
+"lives": 0.3207,
+"clumping over the twin": 0.5194,
+"kinds of lives": 0.549,
+"births": 0.7049
+},
+{
+"address": "C5i2D2w3P2-B0H3-X4c1h3o50-L8n2p2v16w1K2-M0c0u2-R1f1:100l4p100-T4096-S80221",
+"lives": 0.864,
+"clumping over the twin": 0.4797,
+"kinds of lives": 0.4842,
+"births": 0.6265
+},
+{
+"address": "C5i1.5D2k1P2-B3h1l3m1-X4c1o300-L8K2-M8a1c0f1k0m1p1s0.3w5-R1f1:100l4p20-T4096-S80222",
+"lives": 0.2487,
+"clumping over the twin": 0.5471,
+"kinds of lives": 0.6122,
+"births": 0.9813
+},
+{
+"address": "C4w4F3P0-B0m1H3-X4b1c1o100-L4K0-M2u6-R1f1:100l4p20-T4096-S80223",
+"lives": 0.7337,
+"clumping over the twin": 0.7314,
+"kinds of lives": 0.507,
+"births": 0.2921
+},
+{
+"address": "C3i1.5k0.5D1F2P3-B3m1p1-X2-L4K0-M8c0d0.05i1k0p0.5w5-R1f1:100l4p20-T4096-S80224",
+"lives": 0.6913,
+"clumping over the twin": 0.5689,
+"kinds of lives": 0.4509,
+"births": 0.3394
+},
+{
+"address": "C3D2F1P0-B3c5k1m1-X4c1-L1K0-M7c0l8-R0f32-T4096-S80225",
+"lives": 0.615,
+"clumping over the twin": 0.4027,
+"kinds of lives": 0.5627,
+"births": 0.3878
+},
+{
+"address": "C2c3D0F2P3-B3f1m1p1-X3-L8p2v16K2-M5c0l8u6-R0f1:100l4p20-T4096-S80226",
+"lives": 0.1419,
+"clumping over the twin": 0.5567,
+"kinds of lives": 0.3451,
+"births": 0.5867
+},
+{
+"address": "C0P0-B3c10g1h1m1p1-X4-L1v6K1-M8c0d0.05k0p1s0.3w16-R1f1:100l4p100-T4096-S80227",
+"lives": 0.1919,
+"clumping over the twin": 0.5731,
+"kinds of lives": 0.6182,
+"births": 0.3423
+},
+{
+"address": "C5i2k0.1D0P2-B3f1-X4b1c1h2o100-L8s2K2-M8a1c0f1k0p0.5w16-R1f32p20-T4096-S80228",
+"lives": 0.1181,
+"clumping over the twin": 0.4791,
+"kinds of lives": 0.5084,
+"births": 0.827
+},
+{
+"address": "C0P0-B0m1H0-X2-L1K0-M8d0.05f1i1k0p0.5s0.3w5z0-R0f32l4p20-T4096-S80229",
+"lives": 0.5893,
+"clumping over the twin": 0.4399,
+"kinds of lives": 0.4155,
+"births": 0.3475
+},
+{
+"address": "C5i1.5D2P0-B2H1-X4b1o100-L2K2-M0-R0f256l4p20-T4096-S80230",
+"lives": 0.6021,
+"clumping over the twin": 0.2936,
+"kinds of lives": 0.4881,
+"births": 0.5647
+},
+{
+"address": "C5D2w3P0-B3l1m3p1-X0-L4v16K0-M0u6-R1f32l4p20-T4096-S80231",
+"lives": 0.7349,
+"clumping over the twin": 0.5947,
+"kinds of lives": 0.4522,
+"births": 0.4473
+},
+{
+"address": "C4F2P0-B3f1g1-X0-L8m1n2p1s2v4K0-M8c0f1i1p0.5q1s0.01t1w16-R1f1:100l4p20-T4096-S80232",
+"lives": 0.1883,
+"clumping over the twin": 0.4374,
+"kinds of lives": 0.5234,
+"births": 0.4464
+},
+{
+"address": "C5k0.3D2r1P0-B1m1H3-X4c1m1-L8p1v6K1-M8c0f1g1k0p0.5z0-R1f1:100p100-T4096-S80233",
+"lives": 0.6916,
+"clumping over the twin": 0.5521,
+"kinds of lives": 0.496,
+"births": 0.5875
+},
+{
+"address": "C5i1.5D2r1P1-B0H3-X4c1h5-L8n1p2v6K2-M0c0-R0f256l4p20-T4096-S80234",
+"lives": 0.9524,
+"clumping over the twin": 0.4361,
+"kinds of lives": 0.4297,
+"births": 0.3312
+},
+{
+"address": "C5D0P3-B3c5h1-X1a7-L8n1w1K0-M8c0f1k0m1p0.5w5-R1f1:100l4p20-T4096-S80235",
+"lives": 0.2916,
+"clumping over the twin": 0.5289,
+"kinds of lives": 0.6222,
+"births": 0.8131
+},
+{
+"address": "C5k0.1D2k1p2t0.05P0-B0H3-X4c1h2-L8n2v6w1K0-M8a1c0f1k0l8p0.5w5-R1f1:100l4p20-T4096-S80236",
+"lives": 0.8836,
+"clumping over the twin": 0.5357,
+"kinds of lives": 0.444,
+"births": 0.3788
+},
+{
+"address": "C5k0.3D0p1P0-B3k1-X4b1c1m1o20-L8c2p3s6u1v8K2-M8a1c0d0.4i1p0.5w2-R1f256l4-T4096-S80237",
+"lives": 0.4218,
+"clumping over the twin": 0.5393,
+"kinds of lives": 0.4592,
+"births": 0.6739
+},
+{
+"address": "C2D1F1P0-B3h1l1m1p1-X4c1h5-L6K2-M8c0f1k0m1p0.5s0.3w5-R0f256l4p20-T4096-S80238",
+"lives": 0.734,
+"clumping over the twin": 0.4509,
+"kinds of lives": 0.5452,
+"births": 0.4968
+},
+{
+"address": "C5D2P0-B3c20-X3-L8n1v8K2-M6c0-R1l4p20-T4096-S80239",
+"lives": 0.2092,
+"clumping over the twin": 0.5444,
+"kinds of lives": 0.5526,
+"births": 0.6578
+},
+{
+"address": "C1F1P1-B3h1k1-X4c1o100-L8s6u1v8K0-M8f1g1i1k0l8p0.05t1w16-R1l4p20-T4096-S80240",
+"lives": 0.1941,
+"clumping over the twin": 0.464,
+"kinds of lives": 0.4342,
+"births": 0.7463
+},
+{
+"address": "C5D0P0-B3c5-X1a7-L6K2-M2c0l8-R0f32l4p20-T4096-S80241",
+"lives": 0.6333,
+"clumping over the twin": 0.4675,
+"kinds of lives": 0.6844,
+"births": 0.746
+},
+{
+"address": "C0P3-B3c10f1l3m1p1-X4c1h5o20-L0v8K0-M8c0f1k0l8p0.05w2-R1f1:100l10p20-T4096-S80242",
+"lives": 0.1594,
+"clumping over the twin": 0.5847,
+"kinds of lives": 0.6024,
+"births": 0.4239
+},
+{
+"address": "C1F1P0-B1H3-X4o100-L8w1K2-M6-R0f1:100l4p20-T4096-S80243",
+"lives": 0.1722,
+"clumping over the twin": 0.402,
+"kinds of lives": 0.4273,
+"births": 0.8696
+},
+{
+"address": "C2D0F0P0-B1c20H1-X3-L1K0-M4-R0f1:100l10p100-T4096-S80244",
+"lives": 0.5854,
+"clumping over the twin": 0.5761,
+"kinds of lives": 0.4775,
+"births": 0.5714
+},
+{
+"address": "C5D0P0-B3m1p1-X3a7-L0v8K0-M2c0-R0f1:100l4p20-T4096-S80245",
+"lives": 0.1514,
+"clumping over the twin": 0.5813,
+"kinds of lives": 0.6487,
+"births": 0.9637
+},
+{
+"address": "C5i2k0.5D2r1w2P0-B3f1k1l5-X3-L5v8K0-M4-R1f1:100p100-T4096-S80246",
+"lives": 0.2348,
+"clumping over the twin": 0.6506,
+"kinds of lives": 0.3874,
+"births": 0.3488
+},
+{
+"address": "C5i2D1P0-B3h1k1m1p1-X0-L3v4K2-M8k2l8p0.5s0.01-R1f1:100l4p20-T4096-S80247",
+"lives": 0.4662,
+"clumping over the twin": 0.4075,
+"kinds of lives": 0.4618,
+"births": 0.4732
+},
+{
+"address": "C2D0F1P0-B0c20H3-X4c1o300-L8n2p3w1K1-M8d0.4e0k0m1p0.5w2-R1f1:100l4p100-T4096-S80248",
+"lives": 0.8289,
+"clumping over the twin": 0.7175,
+"kinds of lives": 0.6303,
+"births": 0.2897
+},
+{
+"address": "C5i2D0p1P0-B1c5m2H0-X1-L8p1K2-M8f1m1p0.5w5-R1p20-T4096-S80249",
+"lives": 0.0753,
+"clumping over the twin": 0.3213,
+"kinds of lives": 0.4731,
+"births": 0.5206
+},
+{
+"address": "C5D2r1w2P1-B3c20k1-X2-L3v8K2-M1u63-R0f256l10p100-T4096-S80250",
+"lives": 0.8558,
+"clumping over the twin": 0.5193,
+"kinds of lives": 0.4922,
+"births": 0.5213
+},
+{
+"address": "C5D2r1w3P2-B2H3-X1a7-L1K1-M8f1g1k0m1p0.5w5-R0l4p20-T4096-S80251",
+"lives": 0.738,
+"clumping over the twin": 0.4694,
+"kinds of lives": 0.5715,
+"births": 0.4897
+},
+{
+"address": "C1c3g20F1P0-B0m1H0-X0-L8v4w1K0-M8f1i1p0.05w5-R0f1:100l4p20-T4096-S80252",
+"lives": 0.176,
+"clumping over the twin": 0.3343,
+"kinds of lives": 0.4232,
+"births": 0.443
+},
+{
+"address": "C5D2w1P0-B0H3-X4b1c1o100-L8p2v8w1K2-M2c0-R0f1:100l10p20-T4096-S80253",
+"lives": 0.7997,
+"clumping over the twin": 0.4793,
+"kinds of lives": 0.5811,
+"births": 0.7168
+},
+{
+"address": "C5k0.5D2w1P0-B0c5H3-X0-L7K1-M1c0-R0f256l4p100-T4096-S80254",
+"lives": 0.9756,
+"clumping over the twin": 0.5516,
+"kinds of lives": 0.5197,
+"births": 0.2347
+},
+{
+"address": "C5i1.5D2p2r1t0.05P2-B2c10H3-X4c1h4o50-L6v8K2-M8c0f1g1p0.5s0.3w16-R1f256p20-T4096-S80255",
+"lives": 0.7302,
+"clumping over the twin": 0.514,
+"kinds of lives": 0.6427,
+"births": 0.5745
+},
+{
+"address": "C5D2P1-B0m1H3-X0a7-L7K2-M0c0-R1f1:100p100-T4096-S80256",
+"lives": 0.8652,
+"clumping over the twin": 0.5147,
+"kinds of lives": 0.6188,
+"births": 0.4707
+},
+{
+"address": "C1c3F1P1-B3f1k1m1-X1-L7v16K2-M5c0-R0f32l4p100-T4096-S80257",
+"lives": 0.8049,
+"clumping over the twin": 0.4379,
+"kinds of lives": 0.343,
+"births": 0.4054
+},
+{
+"address": "C5i1.5k0.5D1P0-B2H3-X4c1h3m1-L8K1-M4c0l8-R0f32l10p20-T4096-S80258",
+"lives": 0.8005,
+"clumping over the twin": 0.4503,
+"kinds of lives": 0.5247,
+"births": 0.6433
+},
+{
+"address": "C3i1.5D1F2P0-B0H3-X2a7-L8p2v4K2-M8a1d0.4e0i1k0l8s0.3w5-R0f32l4p20-T4096-S80259",
+"lives": 0.5395,
+"clumping over the twin": 0.4463,
+"kinds of lives": 0.7098,
+"births": 0.9471
+},
+{
+"address": "C4v1w6F3P1-B0m2H3-X4o20-L3K0-M2-R1f1:100p20-T4096-S80260",
+"lives": 0.4605,
+"clumping over the twin": 0.5977,
+"kinds of lives": 0.395,
+"births": 0.4225
+},
+{
+"address": "C4w6y63F2P0-B1H3-X4c1h5-L8n2v4K0-M8d0.4f1i1k0p1w16-R1f1:100p20-T4096-S80261",
+"lives": 0.7445,
+"clumping over the twin": 0.4118,
+"kinds of lives": 0.4127,
+"births": 0.3247
+},
+{
+"address": "C4w4F2P0-B3c20h1l5-X4c1-L0K0-M8a1c0d0.4f1k0p0.5s0.3w5z0-R1f1:100l10p20-T4096-S80262",
+"lives": 0.4115,
+"clumping over the twin": 0.6079,
+"kinds of lives": 0.631,
+"births": 0.4535
+},
+{
+"address": "C5i1.5D2r1w2P0-B2m1H4-X4h6-L8v4K0-M6c0-R1f1:100l4p20-T4096-S80263",
+"lives": 0.3124,
+"clumping over the twin": 0.3488,
+"kinds of lives": 0.4361,
+"births": 0.5806
+},
+{
+"address": "C3i1.5D2F3P0-B0c5H2-X4c1h4-L8w1K0-M8f1k0m1p0.5s0.3t1w5-R1f256l4p100-T4096-S80264",
+"lives": 0.3787,
+"clumping over the twin": 0.468,
+"kinds of lives": 0.5994,
+"births": 0.644
+},
+{
+"address": "C4F2P3-B3c10k1l1-X3-L8p3v6K0-M5c0l8-R0f1:100l4p20-T4096-S80265",
+"lives": 0.3485,
+"clumping over the twin": 0.6877,
+"kinds of lives": 0.5289,
+"births": 0.4806
+},
+{
+"address": "C0P1-B3k1-X2a7-L8n1p3K0-M1c0-R0f1:100-T4096-S80266",
+"lives": 0.8234,
+"clumping over the twin": 0.3924,
+"kinds of lives": 0.4297,
+"births": 0.5194
+},
+{
+"address": "C4v1w4F3P0-B3m3-X4h1-L4K0-M0c0-R0f1:100l10p20-T4096-S80267",
+"lives": 0.3166,
+"clumping over the twin": 0.5093,
+"kinds of lives": 0.4721,
+"births": 0.5618
+},
+{
+"address": "C0P0-B0H3-X4c1o300-L8v4K1-M1-R1f256l4p20-T4096-S80268",
+"lives": 0.1436,
+"clumping over the twin": 0.3859,
+"kinds of lives": 0.3985,
+"births": 0.7226
+},
+{
+"address": "C0P3-B3k1-X4b1c1o100-L8p1v16K1-M5c0u6-R0f1:100l4p100-T4096-S80269",
+"lives": 0.4199,
+"clumping over the twin": 0.4081,
+"kinds of lives": 0.2726,
+"births": 0.8587
+},
+{
+"address": "C5i2k0.1D2P0-B3c10m3-X4h6-L2K0-M2c0l8-R1f256l4p20-T4096-S80270",
+"lives": 0.3329,
+"clumping over the twin": 0.5239,
+"kinds of lives": 0.5454,
+"births": 0.3679
+},
+{
+"address": "C5D0w2P0-B3-X2-L0K0-M6c0l8u63-R1f1:100l4p20-T4096-S80271",
+"lives": 0.4831,
+"clumping over the twin": 0.5722,
+"kinds of lives": 0.4656,
+"births": 0.7127
+},
+{
+"address": "C5i1.5D2k1P0-B0m1H3-X3a7-L8K2-M8a1c0k0m1p0.5w5-R1f1:100l4p20-T4096-S80272",
+"lives": 0.1393,
+"clumping over the twin": 0.6236,
+"kinds of lives": 0.7876,
+"births": 1.0801
+},
+{
+"address": "C5i2k0.3D2p2r1t0.05P0-B3g1l5m1p1-X1a7-L3K2-M8c0d0.05e0k0m1q1w5-R0f1:100l4p100-T4096-S80273",
+"lives": 0.5604,
+"clumping over the twin": 0.4235,
+"kinds of lives": 0.5429,
+"births": 0.6656
+},
+{
+"address": "C5D2P0-B0c10H2-X4c1-L0v4K0-M1c0-R1f1:100-T4096-S80274",
+"lives": 0.7553,
+"clumping over the twin": 0.5701,
+"kinds of lives": 0.5951,
+"births": 0.2628
+},
+{
+"address": "C5D1p2t0.05P0-B3c20g1h1-X4b1c1o100-L3K2-M8c0d0.05f1i1p0.5q1w5-R1f1:100l10p100-T4096-S80275",
+"lives": 0.2985,
+"clumping over the twin": 0.5328,
+"kinds of lives": 0.7081,
+"births": 0.7039
+},
+{
+"address": "C5i1.5k0.5D2k1w2P0-B3c5h1l1-X4c1h6-L8u2K2-M8a1c0d0.4f1g1i1k0t1w2-R1f256l4p20-T4096-S80276",
+"lives": 0.331,
+"clumping over the twin": 0.4898,
+"kinds of lives": 0.5688,
+"births": 0.7754
+},
+{
+"address": "C5k0.1D2r1P0-B3c20f1g1h1k1l2-X4b1c1h4o300-L0v16K0-M8a1c0i1k0p1q1w2z0-R0f1:100l4p100-T4096-S80277",
+"lives": 0.3289,
+"clumping over the twin": 0.6095,
+"kinds of lives": 0.7034,
+"births": 0.379
+},
+{
+"address": "C1c3g0F1P2-B2c20H3-X4c1h6o300-L8n2p3w1K0-M8e0g1k0p0.5z0-R0f256l4p20-T4096-S80278",
+"lives": 0.6663,
+"clumping over the twin": 0.5313,
+"kinds of lives": 0.6701,
+"births": 0.3343
+},
+{
+"address": "C5D2w3P3-B0m1H2-X4c1h5-L8n2p1K0-M8a1c0f1k0p0.5w16-R0f1:100l4p20-T4096-S80279",
+"lives": 0.8712,
+"clumping over the twin": 0.517,
+"kinds of lives": 0.4913,
+"births": 0.4543
+},
+{
+"address": "C5i2k0.3D0P0-B2H3-X4c1m1-L5v6K1-M8c0f1k0l8p0.05-R1f1:100l4p20-T4096-S80280",
+"lives": 0.8971,
+"clumping over the twin": 0.6377,
+"kinds of lives": 0.4448,
+"births": 0.3781
+},
+{
+"address": "C5k0.5D2P0-B3c10h1l2-X2-L8n2p1v6K2-M8a1c0f1k0p0.5w5z0-R0f1:100l4p20-T4096-S80281",
+"lives": 0.7885,
+"clumping over the twin": 0.5917,
+"kinds of lives": 0.6398,
+"births": 0.7114
+},
+{
+"address": "C5D0k1w3P0-B2c10H3-X4c1h4m1o50-L8p3v16w1K0-M8a1c0f1k0p0.5w5-R1f1:100l4p20-T4096-S80282",
+"lives": 0.5689,
+"clumping over the twin": 0.6315,
+"kinds of lives": 0.684,
+"births": 0.7648
+},
+{
+"address": "C5i2D2r1w3P0-B1m1H3-X2a7-L3K2-M2c0-R1f1:100l4p20-T4096-S80283",
+"lives": 0.8239,
+"clumping over the twin": 0.4023,
+"kinds of lives": 0.6398,
+"births": 0.8184
+},
+{
+"address": "C4e64v1y6F2P0-B3f1l1-X4c1h4-L8p3r1s2v6w1K0-M8c0d0.4e0k0m1p1s0.3w2z0-R1f1:100l4-T4096-S80284",
+"lives": 0.3777,
+"clumping over the twin": 0.6271,
+"kinds of lives": 0.6162,
+"births": 0.7139
+},
+{
+"address": "C4w7y6F2P0-B3k1-X4-L1K0-M2-R1f32l4p20-T4096-S80285",
+"lives": 0.2069,
+"clumping over the twin": 0.452,
+"kinds of lives": 0.3993,
+"births": 0.4069
+},
+{
+"address": "C5D2k1P0-B0c5H1-X3-L3v16K2-M8c0g1i1k0w5-R0f256-T4096-S80286",
+"lives": 0.5086,
+"clumping over the twin": 0.5845,
+"kinds of lives": 0.7181,
+"births": 0.8654
+},
+{
+"address": "C5k0.1D1w2P3-B0H3-X4c1o20-L8K2-M4c0-R0l4p20-T4096-S80287",
+"lives": 0.7013,
+"clumping over the twin": 0.5051,
+"kinds of lives": 0.4434,
+"births": 0.8239
+},
+{
+"address": "C5D2w3P1-B3c5f1h1-X2-L2K2-M8c0e0g1k2p0.5s0.3w2-R0f256l4p20-T4096-S80288",
+"lives": 0.6098,
+"clumping over the twin": 0.5413,
+"kinds of lives": 0.682,
+"births": 0.6685
+},
+{
+"address": "C4y63F2P0-B3k1-X4b1c1o100-L3v6K0-M2c0l8u6-R1f1:100l4p20-T4096-S80289",
+"lives": 0.6172,
+"clumping over the twin": 0.4188,
+"kinds of lives": 0.5138,
+"births": 0.6212
+},
+{
+"address": "C3D1F3P2-B0H3-X0-L8K2-M5l8u6-R1f1:100l4p20-T4096-S80290",
+"lives": 0.4788,
+"clumping over the twin": 0.515,
+"kinds of lives": 0.5302,
+"births": 0.567
+},
+{
+"address": "C5D2r1w2P0-B3c10m1p1-X3a7-L8n2s5w1K2-M8a1d0.05f1i1k0m1p1w5-R1f1:100l4p20-T4096-S80291",
+"lives": 0.0782,
+"clumping over the twin": 0.7038,
+"kinds of lives": 0.7735,
+"births": 0.7116
+},
+{
+"address": "C0P2-B3-X0-L5K0-M2c0-R1l4p20-T4096-S80292",
+"lives": 0.6008,
+"clumping over the twin": 0.4622,
+"kinds of lives": 0.4195,
+"births": 0.5707
+},
+{
+"address": "C3k0.1D2w1F1P0-B3h1-X4b1c1m1o100-L8c1e1r1s2u1v6K2-M8c0f1k0p0.5w16-R0f256l4p100-T4096-S80293",
+"lives": 0.3882,
+"clumping over the twin": 0.3966,
+"kinds of lives": 0.5249,
+"births": 0.8371
+},
+{
+"address": "C2D0F0P0-B1m1H4-X1-L3K0-M2-R0f1:100l4p100-T4096-S80294",
+"lives": 0.7673,
+"clumping over the twin": 0.4131,
+"kinds of lives": 0.2908,
+"births": 0.274
+},
+{
+"address": "C5D2P1-B0m1H0-X4c1-L3v8K2-M2-R1f32p20-T4096-S80295",
+"lives": 0.8127,
+"clumping over the twin": 0.4248,
+"kinds of lives": 0.3842,
+"births": 0.3022
+},
+{
+"address": "C4e64w7F2P0-B3g1h1l5-X0-L4v4K0-M8c0f1g1k0p1q1s0.01-R1f32l10p20-T4096-S80296",
+"lives": 0.4997,
+"clumping over the twin": 0.5348,
+"kinds of lives": 0.5455,
+"births": 0.6668
+},
+{
+"address": "C5D2w3P0-B2c5H0-X0-L4K0-M8c0k0p1w5z0-R1l10p20-T4096-S80297",
+"lives": 0.7406,
+"clumping over the twin": 0.4888,
+"kinds of lives": 0.5579,
+"births": 0.463
+},
+{
+"address": "C3k0.3D2F3P3-B3h1m3-X4b1c1m1o100-L8c1K2-M8d0.05f1p0.5w5z0-R1f256l4p20-T4096-S80298",
+"lives": 0.3954,
+"clumping over the twin": 0.5093,
+"kinds of lives": 0.4375,
+"births": 0.781
+},
+{
+"address": "C5i1.5k0.5D2k1p1r1w2P1-B1H3-X4b1c1o100-L3v8K2-M8a1e0g1k0m1p0.5w5-R1l4p100-T4096-S80299",
+"lives": 0.8755,
+"clumping over the twin": 0.4203,
+"kinds of lives": 0.3733,
+"births": 0.5727
+},
+{
+"address": "C0P0-B0c5m2H3-X4c1h2-L8n2w1K1-M8f1g1i1k0p0.5w5-R0f1:100l4-T4096-S80300",
+"lives": 0.4756,
+"clumping over the twin": 0.5025,
+"kinds of lives": 0.4815,
+"births": 0.2608
+},
+{
+"address": "C5D2p2t0.05P0-B1H4-X2a7-L2K2-M8f1g1i1p0.5-R0l4-T4096-S80301",
+"lives": 0.628,
+"clumping over the twin": 0.4241,
+"kinds of lives": 0.5865,
+"births": 0.7665
+},
+{
+"address": "C4v1F2P0-B0c20H3-X4c1-L8p1v8K0-M0u2-R1f1:100l4-T4096-S80302",
+"lives": 0.4736,
+"clumping over the twin": 0.6034,
+"kinds of lives": 0.5645,
+"births": 0.4406
+},
+{
+"address": "C5i2k0.3D2r1P1-B3f1k1m3-X4c1h4o50-L6K0-M6c0-R1l4-T4096-S80303",
+"lives": 0.3778,
+"clumping over the twin": 0.4871,
+"kinds of lives": 0.319,
+"births": 0.4362
+},
+{
+"address": "C0P0-B3c20k1m1p1-X4c1h2o100-L1K0-M0c0u63-R0f1:100l4p20-T4096-S80304",
+"lives": 0.4424,
+"clumping over the twin": 0.3741,
+"kinds of lives": 0.4608,
+"births": 0.2796
+},
+{
+"address": "C5i2k0.5D2P1-B3-X4c1h3-L5K0-M1c0l8u2-R1f256l4p100-T4096-S80305",
+"lives": 0.7797,
+"clumping over the twin": 0.5562,
+"kinds of lives": 0.3255,
+"births": 0.641
+},
+{
+"address": "C5i2k0.5D2k1w1P0-B3h1m3-X4h2-L6v16K2-M8c0d0.4f1i1k0p0.5s0.01w5z0-R1f1:100l4p100-T4096-S80306",
+"lives": 0.5674,
+"clumping over the twin": 0.4665,
+"kinds of lives": 0.3329,
+"births": 0.3858
+},
+{
+"address": "C5k0.5D1P0-B3k1l2-X4h5-L0K0-M5l8u6-R0f1:100l4p20-T4096-S80307",
+"lives": 0.3703,
+"clumping over the twin": 0.5327,
+"kinds of lives": 0.2934,
+"births": 0.3027
+},
+{
+"address": "C5D2w3P1-B3-X4h4o100-L4K1-M5c0-R0l4p20-T4096-S80308",
+"lives": 0.1733,
+"clumping over the twin": 0.5448,
+"kinds of lives": 0.3614,
+"births": 0.8033
+},
+{
+"address": "C4v1F2P2-B3c10-X4o100-L8n1K0-M2c0-R1f1:100l4p100-T4096-S80309",
+"lives": 0.1424,
+"clumping over the twin": 0.4764,
+"kinds of lives": 0.5931,
+"births": 0.7585
+},
+{
+"address": "C1F1P0-B3-X4c1o50-L0K0-M2c0-R0f1:100-T4096-S80310",
+"lives": 0.424,
+"clumping over the twin": 0.3886,
+"kinds of lives": 0.5032,
+"births": 1.0017
+},
+{
+"address": "C1F1P3-B3l2m1p1-X0-L3v4K2-M2c0-R1f1:100p20-T4096-S80311",
+"lives": 0.7522,
+"clumping over the twin": 0.4271,
+"kinds of lives": 0.5404,
+"births": 0.7832
+},
+{
+"address": "C5D2w1P3-B3l1m1-X0a7-L2K0-M2c0u2-R1f1:100l4p20-T4096-S80312",
+"lives": 0.7613,
+"clumping over the twin": 0.5664,
+"kinds of lives": 0.5988,
+"births": 0.8116
+},
+{
+"address": "C5i1.5D2k1p1r1P2-B3l1m1p1-X0-L4K0-M8c0f1k2p1-R0f1:100l4p20-T4096-S80313",
+"lives": 0.4735,
+"clumping over the twin": 0.5796,
+"kinds of lives": 0.5167,
+"births": 0.5275
+},
+{
+"address": "C3k0.3D2F1P1-B2m1H3-X4b1o100-L4K0-M2u6-R1f256l4-T4096-S80314",
+"lives": 0.538,
+"clumping over the twin": 0.6121,
+"kinds of lives": 0.3708,
+"births": 0.2967
+},
+{
+"address": "C0P1-B3f1l2m1p1-X4b1c1m1o100-L7K2-M1-R1f32l4p100-T4096-S80315",
+"lives": 0.5805,
+"clumping over the twin": 0.4509,
+"kinds of lives": 0.4654,
+"births": 0.4825
+},
+{
+"address": "C1g20F1P0-B2m1H1-X1-L8p2K2-M8f1k0p0.05t1z0-R1l4p100-T4096-S80316",
+"lives": 0.1968,
+"clumping over the twin": 0.2171,
+"kinds of lives": 0.364,
+"births": 0.5383
+},
+{
+"address": "C5k0.1D2P0-B3c20h1k1-X4c1h6o20-L7K2-M8d0.4k2p1s0.3t1w2z0-R1f1:100-T4096-S80317",
+"lives": 0.3443,
+"clumping over the twin": 0.4986,
+"kinds of lives": 0.5282,
+"births": 0.4695
+},
+{
+"address": "C2D0F2P1-B3c10f1k1l2-X4c1h3-L8w1K2-M6c0u63-R1l10p20-T4096-S80318",
+"lives": 0.2588,
+"clumping over the twin": 0.5293,
+"kinds of lives": 0.3756,
+"births": 0.4434
+},
+{
+"address": "C5D2P3-B0H1-X4c1h5m1o50-L8K2-M0c0u6-R0f1:100l4p20-T4096-S80319",
+"lives": 0.7624,
+"clumping over the twin": 0.4789,
+"kinds of lives": 0.4877,
+"births": 0.7693
+},
+{
+"address": "C5i2D2P3-B3l1m1-X4b1c1h3o100-L2v6K2-M2c0l8-R0f1:100l4p20-T4096-S80320",
+"lives": 0.8546,
+"clumping over the twin": 0.4001,
+"kinds of lives": 0.5029,
+"births": 0.7834
+},
+{
+"address": "C5i2D2P3-B3k1-X4-L8-M0c0l8-T4096-S80321",
+"lives": 0.3504,
+"clumping over the twin": 0.3255,
+"kinds of lives": 0.4204,
+"births": 0.613
+},
+{
+"address": "C2D0F1P1-B3c5k1m1p1-X1-L3v8K2-M5c0-R1f1:100l4-T4096-S80322",
+"lives": 0.7808,
+"clumping over the twin": 0.4712,
+"kinds of lives": 0.3466,
+"births": 0.2584
+},
+{
+"address": "C5D2p2t0.05w2P0-B3h1k1-X3-L8p1s1K0-M8a1c0f1i1m1p0.5t1z0-R0f256l4-T4096-S80323",
+"lives": 0.0596,
+"clumping over the twin": 0.6416,
+"kinds of lives": 0.529,
+"births": 0.917
+},
+{
+"address": "C5i2D2r1P0-B2m1H3-X4c1-L2v16K2-M8c0f1k0m1p0.5t1w16-R0f256l4p20-T4096-S80324",
+"lives": 0.8829,
+"clumping over the twin": 0.5029,
+"kinds of lives": 0.6053,
+"births": 0.5484
+},
+{
+"address": "C5i2D1P2-B3c5l5m3-X0a7-L7K1-M0c0-R1f256l4p20-T4096-S80325",
+"lives": 0.7029,
+"clumping over the twin": 0.5014,
+"kinds of lives": 0.6733,
+"births": 0.606
+},
+{
+"address": "C5k0.5D2P0-B0c5m1H4-X4c1h3-L8n1p3K0-M8c0i1k0l8p0.5s0.01w2-R0f1:100l4p20-T4096-S80326",
+"lives": 0.9465,
+"clumping over the twin": 0.5354,
+"kinds of lives": 0.5701,
+"births": 0.2188
+},
+{
+"address": "C1F3P0-B3l3-X4c1-L8n2v16K2-M6l8-R1f256p20-T4096-S80327",
+"lives": 0.7866,
+"clumping over the twin": 0.3797,
+"kinds of lives": 0.3955,
+"births": 0.69
+},
+{
+"address": "C4w7F2P0-B0m1H3-X2a7-L7K0-M2-R1f256l4p20-T4096-S80328",
+"lives": 0.8714,
+"clumping over the twin": 0.557,
+"kinds of lives": 0.6476,
+"births": 0.6133
+},
+{
+"address": "C5D0P0-B1m1H3-X4c1h4o50-L4v4K0-M8c0e0k2p0.5w5z0-R1f1:100l4p20-T4096-S80329",
+"lives": 0.5748,
+"clumping over the twin": 0.6533,
+"kinds of lives": 0.5452,
+"births": 0.7593
+},
+{
+"address": "C0P0-B0c10m1H3-X3-L8p2K2-M8d0.4g1k2p0.5w16-R0f1:100l4p20-T4096-S80330",
+"lives": 0.0777,
+"clumping over the twin": 0.6445,
+"kinds of lives": 0.665,
+"births": 0.6256
+},
+{
+"address": "C5D2k1p1w1P0-B1H3-X0-L8p2w1K2-M8c0e0i1l8s0.01w2z0-R1f1:100l4p20-T4096-S80331",
+"lives": 0.3075,
+"clumping over the twin": 0.3445,
+"kinds of lives": 0.4713,
+"births": 0.6015
+},
+{
+"address": "C4v1w6F2P0-B3-X1-L8n1p3K0-M1c0l8-R1f1:100l4p20-T4096-S80332",
+"lives": 0.7595,
+"clumping over the twin": 0.369,
+"kinds of lives": 0.4296,
+"births": 0.4455
+},
+{
+"address": "C2D0F3P0-B1m2H1-X4c1-L8v8K2-M2u63-R1f1:100l10p20-T4096-S80333",
+"lives": 0.4764,
+"clumping over the twin": 0.3363,
+"kinds of lives": 0.2822,
+"births": 0.595
+},
+{
+"address": "C4w7y6F3P1-B0H3-X4h5-L8v8K0-M2u2-R1f1:100l4p20-T4096-S80334",
+"lives": 0.1976,
+"clumping over the twin": 0.5888,
+"kinds of lives": 0.3816,
+"births": 0.5554
+},
+{
+"address": "C5D2w3P0-B3k1-X4c1o100-L4v16K0-M0-R0f32l10-T4096-S80335",
+"lives": 0.5706,
+"clumping over the twin": 0.4457,
+"kinds of lives": 0.4119,
+"births": 0.6021
+},
+{
+"address": "C0P0-B3c20h1l3-X4c1-L3v6K0-M8d0.05e0k2p0.5w16-R1f1:100l4p20-T4096-S80336",
+"lives": 0.6568,
+"clumping over the twin": 0.5005,
+"kinds of lives": 0.5304,
+"births": 0.3802
+},
+{
+"address": "C5k0.1D2k1r1P1-B1m1H3-X0-L8n1p1w1K0-M8c0f1i1k0p0.5t1w5z0-R1f1:100l10p20-T4096-S80337",
+"lives": 0.5728,
+"clumping over the twin": 0.3964,
+"kinds of lives": 0.3421,
+"births": 0.3788
+},
+{
+"address": "C3i1.5D0F1P0-B2H3-X1-L8v4K2-M8d0.4m1p1s0.3w2-R1f32l4p20-T4096-S80338",
+"lives": 0.2676,
+"clumping over the twin": 0.3521,
+"kinds of lives": 0.4694,
+"births": 0.6089
+},
+{
+"address": "C3k0.3D2F3P2-B3l5-X0-L7v16K2-M6c0u2-R1f256l4p20-T4096-S80339",
+"lives": 0.8132,
+"clumping over the twin": 0.4655,
+"kinds of lives": 0.3369,
+"births": 0.6538
+},
+{
+"address": "C4F2P2-B3f1-X4h2o20-L8K0-M5l8u2-R0f256l4p20-T4096-S80340",
+"lives": 0.0438,
+"clumping over the twin": 0.4393,
+"kinds of lives": 0.4412,
+"births": 0.9838
+},
+{
+"address": "C5D2r1w2P3-B2H3-X2a7-L3K2-M2c0-R1f1:100l4p20-T4096-S80341",
+"lives": 0.7791,
+"clumping over the twin": 0.4296,
+"kinds of lives": 0.6274,
+"births": 0.942
+},
+{
+"address": "C0P0-B3g1h1k1m3-X4c1h1-L7K1-M8c0d0.4f1k0p1q1t1w5z0-R1f1:100l4p20-T4096-S80342",
+"lives": 0.6166,
+"clumping over the twin": 0.4416,
+"kinds of lives": 0.3831,
+"births": 0.2863
+},
+{
+"address": "C5D2p2t0.05w1P0-B3h1m1-X1-L8c2w1K1-M8a1f1k0m1w5z0-R0f1:100l4p20-T4096-S80343",
+"lives": 0.1123,
+"clumping over the twin": 0.5197,
+"kinds of lives": 0.4124,
+"births": 0.6298
+},
+{
+"address": "C1g20F1P3-B3h1m3-X4c1-L6v6K0-M8a1c0e0i1k0p0.5-R1f1:100p20-T4096-S80344",
+"lives": 0.6906,
+"clumping over the twin": 0.5278,
+"kinds of lives": 0.4547,
+"births": 0.4821
+},
+{
+"address": "C5i1.5D0P0-B3f1m1-X1-L7K2-M8a1c0f1g1p0.5w5-R1f1:100l4p20-T4096-S80345",
+"lives": 0.173,
+"clumping over the twin": 0.4722,
+"kinds of lives": 0.4737,
+"births": 0.4567
+},
+{
+"address": "C0P1-B0c5H3-X4c1h3-L2K2-M8f1g1k0p0.5s0.3z0-R1f1:100l4p20-T4096-S80346",
+"lives": 0.5629,
+"clumping over the twin": 0.556,
+"kinds of lives": 0.3998,
+"births": 0.1802
+},
+{
+"address": "C1g20F1P1-B3c20k1l3-X4b1c1o100-L5K0-M7c0-R0l4p20-T4096-S80347",
+"lives": 0.7256,
+"clumping over the twin": 0.4978,
+"kinds of lives": 0.4589,
+"births": 0.4136
+},
+{
+"address": "C1F1P0-B3f1k1l3m1-X0a7-L3K2-M4-R0l4p20-T4096-S80348",
+"lives": 0.5615,
+"clumping over the twin": 0.3468,
+"kinds of lives": 0.5578,
+"births": 0.508
+},
+{
+"address": "C5D2k1p2t0.05w1P0-B3c20m3-X4c1m1-L0K1-M8c0d0.4e0k0l8m1p0.5-R1f1:100l4-T4096-S80349",
+"lives": 0.6923,
+"clumping over the twin": 0.7263,
+"kinds of lives": 0.6608,
+"births": 0.2829
+},
+{
+"address": "C5i2D2P2-B2c5H3-X2-L3K2-M8c0k2l8p0.05w5-R1f1:100l4p100-T4096-S80350",
+"lives": 0.734,
+"clumping over the twin": 0.4746,
+"kinds of lives": 0.6906,
+"births": 0.8544
+},
+{
+"address": "C5D2p2r1t0.05P0-B3h1-X4-L3v4K0-M8c0d0.4k0p0.5-R0f256l10p20-T4096-S80351",
+"lives": 0.3528,
+"clumping over the twin": 0.4582,
+"kinds of lives": 0.5413,
+"births": 0.7173
+},
+{
+"address": "C1F1P0-B1c5H2-X4c1o50-L3K2-M8k0l8p0.5s0.01t1w5-R0f256-T4096-S80352",
+"lives": 0.7766,
+"clumping over the twin": 0.3149,
+"kinds of lives": 0.5803,
+"births": 0.7766
+},
+{
+"address": "C5i1.5k0.3D2k1r1w1P0-B3h1k1-X2-L3K2-M8a1d0.05f1k0p0.5t1w16-R0f1:100-T4096-S80353",
+"lives": 0.7503,
+"clumping over the twin": 0.4517,
+"kinds of lives": 0.4047,
+"births": 0.5675
+},
+{
+"address": "C1c3F1P3-B3g1m1-X4c1h3-L1K0-M8c0d0.4f1i1k0p0.5s0.3w2-R1f1:100l4p100-T4096-S80354",
+"lives": 0.4965,
+"clumping over the twin": 0.5035,
+"kinds of lives": 0.4621,
+"births": 0.5736
+},
+{
+"address": "C5k0.3D1P2-B2c5H4-X4c1-L0K0-M8e0k0l8p0.5s0.01w16z0-R1l4p100-T4096-S80355",
+"lives": 0.834,
+"clumping over the twin": 0.5198,
+"kinds of lives": 0.4675,
+"births": 0.2086
+},
+{
+"address": "C5k0.3D2k1r1P0-B1c5H0-X4c1m1o20-L6v16K0-M8d0.05k0l8p0.5w5z0-R1f1:100l4p20-T4096-S80356",
+"lives": 0.793,
+"clumping over the twin": 0.5264,
+"kinds of lives": 0.4846,
+"births": 0.587
+},
+{
+"address": "C5k0.5D2P2-B2H1-X4c1h1o50-L8v6K0-M8c0f1k2p0.05s0.01t1-R0l4p20-T4096-S80357",
+"lives": 0.449,
+"clumping over the twin": 0.2885,
+"kinds of lives": 0.4996,
+"births": 1.0103
+},
+{
+"address": "C5i2k0.3D2P0-B3-X0a7-L8v8K2-M0c0u2-R1f1:100l4p100-T4096-S80358",
+"lives": 0.3521,
+"clumping over the twin": 0.3746,
+"kinds of lives": 0.5207,
+"births": 0.822
+},
+{
+"address": "C5D1P3-B3l3-X4c1-L2K2-M2c0-R1f1:100l10p20-T4096-S80359",
+"lives": 0.6975,
+"clumping over the twin": 0.5041,
+"kinds of lives": 0.4603,
+"births": 0.6819
+},
+{
+"address": "C0P0-B3c20h1-X4c1o50-L5v4K0-M8a1c0f1k0p0.5t1w2z0-R0l4p20-T4096-S80360",
+"lives": 0.4869,
+"clumping over the twin": 0.4935,
+"kinds of lives": 0.5539,
+"births": 0.6161
+},
+{
+"address": "C5D2k1P0-B3h1-X4c1h4o50-L1v6K0-M8c0d0.4f1k0l8w5-R1f1:100l4p100-T4096-S80361",
+"lives": 0.2459,
+"clumping over the twin": 0.5542,
+"kinds of lives": 0.5693,
+"births": 0.9411
+},
+{
+"address": "C1F1P0-B3g1l1-X4b1o100-L8e1s3u1K2-M8c0d0.4e0i1k0q1-R1f1:100l4p20-T4096-S80362",
+"lives": 0.0735,
+"clumping over the twin": 0.4787,
+"kinds of lives": 0.6186,
+"births": 1.0016
+},
+{
+"address": "C1F2P0-B3f1m1p1-X0-L8n1v4w1K1-M0c0l8-R1f1:100l4p100-T4096-S80363",
+"lives": 0.4384,
+"clumping over the twin": 0.3352,
+"kinds of lives": 0.5369,
+"births": 0.4732
+},
+{
+"address": "C2D1F2P2-B3c10f1g1l1-X2-L6K2-M8a1c0f1m1p0.5q1w16-R1f1:100l4p20-T4096-S80364",
+"lives": 0.614,
+"clumping over the twin": 0.6529,
+"kinds of lives": 0.7214,
+"births": 0.4431
+},
+{
+"address": "C5i1.5D2p1P1-B2c20m2H3-X3a7-L0v6K1-M8a1c0p0.05-R0l4p20-T4096-S80365",
+"lives": 0.5082,
+"clumping over the twin": 0.7155,
+"kinds of lives": 0.8027,
+"births": 0.7234
+},
+{
+"address": "C0P0-B3k1l2-X4c1h5-L8w1K2-M4c0l8u63-R1f1:100l4p20-T4096-S80366",
+"lives": 0.188,
+"clumping over the twin": 0.3974,
+"kinds of lives": 0.3722,
+"births": 0.7198
+},
+{
+"address": "C5k0.3D2P0-B0H3-X4c1h5o300-L8p1w1K0-M8c0f1k0s0.01w2z0-R1f1:100l4p100-T4096-S80367",
+"lives": 0.3726,
+"clumping over the twin": 0.5474,
+"kinds of lives": 0.4614,
+"births": 0.6621
+},
+{
+"address": "C5i2k0.1D0w3P0-B3g1h1-X2-L7v16K2-M8c0i1k0p0.05q1s0.01w5-R0f1:100-T4096-S80368",
+"lives": 0.7128,
+"clumping over the twin": 0.4171,
+"kinds of lives": 0.4823,
+"births": 0.7717
+},
+{
+"address": "C0P0-B1m1H3-X4-L8K2-M8a1f1k0p0.05w16z0-R1f256l4p100-T4096-S80369",
+"lives": 0.1035,
+"clumping over the twin": 0.3926,
+"kinds of lives": 0.4051,
+"births": 0.5488
+},
+{
+"address": "C5D2w3P0-B3c20k1l1m1p1-X3-L6v4K2-M4c0-R0f1:100l4-T4096-S80370",
+"lives": 0.3626,
+"clumping over the twin": 0.5655,
+"kinds of lives": 0.5811,
+"births": 0.5294
+},
+{
+"address": "C5i2k0.1D1k1P0-B1c5H3-X1-L0K0-M8c0f1k2p0.5w5-R1f1:100l4p20-T4096-S80371",
+"lives": 0.7915,
+"clumping over the twin": 0.5244,
+"kinds of lives": 0.4795,
+"births": 0.2658
+},
+{
+"address": "C5D0p2t0.05P0-B1H2-X4c1-L8K2-M8c0f1p0.5s0.3-R1f1:100p20-T4096-S80372",
+"lives": 0.341,
+"clumping over the twin": 0.3174,
+"kinds of lives": 0.4856,
+"births": 0.7329
+},
+{
+"address": "C2D1F2P0-B3h1m1p1-X4h5o100-L0K0-M8c0g1k2m1p0.5w5-R0l4p100-T4096-S80373",
+"lives": 0.1537,
+"clumping over the twin": 0.4938,
+"kinds of lives": 0.6057,
+"births": 0.5852
+},
+{
+"address": "C2D0F1P0-B3l3m3-X0-L1v4K0-M1c0l8-R1f1:100l4p20-T4096-S80374",
+"lives": 0.814,
+"clumping over the twin": 0.4935,
+"kinds of lives": 0.4305,
+"births": 0.5858
+},
+{
+"address": "C5i1.5D0P1-B2m1H3-X4b1c1o20-L3K2-M6c0-R1f1:100l4p20-T4096-S80375",
+"lives": 0.7694,
+"clumping over the twin": 0.4247,
+"kinds of lives": 0.3921,
+"births": 0.6629
+},
+{
+"address": "C3i2D2F1P2-B2c10m1H3-X0a7-L7K2-M0u6-R1f256l4p20-T4096-S80376",
+"lives": 0.7466,
+"clumping over the twin": 0.5073,
+"kinds of lives": 0.6883,
+"births": 0.3564
+},
+{
+"address": "C1c3g0F1P0-B3h1-X4c1h3o50-L8e1n2p1u1K1-M8d0.4k0p0.5-R0f1:100-T4096-S80377",
+"lives": 0.3457,
+"clumping over the twin": 0.4625,
+"kinds of lives": 0.4536,
+"births": 0.8041
+},
+{
+"address": "C0P1-B3c20f1k1l1m3p1-X1-L8n1p1v6K2-M0c0-R0f1:100l4p20-T4096-S80378",
+"lives": 0.4974,
+"clumping over the twin": 0.3538,
+"kinds of lives": 0.3832,
+"births": 0.1529
+},
+{
+"address": "C5k0.3D2w2P0-B0c20m1H1-X4h5-L1v8K0-M8c0d0.05f1k0l8p0.5-R1f1:100l10p20-T4096-S80379",
+"lives": 0.5294,
+"clumping over the twin": 0.6413,
+"kinds of lives": 0.5561,
+"births": 0.1898
+},
+{
+"address": "C5i1.5D2P2-B3f1h1m1-X1-L8c1p2s1K2-M8f1k0l8m1p0.05w2z0-R1f1:100l4p20-T4096-S80380",
+"lives": 0.0418,
+"clumping over the twin": 0.5027,
+"kinds of lives": 0.4714,
+"births": 0.6223
+},
+{
+"address": "C3i1.5D1F1P0-B0c20H2-X4c1-L0K0-M2-R1l4p20-T4096-S80381",
+"lives": 0.6649,
+"clumping over the twin": 0.5452,
+"kinds of lives": 0.5965,
+"births": 0.2329
+},
+{
+"address": "C5k0.1D0P0-B1m1H3-X4-L6v6K0-M2l8u6-R1f32-T4096-S80382",
+"lives": 0.5985,
+"clumping over the twin": 0.5154,
+"kinds of lives": 0.3933,
+"births": 0.243
+},
+{
+"address": "C4v1F3P0-B3l5-X1a7-L7v4K0-M2-R1f32l4p20-T4096-S80383",
+"lives": 0.7633,
+"clumping over the twin": 0.3829,
+"kinds of lives": 0.5309,
+"births": 0.701
+},
+{
+"address": "C2D1F1P2-B3-X4b1c1h1o100-L1K0-M4c0l8u6-R1f1:100l10-T4096-S80384",
+"lives": 0.5532,
+"clumping over the twin": 0.5167,
+"kinds of lives": 0.4834,
+"births": 0.6738
+},
+{
+"address": "C2D0F1P0-B1H2-X4c1-L1K0-M8e0g1k0m1p0.5s0.3w5-R0f32l4p20-T4096-S80385",
+"lives": 0.7622,
+"clumping over the twin": 0.4284,
+"kinds of lives": 0.437,
+"births": 0.4109
+},
+{
+"address": "C0P0-B3g1h1k1-X2-L0v6K0-M8c0f1g1i1k0p0.05q1-R1p20-T4096-S80386",
+"lives": 0.3438,
+"clumping over the twin": 0.4594,
+"kinds of lives": 0.4991,
+"births": 0.5187
+},
+{
+"address": "C5D2p2t0.05P2-B3c20f1h1m3-X0-L8c1K2-M8c0f1k0p0.5w5-R1f1:100l4p20-T4096-S80387",
+"lives": 0.0311,
+"clumping over the twin": 0.5438,
+"kinds of lives": 0.6575,
+"births": 0.5938
+},
+{
+"address": "C4w4y63F3P3-B3f1h1m3-X4b1c1h3o100-L7v4K0-M8c0f1k0p0.5w5-R1l10-T4096-S80388",
+"lives": 0.3491,
+"clumping over the twin": 0.4562,
+"kinds of lives": 0.534,
+"births": 0.5806
+},
+{
+"address": "C4F2P0-B0H2-X4c1h3-L8K0-M4u6-R1l4p100-T4096-S80389",
+"lives": 0.3074,
+"clumping over the twin": 0.4482,
+"kinds of lives": 0.4221,
+"births": 0.5378
+},
+{
+"address": "C1F1P3-B3k1-X4b1c1h4o100-L8n2K2-M5c0u2-R1f1:100l4p20-T4096-S80390",
+"lives": 0.6223,
+"clumping over the twin": 0.4295,
+"kinds of lives": 0.4131,
+"births": 0.7772
+},
+{
+"address": "C5k0.3D2r1P1-B3l2-X3-L6v6K2-M2c0-R1f1:100l4p100-T4096-S80391",
+"lives": 0.5367,
+"clumping over the twin": 0.6314,
+"kinds of lives": 0.4606,
+"births": 0.7129
+},
+{
+"address": "C0P2-B0H3-X4-L3K1-M2u2-R0f1:100-T4096-S80392",
+"lives": 0.465,
+"clumping over the twin": 0.4769,
+"kinds of lives": 0.3786,
+"births": 0.29
+},
+{
+"address": "C5D2r1w1P3-B3h1l3-X4-L8s6u2v6K2-M8c0f1k2p0.5w16-R1f1:100l4-T4096-S80393",
+"lives": 0.2335,
+"clumping over the twin": 0.5457,
+"kinds of lives": 0.5057,
+"births": 0.8143
+},
+{
+"address": "C2D0F1P0-B3c20f1l5-X3-L3K2-M4c0u63-R1f256l4p20-T4096-S80394",
+"lives": 0.1855,
+"clumping over the twin": 0.6265,
+"kinds of lives": 0.6021,
+"births": 0.441
+},
+{
+"address": "C4v1w4F2P0-B0c20H3-X4b1o100-L3K0-M2-R0f1:100l10p20-T4096-S80395",
+"lives": 0.7196,
+"clumping over the twin": 0.5956,
+"kinds of lives": 0.6214,
+"births": 0.2585
+},
+{
+"address": "C5i2D2r1P1-B1m1H3-X2a7-L5K0-M0c0l8-R0f256l4p20-T4096-S80396",
+"lives": 0.9262,
+"clumping over the twin": 0.5754,
+"kinds of lives": 0.6166,
+"births": 0.5536
+},
+{
+"address": "C0P1-B3m1p1-X1-L6K1-M0c0-R1f1:100l4p20-T4096-S80397",
+"lives": 0.7587,
+"clumping over the twin": 0.414,
+"kinds of lives": 0.3767,
+"births": 0.4395
+},
+{
+"address": "C5i1.5k0.1D2p2t0.05P0-B0c20H4-X4c1o100-L8p3v6w1K0-M8c0f1i1m1p0.5w5-R1f256l4p20-T4096-S80398",
+"lives": 0.6049,
+"clumping over the twin": 0.5539,
+"kinds of lives": 0.5964,
+"births": 0.3474
+},
+{
+"address": "C5i2k0.1D2w3P1-B3k1-X0a7-L6K2-M5c0-R1f1:100p20-T4096-S80399",
+"lives": 0.8497,
+"clumping over the twin": 0.4078,
+"kinds of lives": 0.3748,
+"births": 0.4864
+}
+]

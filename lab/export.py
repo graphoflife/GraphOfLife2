@@ -32,7 +32,7 @@ def ledger(db):
 
 def beside():
     """Worlds of the first project's own algorithm are played beside the atlas: how many of each question are done."""
-    import again, bigger, cuts, fresh, grown, healthy, memory, pairs, remaining, same, shared, singles, small, stays
+    import again, bigger, cuts, fate, fresh, grown, healthy, later, memory, pairs, remaining, same, shared, singles, small, stays
     # While they run they stand in the folder of the branch that plays them.
     def lines(name):
         found = glob.glob(f"{atlas.ROOT}/notebook/data/{name}.jsonl") + glob.glob(f"{atlas.ROOT}/.claude/worktrees/*/notebook/data/{name}.jsonl")
@@ -52,8 +52,12 @@ def beside():
             {"branch": "U5", "why": "does it matter whether unused links are cut?", "done": len(lines("fresh-pairs")), "all": len(pairs.jobs())},
             {"branch": "U6", "why": "the single rules of seven branches, asked again together", "done": len(lines("fresh-singles")), "all": len({j[1] for j in singles.jobs()})},
             {"branch": "U7", "why": "groups, left over or made, seen from afar, space: four looks at each world", "done": len(lines("fresh-remaining")), "all": len(remaining.jobs())},
-            {"branch": "U8", "why": "do worlds that grew twice go on when larger and older?", "done": len(lines("fresh-grown")), "all": len(grown.jobs())},
             {"branch": "U9", "why": "cut every unused link, only the safe ones, or none?", "done": len(lines("fresh-cuts")), "all": len(cuts.jobs())},
+            {"branch": "U12", "why": "can we tell from the rules alone what becomes of a world?", "done": len(lines("fresh-fate")), "all": len(fate.jobs())},
+            *({"branch": q, "why": why, "done": len(lines(f"fresh-{q}")), "all": len(later.jobs(q))} for q, why in (
+                ("U13", "springs with veins, moves that never lose, a net in place of a list"), ("U14", "do minds that change make worlds alike?"),
+                ("U11", "what is lost without the rule that sees the whole network?"), ("U10", "do worlds hold more kinds of lives when larger, again?"))),
+            {"branch": "U8", "why": "do worlds that grew twice go on when larger and older?", "done": len(lines("fresh-grown")), "all": len(grown.jobs())},
             {"branch": "M8", "why": "do the healthy worlds stay healthy when larger?", "done": len(lines("healthy-larger")), "all": len(stays.larger())}]
 
 

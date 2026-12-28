@@ -1,0 +1,220 @@
+"""U10, U11, U13 and U14: four questions that earlier looks at drawn worlds left open.
+
+    python3.12 lab/later.py choose U10           draws the worlds and writes them to notebook/data/fresh-U10-chosen.json. Done once for each
+    python3.12 lab/later.py play U10 [workers]   plays them, one line for each world in notebook/data/fresh-U10.jsonl
+    python3.12 lab/later.py U10                  reads what there is
+
+U10: do worlds that held more kinds of lives when larger do so again with new seeds?
+U11: what does a world lose without the one rule that sees the whole network, and does it help if the neighbours of the dead join hands?
+U13: springs together with veins, small games with and without a move that never loses, and a small net in place of a list of answers.
+U14: do minds that change make worlds alike?
+"""
+import collections, itertools, json, math, os, random, statistics, sys
+from concurrent.futures import ThreadPoolExecutor
+import bigger, fresh, healthy, pairs, shared, singles
+
+STEPS, PATIENCE = 1024, 7200
+SMALL, LARGE = bigger.SMALL, bigger.LARGE
+files = lambda q: tuple(f"{healthy.HERE}/notebook/data/fresh-{q}{x}" for x in ("-chosen.json", ".jsonl"))
+chosen = lambda q: json.load(open(files(q)[0])) if os.path.exists(files(q)[0]) else None
+kinds = lambda r: (r["readings"].get("life_kinds") or 0.0) if fresh.alive(r) else 0.0
+
+
+def many(one, parts=4):
+    """Draws in several threads. Each has its own luck, so the draw does not hang on their order."""
+    with ThreadPoolExecutor(3) as pool: return [x for part in pool.map(one, range(parts)) for x in part]
+
+
+def sure(shifts):
+    """How many of its own errors a mean lies from 0."""
+    return statistics.mean(shifts) / pairs.error(shifts) if len(shifts) >= 20 else 0.0
+
+
+# U10
+RISE, U10_OTHERS, U10_SEEDS = 1.4, 40, (11000, 12000, 13000)
+
+
+def u10_choose():
+    seen = {r["address"]: r for r in fresh.rows(bigger.STORE)}
+    two = [(r, b) for r in bigger.living() if (b := seen.get(bigger.sized(r["address"], LARGE))) and fresh.alive(b)]
+    rose = [r["address"] for r, b in two if kinds(b) >= RISE * kinds(r)]
+    rest = sorted({r["address"] for r, _ in two} - set(rose))
+    return {"rose": rose, "others": random.Random(1010).sample(rest, U10_OTHERS)}
+
+
+def u10_jobs(c):
+    return [(k, bigger.sized(a, t, n), STEPS) for n in U10_SEEDS for k, worlds in c.items() for a in worlds for t in (SMALL, LARGE)]
+
+
+def u10_read(c, seen):
+    for kind, worlds in c.items():
+        done = [a for a in worlds if all(bigger.sized(a, t, n) in seen for t in (SMALL, LARGE) for n in U10_SEEDS)]
+        rows = {a: [[seen[bigger.sized(a, t, n)] for n in U10_SEEDS] for t in (SMALL, LARGE)] for a in done}
+        middle = {a: [statistics.median(map(kinds, three)) for three in rows[a]] for a in done}
+        live = [a for a in done if min(middle[a]) > 0]
+        again = sorted((a for a in live if middle[a][1] >= RISE * middle[a][0]), key=lambda a: -middle[a][1])
+        print(f"\n{kind}: {len(done)} of {len(worlds)} worlds are played, {len(live)} live in both sizes, {len(again)} hold {RISE} times as many kinds again, {len(again) / max(1, len(done)):.0%}")
+        if live: print(f"  the middle rise: {statistics.median(middle[a][1] / middle[a][0] for a in live):.2f}")
+        for a in again:
+            big = [r["readings"] for r in rows[a][1] if fresh.alive(r)]
+            say = lambda k: statistics.median(r.get(k) or 0 for r in big)
+            print(f"  {middle[a][0]:5.1f} -> {middle[a][1]:5.1f}   agents {say('agents'):6.0f}   births {say('births'):.3f}   in loops {say('in_core'):.2f}   largest hub {say('top_hub'):.3f}   {a}")
+
+
+# U11
+U11 = {"whole view": "cull=largest,mend_on_death=off", "nothing": "cull=off,mend_on_death=off", "join hands": "cull=off,mend_on_death=on"}
+
+
+def u11_choose():
+    def part(p):
+        luck, options, out = random.Random(1300 + p), healthy.options(), []
+        while len(out) < 40:
+            world = fresh.draw(luck, options, False)
+            if healthy.parts(world)["deaths"] != "estate": continue
+            three = {w: healthy.name(f"{world};{c},seed={50000 + 1000 * p + len(out)}") for w, c in U11.items()}
+            told = [healthy.told(a) for a in three.values() if a]
+            differ = {k for t in told for k in t if t[k][0] != told[0][k][0] and (t[k][1] or told[0][k][1])}
+            if len(set(three.values()) - {None}) == 3 and differ == {"cull", "mend_on_death"}: out.append(three)
+        return out
+    return many(part)
+
+
+def u11_jobs(c):
+    return [(w, bigger.sized(a, t), STEPS) for three in c for w, a in three.items() for t in (SMALL, LARGE)]
+
+
+def u11_read(c, seen):
+    have = [{w: [seen[bigger.sized(a, t)] for t in (SMALL, LARGE)] for w, a in three.items()} for three in c if all(bigger.sized(a, t) in seen for a in three.values() for t in (SMALL, LARGE))]
+    print(f"{len(have)} of {len(c)} worlds are played in all ways and sizes")
+    if not have: return
+    grows = {w: [bigger.passes(*map(bigger.clumps, h[w])) for h in have] for w in U11}
+    for w in U11: print(f"  {w:<11} live with {SMALL} tokens {sum(fresh.alive(h[w][0]) for h in have)}, with {LARGE} {sum(fresh.alive(h[w][1]) for h in have)}; seem to grow {sum(grows[w])}")
+    for a, b in itertools.combinations(U11, 2):
+        only = [sum(x and not y for x, y in zip(grows[p], grows[q])) for p, q in ((a, b), (b, a))]
+        print(f"\n== {b} against {a}, {LARGE} tokens. Grows only with {a}: {only[0]}, only with {b}: {only[1]}. In its own errors: {(only[1] - only[0]) / math.sqrt(max(1, sum(only))):+.1f}")
+        two = [[h[a][1], h[b][1]] for h in have]
+        if all(any(fresh.alive(p[k]) for p in two) for k in (0, 1)): pairs.compare(two, (a, b))
+        else: print("  in one of the two ways nothing lives")
+
+
+# U13
+def games():
+    """The games of engine/src/games.rs in the same order, as tables of who beats whom."""
+    out = []
+    for moves in (2, 3, 4):
+        cells = list(itertools.combinations(range(moves), 2))
+        def code(g, order): return sum((2 if g[order[a]][order[b]] < 0 else g[order[a]][order[b]]) * 3 ** k for k, (a, b) in enumerate(cells))
+        for number in range(3 ** len(cells)):
+            g = [[0] * moves for _ in range(moves)]
+            for k, (a, b) in enumerate(cells):
+                v = number // 3 ** k % 3
+                g[a][b] = -1 if v == 2 else v
+                g[b][a] = -g[a][b]
+            if all(code(g, o) >= number for o in itertools.permutations(range(moves))): out.append(g)
+    return out
+
+
+def with_safe(safe):
+    """The games with four moves in which somebody can lose, and in which some move never loses, or none."""
+    return [i for i, g in enumerate(games()) if len(g) == 4 and any(map(any, g)) and any(min(row) >= 0 for row in g) == safe]
+
+
+U13 = {
+    "land": ("R", "contested=food", lambda luck: {"even land": "springs=0,veins=off", "both": "springs=8,veins=on"}),
+    "safe moves": ("D", "contested=moves", lambda luck: {"all can lose": f"game_of_moves={luck.choice(with_safe(False))}", "one is safe": f"game_of_moves={luck.choice(with_safe(True))}"}),
+    "net": ("F", "", lambda luck: {"list": "minds=2", "small net": "minds=4"}),
+}
+
+
+def u13_choose():
+    def part(number):
+        question = list(U13)[number]
+        _, need, ways = U13[question]
+        luck, options, out, tried = random.Random(1400 + number), healthy.options(), [], 0
+        while len(out) < singles.WORLDS:
+            tried, seed = tried + 1, 60000 + 1000 * number + len(out)
+            if two := singles.pair(healthy.name(f"{fresh.draw(luck, options, False)};seed={seed}"), seed, need, ways(luck)): out.append((question, two))
+        print(f"{question}: {len(out)} pairs from {tried} drawn worlds", flush=True)
+        return out
+    out = collections.defaultdict(list)
+    for question, two in many(part, len(U13)): out[question].append(two)
+    return out
+
+
+def u13_jobs(c):
+    return [(q, a, STEPS) for k in range(singles.WORLDS) for q, two in c.items() if k < len(two) for a in two[k]]
+
+
+def u13_read(c, seen):
+    for q, two in c.items():
+        have = [[seen[a] for a in p] for p in two if all(a in seen for a in p)]
+        print(f"\n== {q}: {len(have)} of {len(two)} pairs are played")
+        if all(any(fresh.alive(p[k]) for p in have) for k in (0, 1)): pairs.compare(have, tuple(U13[q][2](random.Random(0))))
+
+
+# U14
+# How often a mind changes: brains and small minds each have a setting of their own for it.
+U14 = {"never": {True: "mutation_probability=0", False: "mistakes=63"}, "change": {True: "mutation_probability=0.2", False: "mistakes=4"}}
+# These only say how a mind changes, so they mean nothing where none does.
+HOW = {"mutation_probability", "mistakes", "mutation_sparsity", "mutation_numbers", "mutation_noise_std", "inherited_step", "mutate_on_replication"}
+U14_SEEDS = (0, 1000, 2000, 3000)
+SPREAD = {"agents": lambda r: r["agents"], "births": lambda r: r["births"], "inequality": lambda r: r["gini"], "links for each agent": lambda r: r["links_per_agent"], "kinds of lives": lambda r: r["life_kinds"], "clumping over the twin": shared.over}
+
+
+def u14_choose():
+    def part(p):
+        luck, options, out = random.Random(1500 + p), healthy.options(), []
+        while len(out) < 30:
+            world = healthy.name(f"{fresh.draw(luck, options, False)};living_minds=0,seed={70000 + 100 * p + len(out)}")
+            if not world: continue
+            brain = healthy.parts(world)["minds"] == "brain"
+            two = {w: healthy.name(f"{world};{c[brain]}") for w, c in U14.items()}
+            if None in two.values() or len(set(two.values())) < 2: continue
+            a, b = map(healthy.told, two.values())
+            if {k for k in a if a[k][0] != b[k][0] and (a[k][1] or b[k][1])} <= HOW: out.append(two)
+        return out
+    return many(part)
+
+
+def u14_jobs(c):
+    return [(w, bigger.sized(a, SMALL, n), STEPS) for n in U14_SEEDS for two in c for w, a in two.items()]
+
+
+def u14_read(c, seen):
+    have = [{w: [seen[bigger.sized(a, SMALL, n)] for n in U14_SEEDS] for w, a in two.items()} for two in c if all(bigger.sized(a, SMALL, n) in seen for a in two.values() for n in U14_SEEDS)]
+    print(f"{len(have)} of {len(c)} worlds are played in both ways with all seeds")
+    if not have: return
+    lives = {w: [sum(map(fresh.alive, h[w])) for h in have] for w in U14}
+    print(f"  worlds that live: never {sum(lives['never'])}, change {sum(lives['change'])} of {len(U14_SEEDS) * len(have)}; more seeds live in this many draws: never {sum(a > b for a, b in zip(*lives.values()))}, change {sum(a < b for a, b in zip(*lives.values()))}; difference in its errors {sure([(b - a) / len(U14_SEEDS) for a, b in zip(*lives.values())]):+.1f}")
+    both = [h for h in have if all(sum(map(fresh.alive, h[w])) >= 3 for w in U14)]
+    print(f"  at least 3 of 4 live in both ways: {len(both)}. How far worlds with the same rules lie apart, in places from 0 to 1:\n  {'':<26}  never  change   closer together in   shift in its errors")
+    if len(both) < 20: print("  too few"); return
+    for label, value in SPREAD.items():
+        cells = [(i, w, v) for i, h in enumerate(both) for w in U14 for r in h[w] if fresh.alive(r) and (v := value(r["readings"])) is not None]
+        by = collections.defaultdict(list)
+        for (i, w, _), p in zip(cells, shared.places([v for *_, v in cells])): by[i, w].append(p)
+        two = [[statistics.stdev(by[i, w]) for w in U14] for i in range(len(both)) if all(len(by[i, w]) >= 3 for w in U14)]
+        # The plain error: spreads are far smaller than 1, so the floor in `pairs.error` would hide even clear differences.
+        shifts = [b - a for a, b in two]
+        z = statistics.mean(shifts) / (statistics.stdev(shifts) / math.sqrt(len(shifts)) or 1) if len(shifts) > 1 else 0.0
+        if len(two) >= 20: print(f"  {label:<26}{statistics.mean(a for a, _ in two):7.3f} {statistics.mean(b for _, b in two):7.3f}   never {sum(a < b for a, b in two):3}, change {sum(a > b for a, b in two):3}   {z:+.1f}{'   SHOWN' if abs(z) >= pairs.SURE else ''}")
+
+
+CHOOSE, JOBS, READ = ({q: globals()[f"{q.lower()}_{what}"] for q in ("U10", "U11", "U13", "U14")} for what in ("choose", "jobs", "read"))
+
+
+def jobs(q):
+    return list(dict.fromkeys(JOBS[q](c))) if (c := chosen(q)) else []
+
+
+if __name__ == "__main__":
+    q = next((a for a in sys.argv if a in CHOOSE), None)
+    if not q: sys.exit(__doc__)
+    if "choose" in sys.argv:
+        json.dump(CHOOSE[q](), open(files(q)[0], "w"), indent=0)
+        print(q, len(jobs(q)), "to play")
+    elif "play" in sys.argv: fresh.run(jobs(q), int(sys.argv[3]) if len(sys.argv) > 3 else 4, files(q)[1], PATIENCE)
+    else:
+        rows = {r["address"]: r for r in fresh.rows(files(q)[1])}
+        print(f"{len(rows)} of {len(jobs(q))} are played, {sum(r['seconds'] for r in rows.values()) / 3600:.1f} hours")
+        READ[q](chosen(q), rows)

@@ -9,10 +9,10 @@ closest: F1, M6, S11
 ## Summary
 - **Asked:** What do we find if every question is asked again, over all settings?
 - **Found:** In drawn worlds, large brains make the same worlds as small ones (U1). Worlds of 4,096 tokens rank the rules as worlds of 16,384 do (U2). Half of all worlds live, mostly by the rule that only the largest piece lives on (U3). One living world in five clumps more when four times larger (U4). Never cutting unused links gives more links, not more health (U5). Of 13 single rules 7 show a difference, most of all old age and springs (U6).
-- **Open:** Whether growth goes on. Whether cutting every unused link kills worlds.
-- **Stands:** Running: U7. Then U8 and U9 (strict or mild cuts).
+- **Open:** Whether growth goes on, and whether variety can grow.
+- **Stands:** Running: U7. Then U9 to U14, and U8 last.
 
-*Covers all up to U9. Updated on 28 December 2026.*
+*Covers all up to U14. Updated on 28 December 2026.*
 
 ## Why
 Since 27 December 2026 one engine plays every mixture of all settings, and since 28 December they stand in one list. Before, most branches looked only at a small part of it: the 115,648 laws. A "we did not find it" there says nothing about the rest. The author asked for a new start of all branches, and from scratch, because old answers would lead us to the same places again.
@@ -48,12 +48,13 @@ Then the questions about a single rule. We let chance choose their order, so tha
 | Branch | Asked again over all settings? |
 |---|---|
 | F, minds | in part: large brains against small ones and our net (U1) |
-| M, health and variety | yes for drawn worlds (M6, U3); M7 and M8 stayed near B2 |
-| A, B, E, I, growth | first look done (U4); what grew is played larger at the end of the line (U8) |
-| links that are cut | yes (U5); strict against mild cuts at the end of the line (U9) |
-| C, D, H, P, Q, R, S, single rules | yes, all in one run of pairs (U6) |
+| M, health and variety | yes for drawn worlds (M6, U3); M7 and M8 stayed near B2; whether variety grows is waiting (U10) |
+| A, B, I, growth | first look done (U4); without the rule that sees the whole network (U11) and larger (U8) are waiting |
+| E, forecasts | waiting (U12) |
+| links that are cut | yes (U5); strict against mild cuts are waiting (U9) |
+| C, D, H, P, Q, R, S, single rules | yes, all in one run of pairs (U6); three questions it left open are waiting (U13) |
 | G, J, K, L, T | waiting in the lab: one set of worlds, looked at in five ways (U7), playing now |
-| N, the first experiments | they repeat fixed recipes, so there is nothing to draw |
+| N, the first experiments | most repeat fixed recipes, so there is nothing to draw; the one open finding is waiting (U14) |
 | O, beauty | waits for the author |
 
 M7 and M8 were a detour. They followed good worlds near B2, while most branches had not begun again. So single rules are now asked all together.
@@ -418,3 +419,83 @@ So the strict cut kills many worlds, and the mild cut seems to save some. Togeth
 6. **U9f.** At most 5 of the 996 runs end healthy.
 
 **What it cannot tell:** only worlds are asked in which the cutting of links has settings of its own (`links=lapse`), about half of all. "Mild" stands for one shared neighbour, not for two or three. And a world with 50 agents in many small pieces counts as living.
+
+## The next line of experiments
+Planned on 28 December 2026. The lab plays them by itself, the short ones first: U7, U9, U12, U13, U14, U11, U10, U8. U8 comes last because it takes longer than all others together, and none of them needs its result. All worlds are drawn as in U3. Differences are read as in U5: **shown** means at least three of its own errors. The reading was tried on made-up results: where only chance decided, nothing was shown, and planted differences were found.
+
+## U10. Can a larger world hold more kinds of lives?
+**Closest earlier experiments:** U4, where the middle world held no more kinds of lives when larger, and M8. New here: we ask for the exceptions. In U4, 78 of the 479 worlds that lived in both sizes held at least 1.4 times as many kinds with 16,384 tokens as with 4,096. That may be luck.
+
+**Played** (`lab/later.py`): these 78 and 40 of the other 401, drawn by chance, in both sizes with three new seeds, 1,024 steps: 708 worlds. A world **rises again** if the middle of its three large worlds holds at least 1.4 times as many kinds as the middle of its three small ones.
+
+**Prediction, written on 28 December 2026 before these worlds were played:**
+1. **U10a.** Between 16 and 35 of the 78 rise again.
+2. **U10b.** At most 4 of the 40 others do.
+3. **U10c.** Among the 78, the middle rise is between 1.1 and 1.3.
+
+**What it cannot tell:** whether it goes on. One step in size is no claim. What rises again must be played larger, with its size foreseen.
+
+## U11. What does a world lose without the rule that sees the whole network?
+**Closest earlier experiments:** B5, where the first project's own world fell to dust without it, and tree I, which looked for local rules that grow. U3 found this rule to be the strongest for living, but only by comparing different worlds. New here: the same drawn world with and without it, and with a local rule in its place.
+
+**Three ways:**
+- **whole view:** only the largest piece of the network lives on. To know it, somebody must see everything.
+- **nothing:** pieces that break off live on.
+- **join hands:** they live on too, but when an agent dies, its neighbours are linked in a ring round the gap. So no death can break the network. Every agent can do this by itself.
+
+**Played** (`lab/later.py`): 160 worlds in which links vanish with the dead, three ways, with 4,096 and 16,384 tokens, 1,024 steps: 960 worlds. A world **seems to grow** by the marks of U4.
+
+**Prediction, written on 28 December 2026 before these worlds were played:**
+1. **U11a.** With 16,384 tokens more worlds live with the whole view than with nothing, and this is shown.
+2. **U11b.** More worlds live with joined hands than with nothing, and this is shown.
+3. **U11c.** Between joined hands and the whole view no difference in living is shown.
+4. **U11d.** At least 8 of the 160 seem to grow with joined hands. So growth does not need the whole view.
+
+**What it cannot tell:** links that are cut can still break the network, in all three ways. There is one seed for each world, so "seems to grow" is only a hint. And a world of many small pieces counts as living if it has 50 agents.
+
+## U12. Can we tell from the rules alone what becomes of a world?
+**Closest earlier experiments:** E1 to E8, which forecast loops in our own laws only. The charter asks for it: predict from the rules alone. New here: all settings, and four forecasts for each of 400 new worlds, written down before they are played.
+
+**How the forecast is made** (`lab/fate.py`): it learned from 5,799 drawn worlds of U3, U5 and U6. Each answer a world gives has one number, and each two answers of the six large questions have one more. They are added up. On old worlds that it had not seen, this put so many pairs of worlds in the right order (chance gives 50%):
+
+| | right order |
+|---|---|
+| who lives | 80% |
+| births | 75% |
+| kinds of lives | 67% |
+| clumping over the twin | 64% |
+
+**Played:** 400 new worlds, 4,096 tokens, 1,024 steps. The forecasts stand in `notebook/data/fresh-fate-chosen.json`. It says that 221 live.
+
+**Prediction, written on 28 December 2026 before these worlds were played:**
+1. **U12a.** For who lives, at least 75% of the pairs are in the right order.
+2. **U12b.** At least 68% of the worlds are told right as living or not.
+3. **U12c.** For births at least 70% of the pairs are in the right order.
+4. **U12d.** Structure stays the hardest: for clumping, less than 68%.
+
+**What it cannot tell:** why a rule helps. And two worlds with the same rules differ by luck, so no forecast can reach 100%.
+
+## U13. Three questions that U6 left open
+**Closest earlier experiment:** U6. Each question has 150 drawn worlds, played in two ways (`lab/later.py`), 900 worlds in all.
+
+- **land** (R): springs alone starve worlds and veins alone show nothing. In our own laws both together woke worlds up. So here: 8 springs with veins, against even land without them.
+- **safe moves** (D): are moves that never lose the reason why some games are quiet? Each world gets one of the 7 games with four moves that can all lose, and one of the 34 in which some move never loses, both drawn by chance.
+- **net** (F): do worlds live longer if a mind is a small net, and not a list of answers?
+
+**Prediction, written on 28 December 2026 before these worlds were played:**
+1. **U13a.** Fewer worlds live with springs and veins than on even land, and this is shown.
+2. **U13b.** Where both live, no difference in births is shown for springs and veins. So the finding of tree R does not hold for all settings.
+3. **U13c.** With a safe move there are fewer births, and this is shown.
+4. **U13d.** With a safe move there are fewer kinds of lives, and this is shown.
+5. **U13e.** No difference in living is shown between list and net.
+
+## U14. Do minds that change make worlds alike?
+**Closest earlier experiments:** N2 and S9. In the first project's program, worlds with changing brains came out more alike than worlds whose brains never change. In our own law this did not come back. New here: all settings.
+
+**Played** (`lab/later.py`): 120 drawn worlds, with minds that change at the usual rate and with minds that never do, four seeds each: 960 worlds, 4,096 tokens, 1,024 steps. Read is how far the four worlds with the same rules lie apart, in six readings. A world counts if at least three of its four seeds live in both ways.
+
+**Prediction, written on 28 December 2026 before these worlds were played:**
+1. **U14a.** In none of the six readings is it shown that changing minds make worlds more alike.
+2. **U14b.** No difference in living is shown.
+
+**What it cannot tell:** 1,024 steps may be too few for minds to become good at something.
