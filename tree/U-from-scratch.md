@@ -9,10 +9,10 @@ closest: F1, M6, S11
 ## Summary
 - **Asked:** What do we find if every question is asked once more, over all settings, and nothing is taken over from the old answers?
 - **Found:** In worlds drawn by chance, large brains make the same worlds as small ones (U1). Worlds of 4,096 tokens rank the rules as worlds of 16,384 do (U2). Of 1,000 such worlds half live (U3). What decides this most is the old rule that only the largest piece lives on: 59% live with it, 24% without. No setting was confirmed to make structure.
-- **Open:** Which worlds get more structure when they are larger.
-- **Stands:** Running. U4 plays the living worlds four times larger.
+- **Open:** Which worlds get more structure when they are larger. Whether cutting unused links matters.
+- **Stands:** Running. U4 plays living worlds four times larger, U5 worlds with and without cutting.
 
-*Covers all up to U4. Updated on 28 December 2026.*
+*Covers all up to U5. Updated on 28 December 2026.*
 
 ## Why
 Since 27 December 2026 one engine plays every mixture of all settings, and since 28 December they stand in one list. Before, most branches looked only at a small part of it: the 115,648 laws. A "we did not find it" there says nothing about the rest. The author asked for a new start of all branches, and from scratch, because old answers would lead us to the same places again.
@@ -42,6 +42,21 @@ First what makes everything after it faster: large brains (U1), then how small a
 Then the shared draw is measured for all questions that need no change of a rule: growth (A, B, E, I), left over or made (J), critical points (K), seen from afar (L), groups (G), health and variety (M), space (T).
 
 Then the questions about a single rule. We let chance choose their order, so that no favourite comes first: two trades (H), springs and veins (R), minds that grow (Q), taking turns (S), links by choice (C), games (D), kinds of minds (F), old age, mixed minds and counted heads (P), the start (S). Beauty (O) needs the author and waits.
+
+**How far each branch is, on 28 December 2026:**
+
+| Branch | Asked again over all settings? |
+|---|---|
+| F, minds | in part: large brains against small ones and our net (U1) |
+| M, health and variety | yes for drawn worlds (M6, U3); M7 and M8 stayed near B2 |
+| A, B, E, I, growth | running (U4) |
+| links that are cut | next (U5) |
+| C, D, H, P, Q, R, S, single rules | not yet: next after U5, all in one run of pairs (U6) |
+| G, J, K, L, T | not yet: they measure the shared draw in new ways, after U6 |
+| N, the first experiments | they repeat fixed recipes, so there is nothing to draw |
+| O, beauty | waits for the author |
+
+M7 and M8 were a detour. They followed good worlds near B2, while most branches had not begun again. So single rules are now asked all together.
 
 ## What makes a world slow
 `lab/cost.py` plays every setting beside two plain worlds and takes the computing time for one agent and one step.
@@ -202,3 +217,23 @@ The 40 others are needed because luck alone lets some worlds pass, as seen above
 4. **U4d.** Of the 40 others at most 4 grow.
 
 **What it cannot tell:** whether growth goes on. Earlier claims fell because of short runs, few seeds and the start. So whatever grows again here gets six seeds, 4,096 steps and 65,536 tokens, and the charter asks that this size is predicted first.
+
+## U5. Does it matter whether unused links are cut?
+**Closest earlier experiments:** M7 and M8, where never cutting made worlds near B2 healthy, and U3, where worlds with other rules for links were not played in pairs. New here: worlds drawn by chance, each played twice, and only this one rule differs.
+
+**Played** (`lab/pairs.py`): 200 worlds with 4,096 tokens and 1,024 steps. Each is played once with unused links cut and once with no such cut, from the same start and with the same seed. If fewer than 80 live in both ways, 100 more are drawn.
+
+**Left out by the draw:** 44 more worlds, 43 of them with free links. If links cost nothing and nobody cuts them, the engine asks for a price, and then two rules would differ. So this test says little about worlds with free links: 4 of the 200 have them.
+
+**How it is read:** for nine readings, all worlds that live in both ways are put in order, from place 0 to place 1. A difference counts as **shown** if the mean shift is at least three times its own error. Who lives is compared by the worlds that live in one way only, with the same mark. The five lines of health are counted too, but not judged, because healthy worlds are too rare.
+
+**Seen before the prediction:** in U3, 48% of the worlds that cut lived, and 55% of those that never cut. Their middle room over the twin was 1.50 and 1.45, their links for each agent 1.30 and 1.56, their share of agents in loops 0.51 and 0.64, their kinds of lives 13.8 and 12.9. One was healthy, and it never cut. But those worlds differed in other rules too.
+
+**Prediction, written on 28 December 2026 before these worlds were played:**
+1. **U5a.** If never cut, agents have more links and more of them are in loops. Both are shown.
+2. **U5b.** Room over the twin does not become larger: no gain is shown.
+3. **U5c.** Kinds of lives become fewer, but the shift is smaller than 0.1.
+4. **U5d.** Who lives does not hang on this rule: no difference is shown.
+5. **U5e.** At most 3 of all 400 worlds are healthy.
+
+**What it cannot tell:** what happens in larger or older worlds, and which of the rules around B2 make "never cut" work there.
