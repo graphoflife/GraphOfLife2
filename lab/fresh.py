@@ -64,8 +64,9 @@ def play(workers):
     run([(k, a, STEPS) for four in json.load(open(CHOSEN)) for k, a in four.items() if a], workers, STORE, PATIENCE)
 
 
-def run(jobs, workers, store, patience, also=()):
-    """Plays what is missing: kind, address, steps. The readings at the last step are kept, and those at the steps in `also`, with their random twins."""
+def run(jobs, workers, store, patience, also=(), lives=False):
+    """Plays what is missing: kind, address, steps. The readings at the last step are kept, and those at the steps in `also`, with their random twins.
+    With `lives` also how many agents lead each kind of life, at every doubling of the age."""
     have, lock = {(r["address"], r.get("steps", STEPS)) for r in rows(store)}, threading.Lock()
     todo = [j for j in jobs if j[1:] not in have]
     print(len(todo), "worlds to play", flush=True)
@@ -74,12 +75,13 @@ def run(jobs, workers, store, patience, also=()):
         kind, address, steps = job
         line = {"kind": kind, "address": address, "steps": steps}
         try:
-            out = subprocess.run(["nice", "-n", "19", healthy.GOL2, "run", address, str(steps), *([str(min(also))] if also else [])], capture_output=True, text=True, timeout=patience)
+            out = subprocess.run(["nice", "-n", "19", healthy.GOL2, "run", address, str(steps), *([str(min(also) if also else 2 ** 63)] if also or lives else []), *(["lives"] if lives else [])], capture_output=True, text=True, timeout=patience)
             if out.returncode:
                 print(job, out.stderr[-600:], file=sys.stderr, flush=True)
                 return
             *looks, end = [json.loads(x) for x in out.stdout.splitlines()]
             line |= {"end": end["end"], "step": end["step"], "seconds": end["seconds"], "readings": looks[-1]["readings"] if looks else {}}
+            if lives: line["lives"] = {str(x["step"]): x["lives"] for x in looks}
             if also: line["before"] = {str(x["step"]): x["readings"] for x in looks if x["step"] in also}
         except subprocess.TimeoutExpired:
             line |= {"end": "too slow", "step": None, "seconds": patience, "readings": {}}

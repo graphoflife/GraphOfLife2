@@ -7,12 +7,12 @@ recommendation: follow
 closest: F1, M6, S11
 ---
 ## Summary
-- **Asked:** What if every question is asked again, over all settings?
-- **Found:** Large brains change nothing (U1). Small worlds rank rules as large ones (U2). Half of all worlds live (U3), most where only the largest piece lives on. Joined hands round the dead help too (U11). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, cutting only safe ones keeps worlds alive (U9). Of 13 single rules 7 show a difference (U6). Springs with veins wake worlds (U13). For 71% of new worlds the rules alone tell whether they live (U12).
-- **Open:** Whether growth goes on. Whether variety does, which rose with size in 20 worlds (U10).
-- **Stands:** Running: U8.
+- **Asked:** What if all is asked again, over all settings?
+- **Found:** Large brains show no difference (U1). Small worlds rank rules as large ones (U2). Half of all worlds live (U3), most where only the largest piece lives on. Joined hands round the dead help too (U11). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, cutting safe ones does not (U9). Of 13 single rules 7 show a difference (U6). Springs with veins wake worlds (U13). For 71% of new worlds the rules alone tell whether they live (U12).
+- **Open:** Whether growth and variety go on. Variety rose with size in 20 worlds (U10).
+- **Stands:** Running: U15, then U8.
 
-*Covers all up to U14. Updated on 29 December 2026.*
+*Covers all up to U15. Updated on 29 December 2026.*
 
 ## Why
 Since 27 December 2026 one engine plays every mixture of all settings, and since 28 December they stand in one list. Before, most branches looked only at a small part of it: the 115,648 laws. A "we did not find it" there says nothing about the rest. The author asked for a new start of all branches, and from scratch, because old answers would lead us to the same places again.
@@ -49,7 +49,7 @@ Then the questions about a single rule. We let chance choose their order, so tha
 | Branch | Asked again over all settings? |
 |---|---|
 | F, minds | in part: large brains against small ones and our net (U1) |
-| M, health and variety | yes for drawn worlds (M6, U3); M7 and M8 stayed near B2; variety grows in few of them, in one step of size (U10) |
+| M, health and variety | yes for drawn worlds (M6, U3); M7 and M8 stayed near B2; variety grows in few of them, in one step of size (U10); whether it goes on is waiting (U15) |
 | A, B, I, growth | first look done (U4); without the rule that sees the whole network fewer live and fewer grow (U11); larger worlds are waiting (U8) |
 | E, forecasts | yes (U12) |
 | links that are cut | yes (U5, U9) |
@@ -642,3 +642,17 @@ The numbers in brackets hold in 95 of 100 cases. The last column was read afterw
 **What it means.** *Not shown within the budget,* and that is not the same as no effect. Only 48 draws could be read, and five of the six readings lean the way the first project saw it.
 
 **Read afterwards, not foreseen:** with all six readings in one, worlds with changing minds are closer together in 34 of 48 draws (2.6 errors). Where the mind is a brain, it is 15 of 18 (2.5 errors), with small minds 19 of 30 (1.2 errors). The first project had brains too. So this is a hint that needs a test of its own, with brains only and more draws.
+
+## U15. Does variety go on growing?
+**Closest earlier experiments:** U10, which found 20 worlds with clearly more kinds of lives when four times larger, and M8, where variety did not grow in three healthy worlds near B2. New here: a third size, worlds four times older, six new seeds, and a fair count in every step.
+
+**Played** (`lab/later.py`): these 20, and 10 drawn by chance from the worlds of U10 that lived in both sizes and did not rise. Each with 4,096, 16,384 and 65,536 tokens, 4,096 steps, six seeds: 540 worlds. It is played before the rest of U8, seed by seed.
+
+**How it is read.** For each step in size, both sizes are counted among equally many agents: as many as the smallest living world of the two has. A world **rises** in a step if the middle of its six larger worlds holds at least 1.4 times as many kinds as the middle of its six smaller ones. Variety **goes on growing** if it rises in both steps. A world that does not live counts as 0. The reading was tried on made-up results: planted rises were found, and no others. The fair count makes a rise look smaller than it is: twice as many kinds came out as 1.5 to 1.7 times as many.
+
+**Prediction, written on 29 December 2026 before these worlds were played:**
+1. **U15a.** At least 10 of the 20 rise again from 4,096 to 16,384 tokens, now that they are older.
+2. **U15b.** At least 2 and at most 8 of the 20 go on growing.
+3. **U15c.** Of the 10 others at most 1 goes on growing.
+
+**What it cannot tell:** whether variety grows without limit. The kinds of lives are made of tokens, links and age only, each in doublings, so there is room for a few hundred of them at most. That is not yet open-ended evolution. What goes on here must have its next size foreseen, 262,144 tokens, before we claim it.

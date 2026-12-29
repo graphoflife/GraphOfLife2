@@ -120,6 +120,24 @@ fn gini(sorted: &[u32]) -> f64 {
     (2.0 * ranked / (n * total) - (n + 1.0) / n).max(0.0)
 }
 
+fn double(x: u64) -> u64 { (x + 1).ilog2() as u64 }
+
+/// Tokens, links and age of every agent.
+fn facts(w: &World) -> Vec<[u64; 3]> {
+    w.live.iter().map(|&i| [w.tokens[i as usize] as u64, w.degree(i) as u64, w.step - w.born[i as usize] as u64]).collect()
+}
+
+fn life(f: &[u64; 3]) -> u64 { double(f[0]) << 16 | double(f[1]) << 8 | double(f[2]) }
+
+/// How many agents lead each kind of life, the commonest first. `life_kinds` is made of these numbers.
+pub fn life_counts(w: &World) -> Vec<usize> {
+    let mut all: Vec<u64> = facts(w).iter().map(life).collect();
+    all.sort_unstable();
+    let mut out: Vec<usize> = all.chunk_by(|a, b| a == b).map(<[u64]>::len).collect();
+    out.sort_unstable_by(|a, b| b.cmp(a));
+    out
+}
+
 pub fn lives(w: &World, tally: &Tally) -> Reading {
     let mut out: Reading = vec![];
     let mut put = |name: &str, v: f64| out.push((name.to_string(), if v.is_finite() { v } else { 0.0 }));
@@ -157,8 +175,7 @@ pub fn lives(w: &World, tally: &Tally) -> Reading {
     // the same doubling (1, 2 to 3, 4 to 7 and so on). A number of kinds is
     // counted as if all were equally common, so rare kinds add little. Beside
     // it stands the share of agents with the commonest value.
-    let double = |x: u64| (x + 1).ilog2() as u64;
-    let facts: Vec<[u64; 3]> = w.live.iter().map(|&i| [w.tokens[i as usize] as u64, w.degree(i) as u64, w.step - w.born[i as usize] as u64]).collect();
+    let facts = facts(w);
     for (k, name) in ["wealth", "links", "age"].iter().enumerate() {
         let classes: Vec<u64> = facts.iter().map(|f| double(f[k])).collect();
         put(&format!("{name}_kinds"), kinds_and_bits(&classes).1.exp2());
@@ -166,8 +183,7 @@ pub fn lives(w: &World, tally: &Tally) -> Reading {
         exact.sort_unstable();
         put(&format!("{name}_alike"), exact.chunk_by(|a, b| a == b).map(<[u64]>::len).max().unwrap_or(0) as f64 / n);
     }
-    let lives: Vec<u64> = facts.iter().map(|f| double(f[0]) << 16 | double(f[1]) << 8 | double(f[2])).collect();
-    put("life_kinds", kinds_and_bits(&lives).1.exp2());
+    put("life_kinds", kinds_and_bits(&facts.iter().map(life).collect::<Vec<u64>>()).1.exp2());
 
     // Strategies: only the entries that are read count. A brain has its own name.
     let read = &w.usage.read;

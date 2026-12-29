@@ -1,4 +1,4 @@
-"""U10, U11, U13 and U14: four questions that earlier looks at drawn worlds left open.
+"""U10, U11, U13, U14 and U15: five questions that earlier looks at drawn worlds left open.
 
     python3.12 lab/later.py choose U10           draws the worlds and writes them to notebook/data/fresh-U10-chosen.json. Done once for each
     python3.12 lab/later.py play U10 [workers]   plays them, one line for each world in notebook/data/fresh-U10.jsonl
@@ -9,9 +9,11 @@ U10: do worlds that held more kinds of lives when larger do so again with new se
 U11: what does a world lose without the one rule that sees the whole network, and does it help if the neighbours of the dead join hands?
 U13: springs together with veins, small games with and without a move that never loses, and a small net in place of a list of answers.
 U14: do minds that change make worlds alike?
+U15: does variety go on growing, in the worlds where it grew in U10?
 """
 import collections, itertools, json, math, os, random, statistics, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
+import numpy as np
 import bigger, fresh, healthy, pairs, shared, singles, variety
 
 STEPS, PATIENCE = 1024, 7200
@@ -62,6 +64,10 @@ def u10_read(c, seen):
             print(f"  {middle[a][0]:5.1f} -> {middle[a][1]:5.1f}   agents {say('agents'):6.0f}   births {say('births'):.3f}   in loops {say('in_core'):.2f}   largest hub {say('top_hub'):.3f}   {a}")
 
 
+# The worlds of U10 that still hold more kinds of lives after the fair count.
+FAIR = f"{healthy.HERE}/notebook/data/fresh-U10-fair.json"
+
+
 def lives_of(address):
     """The kind of life of every agent at the end, as engine/src/measure.rs counts it: tokens, links and age, each within the same doubling."""
     out = subprocess.run(["nice", "-n", "19", healthy.GOL2, "agents", address, str(STEPS)], capture_output=True, text=True, check=True).stdout
@@ -97,6 +103,7 @@ def u10_fair(workers=2):
         left[kind] += fair >= RISE * small
         if fair >= RISE * small: still.add(a)
         print(f"  {small:5.1f} -> {statistics.median(g[0] for g in three):5.1f}, with as many agents counted {fair:5.1f}, {fair / small:.2f} times{'   STILL' if fair >= RISE * small else ''}   {kind}   {a}", flush=True)
+    json.dump(sorted(still), open(FAIR, "w"), indent=0)
     print(f"still {RISE} times as many: {dict(left)} of {dict(collections.Counter(k for k, _ in rose))}")
     # With a fixed number of founders a larger world begins emptier, so it may still be filling up.
     fixed = lambda a: ":" not in healthy.told(a)["founders"][0]
@@ -282,7 +289,54 @@ def u14_read(c, seen):
         print(f"  all six readings in one, {title}: {len(mean)} draws, closer together with change in {sum(m < 0 for m in mean)}, shift {statistics.mean(mean):+.3f}, {statistics.mean(mean) / (statistics.stdev(mean) / math.sqrt(len(mean))):+.2f} errors")
 
 
-CHOOSE, JOBS, READ = ({q: globals()[f"{q.lower()}_{what}"] for q in ("U10", "U11", "U13", "U14")} for what in ("choose", "jobs", "read"))
+# U15
+SIZES, LONG, U15_OTHERS, U15_SEEDS = (4096, 16384, 65536), 4096, 10, tuple(range(21000, 27000, 1000))
+
+
+def u15_choose():
+    """The 20 worlds, and 10 by chance from those of U10 that lived in both sizes and did not rise."""
+    seen, rose, c = {r["address"]: r for r in fresh.rows(files("U10")[1])}, json.load(open(FAIR)), chosen("U10")
+    middle = lambda a, t: statistics.median(kinds(seen[bigger.sized(a, t, n)]) for n in U10_SEEDS)
+    rest = sorted(a for worlds in c.values() for a in worlds if middle(a, SMALL) > 0 and 0 < middle(a, LARGE) < RISE * middle(a, SMALL))
+    return {"rose": rose, "did not": random.Random(1015).sample(rest, U15_OTHERS)}
+
+
+def u15_jobs(c):
+    """Seed by seed, so that all can be read early."""
+    return [(k, bigger.sized(a, t, n), LONG) for n in U15_SEEDS for k, worlds in c.items() for a in worlds for t in SIZES]
+
+
+def among(counts, n, times=100):
+    """Kinds of lives among n agents drawn by chance, the mean of many draws. So worlds with few and with many agents can be compared."""
+    if sum(counts) <= n: return math.exp(-sum(k / sum(counts) * math.log(k / sum(counts)) for k in counts))
+    part = np.random.default_rng(1).multivariate_hypergeometric(counts, n, times, method="marginals") / n
+    return float(np.exp(-np.where(part > 0, part * np.log(np.where(part > 0, part, 1)), 0).sum(1)).mean())
+
+
+def steps_up(sizes, step):
+    """The middle number of kinds in each size, for each two sizes that follow each other. Both are counted among as many agents, as many as the smallest living world of the two has."""
+    out = []
+    for a, b in zip(sizes, sizes[1:]):
+        living = [[r["lives"].get(step) if fresh.alive(r) else None for r in six] for six in (a, b)]
+        n = min((sum(l) for six in living for l in six if l), default=0)
+        out.append([statistics.median(among(l, n) if l else 0.0 for l in six) for six in living])
+    return out
+
+
+def u15_read(c, seen):
+    for kind, worlds in c.items():
+        done = [a for a in worlds if all(bigger.sized(a, t, n) in seen for t in SIZES for n in U15_SEEDS)]
+        rows = {a: [[seen[bigger.sized(a, t, n)] for n in U15_SEEDS] for t in SIZES] for a in done}
+        up = lambda two: two[0] > 0 and two[1] >= RISE * two[0]
+        both = {a: steps_up(rows[a], str(LONG)) for a in done}
+        print(f"\n{kind}: {len(done)} of {len(worlds)} are played with all seeds. {RISE} times as many kinds from {SIZES[0]} to {SIZES[1]} tokens: {sum(up(both[a][0]) for a in done)}, from {SIZES[1]} to {SIZES[2]}: {sum(up(both[a][1]) for a in done)}, in both steps: {sum(all(map(up, both[a])) for a in done)}")
+        for a in sorted(done, key=lambda a: -min(y / x if x else 0 for x, y in both[a])):
+            say = lambda k: statistics.median([r["readings"].get(k) or 0 for r in rows[a][2] if fresh.alive(r)] or [0])
+            early = steps_up(rows[a], "1024")[1]
+            print("  " + ", then ".join(f"{x:5.1f} -> {y:5.1f} ({y / x if x else 0:.2f})" for x, y in both[a]) + f"   live {[sum(map(fresh.alive, six)) for six in rows[a]]}   last step at age 1,024: {early[1] / early[0] if early[0] else 0:.2f}   agents {say('agents'):6.0f}   births {say('births'):.4f}   largest hub {say('top_hub'):.3f}{'   BOTH' if all(map(up, both[a])) else ''}   {a}")
+
+
+CHOOSE, JOBS, READ = ({q: globals()[f"{q.lower()}_{what}"] for q in ("U10", "U11", "U13", "U14", "U15")} for what in ("choose", "jobs", "read"))
 
 
 def jobs(q):
@@ -296,7 +350,7 @@ if __name__ == "__main__":
         json.dump(CHOOSE[q](), open(files(q)[0], "w"), indent=0)
         print(q, len(jobs(q)), "to play")
     elif "fair" in sys.argv: u10_fair()
-    elif "play" in sys.argv: fresh.run(jobs(q), int(sys.argv[3]) if len(sys.argv) > 3 else 4, files(q)[1], PATIENCE)
+    elif "play" in sys.argv: fresh.run(jobs(q), int(sys.argv[3]) if len(sys.argv) > 3 else 4, files(q)[1], 2 * PATIENCE if q == "U15" else PATIENCE, lives=q == "U15")
     else:
         rows = {r["address"]: r for r in fresh.rows(files(q)[1])}
         print(f"{len(rows)} of {len(jobs(q))} are played, {sum(r['seconds'] for r in rows.values()) / 3600:.1f} hours")

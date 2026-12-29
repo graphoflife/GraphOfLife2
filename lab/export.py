@@ -57,6 +57,7 @@ def beside():
             *({"branch": q, "why": why, "done": len(lines(f"fresh-{q}")), "all": len(later.jobs(q))} for q, why in (
                 ("U13", "springs with veins, moves that never lose, a net in place of a list"), ("U14", "do minds that change make worlds alike?"),
                 ("U11", "what is lost without the rule that sees the whole network?"), ("U10", "do worlds hold more kinds of lives when larger, again?"))),
+            {"branch": "U15", "why": "does variety go on growing, larger and older?", "done": len(lines("fresh-U15")), "all": len(later.jobs("U15"))},
             {"branch": "U8", "why": "do worlds that grew twice go on when larger and older?", "done": len(lines("fresh-grown")), "all": len(grown.jobs())},
             {"branch": "M8", "why": "do the healthy worlds stay healthy when larger?", "done": len(lines("healthy-larger")), "all": len(stays.larger())}]
 

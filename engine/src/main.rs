@@ -25,8 +25,9 @@ fn number(args: &[String], at: usize, or: u64) -> u64 {
 
 /// Plays a world and reads it at every doubling of its age, until it is dead,
 /// still, or as old as asked. The random twin takes time, so it is read at the
-/// last look only, or at every look from step `twins` on.
-fn run(rules: Rules, steps: u64, twins: u64) {
+/// last look only, or at every look from step `twins` on. With `lives` each look
+/// also says how many agents lead each kind of life.
+fn run(rules: Rules, steps: u64, twins: u64, lives: bool) {
     let start = Instant::now();
     let (address, tokens, mut w) = (rules.text(), rules.total_tokens, World::of(rules));
     let mut tally = Tally::default();
@@ -42,7 +43,8 @@ fn run(rules: Rules, steps: u64, twins: u64) {
             else { None };
         if w.step == look || end.is_some() {
             let r = measure::all(&w, &tally, end.is_some() || w.step >= twins);
-            say(format!("{{\"step\":{},\"readings\":{}}}", w.step, json(&r)));
+            let counts = if lives { format!(",\"lives\":{:?}", measure::life_counts(&w)) } else { String::new() };
+            say(format!("{{\"step\":{},\"readings\":{}{counts}}}", w.step, json(&r)));
             tally.restart();
             look *= 2;
         }
@@ -174,7 +176,7 @@ fn main() {
     let spec = |at: usize| Spec::parse(args.get(at).map_or("", |s| s)).unwrap_or_else(|e| fail(e));
     match args.first().map(String::as_str) {
         Some("laws") => law::all_laws().iter().for_each(|l| say(l.text())),
-        Some("run") => run(rules(1), number(&args, 2, 4096), number(&args, 3, u64::MAX)),
+        Some("run") => run(rules(1), number(&args, 2, 4096), number(&args, 3, u64::MAX), args.get(4).is_some_and(|x| x == "lives")),
         Some("watch") => watch(rules(1), number(&args, 2, 4096), number(&args, 3, 256)),
         // Plays a world, deals its links out again by chance (or leaves them), and plays on as long: does the structure come back?
         Some(how @ ("deal" | "leave")) => {
