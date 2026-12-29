@@ -8,11 +8,11 @@ closest: F1, M6, S11
 ---
 ## Summary
 - **Asked:** What if every question is asked again, over all settings?
-- **Found:** Large brains make the same worlds as small ones (U1). Small worlds rank rules as large ones do (U2). Half of all worlds live, mostly by the rule that only the largest piece lives on (U3). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, cutting only safe ones keeps worlds alive (U9). Of 13 single rules 7 show a difference (U6). Springs with veins wake worlds (U13). For 71% of new worlds the rules alone tell whether they live (U12).
+- **Found:** Large brains change nothing (U1). Small worlds rank rules as large ones do (U2). Half of all worlds live (U3), most where only the largest piece lives on. Joined hands round the dead help too (U11). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, cutting only safe ones keeps worlds alive (U9). Of 13 single rules 7 show a difference (U6). Springs with veins wake worlds (U13). For 71% of new worlds the rules alone tell whether they live (U12).
 - **Open:** Whether growth goes on, and whether variety can grow.
-- **Stands:** Running: U11. Then U10 and U8.
+- **Stands:** Running: U10. Then U8.
 
-*Covers all up to U14. Updated on 28 December 2026.*
+*Covers all up to U14. Updated on 29 December 2026.*
 
 ## Why
 Since 27 December 2026 one engine plays every mixture of all settings, and since 28 December they stand in one list. Before, most branches looked only at a small part of it: the 115,648 laws. A "we did not find it" there says nothing about the rest. The author asked for a new start of all branches, and from scratch, because old answers would lead us to the same places again.
@@ -50,7 +50,7 @@ Then the questions about a single rule. We let chance choose their order, so tha
 |---|---|
 | F, minds | in part: large brains against small ones and our net (U1) |
 | M, health and variety | yes for drawn worlds (M6, U3); M7 and M8 stayed near B2; whether variety grows is waiting (U10) |
-| A, B, I, growth | first look done (U4); without the rule that sees the whole network (U11) and larger (U8) are waiting |
+| A, B, I, growth | first look done (U4); without the rule that sees the whole network fewer live and fewer grow (U11); larger worlds are waiting (U8) |
 | E, forecasts | yes (U12) |
 | links that are cut | yes (U5, U9) |
 | C, D, H, P, Q, R, S, single rules | yes, all in one run of pairs (U6); three questions it left open too (U13) |
@@ -493,6 +493,32 @@ Planned on 28 December 2026. The lab plays them by itself, the short ones first:
 **What it cannot tell:** links that are cut can still break the network, in all three ways. There is one seed for each world, so "seems to grow" is only a hint.
 
 **Corrected on 28 December 2026, before these worlds were played:** here stood that many small pieces count as living. That was wrong. Only the largest piece counts, and it needs 50 agents. The predictions are unchanged.
+
+**Result, 29 December 2026** (all 960 worlds, 11.8 hours of computing). Of 160 worlds:
+
+| | whole view | joined hands | nothing |
+|---|---|---|---|
+| live with 4,096 tokens | 97 | 68 | 42 |
+| live with 16,384 tokens | 105 | 76 | 49 |
+| seem to grow | 30 | 13 | 7 |
+
+1. **U11a. Held.** With 16,384 tokens 63 worlds live only with the whole view, and 7 only with nothing: 6.7 errors.
+2. **U11b. Held.** 34 live only with joined hands, 7 only with nothing: 4.2 errors.
+3. **U11c. Failed.** The whole view is better than joined hands, and this is shown: 35 against 6, 4.5 errors.
+4. **U11d. Held.** 13 worlds seem to grow with joined hands. But with the whole view more do: 23 only there, 6 only with joined hands (3.2 errors).
+
+**What it means.** The rule that sees everything helps a drawn world more than any other we tried. Joined hands are a local rule that does part of the same. Where a world lives both ways, joined hands leave about as many agents, but more links, larger hubs and much less room. Without either rule the largest piece is six times smaller.
+
+**Read afterwards, not foreseen: joined hands may be enough if no cut breaks the network.** Joined hands only mend what a death tears. So the worlds were split by how their links are cut:
+
+| live with 16,384 tokens | worlds | whole view | joined hands | nothing |
+|---|---|---|---|---|
+| every unused link is cut | 47 | 26 | 5 | 3 |
+| no strict cuts | 113 | 79 | 71 | 46 |
+
+In the second group the whole view is ahead by 1.9 errors only, which is not shown, and with joined hands 7 worlds fall to dust, with nothing 47. So two rules together, joined hands and no strict cuts, may do for life what the whole view does, and agents can follow both by themselves. For growth it looks weaker: 13 of these worlds seem to grow, against 23. This is a hint and needs new worlds.
+
+Four of the 960 are healthy: one with the whole view, and three with joined hands, two of which are one world in both sizes.
 
 ## U12. Can we tell from the rules alone what becomes of a world?
 **Closest earlier experiments:** E1 to E8, which forecast loops in our own laws only. The charter asks for it: predict from the rules alone. New here: all settings, and four forecasts for each of 400 new worlds, written down before they are played.

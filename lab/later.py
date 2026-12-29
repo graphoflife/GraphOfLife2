@@ -11,7 +11,7 @@ U14: do minds that change make worlds alike?
 """
 import collections, itertools, json, math, os, random, statistics, sys
 from concurrent.futures import ThreadPoolExecutor
-import bigger, fresh, healthy, pairs, shared, singles
+import bigger, fresh, healthy, pairs, shared, singles, variety
 
 STEPS, PATIENCE = 1024, 7200
 SMALL, LARGE = bigger.SMALL, bigger.LARGE
@@ -95,6 +95,20 @@ def u11_read(c, seen):
         two = [[h[a][1], h[b][1]] for h in have]
         if all(any(fresh.alive(p[k]) for p in two) for k in (0, 1)): pairs.compare(two, (a, b))
         else: print("  in one of the two ways nothing lives")
+    # Read after the result. Joined hands keep a death from breaking the network, but a strict cut still breaks it.
+    def strict(h):
+        told = healthy.told(h["nothing"][0]["address"])
+        return told["links"][0] == "lapse" and told["prune_needs"][0] == "0" and told["prune_after"][0] != "never"
+    cut = [strict(h) for h in have]
+    for title, some in (("every unused link is cut", [h for h, c in zip(have, cut) if c]), ("no strict cuts", [h for h, c in zip(have, cut) if not c])):
+        n = {w: sum(fresh.alive(h[w][1]) for h in some) for w in U11}
+        only = [sum(fresh.alive(h[a][1]) and not fresh.alive(h[b][1]) for h in some) for a, b in (("whole view", "join hands"), ("join hands", "whole view"))]
+        print(f"\n{title}, {len(some)} worlds. Live with {LARGE} tokens: {n}. Only with the whole view {only[0]}, only with joined hands {only[1]}: {(only[1] - only[0]) / math.sqrt(max(1, sum(only))):+.1f} errors")
+        print(f"  dust: {({w: sum(fresh.dust(h[w][1]) for h in some) for w in U11})}; seem to grow: {({w: sum(bigger.passes(*map(bigger.clumps, h[w])) for h in some) for w in U11})}")
+    for h in have:
+        for w, two in h.items():
+            for r in two:
+                if fresh.alive(r) and not variety.missed(r["readings"]): print(f"healthy, {w}: {r['address']}, agents {r['readings']['agents']}, births {r['readings']['births']:.4f}, kinds of lives {r['readings']['life_kinds']:.1f}")
 
 
 # U13

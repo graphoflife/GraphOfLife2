@@ -10,9 +10,9 @@ closest: S-E057, S-E062
 - **Asked:** Can structure grow where nobody fights, and food only runs downhill from agent to agent?
 - **Found:** Yes. 8 of 40 laws grow, and 7 of them still do in worlds played four times longer. Fights are not needed. Two laws, C4F3P0-B0H2-X3-L4K0 and C4F3P0-B0H2-X3-L6K0, grow with rules that agents can follow by themselves.
 - **Open:** A local rule that builds many centres. Those two make one crowd in the middle, and fail when food wears off twice as fast.
-- **Stands:** Followed. I10, small pieces that break off die, is built but not played. Searched our own laws only: tree U asks again.
+- **Stands:** Followed. I10, small pieces that break off die, is built but not played. Over all settings: U11.
 
-*Covers all up to I10. Updated on 27 December 2026.*
+*Covers all up to I10. Updated on 29 December 2026.*
 
 ## Question
 Does a world without fights, where food runs downhill through the network, build structure that grows with the size of the world?
