@@ -236,6 +236,12 @@ fn main() {
             for _ in 0..number(&args, 2, 4096) { w.step(); }
             for (a, b) in w.net().edges() { say(format!("{a} {b}")); }
         }
+        // Tokens, links and age of every agent that the readings count, one line each.
+        Some("agents") => {
+            let mut w = World::of(rules(1));
+            for _ in 0..number(&args, 2, 1024) { if w.over() { break; } w.step(); }
+            for &i in &w.live { say(format!("{} {} {}", w.tokens[i as usize], w.degree(i), w.step - w.born[i as usize] as u64)); }
+        }
         // The commonest tables: how many agents, then the entries that are read.
         Some("minds") => {
             let mut w = World::new(spec(1));

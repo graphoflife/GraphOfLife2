@@ -8,9 +8,9 @@ closest: F1, M6, S11
 ---
 ## Summary
 - **Asked:** What if every question is asked again, over all settings?
-- **Found:** Large brains change nothing (U1). Small worlds rank rules as large ones do (U2). Half of all worlds live (U3), most where only the largest piece lives on. Joined hands round the dead help too (U11). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, cutting only safe ones keeps worlds alive (U9). Of 13 single rules 7 show a difference (U6). Springs with veins wake worlds (U13). For 71% of new worlds the rules alone tell whether they live (U12).
-- **Open:** Whether growth goes on, and whether variety can grow.
-- **Stands:** Running: U10. Then U8.
+- **Found:** Large brains change nothing (U1). Small worlds rank rules as large ones (U2). Half of all worlds live (U3), most where only the largest piece lives on. Joined hands round the dead help too (U11). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, cutting only safe ones keeps worlds alive (U9). Of 13 single rules 7 show a difference (U6). Springs with veins wake worlds (U13). For 71% of new worlds the rules alone tell whether they live (U12).
+- **Open:** Whether growth goes on. Whether variety does, which rose with size in 20 worlds (U10).
+- **Stands:** Running: U8.
 
 *Covers all up to U14. Updated on 29 December 2026.*
 
@@ -49,7 +49,7 @@ Then the questions about a single rule. We let chance choose their order, so tha
 | Branch | Asked again over all settings? |
 |---|---|
 | F, minds | in part: large brains against small ones and our net (U1) |
-| M, health and variety | yes for drawn worlds (M6, U3); M7 and M8 stayed near B2; whether variety grows is waiting (U10) |
+| M, health and variety | yes for drawn worlds (M6, U3); M7 and M8 stayed near B2; variety grows in few of them, in one step of size (U10) |
 | A, B, I, growth | first look done (U4); without the rule that sees the whole network fewer live and fewer grow (U11); larger worlds are waiting (U8) |
 | E, forecasts | yes (U12) |
 | links that are cut | yes (U5, U9) |
@@ -473,6 +473,23 @@ Planned on 28 December 2026. The lab plays them by itself, the short ones first:
 3. **U10c.** Among the 78, the middle rise is between 1.1 and 1.3.
 
 **What it cannot tell:** whether it goes on. One step in size is no claim. What rises again must be played larger, with its size foreseen.
+
+**Result, 29 December 2026** (all 708 worlds, 7.4 hours of computing):
+
+| | worlds | live in both sizes | rise again | the middle rise |
+|---|---|---|---|---|
+| rose in U4 | 78 | 64 | 22, 28% | 1.25 |
+| others, drawn by chance | 40 | 38 | 3, 8% | 1.02 |
+
+1. **U10a. Held.** 22 of the 78 rise again.
+2. **U10b. Held.** 3 of the 40 others do.
+3. **U10c. Held.** The middle rise of the 78 is 1.25.
+
+**Read afterwards: is it real, or only better counted?** Two traps were looked at.
+- **Few agents show too few kinds.** Many small worlds have only 100 to 300 agents. So we drew as many agents from each large world as its small one has, and counted again (`lab/later.py fair U10`). 17 of the 22 still hold at least 1.4 times as many kinds, and all 3 of the others.
+- **A world may still be filling up.** Where the number of founders is fixed, a larger world begins emptier. Of those that live in both sizes, 11 of 37 with fixed founders still rise after the fair count, and 9 of 65 whose founders grow with the world. So this explains a part, but not all.
+
+**What it means.** In most worlds variety does not grow, as we said before. But a few drawn worlds hold clearly more kinds of lives when they are four times larger, also with new seeds and a fair count. This is the **first sign of it in this project, and no claim:** it is one step in size, in worlds of 1,024 steps. These 20 must be played larger and longer, and the next size must be foreseen.
 
 ## U11. What does a world lose without the rule that sees the whole network?
 **Closest earlier experiments:** B5, where the first project's own world fell to dust without it, and tree I, which looked for local rules that grow. U3 found this rule to be the strongest for living, but only by comparing different worlds. New here: the same drawn world with and without it, and with a local rule in its place.

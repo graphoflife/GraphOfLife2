@@ -3,13 +3,14 @@
     python3.12 lab/later.py choose U10           draws the worlds and writes them to notebook/data/fresh-U10-chosen.json. Done once for each
     python3.12 lab/later.py play U10 [workers]   plays them, one line for each world in notebook/data/fresh-U10.jsonl
     python3.12 lab/later.py U10                  reads what there is
+    python3.12 lab/later.py fair U10             counts kinds of lives again, among as many agents in the large worlds as in the small ones
 
 U10: do worlds that held more kinds of lives when larger do so again with new seeds?
 U11: what does a world lose without the one rule that sees the whole network, and does it help if the neighbours of the dead join hands?
 U13: springs together with veins, small games with and without a move that never loses, and a small net in place of a list of answers.
 U14: do minds that change make worlds alike?
 """
-import collections, itertools, json, math, os, random, statistics, sys
+import collections, itertools, json, math, os, random, statistics, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import bigger, fresh, healthy, pairs, shared, singles, variety
 
@@ -59,6 +60,49 @@ def u10_read(c, seen):
             big = [r["readings"] for r in rows[a][1] if fresh.alive(r)]
             say = lambda k: statistics.median(r.get(k) or 0 for r in big)
             print(f"  {middle[a][0]:5.1f} -> {middle[a][1]:5.1f}   agents {say('agents'):6.0f}   births {say('births'):.3f}   in loops {say('in_core'):.2f}   largest hub {say('top_hub'):.3f}   {a}")
+
+
+def lives_of(address):
+    """The kind of life of every agent at the end, as engine/src/measure.rs counts it: tokens, links and age, each within the same doubling."""
+    out = subprocess.run(["nice", "-n", "19", healthy.GOL2, "agents", address, str(STEPS)], capture_output=True, text=True, check=True).stdout
+    return [tuple((int(x) + 1).bit_length() - 1 for x in line.split()) for line in out.splitlines()]
+
+
+def counted(lives):
+    n = len(lives)
+    return math.exp(-sum(k / n * math.log(k / n) for k in collections.Counter(lives).values())) if n else 0.0
+
+
+def u10_fair(workers=2):
+    """Few agents always show too few kinds. So as many agents as the small world has are drawn by chance from the large one, 50 times, and counted again."""
+    c, seen = chosen("U10"), {r["address"]: r for r in fresh.rows(files("U10")[1])}
+    rows = lambda a, t: [seen[bigger.sized(a, t, n)] for n in U10_SEEDS]
+    middle = lambda a, t: statistics.median(map(kinds, rows(a, t)))
+    rose = [(k, a) for k, worlds in c.items() for a in worlds if middle(a, SMALL) > 0 and middle(a, LARGE) >= RISE * middle(a, SMALL)]
+
+    def one(job):
+        small, large = job
+        if not (fresh.alive(small) and fresh.alive(large)): return 0.0, 0.0
+        every, luck = lives_of(large["address"]), random.Random(1)
+        # The list must give the stored reading again, or it lists other agents than the readings count.
+        if abs(counted(every) - large["readings"]["life_kinds"]) > 0.01 * large["readings"]["life_kinds"]: return None, None
+        n = min(len(lives_of(small["address"])), len(every))
+        return counted(every), statistics.mean(counted(luck.sample(every, n)) for _ in range(50))
+    with ThreadPoolExecutor(workers) as pool: got = list(pool.map(one, [p for _, a in rose for p in zip(rows(a, SMALL), rows(a, LARGE))]))
+    left, still = collections.Counter(), set()
+    for i, (kind, a) in enumerate(rose):
+        three = got[3 * i:3 * i + 3]
+        if any(g[0] is None for g in three): print(f"  the list does not fit the reading: {a}"); continue
+        fair, small = statistics.median(g[1] for g in three), middle(a, SMALL)
+        left[kind] += fair >= RISE * small
+        if fair >= RISE * small: still.add(a)
+        print(f"  {small:5.1f} -> {statistics.median(g[0] for g in three):5.1f}, with as many agents counted {fair:5.1f}, {fair / small:.2f} times{'   STILL' if fair >= RISE * small else ''}   {kind}   {a}", flush=True)
+    print(f"still {RISE} times as many: {dict(left)} of {dict(collections.Counter(k for k, _ in rose))}")
+    # With a fixed number of founders a larger world begins emptier, so it may still be filling up.
+    fixed = lambda a: ":" not in healthy.told(a)["founders"][0]
+    every = [a for worlds in c.values() for a in worlds if min(middle(a, SMALL), middle(a, LARGE)) > 0]
+    for title, some in (("the number of founders is fixed", [a for a in every if fixed(a)]), ("founders grow with the world", [a for a in every if not fixed(a)])):
+        print(f"{title}: {len(some)} worlds live in both sizes, {sum(a in still for a in some)} hold still {RISE} times as many")
 
 
 # U11
@@ -251,6 +295,7 @@ if __name__ == "__main__":
     if "choose" in sys.argv:
         json.dump(CHOOSE[q](), open(files(q)[0], "w"), indent=0)
         print(q, len(jobs(q)), "to play")
+    elif "fair" in sys.argv: u10_fair()
     elif "play" in sys.argv: fresh.run(jobs(q), int(sys.argv[3]) if len(sys.argv) > 3 else 4, files(q)[1], PATIENCE)
     else:
         rows = {r["address"]: r for r in fresh.rows(files(q)[1])}

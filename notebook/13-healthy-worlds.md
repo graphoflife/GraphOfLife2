@@ -37,7 +37,7 @@ It looks like a necklace of dense towns. The founders began on a ring, and the n
 
 ## What we learned about variety
 
-**A larger world holds no more kinds of lives.** Four times the tokens gave 41 kinds in place of 42. OEE-Sandbox had found that variety grows more slowly than the world. Here it does not grow at all. Twelve laws with much variety said the same: in none of them did a world four times larger hold a quarter more kinds.
+**A larger world holds no more kinds of lives.** Four times the tokens gave 41 kinds in place of 42. OEE-Sandbox had found that variety grows more slowly than the world. Here it does not grow at all. Twelve laws with much variety said the same: in none of them did a world four times larger hold a quarter more kinds. *(Added on 29 December 2026: this is so for most worlds. Among worlds drawn by chance from all settings, 20 held clearly more kinds of lives when larger, in one step of size. See U10 in the tree.)*
 
 **But variety lasts.** In 11 of these 12 laws it was still there after four times as many steps. In the twelfth, more than half of the agents stopped dying, and two thirds of the variety went with that. So it seems that a world stays rich as long as the old make room for the new.
 
