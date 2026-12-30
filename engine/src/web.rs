@@ -7,7 +7,7 @@ use std::ptr::addr_of_mut;
 struct Page { world: World, tally: Tally, layout: Layout }
 
 static mut PAGE: Option<Page> = None;
-const LONGEST: usize = 2048;
+const LONGEST: usize = 1 << 14;
 static mut INBOX: [u8; LONGEST] = [0; LONGEST];
 static mut TEXT: String = String::new();
 static mut SPOTS: Vec<f32> = Vec::new();
@@ -15,10 +15,19 @@ static mut LINKS: Vec<u32> = Vec::new();
 static mut WIDTHS: Vec<u8> = Vec::new();
 
 fn page() -> &'static mut Page { unsafe { (*addr_of_mut!(PAGE)).as_mut().expect("no world is open") } }
-fn text() -> &'static mut String { unsafe { &mut *addr_of_mut!(TEXT) } }
-fn spots() -> &'static mut Vec<f32> { unsafe { &mut *addr_of_mut!(SPOTS) } }
-fn widths() -> &'static mut Vec<u8> { unsafe { &mut *addr_of_mut!(WIDTHS) } }
-fn links() -> &'static mut Vec<u32> { unsafe { &mut *addr_of_mut!(LINKS) } }
+pub fn text() -> &'static mut String { unsafe { &mut *addr_of_mut!(TEXT) } }
+pub fn spots() -> &'static mut Vec<f32> { unsafe { &mut *addr_of_mut!(SPOTS) } }
+pub fn widths() -> &'static mut Vec<u8> { unsafe { &mut *addr_of_mut!(WIDTHS) } }
+pub fn links() -> &'static mut Vec<u32> { unsafe { &mut *addr_of_mut!(LINKS) } }
+
+/// What the page wrote into the inbox.
+pub fn given(length: usize) -> &'static str { std::str::from_utf8(unsafe { &(&*addr_of_mut!(INBOX))[..length.min(LONGEST)] }).unwrap_or("") }
+/// Writes a text and returns its length, below zero for a mistake.
+pub fn answer(said: Result<String, String>) -> i32 {
+    let good = if said.is_ok() { 1 } else { -1 };
+    *text() = said.unwrap_or_else(|why| why);
+    good * text().len() as i32
+}
 
 #[no_mangle]
 pub extern "C" fn inbox() -> *mut u8 { addr_of_mut!(INBOX) as *mut u8 }
@@ -30,9 +39,7 @@ pub extern "C" fn text_at() -> *const u8 { text().as_ptr() }
 /// below zero for a mistake.
 #[no_mangle]
 pub extern "C" fn open(length: usize, flat: bool) -> i32 {
-    let given = unsafe { &(&*addr_of_mut!(INBOX))[..length.min(LONGEST)] };
-    let given = std::str::from_utf8(given).unwrap_or("");
-    match Rules::fitted(given) {
+    match Rules::fitted(given(length)) {
         Ok(rules) => {
             let (name, world, mut layout) = (rules.text(), World::of(rules), Layout::new(flat));
             layout.follow(&world);
@@ -51,13 +58,7 @@ pub extern "C" fn open(length: usize, flat: bool) -> i32 {
 /// or what is wrong with it, like `open`. So a page can try many changes in a moment.
 #[no_mangle]
 pub extern "C" fn fit(length: usize) -> i32 {
-    let given = unsafe { &(&*addr_of_mut!(INBOX))[..length.min(LONGEST)] };
-    let (said, good) = match Rules::fitted(std::str::from_utf8(given).unwrap_or("")) {
-        Ok(rules) => (format!("{{\"address\":{:?},\"told\":{}}}", rules.text(), rules.told()), 1),
-        Err(why) => (why, -1),
-    };
-    *text() = said;
-    good * text().len() as i32
+    answer(Rules::fitted(given(length)).map(|rules| format!("{{\"address\":{:?},\"told\":{}}}", rules.text(), rules.told())))
 }
 
 #[no_mangle]
@@ -129,7 +130,8 @@ pub extern "C" fn links_at() -> *const u32 { links().as_ptr() }
 #[no_mangle]
 pub extern "C" fn links_count() -> u32 { links().len() as u32 / 2 }
 
-fn put(r: &structure::Reading) -> u32 {
+/// Readings as JSON.
+pub fn put(r: &structure::Reading) -> u32 {
     *text() = format!("{{{}}}", r.iter().map(|(k, v)| format!("\"{k}\":{v}")).collect::<Vec<_>>().join(","));
     text().len() as u32
 }
@@ -207,15 +209,8 @@ static mut LAID: Option<Layout> = None;
 fn grown() -> &'static mut Option<geo::Grown> { unsafe { &mut *addr_of_mut!(GROWN) } }
 fn laid() -> &'static mut Option<Layout> { unsafe { &mut *addr_of_mut!(LAID) } }
 fn recipe(length: usize) -> Result<geo::Recipe, String> {
-    geo::Recipe::parse(std::str::from_utf8(unsafe { &(&*addr_of_mut!(INBOX))[..length.min(LONGEST)] }).unwrap_or(""))
+    geo::Recipe::parse(given(length))
 }
-/// Writes a text and returns its length, below zero for a mistake.
-fn answer(said: Result<String, String>) -> i32 {
-    let good = if said.is_ok() { 1 } else { -1 };
-    *text() = said.unwrap_or_else(|why| why);
-    good * text().len() as i32
-}
-
 /// All settings of a graph, as JSON.
 #[no_mangle]
 pub extern "C" fn grow_table() -> i32 { answer(Ok(geo::table())) }
