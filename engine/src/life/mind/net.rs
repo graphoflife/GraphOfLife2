@@ -30,6 +30,8 @@ pub struct Shape<'a> {
     kind: Kind,
     /// Whole numbers and rough steps, in place of real numbers.
     pub whole: bool,
+    /// Units give out nothing below 0.
+    pub(in crate::life) positive: bool,
     /// So many inputs describe an agent.
     pub face: usize,
     /// All inputs: the own face, filled up to fours, then the other face and what is between, filled up to fours.
@@ -61,7 +63,7 @@ impl<'a> Shape<'a> {
         let (says, dice) = if brain { (law.message as usize, law.chance_inputs as usize) } else { (0, 0) };
         let deeds = if memory { 2 * (sight.deeds - 1) } else { 0 };
         let between = 1 + deeds + if !brain { 1 } else if memory { 6 + says + dice } else { says + dice };
-        Shape { kind, whole: !brain || law.digits == Digits::Signs, face, inputs: face.next_multiple_of(4) + (face + between).next_multiple_of(4), deeds: sight.deeds, memory, says, dice, noise: law.noise as f32, hidden: &law.layers.0 }
+        Shape { kind, whole: !brain || law.digits == Digits::Signs, positive: brain && law.passes == Passes::Positive, face, inputs: face.next_multiple_of(4) + (face + between).next_multiple_of(4), deeds: sight.deeds, memory, says, dice, noise: law.noise as f32, hidden: &law.layers.0 }
     }
 
     pub(in crate::life) fn layers(&self) -> impl Iterator<Item = Layer> + 'a {
@@ -75,9 +77,9 @@ impl<'a> Shape<'a> {
 
     pub fn kind(&self) -> Kind { self.kind }
 
-    /// No unit gives more than this, nor less than the same below 0.
+    /// No unit gives more than this, nor less than the same below 0 (or 0, if it is `positive`).
     #[inline(always)]
-    pub(in crate::life) fn limit(&self) -> f32 { if self.whole { 4.0 } else { 1.0 } }
+    pub(in crate::life) fn limit(&self) -> f32 { if self.whole && !self.positive { 4.0 } else { 1.0 } }
     /// Whole weights lie between this and the same below 0.
     pub(in crate::life) fn most(&self) -> i32 { if self.kind == Kind::Net { 3 } else { 1 } }
     /// So many of 4,096 weights change when a mind changes.
@@ -198,7 +200,8 @@ fn think_plainly(net: &Net, s: &Shape, itself: bool, desk: &mut Desk) {
         let w = &net.weights[l.at..];
         if k == 0 { send(w, l.from, mine, &x[..l.from - mine], &start[..], &mut y[..l.wide()]); continue; }
         // What the layer before gives out has a limit.
-        for (z, y) in z[..l.from].iter_mut().zip(&y[..l.from]) { *z = y.max(-limit).min(limit); }
+        let (low, middle, part) = if !s.positive { (-limit, 0.0, 1.0) } else if s.whole { (0.0, 0.0, 1.0) } else { (0.0, 0.5, 0.25) };
+        for (z, y) in z[..l.from].iter_mut().zip(&y[..l.from]) { *z = (middle + y * part).max(low).min(limit); }
         let (from, to) = if k < last { (0, l.wide()) } else if itself { (0, ITSELF) } else { (ITSELF, l.wide()) };
         send(&w[from * l.from..], l.from, 0, &z[..l.from], &EMPTY, &mut y[..to - from]);
     }

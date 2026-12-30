@@ -239,6 +239,10 @@ answers! {
         Brain "brain" "a brain" "A neural net with real numbers. It sees both agents and their surroundings, and they send each other messages.";
     }
     Digits { Real "real" "real numbers" ""; Signs "signs" "-1, 0 and 1" ""; }
+    Passes {
+        Both "both" "from -1 to 1" "What a unit gives out follows what all others say. So the same brain often answers differently from case to case.";
+        Positive "positive" "from 0 to 1" "A unit is silent or loud. So a brain tends to give one answer in nearly all cases.";
+    }
     Turns {
         Together "together" "all at once" "Everybody asks at the same moment. Where there is not enough for all, chance decides, never age or place.";
         Chance "chance" "one after another, in an order by chance" "Each sees what those before it did.";
@@ -424,6 +428,7 @@ laws! {
     "Mr" at_random: bool = false, AtOnce, "Do minds answer by chance?", "This is a test: whatever still happens needs no mind.", &[], ANY, thinks;
     "Mh" layers: Layers = Layers(vec![16]), Still, "How large is a net?", "Its hidden layers.", &["8", "16", "32", "16.16", "50.45.40.35.30"], ANY, nets;
     "Mk" digits: Digits = Digits::Real, Still, "What is a brain made of?", "", &[], ANY, brains;
+    "Mf" passes: Passes = Passes::Both, Still, "Which numbers pass on inside a brain?", "Between its layers.", &[], ANY, brains;
     "Mm" message: u32 = 4, AtOnce, "How long is a message?", "So many numbers go to each neighbour, and are read in the next look. 0: no messages.", &["0", "2", "4", "8", "16"], (0.0, 64.0), brains;
     "Mg" memory: bool = true, Still, "Does a brain remember?", "It sees its age, who won last, what was staked, and who gave it something.", &[], ANY, brains;
     "Md" noise: f64 = 0.2, Still, "How large is a change in a brain?", "One weight in ten changes, by about this much of its usual size.", &["0.05", "0.1", "0.2", "0.4"], (0.0, 10.0), brains;

@@ -80,7 +80,9 @@ class $Net:
     def think(self, x):
         # From layer to layer, up to the last one. What a unit gives out has a limit.
         for layer, (inputs, units, first) in enumerate($LAYERS[:-1]):
-            x = [max(-$limit, min($limit, self.unit(layer, unit, x))) for unit in range(units)]
+            @!positive| x = [max(-$limit, min($limit, self.unit(layer, unit, x))) for unit in range(units)]
+            @positive&whole| x = [max(0, min(1, self.unit(layer, unit, x))) for unit in range(units)]
+            @positive&real| x = [max(0.0, min(1.0, single(0.5 + self.unit(layer, unit, x) / 4))) for unit in range(units)]
         return x
 
     @whole{

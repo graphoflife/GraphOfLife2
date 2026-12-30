@@ -15,7 +15,7 @@ SMALL = ["fixed", "compares", "remembers", "listens", "net", "net", "net", "rule
 KNOWN = set("""contested game_of_moves catch_minds incumbency keep_home winner lost passes births least_child allow_gifting allow_handover parent_keeps birth_links two_parents mate_pays
 child_links deaths die_by_chance buy_life cull redistribution strangers_meet crumbs trial mend_on_death tokens_created_per_phase max_age source links link_cut upkeep_to link_consent prune_needs prune_after
 link_steering link_search link_upkeep valence inactive_window link_cost minds hidden_layers mutate_on_replication mutation_noise_std exchange_messages sense_last_game sense_time sense_gifts brain_kind
-living_minds random_decisions mutation_probability rival mistakes message_amount random_input_amount round founders ring_links ring_moved sink total_tokens seed allocation pool springs wear veins revolt_tokens wealth_guard""".split())
+living_minds random_decisions mutation_probability rival mistakes message_amount random_input_amount hidden_activation round founders ring_links ring_moved sink total_tokens seed allocation pool springs wear veins revolt_tokens wealth_guard""".split())
 
 
 # A fresh small mind said yes to a stranger one time in two. Now it is three times in four, so it is asked less often.
@@ -127,8 +127,9 @@ def carry(number):
             w.update(ends="unused", needs_shared=0 if kind in ("largest_piece", "estate") else 1)
         if "step_on" in links: search.append(dict(seekers="losers" if contest else "everybody", finds="walk", way=2, consent="nobody", instead="yes"))
         if "buy" in links: search.append(dict(seekers="everybody", finds="walk", way=2, consent="seeker", **RARE.get(o["minds"], {})))
-        if len(search) == 2: lost.append("links are bought too: a world has one kind of search")
-        search = search[:1]
+        if len(search) == 2: lost.append("losers step on too: a world has one kind of search")
+        # Bought links hold a network together, so they are kept.
+        search = search[-1:]
     if trial == 10 or int(o["strangers_meet"]):
         if search: lost.append("strangers_meet beside another search")
         else: search.append(dict(seekers="everybody" if int(o["strangers_meet"]) else "lonely", finds="anybody", consent="nobody", seek_rate=1 / int(o["strangers_meet"]) if int(o["strangers_meet"]) else 1))
@@ -152,7 +153,7 @@ def carry(number):
     if living: w["living"] = living
     if brain:
         seen = any(on(k) for k in ("sense_last_game", "sense_time", "sense_gifts"))
-        w.update(layers=o["hidden_layers"].replace("-", "."), digits="signs" if o["brain_kind"] == "binary" else "real", message=o["message_amount"] if on("exchange_messages") else 0, memory="yes" if seen else "no", noise=o["mutation_noise_std"], chance_inputs=o["random_input_amount"])
+        w.update(layers=o["hidden_layers"].replace("-", "."), digits="signs" if o["brain_kind"] == "binary" else "real", passes="both" if o.get("hidden_activation") == "tanh" and o["brain_kind"] != "binary" else "positive", message=o["message_amount"] if on("exchange_messages") else 0, memory="yes" if seen else "no", noise=o["mutation_noise_std"], chance_inputs=o["random_input_amount"])
     elif o["minds"] == "5" or o["rival"] == "5": w["layers"] = "16"
     if on("random_decisions"): w["at_random"] = "yes"
 

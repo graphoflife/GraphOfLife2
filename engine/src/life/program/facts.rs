@@ -113,7 +113,7 @@ impl Facts {
         let Law {
             ref order, turns, tax, wear, tax_to, new_tokens, income_to, springs, regrow, flow, flow_of, flow_amount, must, reach, toll, veins, bite, gifts, loan, contest, game, split, home_weight, keep_home, winner, union, side, lost_to, moves_in,
             births, dowry, least_child, parent_keeps, second_parent, mate_pays, offered, by_chance_too, with_parent, given, birth_payer, seekers, seek_rate, finds, way, fare, consent, instead, ends, unused_for, needs_shared, minds_cut, upkeep_to,
-            room, crowded, most_links, price, price_to, gap, by_chance, oldest, buys_life, dead_to, pieces, small, hangers, disaster, radius, minds, mistakes, living, at_random, layers: _, digits, message, memory: _, noise: _, chance_inputs: _,
+            room, crowded, most_links, price, price_to, gap, by_chance, oldest, buys_life, dead_to, pieces, small, hangers, disaster, radius, minds, mistakes, living, at_random, layers: _, digits, passes, message, memory: _, noise: _, chance_inputs: _,
             founders: _, ring, moved, rival, tokens, seed,
         } = *law;
         let mut facts: HashMap<String, bool> = HashMap::new();
@@ -153,6 +153,7 @@ impl Facts {
         let (easy, hand) = match crowded { Crowded::End => (false, false), Crowded::Hand => (room_counts, room_counts), Crowded::Keep => (room_counts, false) };
         let trim_all = most_links > 0 || room_counts && !easy;
         let (mate, mate_word) = match second_parent { Mate::No => (false, ""), Mate::Any => (true, "any"), Mate::Richest => (true, "richest"), Mate::Parents => (true, "parents") };
+        let positive = match passes { Passes::Both => false, Passes::Positive => true };
         let real = match digits { Digits::Real => true, Digits::Signs => false };
         let kinds = kinds(law);
         let brains = kinds.contains(&Kind::Brain);
@@ -213,7 +214,7 @@ impl Facts {
             ("nets", !at_random && kinds.iter().any(|&k| is_net(k))), ("real_weights", brains && real && !at_random), ("mistakes", mistakes > 0.0), ("always_wrong", mistakes >= 1.0), ("always_change", living >= 1.0), ("living", living > 0.0), ("rules", !at_random && kinds.contains(&Kind::Rules)),
             ("table", !tables.is_empty()), ("two_tables", tables.len() > 1),
             // These hold for one kind of net only.
-            ("brain", false), ("whole", false), ("real", false),
+            ("brain", false), ("whole", false), ("real", false), ("positive", positive),
         ] { facts.insert(name.into(), yes); }
 
         let asked = |kind: Kind| -> Vec<usize> { let mut on = law.asked(); on[SIGN] = kind == Kind::Listens; (0..QUESTIONS).filter(|&q| on[q]).collect() };
@@ -304,7 +305,7 @@ impl Facts {
         let brain = kind == Kind::Brain;
         let between = 2 * (sight.deeds - 1) * s.memory as usize + if brain && s.memory { 6 } else { 0 };
         for (name, yes) in [
-            ("brain", brain), ("whole", s.whole), ("real", !s.whole), ("memory", s.memory), ("heard", s.says > 0), ("between", between + s.says > 0), ("signs", !brain), ("staked", l.has(Phase::Contest) && l.contest != Fight::Moves), ("asks-move", l.asked()[0]), ("asks-more", l.asked()[1..TOWARDS].contains(&true)),
+            ("brain", brain), ("whole", s.whole), ("real", !s.whole), ("positive", s.positive), ("memory", s.memory), ("heard", s.says > 0), ("between", between + s.says > 0), ("signs", !brain), ("staked", l.has(Phase::Contest) && l.contest != Fight::Moves), ("asks-move", l.asked()[0]), ("asks-more", l.asked()[1..TOWARDS].contains(&true)),
         ] { f.facts.insert(name.into(), yes); }
         let name = |one: &str, net: &str, its: &str| if !two { one.to_string() } else if brain { its.into() } else { net.into() };
         let (net, layers) = (if brain { "Brain" } else { "Net" }, s.layers().collect::<Vec<_>>());
