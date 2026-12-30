@@ -114,7 +114,7 @@ answers! {
     Gives {
         Mind "mind" "whom it likes, as much as it likes" "The mind says how much, and to which neighbours.";
         Kin "kin" "one token to each poorer relative beside it" "Parents, children, brothers and sisters.";
-        Givers "givers" "one token to each who gave to it last time" "Who gives gets.";
+        Givers "givers" "one token to each who gave to it last time" "Who gives gets. A new neighbour counts as one who gave.";
     }
     Fight {
         Moves "moves" "links, by a small game" "At each link both make a move, and the game says who wins. The loser gives a token.";

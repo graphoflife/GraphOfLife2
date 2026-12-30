@@ -441,7 +441,8 @@ impl World {
     }
     fn tie(&mut self, i: u32, j: u32, a: u16, b: u16) {
         let (x, y) = (self.degree(i) as u32, self.degree(j) as u32);
-        let new = Link { to: j, rev: y, held: a, did: 0, staked: 0, gave: 0, idle: 0, width: 1 };
+        // It counts as if both had given, else nobody would ever begin where only who gave gets something.
+        let new = Link { to: j, rev: y, held: a, did: 0, staked: 0, gave: 1, idle: 0, width: 1 };
         self.links[i as usize].push(new);
         self.links[j as usize].push(Link { to: i, rev: x, held: b, ..new });
         self.link_count += 1;
