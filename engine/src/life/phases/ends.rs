@@ -3,6 +3,7 @@
 //! Then of the candidates those go whose ends share enough neighbours.
 
 use crate::life::mind::{Looks, To2};
+use crate::life::story::Scene;
 use crate::life::table::*;
 use crate::life::world::{pair, Link, Why, World};
 
@@ -19,7 +20,9 @@ pub fn play(w: &mut World) {
         let paid = w.take(payer, 1);
         w.owe(paid, w.name(payer), w.law.upkeep_to, w.name(other));
     }
+    w.scene(Scene::Upkeep);
     for (i, j) in may_go(w, candidates) { w.cut_between(i, j); }
+    w.scene(Scene::Cut);
 }
 
 /// The links that may end, and who pays for a link (and with whom it is linked). All judge at once.

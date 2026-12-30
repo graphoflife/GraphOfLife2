@@ -80,6 +80,7 @@ export function show(page, [given]) {
   world.graph.steer(i => { const a = world.pickAt(i); told.textContent = a ? `${many(a.tokens, 'token')}, ${many(a.links, 'link')}, born ${many(a.age, 'step')} ago, this mind for ${many(a.mindAge, 'step')}${twoKinds() ? `, ${['the first', 'the other'][a.trade]} kind of mind` : ''}` : ''; });
 
   const program = el('button', { type: 'button', hidden: true, title: 'The whole world as one Python program, to read, to run and to change', onclick: () => world.tell({ program: true }) }, 'Download as Python'), lines = el('span', { class: 'note', hidden: true });
+  const learn = el('a', { class: 'button', title: 'One step of this world in slow motion, in words and as a program' }, 'Learn how it works');
   const keep = keeping(() => ({ number: address, step: now }));
 
   // The clerk reads every number before it is played. So the open world lives on until the next one is sure.
@@ -114,7 +115,7 @@ export function show(page, [given]) {
         el('div', { class: 'row controls' }, view.colours, view.styles),
         el('div', { class: 'row controls' }, view.looks, view.legend),
         view.means,
-        el('div', { class: 'row take' }, keep.button, program, lines), keep.form),
+        el('div', { class: 'row take' }, keep.button, learn, program, lines), keep.form),
       el('div', { class: 'side' }, el('div', { class: 'panel sparks' }, el('div', { class: 'spark-scale' }, scale), sparks.map(s => s.all)), timesBox)),
     settings);
 
@@ -147,6 +148,7 @@ export function show(page, [given]) {
   /** Plays a world that the clerk has read. */
   function open({ address: number, told: is }) {
     trying = 0; address = number; field.value = number;
+    learn.href = `#/${route === 'life' ? 'life-learn' : 'learn'}/${number}`;
     history = {}; sparks.forEach(plot); times.clear();
     told.textContent = choice ? [choice.said, besides(table, known, is, choice.s)].filter(Boolean).join(' ') : '';
     choice = null; known = is;

@@ -2,7 +2,7 @@
 import * as home from './home.js';
 
 const pages = {
-  world: () => import('./page-world.js'), life: () => import('./page-life.js'), 'old-world': () => import('./page-world.js'), space: () => import('./page-space.js'), worldgen: () => import('./page-worldgen.js'), learn: () => import('./page-learn.js'), structure: () => import('./page-structure.js'), atlas: () => import('./page-atlas.js'), compare: () => import('./page-compare.js'),
+  world: () => import('./page-world.js'), life: () => import('./page-life.js'), 'life-learn': () => import('./page-life-learn.js'), 'old-world': () => import('./page-world.js'), space: () => import('./page-space.js'), worldgen: () => import('./page-worldgen.js'), learn: () => import('./page-learn.js'), structure: () => import('./page-structure.js'), atlas: () => import('./page-atlas.js'), compare: () => import('./page-compare.js'),
   tree: () => import('./page-tree.js'), notebook: () => import('./page-notebook.js'), meta: () => import('./page-meta.js'), lab: () => import('./page-lab.js'),
 };
 const page = document.getElementById('page'), front = document.getElementById('view-home'), nav = document.getElementById('nav');
@@ -17,10 +17,10 @@ async function show() {
   close();
   const isHome = !pages[name];
   front.hidden = !isHome; front.classList.toggle('active', isHome); page.hidden = isHome;
-  document.title = isHome ? 'Graph of Life' : name === 'meta' ? 'Meta-analysis · Graph of Life' : name === 'old-world' ? 'World, old engine · Graph of Life' : name === 'worldgen' ? '3DWorldGen · Graph of Life' : `${name[0].toUpperCase()}${name.slice(1)} · Graph of Life`;
+  document.title = isHome ? 'Graph of Life' : name === 'meta' ? 'Meta-analysis · Graph of Life' : name === 'old-world' ? 'World, old engine · Graph of Life' : name === 'life-learn' ? 'Learn · Graph of Life' : name === 'worldgen' ? '3DWorldGen · Graph of Life' : `${name[0].toUpperCase()}${name.slice(1)} · Graph of Life`;
   home.setActive(isHome);
   if (isHome) return;
-  page.className = `view ${{ life: 'page-world page-life', 'old-world': 'page-world' }[name] || `page-${name}`}`;
+  page.className = `view ${{ life: 'page-world page-life', 'life-learn': 'page-world page-life page-life-learn', 'old-world': 'page-world' }[name] || `page-${name}`}`;
   scrollTo(0, 0);
   try {
     const module = await pages[name]();

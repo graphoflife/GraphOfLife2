@@ -1,6 +1,7 @@
 //! Agents give tokens to neighbours. A gift may be a loan, which comes back later.
 
 use crate::life::mind::{share, Own, To2};
+use crate::life::story::Scene;
 use crate::life::table::*;
 use crate::life::world::{apportion, Debt, Why, World};
 
@@ -9,6 +10,7 @@ type Gift = (u32, usize, u32);
 
 pub fn play(w: &mut World) {
     pay_back(w);
+    w.scene(Scene::Repay);
     let gifts = match w.law.gifts {
         Gives::Mind => {
             let looks = w.look();
@@ -30,6 +32,7 @@ pub fn play(w: &mut World) {
         w.use_link(i, k);
         if w.law.loan > 0 { w.debts.push(Debt { by: w.name(to), to: w.name(i), n, due }); }
     }
+    w.scene(Scene::Give);
 }
 
 /// Everybody deals a part of what it can spare to the neighbours it likes.

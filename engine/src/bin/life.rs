@@ -68,6 +68,9 @@ fn main() {
         }
         // Worlds drawn by chance: from which number on, and how many.
         Some("draw") => { let from = amount(&args, 1, 0); for k in from..from + amount(&args, 2, 1) { say(number::drawn(k).number()); } }
+        // What the page Learn says about a world, and the first steps of a small one, picture by picture.
+        Some("learn") => say(law(1).learned()),
+        Some("film") => say(gol2::life::story::film_json(&law(1), amount(&args, 2, 24))),
         // Tokens, links and age of every agent.
         Some("agents") => for f in measure::facts(&played(amount(&args, 2, 1024))) { say(format!("{} {} {}", f[0], f[1], f[2])); },
         // Milliseconds of each phase, for one step on average, after a world has run in.
@@ -87,6 +90,6 @@ fn main() {
             let parts: Vec<String> = names.zip(spent).filter(|x| x.1 > 0.0).map(|(name, s)| format!("\"{name}\":{:.3}", 1e3 * s / done.max(1) as f64)).collect();
             say(format!("{{\"agents\":{},\"links\":{},\"ms\":{:.3},{}}}", w.live.len(), w.link_count, 1e3 * spent.iter().sum::<f64>() / done.max(1) as f64, parts.join(",")));
         }
-        _ => fail("life run | name | names | words | settings | all-settings | page | any | examples | state | whole | links | agents | speed | program | lines | draw".into()),
+        _ => fail("life run | name | names | words | settings | all-settings | page | any | examples | state | whole | links | agents | speed | program | lines | draw | learn | film".into()),
     }
 }

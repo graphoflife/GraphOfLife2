@@ -6,6 +6,7 @@
 
 use super::in_turn;
 use crate::life::mind::{share, Looks, Own, To2};
+use crate::life::story::{Event, Scene};
 use crate::life::table::*;
 use crate::life::world::{Why, World, NOBODY};
 use std::cmp::Reverse;
@@ -61,8 +62,10 @@ pub fn play(w: &mut World) {
     if w.law.turns == Turns::Together {
         let plans: Vec<Plan> = who.iter().filter_map(|&i| plan(w, &said, i)).collect();
         round(w, &plans, &mut has_child);
+        w.scene(Scene::Bind);
     } else {
-        for i in who { if let Some(p) = plan(w, &said, i) { round(w, &[p], &mut has_child); } }
+        for i in who { if let Some(p) = plan(w, &said, i) { w.tell(Event::Turn); round(w, &[p], &mut has_child); } }
+        w.scene(Scene::BornInTurn);
     }
 }
 
@@ -129,8 +132,13 @@ fn round(w: &mut World, plans: &[Plan], has_child: &mut [bool]) {
             if w.law.mate_pays && w.spare(m) >= p.dowry { gets += w.take(m, p.dowry); }
         }
         let mind = mind.copy(&w.law, w.luck(Why::Copy, name, NOBODY));
-        w.spawn(p.parent, mate, gets, mind)
+        let child = w.spawn(p.parent, mate, gets, mind);
+        let to = w.name(child);
+        w.tell(Event::Tokens { from: name, to, n: p.dowry });
+        if let Some(m) = mate.filter(|_| gets > p.dowry) { let from = w.name(m); w.tell(Event::Tokens { from, to, n: gets - p.dowry }); }
+        child
     }).collect();
+    if w.law.turns == Turns::Together { w.scene(Scene::Born); }
     // Room and money may be scarce. The plans stand in the order of their turns, or of their tickets.
     for (p, child) in plans.iter().zip(children) {
         let payer = match w.law.birth_payer { Pays::Child => child, Pays::Parent => p.parent };
@@ -236,7 +244,6 @@ pub(super) mod tests {
     use super::*;
     use crate::life::number::tests::drawn;
     use crate::life::order::Phase;
-    use crate::life::world::Event;
     use std::collections::HashSet;
 
     /// A world with these rules, these tokens and these links. Its founders stand at the places 0, 1, 2 and so on.

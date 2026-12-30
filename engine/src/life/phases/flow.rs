@@ -2,8 +2,9 @@
 //! there when the phase began, and tokens that run several links go by that too.
 
 use super::income::some_of;
+use crate::life::story::{Event, Scene};
 use crate::life::table::*;
-use crate::life::world::{Event, Why, World, NOBODY};
+use crate::life::world::{Why, World, NOBODY};
 use crate::rng::mix2;
 
 /// Tokens that run over link `k` of the agent `from`.
@@ -22,6 +23,7 @@ pub fn play(w: &mut World) {
 
     let mut crossed: Vec<(u32, u32)> = vec![];
     for hop in 1..=w.law.reach {
+        if !runs.is_empty() { w.tell(Event::Turn); }
         let mut on: Vec<Run> = vec![];
         for r in &runs {
             let l = w.links[r.from as usize][r.k as usize];
@@ -31,7 +33,7 @@ pub fn play(w: &mut World) {
             // They end here if this was the last link, if there is no way on, or if they are kept as toll.
             let ends = hop == w.law.reach || ways.of(l.to).is_empty();
             let stay = if ends { r.n } else { some_of(r.n, w.law.toll, w.luck(Why::Toll, to, mix2(from, hop as u64))) };
-            if ground { w.lay(l.to, stay); } else { w.give(l.to, stay, from); }
+            if ground { w.lay(l.to, stay); w.tell(Event::Ground { from, to, n: r.n }); } else { w.give(l.to, stay, from); }
             if stay == r.n { continue; }
             if !ground { w.tell(Event::Tokens { from, to, n: r.n - stay }); }
             ways.send(w, l.to, Some(l.rev), r.n - stay, hop, &mut on);
@@ -42,6 +44,7 @@ pub fn play(w: &mut World) {
         runs = on;
     }
     if w.law.veins { fit_veins(w, crossed); }
+    w.scene(Scene::Flow);
 }
 
 /// Every agent without a way out takes one of its links by chance, and keeps it as long as the link lasts. They do so

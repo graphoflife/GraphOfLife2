@@ -1,6 +1,7 @@
 //! Who puts how many tokens where. Nothing moves yet.
 
 use crate::life::phases::in_turn;
+use crate::life::story::{Scene, State};
 use crate::life::table::*;
 use crate::life::world::{apportion, Why, World};
 use std::collections::BinaryHeap;
@@ -27,6 +28,14 @@ impl Stakes {
         let l = &w.links[i as usize][k];
         self.out[self.from[i as usize] as usize + k] = n;
         self.on[(self.from[l.to as usize] + l.rev) as usize] = n;
+    }
+    /// For those who watch: so the stakes lie at the places of others, or on links.
+    pub fn show(&self, w: &mut World) { w.scene_with(Scene::Stake, |w, state| self.lie(w, state)); }
+    pub fn lie(&self, w: &World, state: &mut State) {
+        for &i in &w.live { for (k, l) in w.links[i as usize].iter().enumerate() {
+            let n = self.out[self.from[i as usize] as usize + k];
+            if n > 0 { state.lay(w.name(i), w.name(l.to), n); }
+        } }
     }
     /// Writes on every link what was staked, for minds and for the end of links. `most(at, to)` is the largest stake where this link leads to.
     pub fn note(&self, w: &mut World, most: impl Fn(usize, u32) -> f64) {

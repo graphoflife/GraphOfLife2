@@ -1,7 +1,7 @@
 //! What the page World calls. Texts and drawings go the same way as in `crate::web`:
 //! the page writes into `inbox`, and reads what `text_at`, `spots_at`, `links_at` and `widths_at` point to.
 
-use super::{measure::{self, Tally}, menu, order::Phase, table::Law, world::World};
+use super::{measure::{self, Tally}, menu, order::Phase, story, table::Law, world::World};
 use crate::layout::Layout;
 use crate::web::{answer, given, links, put, spots, text, widths};
 use std::ptr::addr_of_mut;
@@ -44,6 +44,18 @@ pub extern "C" fn life_any(length: usize, luck: u32) -> i32 {
 /// The world as a Python program.
 #[no_mangle]
 pub extern "C" fn life_program() -> i32 { answer(Ok(page().world.law.program())) }
+
+/// The world in the inbox as a Python program, without opening it.
+#[no_mangle]
+pub extern "C" fn life_text(length: usize) -> i32 { answer(Law::read(given(length)).map(|l| l.program())) }
+
+/// All that the page Learn says about the world in the inbox: its settings, the parts of its step in words, and the number of a small world with the same rules.
+#[no_mangle]
+pub extern "C" fn life_learn(length: usize) -> i32 { answer(Law::read(given(length)).map(|l| l.learned())) }
+
+/// The first steps of the world in the inbox, picture by picture. It should be a small one.
+#[no_mangle]
+pub extern "C" fn life_film(length: usize, steps: u32) -> i32 { answer(Law::read(given(length)).map(|l| story::film_json(&l, steps as u64))) }
 
 /// Begins a step and returns how many phases it has. The page plays them one by one with `life_play` and then calls `life_finish`,
 /// so that it can take the time of each: there is no clock in here.

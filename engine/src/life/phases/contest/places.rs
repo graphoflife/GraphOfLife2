@@ -3,8 +3,9 @@
 use super::decide::{worth, Claim, Judge};
 use super::move_in;
 use super::stakes::Stakes;
+use crate::life::story::{Event, Scene};
 use crate::life::table::*;
-use crate::life::world::{Event, Why, World, NOBODY};
+use crate::life::world::{Why, World, NOBODY};
 
 /// A place lives on, whoever wins it: with its links, its age and its name. The stakes that won stay there, and the
 /// winner's mind moves in. The other stakes are lost, and go where lost tokens go, as seen from this place.
@@ -55,6 +56,10 @@ pub fn settle(w: &mut World, s: &Stakes, joins: impl Fn(u32, usize) -> bool) {
 
 /// Each staked token lifts one from the ground, and all around the place share.
 pub fn pot(w: &mut World, s: &Stakes) {
+    w.scene_with(Scene::Pot, |w, state| {
+        s.lie(w, state);
+        for &p in &w.live { state.pool(w.name(p), s.home[p as usize]); }
+    });
     let mut most = vec![0.0f64; w.id.len()];
     let mut around: Vec<(u64, u32)> = vec![];
     for a in 0..w.live.len() {
@@ -68,13 +73,10 @@ pub fn pot(w: &mut World, s: &Stakes) {
             let who = w.links[p as usize][k].to;
             staked += w.take(who, n);
             most[p as usize] = most[p as usize].max(n as f64);
-            let from = w.name(who);
-            w.tell(Event::Tokens { from, to: here, n });
         }
         if staked == 0 { continue; }
         let lifted = staked.min(w.ground[p as usize]);
         w.ground[p as usize] -= lifted;
-        if lifted > 0 { w.tell(Event::Tokens { from: NOBODY, to: here, n: lifted }); }
         let all = staked + lifted;
         let (each, rest) = (all / (d as u32 + 1), (all % (d as u32 + 1)) as usize);
         around.clear();
@@ -83,5 +85,6 @@ pub fn pot(w: &mut World, s: &Stakes) {
         if rest > 0 { around.select_nth_unstable(rest); }
         for (k, &(_, i)) in around.iter().enumerate() { w.give(i, each + (k < rest) as u32, here); }
     }
+    w.scene(Scene::Share);
     s.note(w, |_, to| most[to as usize]);
 }

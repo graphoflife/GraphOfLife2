@@ -6,6 +6,7 @@ pub mod number;
 pub mod order;
 pub mod phases;
 pub mod program;
+pub mod story;
 pub mod table;
 #[cfg(target_arch = "wasm32")]
 pub mod web;

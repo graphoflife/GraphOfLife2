@@ -1,4 +1,5 @@
 //! Living minds change, each by itself. Nobody dies of it, and nobody is asked.
+use crate::life::story::Scene;
 use crate::life::world::{Why, World};
 
 pub fn play(w: &mut World) {
@@ -9,4 +10,5 @@ pub fn play(w: &mut World) {
         let mind = w.mind[i as usize].changed(&w.law, w.luck(Why::Living, me, 1));
         w.move_in(i, mind, me);
     }
+    w.scene(Scene::Change);
 }
