@@ -416,6 +416,8 @@ impl Cousin {
     /// Two networks of different kinds lie about 0.5 apart, two worlds 0.3, two seeds of one world 0.09 (`shape.rs`).
     pub fn verdict(&self) -> &'static str {
         let Some(b) = &self.best else { return "none" };
+        // The shape is that of the largest piece. If most nodes are elsewhere, it says little about the network.
+        if self.target.iter().any(|(name, share)| name == "largest" && *share < 0.5) { return "pieces"; }
         let clearly = b.distance < self.random.min(self.twin) * 2.0 / 3.0;
         match b.distance {
             d if d <= 0.1 && clearly => "good",

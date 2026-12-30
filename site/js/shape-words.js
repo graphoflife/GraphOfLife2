@@ -35,6 +35,7 @@ export function ends(parts, { table, target, cousin }, many = 5) {
 /** In plain words: how alike? The first answer is a heading. */
 export function verdict({ cousin, best, distance, nodes }) {
   if (!best) return ['Searching …', `The first graphs are being tried.${nodes > 20_000 ? ' With so many nodes it can take a minute or two until the first cousin stands here.' : ''}`];
+  if (cousin === 'pieces') return ['Too many pieces to say', 'The graph is compared with the largest piece of the world, and most agents live elsewhere.'];
   if (cousin === 'good') return ['A good cousin', 'Its shape is much like that of the world, and clearly nearer to it than networks of chance.'];
   if (cousin === 'distant') return ['A distant cousin', 'Some of the shape is the same, and some is not. It is still clearly nearer than networks of chance.'];
   if (cousin === 'chance') return ['Chance does nearly as well', 'This graph is much like the world, but so is a network of pure chance. The world has little shape of its own.'];

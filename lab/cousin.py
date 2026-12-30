@@ -97,7 +97,7 @@ def hidden(rounds, count=40):
           f"after a tenth of the rounds {np.median([r['early'] or 9 for r in found]):.3f}. The nearer network of chance: {np.median([min(r['random'], r['twin']) for r in found]):.3f}")
     # A perfect pattern has no luck in it, so nothing is divided by the distance of its seeds.
     print(f"as near as two seeds or nearer: {(far <= seeds).sum()}, up to 0.01 farther: {(far <= seeds + 0.01).sum()}, more than 0.02 farther: {(far > seeds + 0.02).sum()}, the worst {np.max(far - seeds):.3f} farther")
-    print("verdicts:", {v: sum(r["cousin"] == v for r in found) for v in ("good", "chance", "distant", "none")})
+    print("verdicts:", {v: sum(r["cousin"] == v for r in found) for v in ("good", "chance", "distant", "none", "pieces")})
     same = [sum(kind(r["truth"], q) == kind(r["best"], q) for r in found) for q in "PK"]
     print(f"the same answer to where the points are: {same[0]}, to who is linked: {same[1]}")
     write("hidden", found)
@@ -131,7 +131,7 @@ def worlds(rounds, count=20, steps=1024):
                 print(r["world"], r.get("left") or f"[{r['marks']}]\n   {told(r)}", flush=True)
             if len(found) >= count:
                 break
-    print(f"{len(found)} worlds, {rounds} rounds each, {len(left)} left out. Verdicts:", {v: sum(r["cousin"] == v for r in found) for v in ("good", "chance", "distant", "none")})
+    print(f"{len(found)} worlds, {rounds} rounds each, {len(left)} left out. Verdicts:", {v: sum(r["cousin"] == v for r in found) for v in ("good", "chance", "distant", "none", "pieces")})
     print(f"distance: median {np.median([r['distance'] for r in found]):.3f}, two seeds of the cousin {np.median([r['seeds'] for r in found]):.3f}, the nearer network of chance {np.median([min(r['random'], r['twin']) for r in found]):.3f}")
     write("worlds", found + left)
 
