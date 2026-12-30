@@ -161,8 +161,8 @@ answers! {
         Parents "parents" "two, if a neighbour has a child too" "Each part of the mind comes from one of them.";
     }
     Offered {
-        Nobody "nobody" "none of them" "";
-        Some "some" "some, by chance" "";
+        Nobody "nobody" "none, but for those by chance" "";
+        Half "half" "half of them, by chance" "";
         Everybody "everybody" "all of them" "";
         Mind "mind" "those the parent's mind says yes to" "";
         Border "border" "half of them, along a border" "The neighbours are parted in two halves that hang together as well as they can. The child gets one half, and the border is linked with both. So surfaces and spaces can grow.";
@@ -190,7 +190,7 @@ answers! {
         Limit "limit" "nothing, but it gets no farther than it has tokens" "Tokens only limit the way.";
         Paid "paid" "a token for each step, for the agent there" "The last token is never paid.";
     }
-    Agree { Nobody "nobody" "nobody is asked" ""; Other "other" "the other one" ""; Both "both" "both" ""; }
+    Agree { Nobody "nobody" "nobody is asked" ""; Seeker "seeker" "only the one who looks" ""; Other "other" "the other one" ""; Both "both" "both" ""; }
     Ends {
         Unused "unused" "if no token went over it" "";
         Unpaid "unpaid" "if nobody pays a token for it" "Minds say for which links they pay.";
@@ -370,10 +370,10 @@ laws! {
     "Bm" second_parent: Mate = Mate::No, AtOnce, "One parent or two?", "", &[], ANY, births;
     "Bp" mate_pays: bool = false, AtOnce, "Does the second parent pay too?", "It gives as much as the first one, if it has it.", &[], ANY, |l| births(l).or(unless(l.second_parent != Mate::No, "there is no second parent"));
 
-    "H" offered: Offered = Offered::Some, AsSet, "To which neighbours of its parent is a child linked?", "What a link costs, who may have how many, and when it ends is the same for all links. See “Links”.", &[], ANY, births;
-    "Hn" how_many: u32 = 1, AtOnce, "How many of them?", "0: half of them.", &["0", "1", "2", "3", "5"], (0.0, 1e6), |l| births(l).or(unless(l.offered == Offered::Some, "the number follows by itself"));
-    "Ho" with_parent: bool = true, AtOnce, "And to the parent itself?", "", &[], ANY, |l| births(l).or(unless(l.offered != Offered::Nobody, "else it would have no link at all"));
-    "Hg" given: Given = Given::Copied, AtOnce, "And what about the parent's own link there?", "", &[], ANY, |l| births(l).or(unless(!matches!(l.offered, Offered::Nobody | Offered::Border), "no such link is offered"));
+    "H" offered: Offered = Offered::Nobody, AsSet, "To which neighbours of its parent is a child linked?", "What a link costs, who may have how many, and when it ends is the same for all links. See “Links”.", &[], ANY, births;
+    "Hn" by_chance_too: u32 = 0, AtOnce, "And to how many of them by chance?", "In any case, whatever the parent's mind says.", &["0", "1", "2", "3", "5"], (0.0, 1e6), |l| births(l).or(unless(matches!(l.offered, Offered::Nobody | Offered::Mind), "the number follows by itself"));
+    "Ho" with_parent: bool = true, AtOnce, "And to the parent itself?", "", &[], ANY, |l| births(l).or(unless(l.offers(), "else it would have no link at all"));
+    "Hg" given: Given = Given::Copied, AtOnce, "And what about the parent's own link there?", "", &[], ANY, |l| births(l).or(unless(l.offers() && l.offered != Offered::Border, "no such link is offered"));
     "Hw" birth_payer: Pays = Pays::Child, AtOnce, "Who pays for the links of a child?", "", &[], ANY, |l| births(l).or(unless(l.price > 0, "a link costs nothing"));
 
     "N" seekers: Seeks = Seeks::Mind, AsSet, "Who looks for a new neighbour?", "", &[], ANY, seeks;
@@ -441,11 +441,14 @@ impl Law {
     /// Whether anybody can die who still holds tokens.
     fn leaves_tokens(&self) -> bool { self.by_chance > 0.0 || self.oldest > 0 || self.pieces != Pieces::Live || self.hangers != Hang::Stay || self.disaster > 0.0 || self.price > 0 && self.price_to == To::Held || self.to_ground() }
 
+    /// Whether a child is linked to neighbours of its parent at all.
+    pub fn offers(&self) -> bool { self.offered != Offered::Nobody || self.by_chance_too > 0 }
+
     /// Whether any rule asks a mind.
     pub fn asks(&self) -> bool {
         let l = self;
         l.has(Phase::Contest)
-            || l.has(Phase::Births) && (l.births == When::Mind || l.dowry == Dowry::Any || l.offered == Offered::Mind || l.given == Given::Mind && !matches!(l.offered, Offered::Nobody | Offered::Border))
+            || l.has(Phase::Births) && (l.births == When::Mind || l.dowry == Dowry::Any || l.offered == Offered::Mind || l.given == Given::Mind && l.offers() && l.offered != Offered::Border)
             || l.has(Phase::Search) && (l.seekers == Seeks::Mind || l.consent != Agree::Nobody || l.finds == Finds::Steer)
             || l.has(Phase::Ends) && (matches!(l.ends, Ends::Unpaid | Ends::Both) || l.minds_cut != Cuts::No)
             || l.has(Phase::Gifts) && l.gifts == Gives::Mind
