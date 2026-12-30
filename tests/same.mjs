@@ -20,6 +20,8 @@ for (let k = 0; k < 60; k++) {
   gol.step(100);
   const here = words(gol.fingerprint()), there = execFileSync(gol2, ['state', address, String(gol.now())]).toString().trim();
   if (here !== there) throw new Error(`${address} differs: ${here} in the browser, ${there} on the laptop`);
+  // The quick shape of the network, to the last digit.
+  if (words(gol.read_shape()) !== execFileSync(gol2, ['shape', address, String(gol.now())]).toString().trim()) throw new Error(`${address} has another shape in the browser`);
   same++;
 }
 console.log(`${same} worlds are the same in the browser and on the laptop`);

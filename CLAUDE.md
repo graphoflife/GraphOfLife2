@@ -4,7 +4,7 @@ Read `CHARTER.md` first: it holds the goal and what counts as a finding. `KNOWN.
 
 ## Where things are
 
-- `engine/` (Rust, no dependencies): `law.rs` holds the laws, `names.rs` their numbers, `games.rs` the games, `mind.rs` the minds, `world.rs` plays a step, `structure.rs` measures any network, `measure.rs` reads a world, `deal.rs` deals the links of a living world out again (tree J), `groups.rs` follows dense groups from step to step (tree G), `trace.rs` records one step in slow motion for the page Learn. The program `gol2` prints JSON lines.
+- `engine/` (Rust, no dependencies): `law.rs` holds the laws, `names.rs` their numbers, `games.rs` the games, `mind.rs` the minds, `world.rs` plays a step, `structure.rs` measures any network, `shape.rs` describes one quickly in some forty numbers and says how far two are apart (`gol2 shape NUMBER STEPS`, `gol2 shape-names`; `lab/shape_scales.py` finds its units), `measure.rs` reads a world, `deal.rs` deals the links of a living world out again (tree J), `groups.rs` follows dense groups from step to step (tree G), `trace.rs` records one step in slow motion for the page Learn. The program `gol2` prints JSON lines.
 - `lab/` (Python 3.12, numpy): chooses, plays and judges runs. `variety.py` says which worlds are healthy and how many kinds of lives they hold (tree M). `forecast.py` says from the answers of a law whether it makes loops (tree E). `atlas/` holds its database, which is not committed.
 - `lab/organic.py` searches for worlds with wide loops, long ways and no hubs (O3 in tree O).
 - `lab/missing.py` plays the rules of the two older projects that were built last, and springs, veins and head counts (tree P to R).

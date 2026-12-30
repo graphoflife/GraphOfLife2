@@ -8,6 +8,7 @@ pub mod rng;
 pub mod world;
 pub mod trace;
 pub mod structure;
+pub mod shape;
 pub mod measure;
 pub mod groups;
 pub mod layout;

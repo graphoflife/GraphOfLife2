@@ -153,6 +153,13 @@ pub extern "C" fn read_all() -> u32 {
     put(&measure::all(world, tally, true))
 }
 
+/// The quick shape of the network, as JSON. See `shape.rs`.
+#[no_mangle]
+pub extern "C" fn read_shape() -> u32 {
+    *text() = crate::shape::json(&crate::shape::quick(&page().world.net(), 1));
+    text().len() as u32
+}
+
 /// Plays one step in slow motion: every part of it, as JSON.
 #[no_mangle]
 pub extern "C" fn slow_step() -> u32 {
