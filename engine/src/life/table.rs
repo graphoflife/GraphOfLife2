@@ -226,7 +226,7 @@ answers! {
     Hang {
         Stay "stay" "nothing" "";
         Leaves "leaves" "who has only one link dies" "";
-        Passages "passages" "who has only one link dies, or only passes between two strangers" "";
+        Passages "passages" "who has only one link dies, or only passes between two strangers" "Between strangers only who is poorer than both of them dies.";
     }
     Kind {
         Fixed "fixed" "always the same move" "";

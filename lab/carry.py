@@ -52,6 +52,9 @@ def carry(number):
         if o["winner"] == "coalition": w["union"] = "heads" if o["wealth_guard"] == "heads" else "tokens"
         if o["pool"] != "off": w["side"] = "same_mind" if o["pool"] == "genotype" else "relatives"
         w["lost_to"] = "winner" if o["contested"] == "shares" else o["lost"]
+        # On links the loser paid one token to the winner where the stakes went back.
+        if o["contested"] == "moves" and o["lost"] == "back": w["lost_to"] = "winner"
+        if o["contested"] == "links" and o["lost"] == "back": w["lost_to"] = "winner"; lost.append("lost=back: the loser paid one token, now it loses its stake")
         w["moves_in"] = chance("catch_minds") if o["contested"] in ("moves", "links") else 1
         if o["wealth_guard"] == "limit": lost.append("wealth_guard=limit")
         if o["revolt_tokens"] == "separate" and o["winner"] == "coalition": lost.append("revolt_tokens=separate")

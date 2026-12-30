@@ -75,12 +75,16 @@ fn without_trace(w: &World, certain: &[bool], asked: Vec<u32>) -> Vec<u32> {
     asked
 }
 
-/// Who has only one link, or only stands between two strangers. Of two who hang on each other one goes, by luck.
-/// Else a pair would vanish as a whole, and so would a ring.
+/// Who has only one link, or only stands between two strangers and is poorer than both. Of two who hang on each other
+/// only the poorer one goes, else a pair would vanish as a whole, and so would a ring.
 fn hangers(w: &World) -> Vec<u32> {
-    let hangs = |i: u32| match w.links[i as usize][..] { [_] => true, [a, b] => w.law.hangers == Hang::Passages && !w.linked(a.to, b.to), _ => false };
-    let ticket = |i: u32| (w.luck(Why::Die, w.name(i), 1), w.name(i));
-    living(w, |i| hangs(i) && !w.neighbours(i).any(|j| hangs(j) && ticket(j) < ticket(i)))
+    let rank = |i: u32| (w.tokens[i as usize], w.luck(Why::Die, w.name(i), 1), w.name(i));
+    let hangs = |i: u32| match w.links[i as usize][..] {
+        [_] => true,
+        [a, b] => w.law.hangers == Hang::Passages && rank(i) < rank(a.to).min(rank(b.to)) && !w.linked(a.to, b.to),
+        _ => false,
+    };
+    living(w, |i| hangs(i) && !w.neighbours(i).any(|j| hangs(j) && rank(j) < rank(i)))
 }
 
 /// Everybody in a piece that is too small, or not the largest.

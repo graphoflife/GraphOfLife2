@@ -44,9 +44,11 @@ fn moves(w: &mut World, had: &[u32], says: impl Fn(u32, usize) -> f64) {
         for k in 0..w.degree(i) {
             let l = w.links[i as usize][k];
             let mine = choice(i, k);
-            // Every link is used here, so each end sets its own half.
-            (w.links[i as usize][k].did, w.links[i as usize][k].idle) = (mine as u8 + 1, 0);
-            if game.beats[mine][choice(l.to, l.rev as usize)] < 0 { lost.push(Loss { to: l.to, n: 1, ticket: w.luck(Why::Win, w.name(i), w.name(l.to)) }); }
+            let beats = game.beats[mine][choice(l.to, l.rev as usize)];
+            // Each end sets its own half. After a draw nothing goes over the link, so it was not used.
+            w.links[i as usize][k].did = mine as u8 + 1;
+            if beats != 0 { w.links[i as usize][k].idle = 0; }
+            if beats < 0 { lost.push(Loss { to: l.to, n: 1, ticket: w.luck(Why::Win, w.name(i), w.name(l.to)) }); }
         }
         // Who owes more than it has pays only some, by luck.
         lost.sort_unstable_by_key(|l| l.ticket);
