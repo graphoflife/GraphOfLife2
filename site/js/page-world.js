@@ -9,7 +9,7 @@ import { afloat } from './afloat.js';
 import { el, number } from './dom.js';
 
 const SPEEDS = [1, 2, 4, 8, 16, 32, 64, 128, 256];
-const CHARTS = [['agents', 'Agents'], ['links', 'Links'], ['births', 'Births per agent and step'], ['gini', 'Inequality (Gini)'], ['strategies', 'Kinds of mind'], ['median_age', 'Median age']];
+const CHARTS = [['agents', 'Agents'], ['links', 'Links'], ['births', 'Births per agent and step'], ['gini', 'Inequality (Gini)'], ['strategies', 'Kinds of mind'], ['median_age', 'Median age'], ['step_ms', 'Milliseconds per step']];
 
 export function show(page, [given]) {
   let address = given || BASELINE, playing = true, flat = false, frame = 0, history = {};

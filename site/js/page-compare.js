@@ -2,7 +2,7 @@
 import { LiveWorld } from './world.js';
 import { views } from './views.js';
 import { QUESTIONS, answer, plain } from './law.js';
-import { program, parts } from './explain.js';
+import { program } from './explain.js';
 import { data, el, local, number } from './dom.js';
 
 const SPEEDS = [2, 4, 8, 16, 32, 64], KEY = 'gol.choices', ROUNDS = 3, SKIP = 1000;
@@ -65,7 +65,7 @@ export async function show(page) {
       wrong: w => { wrong.textContent = w; },
       draw: d => { s.step = d.step; count.replaceChildren('step ', el('b', {}, d.step.toLocaleString('en-US'))); s.state = d.n < 2 ? 'This world died.' : d.still >= 64 ? 'This world stands still.' : ''; tell(s); if (s.world.rings) view.explain(); },
       jumped: () => { s.skips = Math.max(0, s.skips - 1); tell(s); if (!skipping()) for (const x of sides) x.world.tell({ playing }); },
-      opened: (a, told) => { s.lines = lines(s.address, told.is); rules(); },
+      opened: (a, told) => { s.lines = told.explained ? lines(s.address, told.is) : undefined; rules(); },
       lives: r => { s.now = { ...r, links_each: r.links / Math.max(1, r.agents) }; numbers(); },
     } });
     return s;
@@ -92,7 +92,7 @@ export async function show(page) {
     sides.forEach((s, i) => {
       const n = sides.map(x => x.lines);
       if (!n.every(Boolean)) return;
-      s.cells.lines.textContent = `${n[i]}`;
+      s.cells.lines.textContent = n[i] ? `${n[i]}` : '–';
       s.cells.lines.classList.toggle('more', n[i] < n[1 - i]);
       s.cells.law.replaceChildren(`Contested: ${QUESTIONS[0][3][answer(s.address, 'C')][1]}${/^C4[^A-Z]*y/.test(s.address) ? ', two trades' : ''} · `, el('a', { href: `#/world/${s.address}` }, 'Open'), ' · ', el('a', { href: `#/learn/${s.address}` }, 'Rules'));
     });
@@ -130,10 +130,10 @@ export async function show(page) {
     busy = false;
   }
   function list() {
-    const { points, shown } = ladder(votes), best = Object.keys(points).sort((a, b) => points[b] - points[a]).slice(0, 10);
+    const { points, shown } = ladder(votes), long = Object.fromEntries(votes.flatMap(v => [[v.left, v.seen?.left?.lines], [v.right, v.seen?.right?.lines]]).filter(([, n]) => n)), best = Object.keys(points).sort((a, b) => points[b] - points[a]).slice(0, 10);
     told.textContent = votes.length ? `${votes.length} choice${votes.length > 1 ? 's' : ''} so far. ${worlds.filter(w => shown[w]).length} of the ${worlds.length} worlds in this round were shown.` : `${worlds.length} worlds take part. Nothing is chosen yet.`;
-    ranks.replaceChildren(...(best.length ? [el('table', {}, el('thead', {}, el('tr', {}, ['', 'World', 'Points', 'Shown', 'Lines of program', 'Parts of a step'].map(t => el('th', {}, t)))),
-      el('tbody', {}, best.map((a, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', {}, el('a', { href: `#/world/${a}` }, el('code', {}, a))), el('td', {}, String(Math.round(points[a]))), el('td', {}, String(shown[a])), el('td', {}, String(lines(a))), el('td', {}, String(parts(parse(a)).length))))))] : []));
+    ranks.replaceChildren(...(best.length ? [el('table', {}, el('thead', {}, el('tr', {}, ['', 'World', 'Points', 'Shown', 'Lines of program'].map(t => el('th', {}, t)))),
+      el('tbody', {}, best.map((a, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', {}, el('a', { href: `#/world/${a}` }, el('code', {}, a))), el('td', {}, String(Math.round(points[a]))), el('td', {}, String(shown[a])), el('td', {}, String(long[a] ?? '–'))))))] : []));
   }
 
   page.append(

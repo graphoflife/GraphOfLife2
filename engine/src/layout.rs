@@ -74,13 +74,17 @@ impl Layout {
         self.id.resize(n, 0);
         let first = self.heat == 0.0;
         if first {
-            // The founders' ring, drawn as one.
+            // The founders' ring, drawn as one. In space it swings up and down like the seam of a
+            // tennis ball: as wide in all three directions, and neighbours stay beside each other.
             let m = live.len() as f32;
-            let r = m * 0.16 + 1.0;
+            let r = m * if self.flat { 0.16 } else { 0.093 } + 1.0;
             for (k, &i) in live.iter().enumerate() {
                 let a = k as f32 / m * std::f32::consts::TAU;
                 let s = scatter(w.name(i), 1.0);
-                self.at[i as usize] = [r * a.cos() + s[0], r * a.sin() + s[1], if self.flat { 0.0 } else { s[2] }];
+                let p = if self.flat { [a.cos(), a.sin(), 0.0] } else {
+                    [0.7 * a.cos() + 0.3 * (3.0 * a).cos(), 0.7 * a.sin() - 0.3 * (3.0 * a).sin(), 0.917 * (2.0 * a).sin()]
+                };
+                self.at[i as usize] = [r * p[0] + s[0], r * p[1] + s[1], if self.flat { 0.0 } else { r * p[2] + s[2] }];
                 self.id[i as usize] = w.name(i);
             }
             self.heat = 1.0;
@@ -205,6 +209,26 @@ impl Layout {
 mod tests {
     use super::*;
     use crate::law::Spec;
+
+    #[test]
+    fn a_world_starts_as_deep_as_it_is_wide() {
+        for law in ["C3D2F1P2-B1H3-X2-L2K2-M3-T4096-S1", "C1F1P1-B0H3-X0-L0K1-M2-R0f32l4p100-T4096-S1", "B2,founders=1000"] {
+            let w = World::of(crate::rules::Rules::fitted(law).unwrap());
+            for flat in [false, true] {
+                let mut l = Layout::new(flat);
+                l.follow(&w);
+                for rounds in 0..=60 {
+                    let size: Vec<f32> = (0..3).map(|k| {
+                        let along = || w.live.iter().map(|&i| l.at[i as usize][k]);
+                        along().fold(f32::MIN, f32::max) - along().fold(f32::MAX, f32::min)
+                    }).collect();
+                    if flat { assert_eq!(size[2], 0.0); }
+                    else { assert!(size[2] > 0.5 * size[0].max(size[1]), "{law} after {rounds} rounds: {size:?}"); }
+                    l.relax(&w);
+                }
+            }
+        }
+    }
 
     #[test]
     fn a_picture_stays_finite_and_brings_links_together() {

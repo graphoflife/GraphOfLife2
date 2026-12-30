@@ -35,14 +35,14 @@ function menu(row, state, change, limits) {
   } };
 }
 
-/** The menus: a world to begin with, then all settings by topic. The main questions are always in sight, the details can be opened. */
+/** The menus: a world to begin with, then all settings by topic. The main questions are always in sight, the details stand open and can be folded. */
 export function menus(change, { size = true, limits = null } = {}) {
   const state = { is: null, address: '' };
   const start = el('select', { onchange: () => start.value && change(size ? `${start.value};total_tokens=${state.is.total_tokens[0]},seed=${state.is.seed[0]}` : start.value) }, el('option', { value: '' }, 'choose a world'), STARTS.map(([k, t]) => el('option', { value: k }, t)));
   const groups = GROUPS.map(({ title, column, main, more }) => {
     const draw = list => list.filter(r => size || !['total_tokens', 'founders'].includes(r.id)).map(r => menu(r, state, change, limits));
     const top = draw(main), rest = draw(more), many = el('span', { class: 'note' });
-    const details = el('details', {}, el('summary', {}, main.length ? 'Details' : title, many), rest.map(m => m.r));
+    const details = el('details', { open: true }, el('summary', {}, main.length ? 'Details' : title, many), rest.map(m => m.r));
     return { column, all: el('section', {}, main.length > 0 && el('h3', {}, title), top.map(m => m.r), details), set: () => {
       for (const m of top) m.set();
       const now = rest.map(m => m.set()), shut = now.filter(x => x.shut), set = now.filter(x => x.unusual).length;

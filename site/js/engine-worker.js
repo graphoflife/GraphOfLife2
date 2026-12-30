@@ -5,7 +5,7 @@ const ready = WebAssembly.instantiateStreaming(fetch(new URL('../gol2.wasm', imp
   .then(w => { gol = w.instance.exports; memory = gol.memory; });
 
 const words = n => new TextDecoder().decode(new Uint8Array(memory.buffer, gol.text_at(), n));
-let open = false, playing = false, speed = 8, owed = 0, last = 0, timer = null, calm = 0;
+let open = false, playing = false, speed = 8, owed = 0, last = 0, timer = null, calm = 0, spent = 0, taken = 0;
 
 function draw() {
   const n = gol.draw(), m = gol.links_count();
@@ -15,7 +15,15 @@ function draw() {
   postMessage({ draw: { n, step: gol.now(), still: gol.still(), spots, links, widths } }, [spots.buffer, links.buffer]);
 }
 
-function lives() { postMessage({ lives: JSON.parse(words(gol.read_lives())), step: gol.now() }); }
+// The time of the steps alone, without the picture. The clock of a browser is coarse, so several steps are averaged.
+function step(n) { const from = performance.now(), first = gol.now(); gol.step(n); spent += performance.now() - from; taken += gol.now() - first; }
+
+function lives() {
+  const r = JSON.parse(words(gol.read_lives()));
+  if (taken) r.step_ms = spent / taken;
+  spent = taken = 0;
+  postMessage({ lives: r, step: gol.now() });
+}
 
 function loop() {
   const now = performance.now();
@@ -23,7 +31,7 @@ function loop() {
     owed = Math.min(owed + (now - last) / 1000 * speed, speed / 4 + 1);
     const n = Math.floor(owed), until = now + 60;
     let done = 0;
-    while (done < n && performance.now() < until) { gol.step(1); done++; if (gol.now() % 8 === 0) lives(); }
+    while (done < n && performance.now() < until) { step(1); done++; if (gol.now() % 8 === 0) lives(); }
     owed = done < n ? 0 : owed - n;
     if (done) calm = 0;
   }
@@ -63,6 +71,7 @@ onmessage = async ({ data }) => {
     if (!open) { postMessage({ wrong: words(-n) }); return; }
     postMessage({ opened: words(n), settings: JSON.parse(words(gol.settings())) });
     gol.relax(data.settle ?? 60);
+    spent = taken = 0;
     lives();
     calm = 0; owed = 0; last = performance.now();
     loop();
@@ -70,8 +79,8 @@ onmessage = async ({ data }) => {
   if (!open) return;
   if ('speed' in data) speed = data.speed;
   if ('playing' in data) { playing = data.playing; last = performance.now(); calm = 0; }
-  if ('step' in data) { for (let k = 0; k < data.step; k++) { gol.step(1); if (gol.now() % 8 === 0) lives(); } calm = 0; draw(); }
-  if ('jump' in data) { let shown = performance.now(); while (gol.now() < data.jump && gol.still() < 64) { gol.step(Math.min(4, data.jump - gol.now())); if (performance.now() - shown > 1000) { gol.relax(1); draw(); shown = performance.now(); } } lives(); gol.relax(80); calm = 0; draw(); postMessage({ jumped: gol.now() }); }
+  if ('step' in data) { for (let k = 0; k < data.step; k++) { step(1); if (gol.now() % 8 === 0) lives(); } calm = 0; draw(); }
+  if ('jump' in data) { let shown = performance.now(); while (gol.now() < data.jump && gol.still() < 64) { step(Math.min(4, data.jump - gol.now())); if (performance.now() - shown > 1000) { gol.relax(1); draw(); shown = performance.now(); } } lives(); gol.relax(80); calm = 0; draw(); postMessage({ jumped: gol.now() }); }
   if ('read' in data) postMessage({ readings: JSON.parse(words(gol.read_all())), step: gol.now() });
   if ('state' in data) postMessage({ state: words(gol.fingerprint()), step: gol.now() });
   if ('level' in data) {
