@@ -42,7 +42,7 @@ fn tax(w: &mut World) {
         let id = w.name(i);
         let n = if w.law.tax == Tax::Each { 1 } else { some_of(w.tokens[i as usize], chance, w.luck(Why::Tax, id, 0)) };
         let n = w.take(i, n);
-        w.owe(n, id, w.law.income_to, NOBODY);
+        w.owe(n, id, w.law.tax_to, NOBODY);
     }
 }
 
@@ -133,17 +133,17 @@ mod tests {
 
     #[test]
     fn living_costs_a_token_each_or_wears_off() {
-        let mut w = world("order=i,tax=each,income_to=reserve,founders=100,tokens=1000");
+        let mut w = world("order=i,tax=each,tax_to=reserve,founders=100,tokens=1000");
         w.step();
         assert!(w.tokens.iter().all(|&n| n == 9) && w.reserve == 100);
-        let mut w = world("order=i,tax=wear,wear=3,income_to=reserve,founders=100,tokens=80000");
+        let mut w = world("order=i,tax=wear,wear=3,tax_to=reserve,founders=100,tokens=80000");
         w.step();
         assert!((w.reserve as f64 / 10_000.0 - 1.0).abs() < 0.05, "{}", w.reserve);
     }
 
     #[test]
     fn what_wears_off_falls_where_it_was() {
-        let mut w = world("order=i,tax=each,income_to=ground,founders=50,tokens=500");
+        let mut w = world("order=i,tax=each,tax_to=ground,founders=50,tokens=500");
         w.step();
         assert!(w.tokens.iter().all(|&n| n == 9) && w.ground.iter().all(|&n| n == 1));
         // In the next step it is picked up before the tax is taken.

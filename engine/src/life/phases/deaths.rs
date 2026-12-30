@@ -122,6 +122,7 @@ fn go(w: &mut World, mut who: Vec<u32>) {
             near.dedup();
             let name = first_name(w, &dead);
             near.sort_by_cached_key(|&j| w.luck(Why::Gap, name, w.name(j)));
+            if w.law.gap == Gap::Hands { near = one_of_each(w, near); }
             if near.len() > 1 { gaps.push((w.luck(Why::Gap, name, NOBODY), near)); }
         }
         // Two gaps may want the same room.
@@ -153,6 +154,13 @@ fn go(w: &mut World, mut who: Vec<u32>) {
     }
 }
 
+/// Of each group that hangs together around a gap the one with the fewest links. The order stays.
+fn one_of_each(w: &World, near: Vec<u32>) -> Vec<u32> {
+    let around = Around::new(w, near, None);
+    let mut seen = vec![false; around.who.len()];
+    (0..around.who.len()).filter_map(|k| around.group(k, &mut seen).into_iter().map(|m| around.who[m as usize]).min_by_key(|&j| (w.degree(j), w.name(j)))).collect()
+}
+
 /// Agents around a gap, and whom they know.
 struct Around {
     who: Vec<u32>,
@@ -171,15 +179,16 @@ impl Around {
         others.sort_unstable();
         Around { who, links, others }
     }
-    fn hangs_together(&self) -> bool {
-        let mut seen = vec![false; self.who.len()];
-        seen[0] = true;
-        let (mut all, mut at) = (vec![0u32], 0);
+    fn hangs_together(&self) -> bool { self.group(0, &mut vec![false; self.who.len()]).len() == self.who.len() }
+    /// All who hang together with one of them, without the gap. Nobody if it was seen before.
+    fn group(&self, first: usize, seen: &mut [bool]) -> Vec<u32> {
+        if std::mem::replace(&mut seen[first], true) { return vec![]; }
+        let (mut all, mut at) = (vec![first as u32], 0);
         while at < all.len() {
             for &j in &self.links[all[at] as usize] { if !std::mem::replace(&mut seen[j as usize], true) { all.push(j); } }
             at += 1;
         }
-        all.len() == self.who.len()
+        all
     }
     /// Who of them could take over and bring no strangers together: whoever around the gap shares a friend elsewhere
     /// with it is linked with it already. Else a triangle would close that was open before.
