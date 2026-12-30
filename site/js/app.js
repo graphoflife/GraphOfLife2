@@ -22,6 +22,7 @@ async function show() {
   home.setActive(isHome);
   if (isHome) return;
   page.className = `view ${{ world: 'page-world page-life', learn: 'page-world page-life page-life-learn', 'old-world': 'page-world', 'old-learn': 'page-learn', 'old-atlas': 'page-atlas' }[name] || `page-${name}`}`;
+  if (name.startsWith('old-')) page.insertAdjacentHTML('beforeend', `<p class="note">This page plays the old engine, which was replaced on 30 December 2026. <a href="#/${name.slice(4)}">To the new page</a></p>`);
   scrollTo(0, 0);
   try {
     const module = await pages[name]();

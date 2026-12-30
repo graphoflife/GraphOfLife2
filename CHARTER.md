@@ -10,9 +10,9 @@
 
 ## What every world obeys
 
-1. The total number of tokens never changes, and nothing can explode: the work of a step is in proportion to the tokens.
-2. Agents see and change only their neighbourhood. One option breaks this and is marked: only the largest piece of the network survives, the rule of the original Graph of Life.
-3. No tuned constants. The one rate that cannot be avoided is the chance of a change when a mind is copied. It is never tuned: a finding is repeated at three values.
+1. Tokens are never made or lost by accident. Their number stays the same, unless a rule of the world says that they come and go. Nothing can explode: the work of a step grows with the agents and their links.
+2. Agents see and change only their neighbourhood. A few answers break this, and they say so: for example that only the largest piece of the network survives, the rule of the original Graph of Life, or that something goes to the poorest of all.
+3. No tuned constants. A finding that hangs on a rate, such as the chance of a change when a mind is copied, is repeated at three values.
 4. A world is its number. The same number gives the same world, on every computer.
 
 ## What counts as a finding

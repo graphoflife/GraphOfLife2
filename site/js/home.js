@@ -1,7 +1,7 @@
 // The front page: the eyes, or a world that is alive right now, behind the title.
 import { LiveWorld } from './world.js';
 
-const WORLD = 'C2D1F2P3-B0H3-X2-L0K0-M3-T4096-S2', KEY = 'gol.home.backdrop';
+const WORLD = 'grown', KEY = 'gol.home.backdrop';
 let stage, canvas, world, active = false, full = false, backdrop = 'eyes', last = 0, loop = 0;
 
 export function init() {
@@ -38,11 +38,11 @@ function choose(next) {
 
 function live() {
   try {
-    world ||= new LiveWorld(canvas, { keep: true, dpr: 1, linkStrength: 2.2, size: 1.8, on: {
-      draw: d => Entrance.report({ ids: { length: d.n }, edges: { length: d.links.length / 2 }, tokens: [4096] }) } });
+    world ||= new LiveWorld(canvas, { engine: './life-worker.js', keep: true, dpr: 1, linkStrength: 2.2, size: 1.8, on: {
+      draw: d => Entrance.report({ ids: { length: d.n }, edges: { length: d.links.length / 2 }, tokens: [16384] }) } });
   } catch (error) { console.warn(error.message); return; }
   world.open(WORLD);
-  world.tell({ jump: 256 });
+  world.tell({ jump: 128 });
   world.tell({ speed: 3, playing: !Entrance.calm });
 }
 

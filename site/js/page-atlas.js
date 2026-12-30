@@ -73,6 +73,10 @@ const GROUPS = {
 export async function show(page) {
   const { runs: rows, readings, questions, made } = await data('worlds');
   const runs = rows.map(([a, t, e, n, large, ...r]) => ({ a, t, e, n, large: large.split(' '), r: { tokens: t, steps: n, ...Object.fromEntries(readings.map((k, i) => [k, r[i]])) } }));
+  if (!runs.length) {
+    page.append(el('h1', {}, 'Atlas'), el('p', { class: 'lead' }, 'The new engine has only just begun. The first 1,000 worlds are being played, and they will stand here soon.'), el('p', {}, el('a', { href: '#/old-atlas' }, 'Worlds of the old engine')));
+    return;
+  }
   atlas(page, {
     lead: 'Each point is a world that was played. Open one to watch it again: its number is all it takes.', runs, groups: GROUPS,
     columns: ['all_agents', 'links', 'core_2', 'way', 'dimension', 'life_kinds', 'cousin', 'lines'], x: 'lines', y: 'life_kinds', likes: 'gol.likes', link: a => `#/world/${a}`,

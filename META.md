@@ -1,6 +1,6 @@
 # Meta-analysis
 
-What all {branches} research branches say together, on at most three pages. {worlds} worlds were played for them. A branch gets more room if it is more telling, not if it is newer. The letters name the branches of the [Tree](#/tree). Last weighed on 29 December 2026.
+What all {branches} research branches say together, on at most three pages. {worlds} worlds were played for them. A branch gets more room if it is more telling, not if it is newer. The letters name the branches of the [Tree](#/tree). Last weighed on 30 December 2026. All results so far come from the old engine, which was replaced on that day. The branches start again on the new one.
 
 **In short:** simple rules can build a network, repair it and keep it awake. In most worlds a larger one holds hardly more kinds of lives. Twenty worlds drawn by chance did, but only one step in size was tested. So nothing open-ended has been shown.
 
@@ -51,8 +51,8 @@ What all {branches} research branches say together, on at most three pages. {wor
 
 ## Where we may be blind
 
-- Most branches searched only a small part of all settings. Everything can be mixed now, and nearly all mixtures are unknown. (U)
-- In our engine everybody acts at the same moment. Only the worlds of branch T take turns.
+- Most branches searched only a small part of all settings. The new engine mixes far more, and nearly all mixtures are unknown. (U)
+- In the old engine everybody acted at the same moment. The new one can also let agents take turns, but no such world has been studied yet.
 - Tokens are always scarce, mostly three to nine for each agent.
 - "Structure" mostly means one measure. Others agree only in part. (S)
 

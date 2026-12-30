@@ -5,6 +5,7 @@ Four earlier searches looked for open-ended evolution in worlds like these. Thei
 - [Graph of Life](known/graph-of-life.md): `G-E01` to `G-E92`, and studies `G-S01` to `G-S25`
 - [OEE-Sandbox](known/oee-sandbox.md): `S-E000` to `S-E076`
 - [Two earlier attempts](known/oee-attempts.md): `A-01` to `A-26`, and the zoo of small designs, `Z-…`
+- [The old engine of this project](known/old-engine.md), until 30 December 2026: how to read its numbers, which stand in the older findings
 
 ## In short
 
