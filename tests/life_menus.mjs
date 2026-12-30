@@ -98,10 +98,10 @@ for (const name of table.large) {
 let wished = 0;
 for (const s of table.settings) for (const { code, text } of choices(table, s)) {
   if (s.name === 'seed') continue;
-  const none = code === NONE || s.kind === 'order', limits = clean(table, { [s.name]: { not: choices(table, s).map(c => c.code).filter(c => c !== code), must: !none } });
+  const none = code === NONE, limits = clean(table, { [s.name]: { not: choices(table, s).map(c => c.code).filter(c => c !== code), must: !none } });
   const { told, wrong: why } = fit(one.any('start', written(table, limits), wished));
   const phase = table.phases.find(p => p.large === s.name);
-  if (why || (code === NONE ? told.order.is.includes(phase.letter) : s.kind === 'order' ? [...told.order.is.matchAll(/[a-z](\d*)/g)].some(m => (m[1] || '1') !== code) : told[s.name].idle || told[s.name].is !== code)) wrong(`a random world with “${text}” for ${s.name}: ${why || 'it has something else'}`);
+  if (why || (code === NONE ? told.order.is.includes(phase.letter) : told[s.name].idle || told[s.name].is !== code)) wrong(`a random world with “${text}” for ${s.name}: ${why || 'it has something else'}`);
   wished++;
 }
 for (let k = 0; k < 100; k++) {
@@ -142,8 +142,10 @@ for (let k = 0; k < 60; k++) {
 }
 
 // ---- numbers from before
+// A phase that came in some steps only is refused in words that say what to write now.
+if (!fit('Ofb2n2.1d-F2m1-B0-H0-N0c0-K0p1-D0-W32-T4096-S1').wrong?.endsWith('Ofbnd')) wrong('a number with a rhythm is not refused with its reason');
 for (const old of ['C3D2F1P2-B1H3-X2-L2K2-M3-T4096-S1', 'C4y6F2P0-B1H2-X2-L4K0-M4-T4096-S1', 'B2,contested=food,seed=3', 'B1', '321213222-g8-m2-u4-t4096-s1', 'C0B3H4-X4-L8-M8-T1000-S1']) if (!isOld(old)) wrong(`${old} is not known as an old number`);
-for (const now of [...starts, 'start', 'river,price=2', 'Ofb2n2.1d', 'start;contest=links']) if (isOld(now)) wrong(`${now} is taken for an old number`);
+for (const now of [...starts, 'start', 'river,price=2', 'Ofbdfnd', 'start;contest=links']) if (isOld(now)) wrong(`${now} is taken for an old number`);
 
 if (bad.size) { console.error([...bad].slice(0, 40).join('\n') + `\n${bad.size} in all`); process.exit(1); }
 console.log(`${table.settings.length} settings, each in one place. ${chosen} choices from ${starts.length} worlds make a world that has them, ${refused} need more founders, ${locked} menus were locked for the engine's reason, ${played} worlds played a step.

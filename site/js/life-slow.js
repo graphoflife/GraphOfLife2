@@ -189,7 +189,7 @@ export class LifeSlow {
     }
     for (const [key, l] of fresh) if (!old.has(key)) { const s = of(made.get(key) ?? 0), k = ease(part(s, now.walks.length ? 0.6 : 0.3, 0.95)); if (k > 0) line(l[0], l[1], c.good, 2.2, 0.95, { reach: k }); }
     // The way out of each agent, where tokens always run the same way.
-    for (const [a, , , , way] of now.agents) if (way && at(way)) {
+    for (const [a, , , , way] of now.agents) if (way && way !== a && at(way)) {
       const p = at(a), q = at(way), w = Math.atan2(q.y - p.y, q.x - p.x), x = p.x + (q.x - p.x) * 0.6, y = p.y + (q.y - p.y) * 0.6;
       ink.fillStyle = c.muted; ink.beginPath(); ink.moveTo(x + 6 * Math.cos(w), y + 6 * Math.sin(w)); ink.lineTo(x + 5 * Math.cos(w + 2.4), y + 5 * Math.sin(w + 2.4)); ink.lineTo(x + 5 * Math.cos(w - 2.4), y + 5 * Math.sin(w - 2.4)); ink.fill();
     }

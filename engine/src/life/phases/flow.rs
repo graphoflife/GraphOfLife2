@@ -17,6 +17,9 @@ use std::borrow::Cow;
 /// Tokens that run over link `k` of the agent `from`.
 struct Run { from: u32, k: u32, n: u32 }
 
+/// Stands in place of a link: the agent sends to itself, and the tokens stay.
+const ITSELF: u32 = u32::MAX;
+
 pub fn play(w: &mut World) {
     let ground = w.law.flow_of == Lies::Ground;
     if w.law.flow == Runs::River { find_ways(w); }
@@ -46,6 +49,7 @@ pub fn play(w: &mut World) {
 
 /// These tokens set out together and run to their end. `way` says where they may run from a place.
 fn run<'a>(w: &mut World, ground: bool, mut runs: Vec<Run>, crossed: &mut Vec<(u32, u32)>, way: impl Fn(&World, u32) -> Way<'a>) {
+    runs.retain(|r| r.k != ITSELF);
     for r in &runs { if ground { w.ground[r.from as usize] -= r.n; } else { w.take(r.from, r.n); } }
     for hop in 1..=w.law.reach {
         if runs.is_empty() { return; }
@@ -66,6 +70,8 @@ fn run<'a>(w: &mut World, ground: bool, mut runs: Vec<Run>, crossed: &mut Vec<(u
             if !ground { w.tell(Event::Tokens { from, to, n: r.n - stay }); }
             ways[at].send(w, l.to, Some(l.rev), r.n - stay, hop, &mut on);
         }
+        // They were on their way, and end where they are.
+        for r in on.extract_if(.., |r| r.k == ITSELF) { if ground { w.lay(r.from, r.n); } else { w.tokens[r.from as usize] += r.n; w.counts.moved += r.n as u64; } }
         // What runs over the same link goes on together.
         on.sort_unstable_by_key(|r| (r.from, r.k));
         on.dedup_by(|b, a| { let same = (a.from, a.k) == (b.from, b.k); if same { a.n += b.n; } same });
@@ -76,12 +82,14 @@ fn run<'a>(w: &mut World, ground: bool, mut runs: Vec<Run>, crossed: &mut Vec<(u
 /// Every agent without a way out takes one of its links by chance, and keeps it as long as the link lasts. They do so
 /// one after another, in an order by chance, so that two do not send to each other where one of them has another choice.
 fn find_ways(w: &mut World) {
-    let mut lost: Vec<(u64, u64, u32)> = w.live.iter().filter(|&&i| !w.neighbours(i).any(|j| w.name(j) == w.way[i as usize])).map(|&i| (w.luck(Why::Way, w.name(i), 0), w.name(i), i)).collect();
+    let itself = w.law.flow_self;
+    let mut lost: Vec<(u64, u64, u32)> = w.live.iter().filter(|&&i| !(itself && w.way[i as usize] == w.name(i)) && !w.neighbours(i).any(|j| w.name(j) == w.way[i as usize])).map(|&i| (w.luck(Why::Way, w.name(i), 0), w.name(i), i)).collect();
     lost.sort_unstable();
     // What an old way pointed to is gone, and must not count as a choice.
     for x in &lost { w.way[x.2 as usize] = NOBODY; }
     for (_, id, i) in lost {
-        let best = w.neighbours(i).min_by_key(|&j| (w.way[j as usize] == id, w.luck(Why::Way, id, w.name(j))));
+        let own = (itself && w.degree(i) > 0).then_some(i);
+        let best = w.neighbours(i).chain(own).min_by_key(|&j| (w.way[j as usize] == id, w.luck(Why::Way, id, w.name(j))));
         w.way[i as usize] = best.map_or(NOBODY, |j| w.name(j));
     }
 }
@@ -133,9 +141,12 @@ fn find(w: &World, before: &Before, i: usize, some: &mut Vec<(u64, u64, u64, u32
     let less = |j: u32| mine.saturating_sub(has[j as usize]);
     let runs = |j: u32| must || matches!(w.law.flow, Runs::Richest | Runs::Mind) || less(j) >= 2;
     let near = || links.iter().enumerate().filter(|(_, l)| runs(l.to)).map(|(k, l)| (k as u32, l));
+    // Itself, if it may also send there.
+    let own = |key: u64, tie: u64, weight: u64| w.law.flow_self.then_some((key, tie, weight, ITSELF));
     let first = |wealth: &dyn Fn(u32) -> u32, some: &mut Vec<(u64, u64, u64, u32)>| {
         some.clear();
         some.extend(near().map(|(k, l)| (wealth(has[l.to as usize]) as u64, w.luck(Why::Flow, id, w.name(l.to)), 0, k)));
+        some.extend(own(wealth(mine) as u64, w.luck(Why::Flow, id, id), 0));
         some.sort_unstable();
         some.truncate(2);
     };
@@ -143,8 +154,8 @@ fn find(w: &World, before: &Before, i: usize, some: &mut Vec<(u64, u64, u64, u32
     match w.law.flow {
         Runs::Poorest => first(&|n| n, some),
         Runs::Richest => first(&|n| u32::MAX - n, some),
-        Runs::River => some.extend(near().filter(|(_, l)| w.name(l.to) == w.way[i]).map(|(k, _)| (0, 0, 0, k))),
-        Runs::Chance => some.extend(near().map(|(k, l)| (w.name(l.to), 0, 1, k))),
+        Runs::River => some.extend(near().filter(|(_, l)| w.name(l.to) == w.way[i]).map(|(k, _)| (0, 0, 0, k)).chain(own(0, 0, 0).filter(|_| w.way[i] == id))),
+        Runs::Chance => some.extend(near().map(|(k, l)| (w.name(l.to), 0, 1, k)).chain(own(id, 0, 1))),
         Runs::Poorer => {
             some.extend(near().filter(|(_, l)| less(l.to) > 0).map(|(k, l)| (w.name(l.to), 0, less(l.to) as u64 * l.width as u64, k)));
             // Who must send and has no choice among poorer ones sends to the poorest there is.
@@ -152,10 +163,12 @@ fn find(w: &World, before: &Before, i: usize, some: &mut Vec<(u64, u64, u64, u32
         }
         Runs::Mind => {
             let likes = |k: u32| looks.map_or(0.0, |s| s.each(i as u32, k as usize, To2::Run));
-            some.extend(near().map(|(k, l)| (w.name(l.to), 0, weight(likes(k)) * l.width as u64, k)).filter(|x| x.2 > 0));
+            let keeps = looks.filter(|_| w.law.flow_self).map_or(0.0, |s| s.own(i as u32, Own::Hold));
+            some.extend(near().map(|(k, l)| (w.name(l.to), 0, weight(likes(k)) * l.width as u64, k)).chain(own(id, 0, weight(keeps))).filter(|x| x.2 > 0));
             // Who must send and likes nobody sends to the one it dislikes least.
             if must && some.is_empty() {
                 let mut all: Vec<(f64, u64, u32)> = near().map(|(k, l)| (likes(k), w.luck(Why::Flow, id, w.name(l.to)), k)).collect();
+                if w.law.flow_self { all.push((keeps, w.luck(Why::Flow, id, id), ITSELF)); }
                 all.sort_unstable_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
                 some.extend(all.iter().take(2).enumerate().map(|(at, x)| (at as u64, 0, 0, x.2)));
             }
@@ -185,6 +198,7 @@ impl Way<'_> {
         } else {
             self.send(w, i, None, 1, 0, out);
             let r = out.last_mut().unwrap();
+            if r.k == ITSELF { out.pop(); return; }
             r.n = amount(w, before, i, &[r.k]).min(most as u64) as u32;
             if r.n == 0 { out.pop(); }
         }
@@ -194,7 +208,7 @@ impl Way<'_> {
     fn send(&self, w: &World, i: u32, came: Option<u32>, n: u32, hop: u32, out: &mut Vec<Run>) {
         let (list, upto) = (&self.k, &self.upto);
         let last = list.len() - 1;
-        let name = |k: u32| w.name(w.links[i as usize][k as usize].to);
+        let name = |k: u32| if k == ITSELF { w.name(i) } else { w.name(w.links[i as usize][k as usize].to) };
         if upto[last] == 0 {
             let k = list.iter().copied().find(|&k| Some(k) != came).unwrap_or(list[0]);
             return out.push(Run { from: i, k, n });
@@ -224,11 +238,14 @@ impl Way<'_> {
 }
 
 /// How much runs from `i` over all these links together, if it has that much. At least one, unless its mind may keep all.
+/// What it sends to itself is a part of this, but does not make it more.
 fn amount(w: &World, before: &Before, i: u32, over: &[u32]) -> u64 {
     let &Before { has, must, looks } = before;
     let mine = has[i as usize];
     let (mut gaps, mut weights, mut wide) = (0u64, 0u64, 0u64);
-    for &k in over {
+    let links = over.iter().filter(|&&k| k != ITSELF).count() as u64;
+    if links == 0 { return 0; }
+    for &k in over.iter().filter(|&&k| k != ITSELF) {
         let l = &w.links[i as usize][k as usize];
         let gap = mine.abs_diff(has[l.to as usize]) as u64;
         gaps += gap;
@@ -240,7 +257,7 @@ fn amount(w: &World, before: &Before, i: u32, over: &[u32]) -> u64 {
     let n = match w.law.flow_amount {
         Sent::One => 1,
         // With one neighbour this is half of the difference. With more, nobody ends above the level that all would share.
-        Sent::Level => gaps / (over.len() as u64 + 1),
+        Sent::Level => gaps / (links + 1),
         Sent::Half => mine as u64 / 2,
         Sent::All => mine as u64,
         Sent::Mind => looks.map_or(0, |s| (share(s.own(i, Own::Send), s.own(i, Own::Hold)) * mine as f64) as u64),
@@ -375,6 +392,33 @@ mod tests {
             let now = stepped(&format!("flow=chance,must=yes,flow_amount=all,reach=2,toll={toll}"), &has);
             assert!(near.contains(&(now[9] + now[11])) && far.contains(&(now[8] + now[12])), "{toll}: {now:?}");
         }
+    }
+
+    #[test]
+    fn what_an_agent_sends_to_itself_stays() {
+        // Who must send sends to itself if it is the poorest around, or the richest.
+        assert_eq!(stepped("flow=poorest,must=yes,flow_self=yes", &[1, 5, 6, 7]), [3, 5, 5, 6]);
+        assert_eq!(stepped("flow=richest,flow_self=yes", &[1, 2, 3, 9, 3, 2]), [1, 1, 3, 11, 3, 1]);
+        // By chance: one of two neighbours or itself, each as often.
+        let (mut stay, mut has) = (0, [0; 20]);
+        has[10] = 1;
+        for seed in 0..600 { stay += stepped(&format!("flow=chance,must=yes,flow_self=yes,seed={seed}"), &has)[10]; }
+        assert!((160..240).contains(&stay), "{stay} of 600");
+        // On a longer way too, and then it stays there. One that came to its second place goes on or stays, but not back.
+        let mut at = [0; 20];
+        for seed in 0..600 { for (a, n) in at.iter_mut().zip(stepped(&format!("flow=chance,must=yes,flow_self=yes,reach=2,seed={seed}"), &has)) { *a += n; } }
+        for (k, share) in [(10, 200), (9, 100), (11, 100), (8, 100), (12, 100)] { assert!((share - 40..share + 40).contains(&(at[k] as i32)), "{at:?}"); }
+        // A river ends in lakes, and they stay where they are.
+        let mut w = ring("flow=river,must=yes,flow_self=yes,ring=4", &[4; 200]);
+        w.step();
+        let lakes: Vec<usize> = (0..200).filter(|&i| w.way[i] == w.id[i]).collect();
+        assert!((25..70).contains(&lakes.len()), "{}", lakes.len());
+        for _ in 0..200 { w.step(); }
+        w.check().unwrap();
+        assert!((0..200).filter(|&i| w.way[i] == w.id[i]).eq(lakes.iter().copied()));
+        // They began with four each. The rest runs in circles.
+        let held: u32 = lakes.iter().map(|&i| w.tokens[i]).sum();
+        assert!(held > 3 * 4 * lakes.len() as u32, "{held} in {} lakes", lakes.len());
     }
 
     #[test]

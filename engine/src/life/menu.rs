@@ -94,5 +94,5 @@ pub fn page() -> String {
     let groups = GROUPS.iter().map(|g| format!("{{\"title\":{:?},\"phase\":{:?},\"column\":{}}}", title(g), g.phase.map_or(String::new(), |p| p.letter().to_string()), g.column)).collect();
     let phases = Phase::ALL.iter().map(|p| format!("{{\"letter\":\"{}\",\"word\":{:?},\"title\":{:?},\"missing\":{:?},\"large\":{:?}}}", p.letter(), p.word(), p.title(), p.missing(), draw::question(*p).unwrap_or(""))).collect();
     let examples = number::EXAMPLES.iter().map(|e| format!("[{:?},{:?},{:?}]", e.0, e.1, e.2)).collect();
-    format!("{{\"groups\":{},\"phases\":{},\"examples\":{},\"rhythms\":{:?},\"large\":{:?},\"settings\":{}}}", list(groups), list(phases), list(examples), draw::RHYTHMS, draw::LARGE.iter().map(|l| l.0).collect::<Vec<_>>(), number::table())
+    format!("{{\"groups\":{},\"phases\":{},\"examples\":{},\"large\":{:?},\"settings\":{}}}", list(groups), list(phases), list(examples), draw::LARGE.iter().map(|l| l.0).collect::<Vec<_>>(), number::table())
 }

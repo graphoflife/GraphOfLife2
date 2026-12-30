@@ -117,7 +117,7 @@ impl Facts {
     fn of(law: &Law) -> Facts {
         // Every setting stands here, so that a new one cannot be forgotten.
         let Law {
-            ref order, flow_turns, gift_turns, contest_turns, birth_turns, search_turns, end_turns, upkeep_turns, trim_turns, death_turns, mind_turns, tax, wear, tax_to, new_tokens, income_to, springs, regrow, flow, flow_of, flow_amount, must, reach, toll, veins, bite, gifts, loan, contest, game, split, home_weight, keep_home, winner, union, side, lost_to, moves_in,
+            ref order, flow_turns, gift_turns, contest_turns, birth_turns, search_turns, end_turns, upkeep_turns, trim_turns, death_turns, mind_turns, tax, wear, tax_to, new_tokens, income_to, springs, regrow, flow, flow_self, flow_of, flow_amount, must, reach, toll, veins, bite, gifts, loan, contest, game, split, home_weight, keep_home, winner, union, side, lost_to, moves_in,
             births, dowry, least_child, parent_keeps, second_parent, mate_pays, offered, by_chance_too, with_parent, given, birth_payer, seekers, seek_rate, finds, way, fare, consent, instead, ends, unused_for, needs_shared, minds_cut, upkeep_to,
             room, crowded, most_links, price, price_to, gap, by_chance, oldest, buys_life, dead_to, pieces, small, hangers, disaster, radius, minds, mistakes, living, change, at_random, layers: _, digits, passes, message, memory: _, noise: _, chance_inputs: _,
             founders: _, ring, moved, rival, tokens, seed,
@@ -185,6 +185,9 @@ impl Facts {
 
         let (limited, limited_offers, priced) = (room_counts || most_links > 0, law.offers(), price > 0);
         let must = must || flow_of == Lies::Ground && matches!(flow, Runs::River | Runs::Chance);
+        let itself = has(Phase::Flow) && flow_self;
+        // How much a mind sends hangs on its links alone, not on itself.
+        let there = itself && flow == Runs::Mind && (veins_on || flow_amount == Sent::Level);
         let pays = matches!(ends, Ends::Unpaid | Ends::Both);
         let cuts = minds_cut != Cuts::No;
         let talk = brains && message > 0 && !at_random;
@@ -192,7 +195,8 @@ impl Facts {
         let held = priced && price_to == To::Held;
         let third_payer = has(Phase::Births) && limited_offers && birth_payer != Pays::Child && priced;
         let mends = has(Phase::Deaths) && gap != Gap::Open;
-        let later_rounds = hangers != Hang::Stay || pieces != Pieces::Live;
+        // Whether somebody can die after others have closed their gaps.
+        let later_rounds = hangers != Hang::Stay || pieces != Pieces::Live || death_turns != Turns::Together;
         let (dead_tokens, dead_ground) = (killed || held, killed && law.to_ground());
         let wills = has(Phase::Deaths) && (gap == Gap::Mind || dead_tokens && dead_to == To::Liked || priced && mends && later_rounds && price_to == To::Liked);
         let graves = wills || has(Phase::Deaths) && (dead_tokens && near(dead_to) || dead_ground || priced && mends && later_rounds && near(price_to));
@@ -203,7 +207,7 @@ impl Facts {
         let steps_paid = has(Phase::Search) && fare == Fare::Paid && !law.meets_anybody();
         let new = new_tokens > 0 && (income_to != To::Reserve || regrow > 0.0);
         let simple = !limited && !priced;
-                let after = |p: Phase| order.0.iter().skip_while(|b| b.phase != Phase::Deaths).skip(1).any(|b| b.phase == p);
+                let after = |p: Phase| order.0.iter().skip_while(|b| **b != Phase::Deaths).skip(1).any(|&b| b == p);
         let decides = winner == Winner::Lottery || union != Union::No || side != Side::Nobody;
         let half = ring / 2;
         let all_births_talk = |yes: bool| has(Phase::Births) && yes;
@@ -218,6 +222,7 @@ impl Facts {
             ("others", has(Phase::Ends) && pays && upkeep_to == To::Neighbours || priced && price_to == To::Neighbours), ("homeless", has(Phase::Deaths)), ("dead_parents", has(Phase::Deaths) && dead_tokens && dead_to == To::NotRelatives),
             ("new_tokens", new), ("tax_owed", tax_to != To::Reserve || regrow > 0.0), ("after_deaths", after(Phase::Income) || after(Phase::Deaths)),
             // What runs.
+            ("self", itself), ("uphill", must || flow == Runs::Richest), ("flow_own", sends || itself && flow == Runs::Mind), ("there", there),
             ("must", must), ("veins", veins_on), ("far", reach > 1), ("toll", toll > 0.0), ("flow-plain", flow_amount == Sent::One && !veins_on), ("gaps", veins_on && flow != Runs::Mind || flow_amount == Sent::Level), ("flow-shares", matches!(flow, Runs::Poorer | Runs::Mind)), ("sends", sends), ("may_keep", sends && !must), ("plain_weights", veins_on && flow == Runs::Mind), ("loan", loan > 0),
             // The contest.
             ("contest-own", contest != Fight::Moves && !(contest == Fight::Links && split == Split::Even)), ("stake-home", !(contest == Fight::Links && split == Split::Even)), ("single_stakes", !matches!(split, Split::PoorestFirst | Split::RichestFirst)),
@@ -287,7 +292,8 @@ impl Facts {
         let most = |of: &str| match (room_counts, most_links > 0) { (true, true) => format!("min({of}, {most_links})"), (true, false) => of.into(), _ => most_links.to_string() };
         let wide = if veins_on { " * near[a][b][\"width\"]" } else { "" };
         let one = match flow_amount { Sent::One => "1", Sent::Level => "max(abs(before[a] - before[b]) // 2, 1)", Sent::Half => "max(before[a] // 2, 1)", Sent::All => "before[a]", Sent::Mind if must => "max(int(send * before[a]), 1)", Sent::Mind => "int(send * before[a])" };
-        let here = if reach > 1 { "ways[a]" } else { "ways" };
+        let all_ways = if reach > 1 { "ways[a]" } else { "ways" };
+        let here = if there { "there" } else { all_ways };
         let every = match flow_amount { Sent::One => "1".into(), Sent::Level => format!("max(gaps // (len({here}) + 1), 1)"), Sent::Half => "max(before[a] // 2, 1)".into(), Sent::All => "before[a]".into(), Sent::Mind => one.into() };
         let every = if veins_on && flow == Runs::Mind { format!("{every} * sum({here}.values()) // plain") } else if veins_on { format!("{every} * sum({here}.values()) // gaps") } else { every };
         let game = &games::all()[game as usize];
@@ -304,14 +310,14 @@ impl Facts {
             // What comes and runs.
             ("wear", (1u64 << wear).to_string()), ("new_tokens", new_tokens.to_string()), ("regrow", regrow.to_string()), ("pool", pool.into()), ("by_two", if must { "" } else { ", if by two at least" }.into()), ("least_gap", if must { "1" } else { "2" }.into()),
             ("and_width", if veins_on { ", and by how wide the link is" } else { "" }.into()), ("gap", if flow == Runs::Mind { "abs(before[a] - before[b])" } else { "before[a] - before[b]" }.into()), ("gaps_are", if flow == Runs::Mind { "how far they are from it, together" } else { "by how much they are poorer, together" }.into()),
-            ("last_one", if must { "" } else { " - 1" }.into()), ("amount", format!("{one}{wide}")), ("here", here.into()), ("amount_all", every), ("reach", reach.to_string()), ("toll", toll.to_string()), ("less_toll", if toll > 0.0 { " - stay" } else { "" }.into()), ("loan", loan.to_string()),
+            ("last_one", if must { "" } else { " - 1" }.into()), ("amount", format!("{one}{wide}")), ("here", here.into()), ("all_ways", all_ways.into()), ("amount_all", every), ("reach", reach.to_string()), ("toll", toll.to_string()), ("less_toll", if toll > 0.0 { " - stay" } else { "" }.into()), ("loan", loan.to_string()),
             // The contest.
             ("pays_nothing", if lost_to == To::Back { ", but nobody pays" } else { " them" }.into()), ("stake_args", if facts["contest-own"] { "own, each" } else { "each" }.into()), ("stake_with", format!(", open_ways{}{}", if contest == Fight::Pot { "" } else { ", laid" }, if keep_home > 0.0 { ", kept" } else { "" })), ("keep_home", keep_home.to_string()), ("home_weight", home_weight.to_string()), ("moves_in", moves_in.to_string()), ("beats", if beats.is_empty() { "set()  # nobody ever wins".into() } else { format!("{{{}}}", beats.join(", ")) }),
             // Births.
             ("plan", format!("a, dowry{}{}", if limited_offers { ", offers" } else { "" }, if hands_some { ", handed" } else { "" })), ("and_what", if limited_offers { ", *what" } else { "" }.into()), ("mate_args", match mate_word { "parents" => "a, having", "mind" => "a, each", _ => "a" }.into()), ("says_mate", said("mate")), ("says_gift", said_of("mate, a", "gift")), ("and_likes", if law.mate_pays == If::Mind { ", and if it likes to" } else { "" }.into()), ("about_giver", about("giver", "b")), ("about_first", about("a", "path[0]")), ("trip", if law.instead == If::Mind { "a, path, met, leaves" } else { "a, path, met" }.into()),
             ("decide_args", if union != Union::No || side == Side::Mind { "place, claims, each" } else { "place, claims" }.into()), ("least_child", least_child.to_string()), ("by_chance_too", by_chance_too.to_string()),
             ("says_child", said("child")), ("says_hand", said("hand")), ("payer", payer.into()), ("about_ab", about("a", "b")), ("about_ba", about("b", "a")), ("room_args", format!("a{}{}{}", if room_counts || priced { ", dowry" } else { "" }, if !(hands && limited) { "" } else if hands_some { ", handed" } else { ", offers" }, if birth_payer == Pays::Mind { ", own" } else { "" })), ("room_params", format!("a{}{}{}", if room_counts || priced { ", dowry" } else { "" }, if hands && limited { ", handed" } else { "" }, if birth_payer == Pays::Mind { ", own" } else { "" })),
-            ("way_args", if flow == Runs::Mind { "a, each" } else if must && matches!(flow, Runs::River | Runs::Chance) { "a" } else { "a, before" }.into()), ("first_way", if flow == Runs::Chance { "a, ways[a], 0, 0" } else { "ways[a], 0" }.into()), ("onward_way", if flow == Runs::Chance { "b, ways[b], a, hop" } else { "ways[b], a" }.into()), ("costs_args", if cuts { "a, b, each" } else { "a, b" }.into()), ("child_most", most("child")), ("parent_most", most("parent")),
+            ("way_args", if flow == Runs::Mind { if itself { "a, own, each" } else { "a, each" } } else if must && matches!(flow, Runs::River | Runs::Chance) { "a" } else { "a, before" }.into()), ("first_way", if flow == Runs::Chance { "a, ways[a], 0, 0" } else { "ways[a], 0" }.into()), ("onward_way", if flow == Runs::Chance { "b, ways[b], a, hop" } else { "ways[b], a" }.into()), ("costs_args", if cuts { "a, b, each" } else { "a, b" }.into()), ("child_most", most("child")), ("parent_most", most("parent")),
             // New links and the end of links.
             ("seek_rate", seek_rate.to_string()), ("way", way.to_string()), ("unused_for", unused_for.to_string()), ("needs_shared", needs_shared.to_string()), ("shared_text", number_word(needs_shared, "a neighbour", "neighbours")), ("costs", if facts["costs"] { if cuts { " and costs(a, b, each)" } else { " and costs(a, b)" } } else { "" }.into()),
             ("cut_order", match end_turns {
@@ -374,37 +380,27 @@ fn kinds(law: &Law) -> Vec<Kind> {
 
 /// The phases of a step, one line for each, in their order.
 fn steps(law: &Law, new_tokens: bool, homeless: bool, trim: Option<&str>) -> String {
-    let when = |every: u32, first: u32| format!("step % {every} == {first}");
-    let line = |rule: Option<String>, k: usize, phase: &str| match rule { Some(rule) => format!("if {rule}:\n    play({k}, {phase})\n"), None => format!("play({k}, {phase})\n") };
+    let line = |k: usize, phase: &str| format!("play({k}, {phase})\n");
     let mut out = String::new();
     // Agents pick up from the ground where the first income of a step comes, or where a step begins that has none.
-    let incomes: Vec<(u32, u32)> = law.order.0.iter().filter(|b| b.phase == Phase::Income).map(|b| (b.every, b.first)).collect();
-    let none_of = |some: &[(u32, u32)]| -> Option<Option<String>> {
-        if some.iter().any(|b| b.0 == 1) { return None; }
-        if some.is_empty() { return Some(None); }
-        Some(Some(format!("not ({})", some.iter().map(|b| when(b.0, b.1)).collect::<Vec<_>>().join(" or "))))
-    };
-    let eats = law.to_ground();
-    if eats { if let Some(rule) = none_of(&incomes) { out += &line(rule, 30, "eat"); } }
-    let mut income = 0;
-    for (k, b) in law.order.0.iter().enumerate() {
-        let rule = (b.every > 1).then(|| when(b.every, b.first));
-        let name = match b.phase {
+    let mut eats = law.to_ground();
+    if eats && !law.has(Phase::Income) { out += &line(30, "eat"); }
+    for (k, phase) in law.order.0.iter().enumerate() {
+        let name = match phase {
             Phase::Income => {
-                if eats { if let Some(first) = none_of(&incomes[..income]) { out += &line(match (&rule, first) { (Some(a), Some(b)) => Some(format!("{a} and {b}")), (a, b) => a.clone().or(b) }, k, "eat"); } }
-                income += 1;
+                if std::mem::take(&mut eats) { out += &line(k, "eat"); }
                 if law.tax == Tax::No && !new_tokens && law.regrow == 0.0 { continue; }
                 "income"
             }
             Phase::Flow => "flow", Phase::Gifts => "gifts", Phase::Births => "births", Phase::Search => "search", Phase::Deaths => "deaths",
-            Phase::Contest => { out += &format!("@contest_counts{{\n{}@}}\n", line(rule, k, "contest")); continue; }
+            Phase::Contest => { out += &format!("@contest_counts{{\n{}@}}\n", line(k, "contest")); continue; }
             // Where links never end, they may still have to grow old.
-            Phase::Ends => { let text = line(rule, k, "ends"); out += &if law.ends == Ends::Never && law.minds_cut == Cuts::No { format!("@+\"idle\"{{\n{text}@}}\n") } else { text }; continue; }
-            Phase::Minds => { out += &format!("@+mind&living{{\n{}@}}\n", line(rule, k, "minds_change")); continue; }
+            Phase::Ends => { let text = line(k, "ends"); out += &if law.ends == Ends::Never && law.minds_cut == Cuts::No { format!("@+\"idle\"{{\n{text}@}}\n") } else { text }; continue; }
+            Phase::Minds => { out += &format!("@+mind&living{{\n{}@}}\n", line(k, "minds_change")); continue; }
         };
-        out += &line(rule, k, name);
+        out += &line(k, name);
     }
-    if let Some(trim) = trim { out += &line(None, 31, trim); }
+    if let Some(trim) = trim { out += &line(31, trim); }
     if homeless { out += "@+springs| play(31, new_springs)\n"; }
     out
 }
@@ -412,13 +408,12 @@ fn steps(law: &Law, new_tokens: bool, homeless: bool, trim: Option<&str>) -> Str
 /// What stands above the program.
 pub fn head(law: &Law) -> String {
     let text = |name: &str| { let (s, word) = (find(name).unwrap(), law.word(name)); s.answers.iter().find(|a| a.0 == word).map_or(word.clone(), |a| a.1.to_string()) };
-    let phases: Vec<String> = law.order.0.iter().map(|b| {
-        let of = |name: &str| format!("{} ({})", b.phase.title().to_lowercase(), text(name));
-        let what = match b.phase {
-            Phase::Income | Phase::Minds => b.phase.title().to_lowercase(),
+    let phases: Vec<String> = law.order.0.iter().map(|phase| {
+        let of = |name: &str| format!("{} ({})", phase.title().to_lowercase(), text(name));
+        match phase {
+            Phase::Income | Phase::Minds => phase.title().to_lowercase(),
             Phase::Flow => of("flow"), Phase::Gifts => of("gifts"), Phase::Contest => of("contest"), Phase::Births => of("births"), Phase::Search => of("seekers"), Phase::Ends => of("ends"), Phase::Deaths => of("gap"),
-        };
-        match (b.every, b.first) { (1, _) => what, (n, first) => format!("{what} [only in steps {first}, {}, {} and so on]", first + n, first + 2 * n) }
+        }
     }).collect();
     let mut out = format!("# Graph of Life, world {}\n#\n", law.number());
     let mut say = |text: String| {

@@ -175,7 +175,7 @@ mod tests {
 
     #[test]
     fn agents_pick_up_as_much_as_the_rule_says_and_only_once_in_a_step() {
-        for (bite, order, left) in [("one", "i", 4), ("one", "ii", 4), ("one", "u", 4), ("one", "ui2.1", 4), ("all", "i", 0)] {
+        for (bite, order, left) in [("one", "i", 4), ("one", "ii", 4), ("one", "u", 4), ("all", "i", 0)] {
             let mut w = world(&format!("order={order}d,dead_to=ground,bite={bite},founders=50,tokens=500"));
             field(&mut w, |_| 5);
             w.step();

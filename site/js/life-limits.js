@@ -7,19 +7,18 @@ const KEY = 'gol.life.limits';
 /** Stands for "this phase is not played" among the answers of its question. */
 export const NONE = '-';
 const large = text => text.replace(/^./, c => c.toUpperCase());
-export const nth = n => n === 1 ? 'every step' : `every ${n}${{ 2: 'nd', 3: 'rd' }[n] || 'th'} step`;
 
 /** The answers of a menu a dice can choose from: how each stands in a number, and what it says. */
 export function choices(table, s) {
-  if (s.kind === 'order') return table.rhythms.map(r => ({ code: r, text: nth(+r) }));
+  if (s.kind === 'order') return [];
   const phase = table.phases.find(p => p.large === s.name), own = s.answers.length ? s.answers.map(a => ({ code: a.code, text: a.text })) : s.offers.map((code, k) => ({ code, text: s.says[k] }));
   return phase ? [{ code: NONE, text: large(phase.missing) }, ...own] : own;
 }
 /** The size stays as the menu says, unless its dice says otherwise. So it alone can have a limit that excludes nothing. */
 const SIZE = 'tokens';
-export const label = s => (s.kind === 'order' ? 'How often a phase comes' : s.ask).replace('?', '');
-/** Limits to begin with. Large nets are slow, and a number in which every phase has a rhythm of its own is hard to follow. */
-const start = table => ({ order: { not: table.rhythms.filter(r => r !== '1') }, layers: { not: table.settings.find(s => s.name === 'layers').offers.filter(o => o.split('.').length > 1) } });
+export const label = s => s.ask.replace('?', '');
+/** Limits to begin with: large nets are slow. */
+const start = table => ({ layers: { not: table.settings.find(s => s.name === 'layers').offers.filter(o => o.split('.').length > 1) } });
 
 /** Only what the table still knows. A limit that leaves nothing, or excludes nothing, is none. */
 export function clean(table, given) {
@@ -41,7 +40,7 @@ export function read(table, saved) {
   let known = 0;
   for (const part of parts) {
     if (part === ANY) { known++; continue; }
-    const [, name, may, must] = /^(\w+)\s*=\s*(.*?)\s*(!?)$/.exec(part) || [], s = table.settings.find(s => s.name === name && name !== 'seed');
+    const [, name, may, must] = /^(\w+)\s*=\s*(.*?)\s*(!?)$/.exec(part) || [], s = table.settings.find(s => s.name === name && name !== 'seed' && s.kind !== 'order');
     if (!s) { odd.push(`“${part.slice(0, 40)}”`); continue; }
     const codes = choices(table, s).map(c => c.code), stay = may.split('|').map(c => c.trim()), strange = stay.filter(c => !codes.includes(c));
     if (strange.length) odd.push(`${strange.map(c => `“${c.slice(0, 20)}”`).join(', ')} for “${label(s)}”`);
@@ -107,14 +106,14 @@ export function limiting(table) {
       const limit = limits[s.name] || { not: [], must: false }, stay = all.filter(a => !limit.not.includes(a.code));
       const change = next => { set(s, next); fill(); };
       // "No" is also kept where a rule is not played at all. Any other answer means something only if it is.
-      const only = a => change({ not: all.filter(b => b !== a).map(b => b.code), must: !(a.code === NONE || s.kind === 'order' || size || a.code === '0' && /^(no|none|never|nothing|it never does)\b/.test(a.text)) });
+      const only = a => change({ not: all.filter(b => b !== a).map(b => b.code), must: !(a.code === NONE || size || a.code === '0' && /^(no|none|never|nothing|it never does)\b/.test(a.text)) });
       box.replaceChildren(
         el('ul', { class: 'may' }, all.map(a => {
           const on = stay.includes(a), last = on && stay.length === 1;
           return el('li', {}, el('label', {}, el('input', { type: 'checkbox', checked: on, disabled: last, onchange: e => change({ ...limit, not: e.target.checked ? limit.not.filter(k => k !== a.code) : [...limit.not, a.code] }) }), a.text),
             el('button', { type: 'button', disabled: last, onclick: () => only(a) }, 'only this'));
         })),
-        s.kind !== 'order' && !size && el('label', { class: 'must' }, el('input', { type: 'checkbox', checked: limit.must, onchange: e => change({ ...limit, must: e.target.checked }) }), 'Only worlds in which this menu is not locked'),
+        !size && el('label', { class: 'must' }, el('input', { type: 'checkbox', checked: limit.must, onchange: e => change({ ...limit, must: e.target.checked }) }), 'Only worlds in which this menu is not locked'),
         el('p', {}, el('button', { type: 'button', disabled: !limits[s.name], onclick: () => change(null) }, size ? 'Keep what the menu says' : 'Anything may come'), size && !limits[s.name] && el('button', { type: 'button', onclick: () => change({ not: [], must: false }) }, 'Any of these')));
     };
     fill();

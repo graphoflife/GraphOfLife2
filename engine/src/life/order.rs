@@ -1,6 +1,5 @@
-//! The order of a step: a list of phases. `cb2ud`: the contest, births in every
-//! second step, links end, deaths. `b2.1` comes in every second step too, but
-//! one step later.
+//! The order of a step: a list of phases. `cbud`: the contest, births, links end,
+//! deaths. Every phase in it comes in every step, and it may stand there twice.
 
 use super::table::Value;
 
@@ -18,40 +17,21 @@ impl Phase {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Beat { pub phase: Phase, pub every: u32, pub first: u32 }
-
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Order(pub Vec<Beat>);
+pub struct Order(pub Vec<Phase>);
 
 /// More would make no sense, and a number must stay short.
 const LONGEST: usize = 16;
 
 impl Order {
     pub fn usual() -> Order { Order::read("cbud").unwrap() }
-    pub fn has(&self, p: Phase) -> bool { self.0.iter().any(|b| b.phase == p) }
-    /// The phases of this step, each with its place in the list.
-    pub fn at(&self, step: u64) -> impl Iterator<Item = (usize, Phase)> + '_ {
-        self.0.iter().enumerate().filter(move |(_, b)| step % b.every as u64 == b.first as u64).map(|(k, b)| (k, b.phase))
-    }
+    pub fn has(&self, p: Phase) -> bool { self.0.contains(&p) }
 }
 
 impl Value for Order {
     fn read(text: &str) -> Option<Order> {
-        let (mut out, mut rest) = (vec![], text);
-        while let Some(c) = rest.chars().next() {
-            let phase = *Phase::ALL.iter().find(|p| p.letter() == c)?;
-            rest = &rest[c.len_utf8()..];
-            let end = rest.find(|c: char| !c.is_ascii_digit() && c != '.').unwrap_or(rest.len());
-            let (digits, more) = rest.split_at(end);
-            rest = more;
-            let (every, first) = match digits.split_once('.') { _ if digits.is_empty() => (1, 0), Some((a, b)) => (a.parse().ok()?, b.parse().ok()?), None => (digits.parse().ok()?, 0) };
-            if !(1..=1000).contains(&every) || first >= every { return None; }
-            out.push(Beat { phase, every, first });
-        }
-        if out.is_empty() || out.len() > LONGEST { None } else { Some(Order(out)) }
+        let out: Vec<Phase> = text.chars().map(|c| Phase::ALL.into_iter().find(|p| p.letter() == c)).collect::<Option<_>>()?;
+        (1..=LONGEST).contains(&out.len()).then_some(Order(out))
     }
-    fn code(&self) -> String {
-        self.0.iter().map(|b| format!("{}{}", b.phase.letter(), if b.every == 1 { String::new() } else if b.first == 0 { b.every.to_string() } else { format!("{}.{}", b.every, b.first) })).collect()
-    }
+    fn code(&self) -> String { self.0.iter().map(|p| p.letter()).collect() }
 }

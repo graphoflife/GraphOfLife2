@@ -145,7 +145,7 @@ def first(db):
     import carry
     ask(db, [l.split("\t")[2] for l in life("examples")], 1024, "U", "an example of the page World", 0)
     ask(db, [carry.carry(w["world"])[0] for w in json.load(open(f"{ROOT}/lab/interesting.json"))], 1024, "U", "marked as interesting, carried over from the old engine", 1)
-    ask(db, drawn(1000, 2027, "layers=8|16|32"), 1024, "U", "drawn by chance from all settings", 2)
+    ask(db, drawn(1000, 2028, "layers=8|16|32"), 1024, "U", "drawn by chance from all settings", 2)
 
 
 if __name__ == "__main__":

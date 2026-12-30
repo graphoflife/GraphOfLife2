@@ -176,7 +176,7 @@ answers! {
         Half "half" "half of them, by chance" "";
         Everybody "everybody" "all of them" "";
         Mind "mind" "those the parent's mind says yes to" "";
-        Border "border" "half of them, along a border" "The neighbours are parted in two halves that hang together as well as they can. The child gets one half, and the border is linked with both. So surfaces and spaces can grow.";
+        Border "border" "half of them, along a border" "The neighbours are parted in two halves that hang together as well as they can. The child gets one half, and the border is linked with both. So surfaces and spaces can grow. They stay whole only if children are born one after another: two neighbours who divide at once cut across each other.";
     }
     Given {
         Copied "copied" "the parent keeps its own link" "";
@@ -367,9 +367,9 @@ const PRICE: &[&str] = &["held", "other_end", "ground", "neighbours", "poorest_n
 const CHANCES: &[&str] = &["0", "0.01", "0.03", "0.0625", "0.1", "0.2", "0.5", "1"];
 
 laws! {
-    "O" order: Order = Order::usual(), Still, "What happens in a step, and in which order?", "A step is a list of phases. A phase may come twice, or only in every second step, or not at all.", &[], ANY, |_| None;
+    "O" order: Order = Order::usual(), Still, "What happens in a step, and in which order?", "A step is a list of phases, and all of them come in every step. A phase may stand there twice, or not at all.", &[], ANY, |_| None;
 
-    "I" tax: Tax = Tax::No, AtOnce, "What does living cost?", "Tokens that are taken in every step.", &[], ANY, |l| needs(l, Phase::Income);
+    "I" tax: Tax = Tax::No, AtOnce, "What does living cost?", "Tokens that are taken in every step. Here nobody has to wait for a turn: all pay only for themselves, so an order would change nothing.", &[], ANY, |l| needs(l, Phase::Income);
     "Iw" wear: u32 = 5, AtOnce, "How fast do tokens wear off?", "Each token wears off with a chance of 1 in 2, multiplied by itself so many times. 5 means 1 in 32.", &["3", "4", "5", "6", "7", "8", "10"], (0.0, 30.0), |l| needs(l, Phase::Income).or(unless(l.tax == Tax::Wear, "tokens do not wear off"));
     "It" tax_to: To = To::Springs, AtOnce, "Where does that go?", "What was taken for living.", TAXED, ANY, |l| needs(l, Phase::Income).or(unless(l.tax != Tax::No, "living costs nothing"));
     "In" new_tokens: u32 = 0, AtOnce, "New tokens in each step", "They come from what has left the world, and if nothing has, they are made anew.", &["0", "1", "10", "100", "1000"], (0.0, 1e6), |l| needs(l, Phase::Income);
@@ -382,6 +382,7 @@ laws! {
     "Fw" flow_of: Lies = Lies::Tokens, AsSet, "What runs?", "", &[], ANY, |l| needs(l, Phase::Flow).or(unless(l.to_ground(), "nothing ever lies on the ground"));
     "Fa" flow_amount: Sent = Sent::One, AsSet, "How much runs?", "", &[], ANY, |l| needs(l, Phase::Flow);
     "Fm" must: bool = false, AsSet, "Must everybody send?", "If not, tokens only run where the other one is poorer by at least two, and nobody sends its last one. Uphill and as the mind likes they run without this difference. If yes, they run in any case.", &[], ANY, |l| needs(l, Phase::Flow).or(unless(!matches!(l.flow, Runs::River | Runs::Chance) || l.flow_of == Lies::Tokens, "what lies on the ground runs in any case"));
+    "Fs" flow_self: bool = false, AsSet, "May an agent also send to itself?", "If yes, it is one of those its tokens can run to, by the same rule as its neighbours, and what it sends to itself stays. A mind likes itself as much as it likes to keep tokens. In a river such an agent is a lake: what comes there stays.", &[], ANY, |l| needs(l, Phase::Flow).or(unless(l.must || !matches!(l.flow, Runs::Poorest | Runs::Poorer), "tokens only run to who is poorer, and nobody is poorer than itself"));
     "Fr" reach: u32 = 1, AsSet, "How far do they run in one step?", "In links.", &["1", "2", "3", "5", "10"], (1.0, 64.0), |l| needs(l, Phase::Flow);
     "Ft" toll: f64 = 0.0, AsSet, "Toll on the way", "The chance that an agent on the way keeps a token that passes by.", &["0", "0.1", "0.3", "0.5"], (0.0, 1.0), |l| needs(l, Phase::Flow).or(unless(l.reach > 1, "tokens only run to the next one"));
     "Fv" veins: bool = false, AtOnce, "Do links widen with use?", "A link over which more ran takes more next time. Unused ones narrow again.", &[], ANY, |l| needs(l, Phase::Flow);
@@ -435,7 +436,7 @@ laws! {
     "Uo" upkeep_turns: Turns = Turns::Together, AsSet, "Do they pay all at once, or one after another?", "One after another: nobody pays for a link that its neighbour has paid for already.", &[], ANY, |l| ends(l).or(unless(matches!(l.ends, Ends::Unpaid | Ends::Both), "nobody pays to keep a link"));
 
     "K" room: Room = Room::Free, Still, "How many links can an agent have?", "This holds for every link, however it was made.", &[], ANY, |_| None;
-    "Kc" crowded: Crowded = Crowded::End, AsSet, "What becomes of links that an agent has too few tokens for?", "Asked at the end of each step. If they do not simply end, links that close the gap of a dead one are made in any case.", &[], ANY, |l| unless(l.room != Room::Free, "an agent may have any number of links");
+    "Kc" crowded: Crowded = Crowded::End, AsSet, "What becomes of links that an agent has too few tokens for?", "Asked at the end of each step. Links can be handed over only one after another, else the network could break. If they do not simply end, links that close the gap of a dead one are made in any case.", &[], ANY, |l| unless(l.room != Room::Free, "an agent may have any number of links");
     "Kq" trim_turns: Turns = Turns::Together, AsSet, "Do links that are too many go at once, or one after another?", "One after another: who comes later sees which links are gone already, so fewer end.", &[], ANY, |l| unless(l.most_links > 0 || l.room != Room::Free && l.crowded.ends(), if l.room == Room::Free { "an agent may have any number of links" } else { "links can only be handed over one after another" });
     "Km" most_links: u32 = 0, AsSet, "Never more than", "0: no such limit.", &["0", "4", "6", "8", "16", "32"], (0.0, 1e6), |_| None;
     "Kp" price: u32 = 0, Still, "What does it cost to make a link?", "In tokens. Whoever wants the link pays it, and keeps at least one token. Who cannot pay gets no link.", &["0", "1", "2", "5"], (0.0, 1000.0), |l| unless(makes_links(l), "no link is ever made");

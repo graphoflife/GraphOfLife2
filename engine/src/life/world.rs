@@ -167,8 +167,8 @@ impl World {
 
     pub fn over(&self) -> bool { self.live.len() < 2 }
 
-    /// The phases of the step that comes next.
-    pub fn plan(&self) -> Vec<(usize, Phase)> { self.law.order.at(self.step).collect() }
+    /// The phases of a step, each with its place in the list.
+    pub fn plan(&self) -> Vec<(usize, Phase)> { self.law.order.0.iter().copied().enumerate().collect() }
 
     pub fn step(&mut self) -> Counts {
         for (k, phase) in self.begin() { self.play(k, phase); }

@@ -68,7 +68,7 @@ for (let k = 0; k < WORLDS; k++) {
       pictures++;
     }
     // Every phase of this step, in its order.
-    const due = l.parts.filter(p => p.phase && s.step % p.every === p.first).map(p => p.beat), seen = s.pictures.map(p => p.beat).filter((b, i, all) => b < 30 && b !== all[i - 1]);
+    const due = l.parts.filter(p => p.phase).map(p => p.beat), seen = s.pictures.map(p => p.beat).filter((b, i, all) => b < 30 && b !== all[i - 1]);
     if (due.join() !== seen.join()) wrong(`${where}: it should show the phases ${due}, not ${seen}`);
     steps++;
   }

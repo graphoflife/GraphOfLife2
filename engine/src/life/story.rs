@@ -57,7 +57,7 @@ scenes! {
     Tax "tax" "Living costs" "Tokens are taken from the agents. They wait beside them until all have paid." ["tax" "wear" "tax_to"];
     New "new" "New tokens" "New tokens come into the world." ["new_tokens" "income_to"];
     Deal "deal" "Tokens arrive" "What was on its way is dealt out, to all at the same moment." ["tax_to" "income_to" "lost_to" "price_to" "upkeep_to" "dead_to" "fare" "springs"];
-    Flow "flow" "Tokens run" "Tokens run along links." ["flow" "flow_of" "flow_amount" "must" "reach" "toll" "veins" "flow_turns"];
+    Flow "flow" "Tokens run" "Tokens run along links." ["flow" "flow_of" "flow_amount" "must" "flow_self" "reach" "toll" "veins" "flow_turns"];
     Repay "repay" "Loans come back" "Whoever got a gift some time ago pays it back." ["loan" "gift_turns"];
     Give "give" "Gifts" "Agents give tokens to neighbours." ["gifts" "gift_turns"];
     Choose "choose" "Everybody chooses" "Each agent chooses a move for each of its neighbours. The small numbers are the moves." ["game"];
@@ -346,14 +346,14 @@ impl Law {
             if !names.contains(&"springs") && to.iter().any(|(n, to)| *to == To::Springs && names.contains(n)) { names.push("springs"); }
             list(names.into_iter().map(|n| format!("{n:?}")))
         };
-        let part = |beat: usize, letter: &str, title: &str, every: u32, first: u32, turn: bool, rules: String| format!("{{\"beat\":{beat},\"phase\":{letter:?},\"title\":{title:?},\"every\":{every},\"first\":{first},\"turn\":{turn},\"rules\":{rules}}}");
+        let part = |beat: usize, letter: &str, title: &str, turn: bool, rules: String| format!("{{\"beat\":{beat},\"phase\":{letter:?},\"title\":{title:?},\"turn\":{turn},\"rules\":{rules}}}");
         let mut out = vec![];
         // In a step with the phase Income agents pick up in that phase.
-        if self.to_ground() && !self.order.0.iter().any(|b| b.phase == Phase::Income && b.every == 1) { out.push(part(BEGIN, "", "The step begins", 1, 0, false, rules("", &["bite"]))); }
+        if self.to_ground() && !self.order.has(Phase::Income) { out.push(part(BEGIN, "", "The step begins", false, rules("", &["bite"]))); }
         let links: &[&str] = &["price", "price_to", "room", "most_links"];
-        for (k, b) in self.order.0.iter().enumerate() {
-            let own = GROUPS.iter().find(|g| g.phase == Some(b.phase)).map_or("", |g| g.letters);
-            let more: Vec<&str> = match b.phase {
+        for (k, &phase) in self.order.0.iter().enumerate() {
+            let own = GROUPS.iter().find(|g| g.phase == Some(phase)).map_or("", |g| g.letters);
+            let more: Vec<&str> = match phase {
                 Phase::Income => vec!["bite"],
                 Phase::Flow | Phase::Gifts => vec![],
                 Phase::Contest => if self.room == Room::Bound { vec!["mistakes", "room"] } else { vec!["mistakes"] },
@@ -363,10 +363,10 @@ impl Law {
                 Phase::Deaths => if self.gap == Gap::Open { vec![] } else { links.to_vec() },
                 Phase::Minds => if self.change == Change::Mistake { vec!["living", "change", "mind_turns"] } else { vec!["living", "change", "mind_turns", "mistakes"] },
             };
-            let turn = self.turns(b.phase.letter()) != Turns::Together || b.phase == Phase::Ends && self.upkeep_turns != Turns::Together || b.phase == Phase::Contest && self.contest != Fight::Moves && self.split.in_turn();
-            out.push(part(k, &b.phase.letter().to_string(), b.phase.title(), b.every, b.first, turn, rules(own, &more)));
+            let turn = self.turns(phase.letter()) != Turns::Together || phase == Phase::Ends && self.upkeep_turns != Turns::Together || phase == Phase::Contest && self.contest != Fight::Moves && self.split.in_turn();
+            out.push(part(k, &phase.letter().to_string(), phase.title(), turn, rules(own, &more)));
         }
-        if self.room != Room::Free || self.most_links > 0 { out.push(part(END, "", "The step ends", 1, 0, self.crowded == Crowded::Hand && self.room != Room::Free || self.trim_turns != Turns::Together, rules("", &["room", "crowded", "trim_turns", "most_links"]))); }
+        if self.room != Room::Free || self.most_links > 0 { out.push(part(END, "", "The step ends", self.crowded == Crowded::Hand && self.room != Room::Free || self.trim_turns != Turns::Together, rules("", &["room", "crowded", "trim_turns", "most_links"]))); }
         list(out)
     }
 
@@ -415,7 +415,7 @@ mod tests {
                 alone.step();
                 let number = law.number();
                 assert_eq!(slow.after, alone.fingerprint(), "{number}: watching changed step {}", slow.step);
-                for (b, _) in law.order.at(slow.step) { assert!(slow.pictures.iter().any(|p| p.beat == b), "{number}: phase {b} has no picture"); }
+                for b in 0..law.order.0.len() { assert!(slow.pictures.iter().any(|p| p.beat == b), "{number}: phase {b} has no picture"); }
                 for p in &slow.pictures {
                     assert_eq!(p.state.total(), law.tokens as i64, "{number}, step {}: tokens are missing in {:?}", slow.step, p.scene);
                     assert_eq!(p.unexplained, 0, "{number}, step {}: in {:?} tokens moved and nobody knows how: {:?}", slow.step, p.scene, p.moves);

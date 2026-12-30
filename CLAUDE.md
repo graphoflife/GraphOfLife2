@@ -27,7 +27,8 @@ Read `CHARTER.md` first: it holds the goal and what counts as a finding. `KNOWN.
 
 **Every world has one number, whatever its settings are, and records, pages and texts use only that.** For example `Ocbud-C2-B0-H0n1-U0-K0-D0-M1-W1:4-T4096-S1`.
 
-- `O` comes first and holds the order of a step, one small letter for each phase: `i` tokens come and go, `f` tokens run, `g` gifts, `c` contest, `b` births, `n` new links, `u` links end, `d` deaths, `m` minds change, `t` with a number the way of taking turns. `b2` comes in every second step, `n2.1` in every second step from the first on. A phase that is not there is not played.
+- `O` comes first and holds the order of a step, one small letter for each phase: `i` tokens come and go, `f` tokens run, `g` gifts, `c` contest, `b` births, `n` new links, `u` links end, `d` deaths, `m` minds change. All of them come in every step. A phase may stand there twice, and one that is not there is not played.
+- `q` behind a capital says whether a mechanic is played all at once (left out), or one after another: `q1` by chance, `q2` the richest first, `q3` the poorest first. `Uo` says it for paying for links.
 - Each other capital letter asks a question, and what stands behind it is the answer. Small letters behind a capital are details of it. The dashes are only for the eye. `T` is the tokens, `S` the seed.
 - **What a number leaves out:** a detail at its usual value, and a question that means nothing in this world.
 - A new setting gets a new letter, so that no number changes its meaning.

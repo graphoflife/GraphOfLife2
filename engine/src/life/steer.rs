@@ -64,6 +64,23 @@ fn tokens_run_as_minds_like() {
 }
 
 #[test]
+fn who_likes_to_keep_tokens_sends_them_to_itself() {
+    let (mut kept, mut went) = (0, 0);
+    for seed in 0..12 {
+        let (w, l) = world("order=f,flow=mind,flow_amount=all,must=yes,flow_self=yes", seed);
+        let (w, was) = after(w, Phase::Flow);
+        for &i in &was.live {
+            let (has, holds) = (was.tokens[i as usize], l.own(i, Own::Hold));
+            let likes: f64 = (0..was.degree(i)).map(|k| l.each(i, k, To2::Run).max(0.0)).sum();
+            // Its part stays, but for one token that does not divide.
+            if holds > 0.0 && has > 0 { assert!(w.tokens[i as usize] as f64 >= (has as f64 * holds / (holds + likes)).floor() - 1.0); kept += (likes > 0.0) as u32; }
+            if holds <= 0.0 && likes > 0.0 { went += 1; }
+        }
+    }
+    assert!(kept > 0 && went > 0, "{kept} {went}");
+}
+
+#[test]
 fn who_gives_a_token_to_the_world_says_so() {
     let mut gave = 0;
     for seed in 0..12 {

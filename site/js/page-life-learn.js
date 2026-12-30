@@ -1,7 +1,7 @@
 // One step of any world: in slow motion, in simple words, and as a Python program. The page Learn on the new engine.
 // The engine plays a small copy of the world and says what its phases mean (engine/src/life/story.rs), so nothing about a rule stands here.
 import { menus, numbered, another, besides as changed, sign, TURNS } from './life-menus.js';
-import { limiting, nth } from './life-limits.js';
+import { limiting } from './life-limits.js';
 import { LifeSlow } from './life-slow.js';
 import { happened, answers, besides, pieces, belongs, code } from './life-said.js';
 import { isOld } from './page-life.js';
@@ -123,7 +123,7 @@ export function show(page, [given]) {
     get.disabled = false;
     shrunk();
     others.replaceChildren(...besides(table, known).map(g => el('section', { class: 'panel' }, el('h2', {}, g.title), ...told_(g.names))));
-    list.replaceChildren(...world.parts.map((p, k) => el('li', {}, el('button', { type: 'button', 'data-phase': p.phase || 'rest', onclick: () => { run(false); find(p.beat); } }, el('b', {}, String(k + 1)), p.title, p.every > 1 && el('small', {}, nth(p.every))))));
+    list.replaceChildren(...world.parts.map((p, k) => el('li', {}, el('button', { type: 'button', 'data-phase': p.phase || 'rest', onclick: () => { run(false); find(p.beat); } }, el('b', {}, String(k + 1)), p.title))));
     // It opens where most has something to show.
     const rich = film.map(s => new Set(s.pictures.filter((p, k) => seen(s, k)).map(p => p.scene)).size);
     at = { step: Math.max(0, rich.indexOf(Math.max(...rich))), k: 0 };
@@ -151,7 +151,7 @@ export function show(page, [given]) {
     panel.dataset.phase = part.phase || 'rest';
     title.textContent = part.title;
     const how = part.turn ? 'turn' : 'once';
-    when.replaceChildren(sign(how), `${TURNS[how][0]}. ${TURNS[how][1]}`, part.every > 1 ? ` This phase comes in ${nth(part.every)}.` : '');
+    when.replaceChildren(sign(how), `${TURNS[how][0]}. ${TURNS[how][1]}`);
     const mine = s.pictures.map((p, k) => ({ p, k })).filter(x => x.p.beat === now.beat);
     scenes.replaceChildren(...mine.map(({ p, k }) => el('li', {}, el('button', { type: 'button', 'aria-current': k === at.k && 'step', onclick: () => { run(false); at.k = k; look(); } }, world.scenes[p.scene].title))));
     say.textContent = scene.says;

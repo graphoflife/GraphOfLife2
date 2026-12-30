@@ -7,7 +7,7 @@
 //! one of these answers. Then all other settings get any of their answers, each
 //! as likely, until the rules make a world in which each phase can do something.
 
-use super::order::Phase;
+use super::order::{Order, Phase};
 use super::table::*;
 use crate::rng::{below, mix2};
 
@@ -20,8 +20,6 @@ pub const LARGE: &[(&str, Option<Phase>)] = &[
 const LIVING: &str = "living";
 /// Stands in place of an answer: the phase is not played.
 pub const NONE: &str = "-";
-/// Every how many steps a phase may come.
-pub const RHYTHMS: &[&str] = &["1", "2", "3", "4", "8"];
 /// How often the small settings, and all of them, are drawn again before it is given up.
 const AGAIN: u64 = 48;
 const TRIES: u64 = 200;
@@ -36,11 +34,11 @@ struct Limit { of: &'static Setting, may: Vec<String>, must: bool }
 fn limits(text: &str) -> Result<Vec<Limit>, String> {
     text.split(';').filter(|p| !p.trim().is_empty()).map(|p| {
         let (name, may) = p.trim().split_once('=').ok_or_else(|| format!("{p} is no limit"))?;
-        let of = find(name).ok_or_else(|| format!("there is no setting called {name}"))?;
+        let of = find(name).filter(|s| s.name != "order").ok_or_else(|| format!("there is no setting called {name}"))?;
         let (may, must) = match may.strip_suffix('!') { Some(m) => (m, true), None => (may, false) };
         let may: Vec<String> = may.split('|').map(str::to_string).collect();
         for m in &may {
-            let good = if name == "order" { m.parse::<u32>().is_ok_and(|n| n > 0 && n <= 1000) } else { m == NONE && phase_of(name).is_some() || Law::usual().put(name, m).is_ok() };
+            let good = m == NONE && phase_of(name).is_some() || Law::usual().put(name, m).is_ok();
             if !good { return Err(format!("{name} cannot be {m}")); }
         }
         Ok(Limit { of, may, must })
@@ -66,12 +64,12 @@ impl Law {
         let mut next = |n: usize| { count += 1; below(mix2(luck, count), n as u32) as usize };
         // The answers that may come, with `NONE` for a phase that may be left out.
         let may = |s: &Setting| -> Vec<String> {
-            let all = phase_of(s.name).map(|_| NONE.to_string()).into_iter().chain(if s.name == "order" { RHYTHMS.iter().map(|r| r.to_string()).collect() } else { s.codes() });
+            let all = phase_of(s.name).map(|_| NONE.to_string()).into_iter().chain(s.codes());
             match limit(s.name) { Some(l) => l.may.clone(), None => all.collect() }
         };
-        let all: Vec<(&Setting, Vec<String>)> = TABLE.iter().filter(|s| s.name != "seed" && (s.name != "tokens" || limit("tokens").is_some())).map(|s| (s, may(s))).collect();
+        let all: Vec<(&Setting, Vec<String>)> = TABLE.iter().filter(|s| !matches!(s.name, "seed" | "order") && (s.name != "tokens" || limit("tokens").is_some())).map(|s| (s, may(s))).collect();
         let answers = |name: &str| &all.iter().find(|a| a.0.name == name).unwrap().1;
-        let (large, small): (Vec<_>, Vec<_>) = all.iter().filter(|a| a.0.name != "order").partition(|a| LARGE.iter().any(|l| l.0 == a.0.name));
+        let (large, small): (Vec<_>, Vec<_>) = all.iter().partition(|a| LARGE.iter().any(|l| l.0 == a.0.name));
         let mut failed: Vec<(&str, u32)> = vec![];
         for _ in 0..TRIES {
             let mut first = Law { tokens: self.tokens, ..Law::usual() };
@@ -88,12 +86,7 @@ impl Law {
             if moving && (!still || next(2) == 0) { phases.push(Phase::Minds); }
             if phases.is_empty() { continue; }
             for k in (1..phases.len()).rev() { phases.swap(k, next(k + 1)); }
-            let rhythms = answers("order");
-            let order: String = phases.iter().map(|p| {
-                let every = &rhythms[next(rhythms.len())];
-                format!("{}{every}.{}", p.letter(), next(every.parse().unwrap_or(1)))
-            }).collect();
-            first.put("order", &order)?;
+            first.order = Order(phases);
             let mut why = None;
             for _ in 0..AGAIN {
                 let mut law = first.clone();
@@ -156,10 +149,10 @@ mod tests {
             }
         }
         for k in 0..200 {
-            let law = Law::usual().any("contest=-|1;order=2;tokens=1024;births=1", k).unwrap();
-            assert!((!law.has(Phase::Contest) || law.contest == Fight::Links) && law.births == When::Mind && law.has(Phase::Births) && law.tokens == 1024 && law.order.0.iter().all(|b| b.every == 2));
+            let law = Law::usual().any("contest=-|1;tokens=1024;births=1", k).unwrap();
+            assert!((!law.has(Phase::Contest) || law.contest == Fight::Links) && law.births == When::Mind && law.has(Phase::Births) && law.tokens == 1024);
         }
         assert!(Law::usual().any("contest=-;winner=1!", 1).unwrap_err().contains("Who wins?"));
-        assert!(Law::usual().any("contest=9", 1).is_err() && Law::usual().any("minds=-", 1).is_err() && Law::usual().any("nonsense=1", 1).is_err());
+        assert!(Law::usual().any("contest=9", 1).is_err() && Law::usual().any("minds=-", 1).is_err() && Law::usual().any("nonsense=1", 1).is_err() && Law::usual().any("order=c", 1).is_err());
     }
 }

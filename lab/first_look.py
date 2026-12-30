@@ -1,10 +1,11 @@
-"""Reads U16, the first worlds of the new engine: which live, which question decides it, which settle, and whether longer laws are richer.
+"""Reads U17, the first worlds of the new engine: which live, which question decides it, which settle, whether longer laws are richer, and whether
+the order of turns matters. U16 asked the same of worlds whose phases had rhythms. They stand in atlas/worlds-U16.db, and only the engine of that day plays them.
 
-    python3.12 lab/first_look.py
+    python3.12 lab/first_look.py [DATABASE]
 
 Only the 1,000 worlds drawn by chance count. The examples and the marked worlds are shown at the end, apart.
 """
-import collections, json, math, random, statistics, sys
+import collections, json, math, os, random, statistics, sys
 
 import worlds
 
@@ -47,7 +48,24 @@ def by_answer(rows, name, yes):
     return dict(sorted(groups.items(), key=lambda g: -statistics.mean(g[1])))
 
 
+def turns(drawn):
+    """Whether as many live where a mechanic is played all at once as where one after another acts. Only worlds in which this makes a difference."""
+    print("\nU17e. Of the worlds in which a mechanic is played all at once, or one after another, so many live (and how often chance alone parts them as far):")
+    told = [(json.loads("".join(worlds.life("settings", r["world"]))), int(lives(r))) for r in drawn]
+    luck = random.Random(17)
+    for name in [n for n in told[0][0] if n.endswith("_turns")]:
+        here = [(t[name]["word"] == "together", x) for t, x in told if not t[name]["idle"]]
+        both = [[x for at_once, x in here if at_once == side] for side in (True, False)]
+        if not all(both): continue
+        apart, flat, far = abs(statistics.mean(both[0]) - statistics.mean(both[1])), [x for _, x in here], 0
+        for _ in range(20000):
+            n = sum(luck.sample(flat, len(both[0])))
+            far += abs(n / len(both[0]) - (sum(flat) - n) / len(both[1])) >= apart - 1e-9
+        print(f"  {name:15} {sum(both[0])}/{len(both[0])} ({statistics.mean(both[0]):.0%})   {sum(both[1])}/{len(both[1])} ({statistics.mean(both[1]):.0%})   {far / 20000:.4f}")
+
+
 def main():
+    if sys.argv[1:]: worlds.PATH = os.path.abspath(sys.argv[1])
     db = worlds.connect()
     rows = [dict(r) | {"seen": json.loads(r["readings"] or "{}")} for r in db.execute("select * from runs where branch='U' and steps=1024 and state='done'")]
     words = {s["name"]: {a["code"]: a["word"] for a in s["answers"]} | {"-": "(never)"} for s in json.loads("".join(worlds.life("all-settings")))}
@@ -55,9 +73,9 @@ def main():
     drawn = [r for r in rows if r["why"].startswith("drawn")]
     alive = [r for r in drawn if lives(r)]
     print(f"{len(drawn)} drawn worlds. Ends: {dict(collections.Counter(r['ending'] for r in drawn))}")
-    print(f"U16a. {len(alive)} live.")
+    print(f"U17a. {len(alive)} live.")
 
-    print("\nU16b. How much each large question tells about whether a world lives, in thousandths of a bit (and what chance gives in 1 of 100 cases):")
+    print("\nU17b. How much each large question tells about whether a world lives, in thousandths of a bit (and what chance gives in 1 of 100 cases):")
     luck, found = random.Random(16), []
     for name, ask in LARGE.items():
         groups = by_answer(drawn, name, lives)
@@ -72,20 +90,22 @@ def main():
         print(f"  {1000 * tells:5.0f} ({1000 * chance:2.0f})  {ask}  " + ", ".join(f"{a} {sum(g)}/{len(g)}" for a, g in groups.items()))
 
     settled = [r for r in alive if r["settled"] is not None]
-    print(f"\nU16c. {len(settled)} of {len(alive)} living ones have settled ({len(settled) / len(alive):.0%}), at the ages {dict(sorted(collections.Counter(r['settled'] for r in settled).items()))}")
+    print(f"\nU17c. {len(settled)} of {len(alive)} living ones have settled ({len(settled) / len(alive):.0%}), at the ages {dict(sorted(collections.Counter(r['settled'] for r in settled).items()))}")
 
     some = [r for r in alive if r["seen"].get("life_kinds") is not None]
-    print(f"\nU16d. Among {len(some)} living ones, lines of code and kinds of lives: rank correlation %.2f (chance: up to %.2f)" % together([r["lines"] for r in some], [r["seen"]["life_kinds"] for r in some]))
+    print(f"\nU17d. Among {len(some)} living ones, lines of code and kinds of lives: rank correlation %.2f (chance: up to %.2f)" % together([r["lines"] for r in some], [r["seen"]["life_kinds"] for r in some]))
     # Not foreseen: a world without births or deaths has short laws and few kinds of lives anyway. Does it hold among those that have both?
     both = [r for r in some if "b" in (steps := r["world"].split("-")[0]) and "d" in steps]
     print(f"  among the {len(both)} with births and deaths: %.2f (chance: up to %.2f)" % together([r["lines"] for r in both], [r["seen"]["life_kinds"] for r in both]))
     simple = [r for r in both if r["answers"]["minds"] in ("fixed", "compares", "remembers", "listens", "rules")]
     print(f"  among the {len(simple)} of these with small minds: %.2f (chance: up to %.2f)" % together([r["lines"] for r in simple], [r["seen"]["life_kinds"] for r in simple]))
-    phases = [sum(c in "ifgcbnudm" for c in r["world"].split("-")[0][1:].replace("t1", "").replace("t2", "").replace("t3", "")) for r in both]
+    phases = [len(r["world"].split("-")[0]) - 1 for r in both]
     print("  number of phases in place of lines, same worlds: %.2f" % together(phases, [r["seen"]["life_kinds"] for r in both])[0])
     print("  lines of code: %d to %d, middle %d" % (min(r["lines"] for r in some), max(r["lines"] for r in some), statistics.median(r["lines"] for r in some)))
     print("  the most kinds of lives:")
     for r in sorted(some, key=lambda r: -r["seen"]["life_kinds"])[:8]: print(f"    {r['seen']['life_kinds']:6.1f}  {r['lines']} lines  {r['seen']['agents']} agents  {r['world']}")
+
+    if not sys.argv[1:]: turns(drawn)
 
     print("\nNot drawn, so not counted:")
     for r in rows:

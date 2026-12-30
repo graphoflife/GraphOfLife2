@@ -12,7 +12,7 @@ pub const EXAMPLES: &[(&str, &str, &str)] = &[
     ("chain", "A ring of thick places", "Ocfbd-F1a1-C2s2i4k0.5w1-B1q1a2c5-H2-K1c1-D3h1-M2u0.046875-W1:100l4r2-T16384-S763"),
     ("arms", "Rich ones in the middle, with arms", "Obmuid-I0n100g9-B1a2c5m1p1-H3n3-U0n2-K0m32p1-D1o300b1t9p2-M5u0.125l0.00390625-W1:100l20m0.05-T16384-S6541"),
     ("start", "Places", "Ocbud-C2-B0-H0n1-U0-K0-D0-M1-W1:4-T4096-S1"),
-    ("river", "A river", "Ofb2n2.1d-F2m1-B0-H0-N0c0-K0p1-D0-W32-T4096-S1"),
+    ("river", "A river", "Ofbdfnd-F2m1-B0-H0-N0c0-K0p1-D0-W32-T4096-S1"),
     ("circle", "Three kinds in a circle", "Ocbud-C0-B0-H0n1-U0-K0-D0-M0-W1:4-T4096-S1"),
 ];
 
@@ -38,13 +38,16 @@ fn pieces(text: &str) -> Result<Vec<(&'static Setting, String)>, String> {
             if c != 'O' && all.get(k).is_some_and(|c| c.is_ascii_lowercase()) { k += 1; format!("{c}{}", all[k - 1]) } else if c == 'O' && all.get(k) == Some(&'t') { k += 1; "Ot".into() } else { c.to_string() }
         } else if c.is_ascii_lowercase() && capital != ' ' { format!("{capital}{c}") } else { return Err(format!("{c} stands where a letter should be")); };
         let from = k;
-        let mut wide = at == "O";
+        let wide = at == "O";
         while k < all.len() && (all[k].is_ascii_digit() || all[k] == '.' || all[k] == ':' || wide && all[k].is_ascii_lowercase() && all[k] != 't') { k += 1; }
-        wide = false;
-        let _ = wide;
         if at == "Ot" && k > from { for name in ["birth_turns", "search_turns", "end_turns"] { out.push((find(name).unwrap(), all[from..k].iter().collect())); } continue; }
         let setting = TABLE.iter().find(|s| s.at == at).ok_or_else(|| format!("no setting is called {at}"))?;
         if from == k { return Err(format!("{at} needs a value")); }
+        if wide && all[from..k].iter().any(char::is_ascii_digit) {
+            // Until 30 December 2026 a phase could come in some steps only.
+            let phases: String = all[from..k].iter().filter(|c| c.is_ascii_lowercase()).collect();
+            return Err(format!("a phase comes in every step now, and O{} asks for one that comes only in some. With all of them in every step it is O{phases}", all[from..k].iter().collect::<String>()));
+        }
         out.push((setting, all[from..k].iter().collect()));
     }
     Ok(out)
@@ -135,7 +138,6 @@ pub fn drawn(luck: u64) -> Law {
     let mut order = String::new();
     for k in 0..2 + below(mix2(luck, 1), 8) as u64 {
         order.push(b"ifgcbnudm"[below(mix2(luck, 100 + k), 9) as usize] as char);
-        if below(mix2(luck, 200 + k), 4) == 0 { order.push_str(["2", "2.1", "3.2"][below(mix2(luck, 300 + k), 3) as usize]); }
     }
     law.put("order", &order).unwrap();
     for (k, s) in TABLE.iter().enumerate() {

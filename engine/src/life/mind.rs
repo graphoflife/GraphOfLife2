@@ -86,7 +86,7 @@ impl Law {
             (To2::Run, flow && self.flow == Runs::Mind), (To2::Side, stakes && self.contest == Fight::Places && self.side == Side::Mind), (To2::Mate, two && self.second_parent == Mate::Mind), (To2::Learn, self.learns()),
         ] { on[q as usize] = yes; }
         for (q, yes) in [
-            (Own::Home, stakes), (Own::Breed, births && self.births == When::Mind), (Own::Give, births && gives), (Own::Hold, births && gives || gifts || sends),
+            (Own::Home, stakes), (Own::Breed, births && self.births == When::Mind), (Own::Give, births && gives), (Own::Hold, births && gives || gifts || sends || flow && self.flow == Runs::Mind && self.flow_self),
             (Own::Gifts, gifts), (Own::Eat, self.bite == Bite::Mind && self.to_ground()), (Own::Seek, search && self.seekers == Seeks::Mind), (Own::Spread, stakes && self.split == Split::Either),
             (Own::Pay, has(Phase::Income) && self.tax == Tax::Mind), (Own::Send, sends), (Own::Treat, births && self.birth_payer == Pays::Mind && self.price > 0), (Own::Bind, births && self.offers() && self.with_parent == If::Mind), (Own::Live, deaths && self.oldest > 0 && self.buys_life == If::Mind),
         ] { on[TOWARDS + q as usize] = yes; }

@@ -6,7 +6,7 @@ import { ordering } from './life-order.js';
 const large = text => text.replace(/^./, c => c.toUpperCase());
 /** How to read the number of a world. */
 export const numbered = table => tip('The number of a world', () => [...meaning('The number of a world', 'Every world has one number, and it says everything: the same number gives the same world on every computer. You need not learn it. The menus below write it for you, and the question mark beside each menu says where its value stands.', null),
-  el('p', {}, el('b', {}, 'O'), ' is the order of a step, with one small letter for each phase: ', table.phases.map(p => `${p.letter} ${p.title.replace(/^./, c => c.toLowerCase())}`).join(', '), '. b2 means that births come in every second step.'),
+  el('p', {}, el('b', {}, 'O'), ' is the order of a step, with one small letter for each phase: ', table.phases.map(p => `${p.letter} ${p.title.replace(/^./, c => c.toLowerCase())}`).join(', '), '. All of them come in every step.'),
   el('p', {}, 'Every other ', el('b', {}, 'capital letter'), ' asks a question, and the digit behind it is the answer. ', el('b', {}, 'Small letters'), ' behind a capital say more about it. What has its usual value is left out, and so is what means nothing in this world.'),
   el('p', {}, 'T are the tokens. S is the seed, which is the luck of this world.')]);
 
@@ -96,7 +96,7 @@ export function menus(table, change, limits = null) {
   const about = tip('The order of a step', () => [el('b', {}, order.ask), el('p', {}, order.about), el('p', {}, 'Drag a phase by its handle, or move it with the arrow keys. A cross leaves it out.'), el('p', { class: 'note' }, `In the number: O${state.told.order.is}`)]);
   return {
     first: line('Begin with', start, tip('Worlds to begin with', () => meaning('Worlds to begin with', 'A few worlds that are unlike each other. Take one and change it with the menus below. Every world can be reached from every other one.'))),
-    order: el('section', { class: 'step' }, el('div', { class: 'row' }, el('h3', {}, table.groups[order.group].title), about, limits?.dice(order), el('span', { class: 'legend-turns note' }, sign('once'), 'all at once', sign('turn'), 'one after another')), phases.row, phases.more),
+    order: el('section', { class: 'step' }, el('div', { class: 'row' }, el('h3', {}, table.groups[order.group].title), about, el('span', { class: 'legend-turns note' }, sign('once'), 'all at once', sign('turn'), 'one after another')), phases.row, phases.more),
     columns: el('div', { class: 'columns' }, [...new Set(groups.map(g => g.column))].sort((a, b) => a - b).map(c => el('div', { class: 'column' }, groups.filter(g => g.column === c).map(g => g.box)))),
     fill(told) { state.told = told; start.value = ''; phases.fill(told.order.is); for (const g of groups) g.fill(); },
   };
@@ -107,9 +107,9 @@ export function another(table, told, luck = Math.random) {
   const pick = list => list[Math.floor(luck() * list.length)], open = table.settings.filter(s => !['tokens', 'seed'].includes(s.name) && !told[s.name].idle);
   const s = pick(open);
   if (s.kind === 'order') {
-    const beats = told.order.is.match(/[a-z][\d.]*/g), [b] = beats.splice(Math.floor(luck() * beats.length), 1);
+    const beats = [...told.order.is], [b] = beats.splice(Math.floor(luck() * beats.length), 1);
     beats.splice(Math.floor(luck() * (beats.length + 1)), 0, b);
-    return { s, value: beats.join(''), text: null, said: `Changed: “${table.phases.find(p => p.letter === b[0]).title}” has another place in the step.` };
+    return { s, value: beats.join(''), text: null, said: `Changed: “${table.phases.find(p => p.letter === b).title}” has another place in the step.` };
   }
   const [value, text] = pick((s.answers.length ? s.answers.map(a => [a.code, a.text]) : s.offers.map((o, k) => [o, s.says[k]])).filter(o => o[0] !== told[s.name].is));
   return { s, value, text, said: `Changed: “${s.ask.replace('?', '')}” is now “${text}”.` };

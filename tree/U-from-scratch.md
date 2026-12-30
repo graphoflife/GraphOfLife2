@@ -10,9 +10,9 @@ closest: F1, M6, S11
 - **Asked:** What if all is asked again, over all settings?
 - **Found:** Large brains show no difference (U1). Small worlds rank rules as large ones (U2). Half of all worlds live in the old engine (U3), 18% in the new one, most where no death leaves an open gap (U16). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, safe cuts do not (U9). Springs with veins wake worlds (U13). The rules alone tell for 71% of worlds whether they live (U12). Variety rose with size in 20 worlds (U10), but in none twice (U15).
 - **Open:** Whether growth goes on.
-- **Stands:** Running: U8 (old engine).
+- **Stands:** Running: U8 (old engine), U17.
 
-*Covers all up to U16. Updated on 30 December 2026.*
+*Covers all up to U17. Updated on 30 December 2026.*
 
 ## Why
 Since 27 December 2026 one engine plays every mixture of all settings, and since 28 December they stand in one list. Before, most branches looked only at a small part of it: the 115,648 laws. A "we did not find it" there says nothing about the rest. The author asked for a new start of all branches, and from scratch, because old answers would lead us to the same places again.
@@ -709,3 +709,19 @@ The numbers in brackets hold in 95 of 100 cases. The last column was read afterw
 **What it means.** A law thrown together by chance mostly falls apart in the new engine, more often than in the old one. The best single advice is to close the gap that a death leaves. The link between long laws and varied lives is weak, and we looked at the 97 worlds only after we saw the first number. So it is a hint, not a finding.
 
 **A change on the same day.** After these worlds were played, minds got a say in every phase. No number changed its world, but for brains that had several layers of different sizes and passed on only positive numbers. No world of U16 was one of these.
+
+## U17. The first look again, without rhythms
+**Why again:** Two things changed on 30 December 2026. Every phase comes in every step now. In U16 each phase had a rhythm by chance (every step, or every 2nd, 3rd, 4th or 8th), and nearly all of its worlds had one, so they cannot be played any more. And each mechanic has its own order: all at once, or one after another.
+
+**Closest earlier experiment:** U16, with the same way of drawing, the same size and the same number of steps. New here: no rhythms, ten questions about the order in place of one, minds that have a say in every phase, and agents that may send tokens to themselves.
+
+**Played** (`lab/worlds.py first`): 1,000 new worlds drawn by chance, with 4,096 tokens and 1,024 steps. Beside them stand the examples and the worlds that the author marked. They count in no answer below. It is read as U16 was.
+
+**Prediction, written on 30 December 2026 before these worlds were played:**
+1. **U17a.** Between 130 and 260 of the 1,000 live. In U16 it was 176. Without rhythms deaths come in every step, but so do births.
+2. **U17b.** The gap that a death leaves again tells most of the nine large questions, and open gaps again leave the fewest alive.
+3. **U17c.** Of those that live, at most 3 in 10 have settled at step 1,024.
+4. **U17d.** The hint of U16 holds: among living worlds with births and deaths, longer laws have more kinds of lives, more clearly than chance gives in 1 of 20 cases.
+5. **U17e.** Whether a mechanic is played all at once or one after another does not decide whether a world lives. For none of the ten questions about the order do the two shares of living worlds differ by more than chance gives in 1 of 1,000 cases.
+
+**What it cannot tell:** nothing about larger or older worlds, nothing about large brains, and not whether the order changes how a living world looks.
