@@ -1,6 +1,6 @@
 //! The lab's side of the engine. Every command prints plain JSON lines.
 
-use gol2::{geo, groups::{self, Follower, Look}, law::{self, Spec}, measure::{self, Tally}, mind::{self, Mind, Side}, rng::{below, mix2}, names::SETTINGS, rules::Rules, structure::{self, known, Net, Reading}, world::{hand, Luck, World}};
+use gol2::{geo, groups::{self, Follower, Look}, law::{self, Spec}, measure::{self, Tally}, mind::{self, Mind, Side}, rng::{below, mix2}, names::SETTINGS, rules::Rules, shape, structure::{self, known, Net, Reading}, world::{hand, Luck, World}};
 use std::io::{BufRead, Write};
 use std::time::Instant;
 
@@ -169,6 +169,23 @@ fn first_from_tape(rules: Rules, steps: u64, links: &str, tape: &str, hands: Opt
     }
 }
 
+/// One of the networks whose answers are known: `known KIND DEPTH SEED`.
+fn known_net(args: &[String]) -> Net {
+    let depth = number(args, 2, 6) as u32;
+    let seed = number(args, 3, 1);
+    match args.get(1).map(String::as_str) {
+        Some("grid") => known::grid(1 << depth),
+        Some("random") => known::random(1 << (2 * depth), 2 << (2 * depth), seed),
+        Some("holes") => known::holes(depth, false, seed),
+        Some("regions") => known::holes(depth, true, seed),
+        Some("hubs") => known::hubs(1 << (2 * depth), seed),
+        Some("nested") => known::nested(depth),
+        Some("torn") => known::torn(depth, number(args, 4, 500), seed),
+        Some("twice") => known::twice(&known::holes(depth, false, seed)),
+        _ => fail("grid, random, hubs, holes, regions, nested, torn or twice".into()),
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let rules = |at: usize| Rules::fitted(args.get(at).map_or("", |s| s)).unwrap_or_else(|e| fail(e));
@@ -320,20 +337,22 @@ fn main() {
             r.extend(structure::read(&net.twin(1), 1).into_iter().map(|(k, v)| (format!("twin.{k}"), v)));
             say(json(&r));
         }
-        Some("known") => {
-            let depth = number(&args, 2, 6) as u32;
-            let seed = number(&args, 3, 1);
+        // The quick shape (see `shape.rs`) of a network from the standard input, of a known one, or of a world after so many steps.
+        Some("shape") => {
             let net = match args.get(1).map(String::as_str) {
-                Some("grid") => known::grid(1 << depth),
-                Some("random") => known::random(1 << (2 * depth), 2 << (2 * depth), seed),
-                Some("holes") => known::holes(depth, false, seed),
-                Some("regions") => known::holes(depth, true, seed),
-                Some("hubs") => known::hubs(1 << (2 * depth), seed),
-                Some("nested") => known::nested(depth),
-                Some("torn") => known::torn(depth, number(&args, 4, 500), seed),
-                Some("twice") => known::twice(&known::holes(depth, false, seed)),
-                _ => fail("grid, random, hubs, holes, regions, nested, torn or twice".into()),
+                None => from_input(),
+                Some("known") => known_net(&args[1..]),
+                Some(_) => {
+                    let mut w = World::of(rules(1));
+                    for _ in 0..number(&args, 2, 1024) { w.step(); }
+                    w.net()
+                }
             };
+            say(shape::json(&shape::quick(&net, 1)));
+        }
+        Some("shape-names") => shape::names().into_iter().for_each(say),
+        Some("known") => {
+            let (net, seed) = (known_net(&args), number(&args, 3, 1));
             let mut r = structure::read(&net, seed);
             r.extend(structure::far(&net, seed));
             let twin = net.twin(seed);
@@ -353,6 +372,6 @@ fn main() {
                             1u32 << power, w.agents(), w.link_count, t / work.max(1) as f64, t / steps as f64 / (1u64 << power) as f64));
             }
         }
-        _ => fail("gol2 laws | run | watch | first | deal | leave | name | names | words | settings | all-settings | state | states | links | minds | mistakes | groups | pieces | grow | grow-many | grow-settings | grow-name | read | known | speed".into()),
+        _ => fail("gol2 laws | run | watch | first | deal | leave | name | names | words | settings | all-settings | state | states | links | minds | mistakes | groups | pieces | grow | grow-many | grow-settings | grow-name | read | shape | shape-names | known | speed".into()),
     }
 }
