@@ -18,7 +18,6 @@ const many = (n, word) => `${number(n)} ${word}${n === 1 ? '' : 's'}`;
 export const isOld = text => /^\s*(B1|B2|gol-1)\b/.test(text) || /^\s*\d{6}/.test(text) || /^[^O]*[PXLR][a-z]?\d/.test(text) && !text.includes('=') || /\b(contested|total_tokens|link_cost)=/.test(text);
 
 export function show(page, [given]) {
-  const route = location.hash.split('/')[1] || 'world';
   let address = '', playing = true, flat = false, frame = 0, history = {}, now = 0, known = null, table = null, limits = null, choice = null, trying = 0, log = false, rules = null, times = null, calmFor = 64, turns = 0;
   const canvas = el('canvas', { 'aria-label': 'The network of the world' }), count = el('div', { class: 'count' }), told = el('div', { class: 'told', role: 'status' });
   const stage = el('div', { class: 'stage' }, canvas, count, told), wrong = el('p', { class: 'wrong', role: 'alert' });
@@ -83,6 +82,7 @@ export function show(page, [given]) {
 
   const program = el('button', { type: 'button', hidden: true, title: 'The whole world as one Python program, to read, to run and to change', onclick: () => world.tell({ program: true }) }, 'Download as Python'), lines = el('span', { class: 'note', hidden: true });
   const cousin = el('button', { type: 'button', title: 'Which graph made from points in a box looks most like this network, as it stands now?', onclick: () => world.tell({ net: true }) }, 'Find its 3DWorldGen cousin');
+  const learn = el('a', { class: 'button', title: 'One step of this world in slow motion, in words and as a program' }, 'Learn how it works');
   const keep = keeping(() => ({ number: address, step: now }));
 
   // The clerk reads every number before it is played. So the open world lives on until the next one is sure.
@@ -117,7 +117,7 @@ export function show(page, [given]) {
         el('div', { class: 'row controls' }, view.colours, view.styles),
         el('div', { class: 'row controls' }, view.looks, view.legend),
         view.means,
-        el('div', { class: 'row take' }, cousin, keep.button, program, lines), keep.form),
+        el('div', { class: 'row take' }, cousin, learn, keep.button, program, lines), keep.form),
       el('div', { class: 'side' }, el('div', { class: 'panel sparks' }, el('div', { class: 'spark-scale' }, scale), sparks.map(s => s.all)), timesBox)),
     settings);
 
@@ -150,12 +150,13 @@ export function show(page, [given]) {
   /** Plays a world that the clerk has read. */
   function open({ address: number, told: is }) {
     trying = 0; address = number; field.value = number;
+    learn.href = `#/learn/${number}`;
     history = {}; sparks.forEach(plot); times.clear();
     told.textContent = choice ? [choice.said, besides(table, known, is, choice.s)].filter(Boolean).join(' ') : '';
     choice = null; known = is;
     rules.fill(is);
     view.trades(twoKinds());
-    if (decodeURIComponent(location.hash) !== `#/${route}/${number}`) window.history.replaceState(null, '', `#/${route}/${number}`);
+    if (decodeURIComponent(location.hash) !== `#/world/${number}`) window.history.replaceState(null, '', `#/world/${number}`);
     world.open(number, { flat });
     world.tell({ speed: SPEEDS[speed.value], playing });
   }

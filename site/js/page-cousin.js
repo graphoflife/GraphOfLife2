@@ -84,7 +84,7 @@ export function show(page, [given, at]) {
       field, el('label', { class: 'step-field' }, 'at step', until), el('button', { class: 'main' }, 'Find its cousin')), wrong));
   if (!given) {
     page.append(el('h2', {}, 'Worlds to begin with'), el('ul', { class: 'examples' }, EXAMPLES.map(([name, step, title, about]) => el('li', {}, el('a', { class: 'panel', href: `#/cousin/${name}/${step}` }, el('b', {}, title), about && el('span', {}, about), el('span', { class: 'note' }, `at step ${whole(step)}`))))),
-      el('p', { class: 'note' }, 'Or open any world on the page ', el('a', { href: '#/life' }, 'World'), ' and press “Find its 3DWorldGen cousin”. It takes the network as it stands then.'));
+      el('p', { class: 'note' }, 'Or open any world on the page ', el('a', { href: '#/world' }, 'World'), ' and press “Find its 3DWorldGen cousin”. It takes the network as it stands then.'));
     return () => {};
   }
   if (isOld(given)) {
@@ -252,7 +252,7 @@ export function show(page, [given, at]) {
     const here = `#/cousin/${address}/${net.step}`;
     if (decodeURIComponent(location.hash) !== here) history.replaceState(null, '', here);
     left.stirs.replaceChildren(` at step ${whole(net.step)}`);
-    back.href = `#/life/${address}`; back.hidden = false;
+    back.href = `#/world/${address}`; back.hidden = false;
     const g = network(net.n, net.links);
     left.told.textContent = '';
     unfold(left, g);
@@ -276,7 +276,7 @@ export function show(page, [given, at]) {
     pieces.replaceChildren(el('b', {}, `This world is in ${whole(size.length)} pieces.`), ` The largest one holds ${number(size[0] / g.n * 100, 1)}% of its agents${lone ? `, and ${whole(lone)} have no link at all` : ''}. The pictures show all of them. Compared are, for the whole network, how many nodes there are, how many have no link, how many pieces there are and how large the largest one is. All other numbers look at the largest piece alone. What the smaller pieces look like is not compared.${size[0] < g.n / 2 ? ' Here that leaves out most of the world, so its cousin says little about it.' : ''}`);
   }
 
-  const back = el('a', { href: '#/life', hidden: true }, 'Back to the world');
+  const back = el('a', { href: '#/world', hidden: true }, 'Back to the world');
   const view = views(sides.map(s => s.view), [stage], { COLOURS, ENDS, MEANS });
   const turn = el('button', { 'aria-pressed': 'false', title: 'Turns both networks slowly', onclick: () => { turning = !turning; turn.setAttribute('aria-pressed', String(turning)); } }, 'Turn');
   heading.textContent = 'Not yet'; meant.textContent = 'First the world is played to its step. Then the search begins.';

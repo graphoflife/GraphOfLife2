@@ -20,7 +20,13 @@ export async function engine(source) {
     /** The number of a world by chance, with as many tokens as `like`. */
     any: (like, limits, luck) => said(gol.life_any(send(`${like}\n${limits}`), luck)),
     program: () => said(gol.life_program()),
+    /** For the page Learn: what a world and its phases say, the first steps of a small one picture by picture (engine/src/life/story.rs), and its program. */
+    learn: text => JSON.parse(said(gol.life_learn(send(text)))),
+    film: (text, steps) => JSON.parse(said(gol.life_film(send(text), steps))),
+    text: text => said(gol.life_text(send(text))),
     read: () => JSON.parse(said(gol.life_read())),
+    all: () => JSON.parse(said(gol.life_all())),
+    level(k, twin) { const n = gol.life_level(k, twin); return { level: k, twin, n, links: numbers(Uint32Array, gol.links_at(), gol.links_count() * 2), spots: numbers(Float32Array, gol.spots_at(), n * 3) }; },
     state: () => said(gol.life_state()),
     /** Plays one step. Adds the milliseconds of each phase to `spent`; what belongs to no phase comes last. */
     step(spent, clock = performance) {

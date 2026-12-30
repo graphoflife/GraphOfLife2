@@ -190,7 +190,11 @@ pub extern "C" fn fingerprint() -> u32 { *text() = format!("{:016x}", page().wor
 /// three numbers for each stand in `spots_at`, the links in `links_at`.
 #[no_mangle]
 pub extern "C" fn level(k: u32, twin: bool) -> u32 {
-    let (mut net, seed) = { let w = &page().world; (w.net(), w.spec.seed) };
+    let (net, seed) = { let w = &page().world; (w.net(), w.spec.seed) };
+    zoomed(net, seed, k, twin)
+}
+/// Merges a network, or its twin, `k` times and lays it out.
+pub fn zoomed(mut net: structure::Net, seed: u64, k: u32, twin: bool) -> u32 {
     if twin { net = net.twin(seed); }
     for i in 0..k { net = net.coarse(crate::rng::mix2(seed, 100 + i as u64)); }
     let l = links();

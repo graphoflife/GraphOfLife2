@@ -13,6 +13,7 @@ mod tests;
 
 use crate::games;
 use crate::life::mind::{Mind, Own, To2};
+use crate::life::story::{Event, Scene};
 use crate::life::table::*;
 use crate::life::world::{pair, unit, Why, World, NOBODY};
 use stakes::Stakes;
@@ -22,7 +23,7 @@ pub fn play(w: &mut World) {
     w.heard(&looks);
     let had = w.tokens.clone();
     for a in 0..w.live.len() { let i = w.live[a]; w.taker[i as usize] = w.name(i); }
-    let stakes = |w: &World| stakes::put(w, |i| looks.own(i, Own::Home), |i, k| looks.each(i, k, To2::Stake), |i| looks.own(i, Own::Spread) > 0.0);
+    let stakes = |w: &mut World| { let s = stakes::put(w, |i| looks.own(i, Own::Home), |i, k| looks.each(i, k, To2::Stake), |i| looks.own(i, Own::Spread) > 0.0); s.show(w); s };
     match w.law.contest {
         Fight::Moves => moves(w, &had, |i, k| looks.each(i, k, To2::Move)),
         Fight::Links => { let s = stakes(w); links(w, &s) }
@@ -37,6 +38,7 @@ pub fn play(w: &mut World) {
 fn moves(w: &mut World, had: &[u32], says: impl Fn(u32, usize) -> f64) {
     let game = &games::all()[w.law.game as usize];
     let choice = |i: u32, k: usize| (says(i, k).max(0.0) as usize) % game.moves as usize;
+    w.scene_with(Scene::Choose, |w, s| for &i in &w.live { for (k, l) in w.links[i as usize].iter().enumerate() { s.moves.push((w.name(i), w.name(l.to), choice(i, k) as u8)); } });
     let (mut lost, mut taken) = (vec![], vec![]);
     for a in 0..w.live.len() {
         let i = w.live[a];
@@ -103,10 +105,16 @@ fn pay(w: &mut World, i: u32, lost: &[Loss], taken: &mut Vec<(u32, u32)>) {
 /// Pairs of who lost and who won over it. Now and then the winner's mind moves in, as it was before the contest.
 fn move_in(w: &mut World, taken: Vec<(u32, u32)>) {
     w.counts.conquests += taken.len() as u32;
-    for &(i, by) in &taken { w.taker[i as usize] = w.name(by); }
+    for &(i, by) in &taken {
+        let (over, by) = (w.name(i), w.name(by));
+        w.taker[i as usize] = by;
+        w.tell(Event::Won { over, by });
+    }
+    w.scene(Scene::Decide);
     let copies: Vec<(u32, u64, Mind)> = taken.into_iter().filter_map(|(i, by)| {
         let (a, b) = (w.name(i), w.name(by));
         (w.chance(Why::MovesIn, a, b) < w.law.moves_in).then(|| (i, b, w.mind[by as usize].copy(&w.law, w.luck(Why::Copy, a, b))))
     }).collect();
     for (i, from, mind) in copies { w.move_in(i, mind, from); }
+    w.scene(Scene::MoveIn);
 }

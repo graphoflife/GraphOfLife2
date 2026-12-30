@@ -10,6 +10,7 @@
 
 use super::mind::Mind;
 use super::order::Phase;
+use super::story::{Event, Scene, State, BEGIN, END};
 use super::table::*;
 use crate::rng::{below, mix2, race};
 use std::cell::OnceCell;
@@ -63,19 +64,6 @@ struct Crowd { order: OnceCell<Vec<u32>>, children: OnceCell<Names<Vec<u32>>> }
 #[derive(Clone, Copy, Debug)]
 pub struct Debt { pub by: u64, pub to: u64, pub n: u32, pub due: u64 }
 
-/// What happens in a step, for the page Learn. Agents stand here by name.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Event {
-    Phase(Phase),
-    /// `NOBODY` stands for the ground, the reserve or a link that holds tokens.
-    Tokens { from: u64, to: u64, n: u32 },
-    Linked(u64, u64),
-    Cut(u64, u64),
-    Born { child: u64, parent: u64 },
-    Died(u64),
-    Mind { of: u64, from: u64 },
-}
-
 /// Counts of one step.
 #[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
 pub struct Counts { pub births: u32, pub deaths: u32, pub conquests: u32, pub linked: u32, pub cut: u32, pub moved: u64, pub changed: u32 }
@@ -126,7 +114,7 @@ pub struct World {
     graves: Names<Grave>,
     homeless: u32,
     pub counts: Counts,
-    /// What happens, if somebody wants to watch.
+    /// What happens, if somebody wants to watch. See `story.rs`.
     pub story: Option<Vec<Event>>,
 }
 
@@ -188,20 +176,21 @@ impl World {
     /// What comes in this step. Who watches plays the phases one by one, then calls `finish`.
     pub fn begin(&mut self) -> Vec<(usize, Phase)> {
         self.counts = Counts::default();
-        self.beat = 30;
+        self.beat = BEGIN;
         let plan = self.plan();
-        if self.law.to_ground() && !plan.iter().any(|p| p.1 == Phase::Income) { super::phases::eat(self); self.settle(); }
+        if self.law.to_ground() && !plan.iter().any(|p| p.1 == Phase::Income) { self.tell(Event::Beat(BEGIN)); super::phases::eat(self); self.settle(); }
         plan
     }
     pub fn play(&mut self, beat: usize, phase: Phase) {
         self.beat = beat;
-        if let Some(s) = &mut self.story { s.push(Event::Phase(phase)); }
+        self.tell(Event::Beat(beat));
         super::phases::play(self, phase);
         self.settle();
     }
     pub fn finish(&mut self) -> Counts {
-        self.beat = 31;
-        if self.law.room != Room::Free || self.law.most_links > 0 { self.trim(); }
+        self.beat = END;
+        self.tell(Event::Beat(END));
+        if self.law.room != Room::Free || self.law.most_links > 0 { self.trim(); self.scene(Scene::Trim); }
         self.settle();
         while self.homeless > 0 && !self.live.is_empty() {
             self.homeless -= 1;
@@ -275,13 +264,13 @@ impl World {
     /// Deals out all that is on its way. Everybody is seen as it was before the first token arrives.
     pub fn settle(&mut self) {
         // Where nobody is left to get anything, it leaves the world.
-        if self.live.is_empty() { self.reserve += self.dues.drain(..).map(|d| d.n as u64).sum::<u64>(); }
+        if self.live.is_empty() && !self.dues.is_empty() { self.reserve += self.dues.drain(..).map(|d| d.n as u64).sum::<u64>(); self.scene(Scene::Deal); }
         if self.dues.is_empty() { self.graves.clear(); return; }
         let mut dues = std::mem::take(&mut self.dues);
         // In an order that hangs on names only.
         dues.sort_unstable_by_key(|d| (d.to as u8, d.from, d.other, d.n));
         let mut gets: Vec<(u32, u32, u64)> = vec![];
-        let mut falls: Vec<(u32, u32)> = vec![];
+        let mut falls: Vec<(u32, u32, u64)> = vec![];
         let mut lost = 0u64;
         let crowd = Crowd::default();
         let mut from = 0;
@@ -314,14 +303,19 @@ impl World {
         self.reserve += lost;
         gets.sort_unstable_by_key(|g| (self.name(g.0), g.2, g.1));
         for (i, n, from) in gets { self.give(i, n, from); }
-        for (i, n) in falls { self.ground[i as usize] += n; }
+        for (i, n, from) in falls {
+            self.ground[i as usize] += n;
+            let to = self.name(i);
+            self.tell(Event::Ground { from, to, n });
+        }
         dues.clear();
         self.dues = dues;
         self.graves.clear();
+        self.scene(Scene::Deal);
     }
 
     /// Payees that hang on who had the tokens.
-    fn near(&self, d: Due, crowd: &Crowd, gets: &mut Vec<(u32, u32, u64)>, falls: &mut Vec<(u32, u32)>, lost: &mut u64) {
+    fn near(&self, d: Due, crowd: &Crowd, gets: &mut Vec<(u32, u32, u64)>, falls: &mut Vec<(u32, u32, u64)>, lost: &mut u64) {
         let home = self.find(d.from);
         let (near, parents): (Vec<u32>, [u64; 2]) = match home {
             Some(i) => (self.neighbours(i).collect(), self.parents[i as usize]),
@@ -333,11 +327,11 @@ impl World {
             To::Back => home.into_iter().collect(),
             To::Winner | To::OtherEnd => self.find(d.other).into_iter().collect(),
             To::Ground => {
-                if let Some(i) = home { falls.push((i, d.n)); return; }
+                if let Some(i) = home { falls.push((i, d.n, d.from)); return; }
                 let mut parts = vec![];
                 self.deal(&near, all, 6, d.from, &mut parts);
                 if near.is_empty() { *lost += all; }
-                falls.extend(parts.into_iter().map(|p| (p.0, p.1)));
+                falls.extend(parts);
                 return;
             }
             To::PoorestNeighbour if !near.is_empty() => return self.fill(near, all, d.from, gets),
@@ -644,7 +638,26 @@ impl World {
         self.tell(Event::Mind { of, from });
     }
 
+    // ---------------------------- for those who watch
+
+    #[inline(always)]
     pub fn tell(&mut self, e: Event) { if let Some(s) = &mut self.story { s.push(e); } }
+    /// A part of a phase is over: so the world stands now.
+    pub fn scene(&mut self, scene: Scene) { self.scene_with(scene, |_, _| {}); }
+    /// As `scene`, where tokens lie as stakes that the state itself does not know. Nothing is asked if nobody watches.
+    pub fn scene_with(&mut self, scene: Scene, add: impl FnOnce(&World, &mut State)) {
+        if self.story.is_none() { return; }
+        let mut state = State::of(self);
+        add(self, &mut state);
+        self.tell(Event::Scene(scene, Box::new(state)));
+    }
+    /// Tokens on their way, and who had them.
+    pub fn on_the_way(&self) -> Vec<(u64, u32)> {
+        let mut all: Vec<(u64, u32)> = self.dues.iter().map(|d| (d.from, d.n)).collect();
+        all.sort_unstable();
+        all.dedup_by(|b, a| { let same = a.0 == b.0; if same { a.1 += b.1; } same });
+        all
+    }
 
     // ---------------------------- checks
 

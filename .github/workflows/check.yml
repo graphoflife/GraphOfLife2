@@ -25,6 +25,8 @@ jobs:
         run: ./build.sh && node tests/same.mjs && node tests/draw.mjs && printf '1/3\n2/3\n3/3\n' | xargs -P 3 -I{} env PART={} node tests/settings.mjs
       - name: The menus of the page World follow the new engine
         run: node tests/life_menus.mjs
+      - name: The pictures of the page Learn show what the world does
+        run: node tests/life_learn.mjs
       - name: The Python program of a world plays the same world
         run: python3 tests/life_program.py
       - name: The sample programs follow the engine

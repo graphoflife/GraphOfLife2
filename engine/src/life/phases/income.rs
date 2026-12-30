@@ -3,6 +3,7 @@
 
 use crate::life::mind::Own;
 use crate::life::order::Phase;
+use crate::life::story::Scene;
 use crate::life::table::*;
 use crate::life::world::{Why, World, NOBODY};
 use crate::rng::{below, mix2};
@@ -12,9 +13,9 @@ pub fn play(w: &mut World) {
     // An agent picks up once in a step, however often this phase comes.
     if w.plan().iter().find(|p| p.1 == Phase::Income).is_some_and(|p| p.0 == w.beat) { eat(w); }
     // First the field, so that nothing grows from a token that only falls now.
-    if w.law.regrow > 0.0 { regrow(w); }
-    if w.law.tax != Tax::No { tax(w); }
-    if w.law.new_tokens > 0 { new_tokens(w); }
+    if w.law.regrow > 0.0 { regrow(w); w.scene(Scene::Regrow); }
+    if w.law.tax != Tax::No { tax(w); w.scene(Scene::Tax); }
+    if w.law.new_tokens > 0 { new_tokens(w); w.scene(Scene::New); }
 }
 
 /// Everybody picks up from the ground at its place.
@@ -33,6 +34,7 @@ pub fn eat(w: &mut World) {
         w.give(i, n, NOBODY);
     }
     if let Some(l) = looks { w.heard(&l); }
+    w.scene(Scene::Eat);
 }
 
 fn tax(w: &mut World) {

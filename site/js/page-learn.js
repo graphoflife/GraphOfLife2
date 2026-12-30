@@ -67,11 +67,11 @@ export function show(page, [given]) {
       address = slow.address;
       world = plain(address, slow.told.is);
       wrong.textContent = world.d ? 'The trial behind this number is left out. This shows the law without it.' : '';
-      history.replaceState(null, '', `#/learn/${address}`);
+      history.replaceState(null, '', `#/old-learn/${address}`);
       field.value = address;
       rows.fill(address, slow.told);
       pick.replaceChildren(el('option', { value: '' }, 'Worlds to start with'), ...PICKS.map(([v, t]) => el('option', { value: v, selected: v === address }, t)));
-      live.href = `#/world/${address}`;
+      live.href = `#/old-world/${address}`;
       list = parts(world);
       whole.textContent = program(world, slow.beats);
       about(world);

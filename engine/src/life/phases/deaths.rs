@@ -7,14 +7,15 @@
 //! token there. So no round leaves behind somebody who should have died in it.
 
 use super::births::{among, hub};
+use crate::life::story::Scene;
 use crate::life::table::*;
 use crate::life::world::{Why, World, NOBODY};
 
 pub fn play(w: &mut World) {
     let who = first_round(w);
-    go(w, who);
-    if w.law.hangers != Hang::Stay { let who = hangers(w); go(w, who); }
-    if w.law.pieces != Pieces::Live { let who = pieces(w); go(w, who); }
+    go(w, who, Scene::Die);
+    if w.law.hangers != Hang::Stay { let who = hangers(w); go(w, who, Scene::Hang); }
+    if w.law.pieces != Pieces::Live { let who = pieces(w); go(w, who, Scene::Break); }
 }
 
 /// Who has nothing, who is struck by a disaster, and who dies of age or by chance.
@@ -114,8 +115,8 @@ fn groups(w: &World, who: Vec<u32>, fits: impl Fn(u32) -> bool) -> Vec<Vec<u32>>
 }
 
 /// All these die at once. Those who were linked leave one gap together.
-fn go(w: &mut World, mut who: Vec<u32>) {
-    if who.is_empty() { return; }
+fn go(w: &mut World, mut who: Vec<u32>, scene: Scene) {
+    if who.is_empty() { return w.scene(scene); }
     let mut gaps: Vec<(u64, Vec<u32>)> = vec![];
     if w.law.gap != Gap::Open {
         let mut dies = vec![false; w.id.len()];
@@ -134,6 +135,7 @@ fn go(w: &mut World, mut who: Vec<u32>) {
     }
     who.sort_unstable_by_key(|&i| w.name(i));
     for i in who { w.bury(i); }
+    w.scene(scene);
     // All heirs are found before the first link is made. The other neighbours stand in an order by luck.
     let heirs: Vec<Option<u32>> = gaps.iter().map(|(_, near)| match w.law.gap {
         Gap::Open | Gap::Hands | Gap::Chain => None,
@@ -156,6 +158,7 @@ fn go(w: &mut World, mut who: Vec<u32>) {
             }
         }
     }
+    w.scene(Scene::Close);
 }
 
 /// Of each group that hangs together around a gap the one with the fewest links. The order stays.

@@ -6,6 +6,8 @@ import { engine } from './life-engine.js';
 const MANY = 500_000, LONG = 1500;
 /** How many phases there are, and one place for what belongs to none. */
 const PARTS = 10;
+/** So many steps the page Learn keeps. */
+const STEPS = 24;
 const ready = fetch(new URL('../gol2.wasm', import.meta.url)).then(engine);
 let one, open = false, playing = false, speed = 8, owed = 0, last = 0, timer = null, calm = 0, spent = new Float64Array(PARTS), taken = 0, goal = 0, calmFor = 64, warned = false;
 
@@ -54,6 +56,7 @@ async function hear(data) {
   one = await ready;
   if (data.table) postMessage({ table: one.table() });
   if ('any' in data) { postMessage({ any: one.any(data.any, data.limits, data.luck) }); return; }
+  if ('learn' in data) { const l = one.learn(data.learn); postMessage({ learned: { ...l, film: one.film(l.small, STEPS), program: one.text(l.address) }, turn: data.turn }); return; }
   if ('fit' in data) { postMessage({ fitted: one.fit(data.fit), turn: data.turn }); return; }
   if ('open' in data) {
     clearTimeout(timer);
@@ -75,6 +78,8 @@ async function hear(data) {
   if ('playing' in data) { playing = data.playing; if (!playing) goal = 0; last = performance.now(); calm = 0; }
   if ('step' in data) { for (let k = 0; k < data.step && !dead(); k++) step(); lives(); calm = 0; draw(); }
   if ('jump' in data) { goal = data.jump; shown = performance.now(); }
+  if ('read' in data) postMessage({ readings: one.all(), step: one.gol.life_now() });
+  if ('level' in data) { const l = one.level(data.level, !!data.twin); postMessage(l, [l.links.buffer, l.spots.buffer]); }
   if (data.net) postMessage({ net: one.net() });
   if (data.program) postMessage({ program: one.program() });
 }

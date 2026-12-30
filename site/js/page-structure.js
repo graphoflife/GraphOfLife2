@@ -1,11 +1,11 @@
 // Zoom out: merge neighbours again and again, beside the random twin.
 import { Graph } from './graph.js';
 import { look } from './looks.js';
-import { BASELINE } from './law.js';
+import { isOld } from './page-life.js';
 import { el, number } from './dom.js';
 
 export function show(page, [given]) {
-  const address = given || BASELINE;
+  const address = given || 'grown', old = isOld(address);
   let level = 0, frame = 0, wanted = '';
   const sides = ['The world', 'Its random twin'].map(name => {
     const canvas = el('canvas', { 'aria-label': name }), count = el('div', { class: 'count' });
@@ -17,20 +17,21 @@ export function show(page, [given]) {
   const levels = el('div', { class: 'seg', role: 'group' }), charts = el('div'), table = el('div', { class: 'scroll' });
   const field = el('input', { value: address, spellcheck: 'false', 'aria-label': 'The number of a world' });
   page.append(el('h1', {}, 'Structure'),
-    el('p', { class: 'lead' }, 'Neighbours are merged into one agent, again and again, so that only the large shape is left. The random twin has as many links for every agent and is otherwise chance. What the two do not share is structure.'),
-    el('form', { class: 'address', onsubmit: e => { e.preventDefault(); location.hash = `#/structure/${field.value.trim()}`; } }, field, el('button', { class: 'main' }, 'Read'), el('a', { href: `#/world/${address}` }, 'Watch it live')),
+    el('p', { class: 'lead' }, 'Neighbours are merged into one agent, again and again, so that only the large shape is left. The random twin has as many links for every agent and is otherwise chance. What the two do not share is structure. A world in pieces is read by its largest piece.'),
+    el('form', { class: 'address', onsubmit: e => { e.preventDefault(); location.hash = `#/structure/${field.value.trim()}`; } }, field, el('button', { class: 'main' }, 'Read'), el('a', { href: `#/${old ? 'old-world' : 'world'}/${address}` }, 'Watch it live')),
     status, levels, el('div', { class: 'pair' }, sides.map(s => s.box)), charts, table);
 
-  const worker = new Worker(new URL('./engine-worker.js', import.meta.url), { type: 'module' });
+  const worker = new Worker(new URL(old ? './engine-worker.js' : './life-worker.js', import.meta.url), { type: 'module' });
   const ask = k => { level = k; for (const b of levels.children) b.setAttribute('aria-pressed', String(+b.dataset.k === k)); worker.postMessage({ level: k }); worker.postMessage({ level: k, twin: true }); };
   worker.onerror = e => { status.textContent = e.message; };
   worker.onmessage = ({ data }) => {
     if (data.wrong) { status.textContent = data.wrong; status.className = 'wrong'; }
+    if (typeof data.opened === 'string') field.value = data.opened;
     if (data.jumped) worker.postMessage({ read: true });
     if (data.readings) {
       const r = data.readings;
       wanted = r;
-      status.textContent = `Step ${data.step}: ${number(r.agents)} agents, ${number(r.links)} links.`;
+      status.textContent = `Step ${data.step}: ${number(r.agents)} agents${r.pieces > 1 ? ' in the largest piece' : ''}, ${number(r.links)} links.`;
       if (r.agents < 8) { status.textContent += ' Too few are left to speak of structure.'; return; }
       for (let k = 0; `level_${k}_agents` in r; k++) levels.append(el('button', { 'data-k': String(k), onclick: () => ask(k) }, k ? `Merged ${k}×` : 'As it is'));
       if (!levels.children.length) levels.append(el('button', { 'data-k': '0' }, 'As it is'));

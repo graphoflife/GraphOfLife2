@@ -1,0 +1,61 @@
+/* The page Learn on the new engine. Frame, menus and the colours of the phases come from .page-world and .page-life. */
+a.button { display: inline-flex; align-items: center; min-height: 32px; padding: 6px 11px; border: 1px solid var(--border); border-radius: 5px; background: var(--panel-2); color: var(--text); text-decoration: none; }
+a.button:hover { border-color: var(--accent); color: var(--text-strong); }
+.page-life-learn .count { padding: 2px 7px; margin: -2px -7px; border-radius: 4px; background: rgba(var(--halo-rgb), .72); }
+.page-life-learn .lead { max-width: none; margin-bottom: 12px; }
+.page-life-learn h2 { font-size: 17px; margin: 0 0 8px; }
+
+/* ---- the phases of a step ---- */
+.phases { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 12px; padding: 0; }
+.phases li { position: relative; }
+.phases li:not(:last-child)::after { content: "→"; position: absolute; left: calc(100% + 3px); top: 7px; color: var(--muted-2); }
+.phases button { border-color: color-mix(in srgb, var(--tone) 45%, var(--border)); border-left: 4px solid var(--tone); background: color-mix(in srgb, var(--tone) 9%, var(--panel)); white-space: nowrap; }
+.phases b { margin-right: 7px; color: var(--muted); font-weight: 500; }
+.phases small { margin-left: 7px; color: var(--muted); font-size: 11px; }
+.phases button.quiet { opacity: .6; border-style: dashed; }
+.phases button[aria-current] { background: color-mix(in srgb, var(--tone) 34%, var(--panel)); border-color: var(--tone); color: var(--text-strong); }
+.phases button[aria-current] b, .phases button[aria-current] small { color: inherit; }
+
+/* ---- the picture, the words and the program ---- */
+.page-life-learn .desk { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-areas: "see words" "program words"; grid-template-rows: auto 1fr; align-items: start; }
+.see { grid-area: see; } .now { grid-area: words; } .program { grid-area: program; }
+.page-life-learn .perch { height: min(58vh, 560px); min-height: 340px; }
+.keys { max-width: none; margin: 10px 0 0; font-size: 11.5px; display: flex; flex-wrap: wrap; gap: 5px 16px; }
+.keys i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 50%; vertical-align: -1px; }
+.keys .agent { width: 18px; height: 18px; line-height: 18px; text-align: center; vertical-align: 0; font: 600 10.5px/18px var(--font); background: hsl(200 62% 66%); color: var(--ex-eye); }
+.keys .token { background: var(--ex-rich); } .keys .ground { background: var(--ex-rich); border-radius: 1px; height: 9px; } .keys .new { background: var(--ex-good); } .keys .gone { background: var(--ex-lost); }
+.copy { max-width: none; margin: 8px 0 0; font-size: 11.5px; }
+.page-life-learn .now { border-top: 3px solid var(--tone); }
+.now h2 { margin-bottom: 3px; } .now .when { margin: 0 0 12px; font-size: 11.5px; }
+.now .when .turns { margin: 0 7px 0 0; color: var(--accent); }
+.page-life-learn .now h3 { margin: 16px 0 8px; font-size: 13px; }
+.scenes { list-style: none; display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 11px; padding: 0; }
+.scenes button { min-height: 28px; padding: 3px 10px; border-radius: 14px; font-size: 12px; }
+.scenes button[aria-current] { background: color-mix(in srgb, var(--tone) 34%, var(--panel)); border-color: var(--tone); color: var(--text-strong); }
+.page-life-learn .say { display: block; margin: 0; font: 400 16px/1.5 var(--font-read); color: var(--text-read); }
+.page-life-learn .what { font: 400 15px/1.5 var(--font-read); margin: 10px 0 0; }
+.answers { margin: 0; display: grid; gap: 9px; }
+.answer { padding-left: 10px; border-left: 2px solid var(--border); }
+.answer dt { font-size: 11.5px; color: var(--muted); }
+.answer dd { margin: 1px 0 0; font: 400 14px/1.45 var(--font-read); color: var(--text-read); }
+.answer dd b { font-weight: 600; color: var(--text-strong); } .answer dd b:not(:last-child)::after { content: "."; }
+.answer.here { border-left-color: var(--tone); border-left-width: 4px; padding-left: 8px; }
+.off-rules { margin-top: 11px; } .off-rules summary { cursor: pointer; font-size: 11.5px; color: var(--muted); } .off-rules[open] summary { margin-bottom: 8px; }
+.program .note { margin: 9px 0; font-size: 11.5px; } .program .row .note { margin: 0; }
+.program .code { max-height: 62vh; overflow: auto; }
+.program .mine { display: block; margin: 0 -13px; padding: 0 13px 0 10px; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 13%, transparent); }
+.others { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-top: 14px; align-items: start; }
+.page-life-learn .change { margin: 14px 0; } .page-life-learn .change > summary { padding: 10px 0; font-size: 15px; }
+.page-life-learn .settings { margin-top: 6px; }
+.page-life-learn .cards h2 { font-size: 15px; }
+
+@media (max-width: 860px) {
+  .page-life-learn .desk { grid-template-columns: minmax(0, 1fr); grid-template-areas: "see" "words" "program"; grid-template-rows: none; }
+  .page-life-learn .perch { height: 50vh; min-height: 300px; }
+  .phases { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; }
+}
+@media (max-width: 520px) {
+  .page-life-learn .address > a.button { flex: 1 1 auto; justify-content: center; padding: 4px 3px; font-size: 11px; }
+  .page-life-learn .controls > .row { flex: 1 1 100%; gap: 5px; }
+  .page-life-learn .controls > .row > button { flex: 1 1 auto; padding: 6px 3px; font-size: 12px; white-space: nowrap; }
+}

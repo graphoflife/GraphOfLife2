@@ -31,7 +31,11 @@ export function prose(text) {
     for (let m; (m = find.exec(rest)); rest = rest.slice(m.index + m[0].length)) {
       out.push(rest.slice(0, m.index));
       if (m[1]) out.push(el('strong', {}, ...inline(m[1])));
-      else if (m[2]) out.push(/^\d{9}(-[a-z]\d+)+(-[A-Z][\w.]+)*$/.test(m[2]) ? el('a', { href: `#/world/${m[2]}` }, el('code', {}, m[2])) : /^(B1|B2|gol-1)(,[a-z_]+=[\w.-]+)+$/.test(m[2]) ? el('a', { href: `#/world/${m[2]}` }, el('code', {}, m[2])) : el('code', {}, m[2]));
+      else if (m[2]) {
+        // The number of a world leads to that world, on the page of its engine.
+        const page = /^O[\w.]+(-[A-Z][\w.:]*)*-T\d+-S\d+$/.test(m[2]) ? 'world' : /^C\d[\w.:]*(-[A-Z][\w.:]*)*-T\d+-S\d+$|^(B1|B2|gol-1)(,[a-z_]+=[\w.-]+)+$/.test(m[2]) ? 'old-world' : '';
+        out.push(page ? el('a', { href: `#/${page}/${m[2]}` }, el('code', {}, m[2])) : el('code', {}, m[2]));
+      }
       else if (m[3]) out.push(/^(https?:|#)/.test(m[4]) ? el('a', { href: m[4] }, m[3]) : m[3]);
       else out.push(el('em', {}, m[5]));
     }

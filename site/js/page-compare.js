@@ -94,7 +94,7 @@ export async function show(page) {
       if (!n.every(Boolean)) return;
       s.cells.lines.textContent = n[i] ? `${n[i]}` : '–';
       s.cells.lines.classList.toggle('more', n[i] < n[1 - i]);
-      s.cells.law.replaceChildren(`Contested: ${QUESTIONS[0][3][answer(s.address, 'C')][1]}${/^C4[^A-Z]*y/.test(s.address) ? ', two trades' : ''} · `, el('a', { href: `#/world/${s.address}` }, 'Open'), ' · ', el('a', { href: `#/learn/${s.address}` }, 'Rules'));
+      s.cells.law.replaceChildren(`Contested: ${QUESTIONS[0][3][answer(s.address, 'C')][1]}${/^C4[^A-Z]*y/.test(s.address) ? ', two trades' : ''} · `, el('a', { href: `#/old-world/${s.address}` }, 'Open'), ' · ', el('a', { href: `#/learn/${s.address}` }, 'Rules'));
     });
   }
 
@@ -133,7 +133,7 @@ export async function show(page) {
     const { points, shown } = ladder(votes), long = Object.fromEntries(votes.flatMap(v => [[v.left, v.seen?.left?.lines], [v.right, v.seen?.right?.lines]]).filter(([, n]) => n)), best = Object.keys(points).sort((a, b) => points[b] - points[a]).slice(0, 10);
     told.textContent = votes.length ? `${votes.length} choice${votes.length > 1 ? 's' : ''} so far. ${worlds.filter(w => shown[w]).length} of the ${worlds.length} worlds in this round were shown.` : `${worlds.length} worlds take part. Nothing is chosen yet.`;
     ranks.replaceChildren(...(best.length ? [el('table', {}, el('thead', {}, el('tr', {}, ['', 'World', 'Points', 'Shown', 'Lines of program'].map(t => el('th', {}, t)))),
-      el('tbody', {}, best.map((a, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', {}, el('a', { href: `#/world/${a}` }, el('code', {}, a))), el('td', {}, String(Math.round(points[a]))), el('td', {}, String(shown[a])), el('td', {}, String(long[a] ?? '–'))))))] : []));
+      el('tbody', {}, best.map((a, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', {}, el('a', { href: `#/old-world/${a}` }, el('code', {}, a))), el('td', {}, String(Math.round(points[a]))), el('td', {}, String(shown[a])), el('td', {}, String(long[a] ?? '–'))))))] : []));
   }
 
   page.append(

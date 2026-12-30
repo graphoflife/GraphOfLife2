@@ -18,6 +18,8 @@ This is the contract for everybody who writes a phase, a mind or a page. The tab
 
 Everything comes from the table. `menu.rs` says which settings stand together and how an amount reads (`6.25%`, `one for every 4 tokens`): a new setting needs nothing there, except a group if it has a new capital letter, and words if its 0 means "never" or "none". `draw.rs` draws worlds by chance: first the large questions, then the rest. A new phase needs a large question there. `web.rs` is what the browser calls. The page is `site/js/page-life.js`, and `tests/life_menus.mjs` tries every answer of every menu.
 
+The page Learn shows a step in slow motion, one picture for each part of a phase (`story.rs`, `site/js/page-life-learn.js`). A phase closes each part a person can follow with `w.scene(...)`, and `tell` says who gave tokens to whom, who was born, which links came and went. Nothing of this runs unless somebody watches, and watching must not change a world. A new part needs a line with its words in `scenes!`. `tests/life_learn.mjs` checks that no token moves without a reason and that every rule is told somewhere.
+
 ## The phases
 
 `step % every == first` says whether a phase comes. After each phase `settle` deals out what is owed. After the last one `trim` takes links from who has more than it may have.

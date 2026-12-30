@@ -75,7 +75,7 @@ export async function show(page) {
   const runs = rows.map(([a, t, e, n, large, ...r]) => ({ a, t, e, n, large: large.split(' '), r: { tokens: t, steps: n, ...Object.fromEntries(readings.map((k, i) => [k, r[i]])) } }));
   atlas(page, {
     lead: 'Each point is a world that was played. Open one to watch it again: its number is all it takes.', runs, groups: GROUPS,
-    columns: ['all_agents', 'links', 'core_2', 'way', 'dimension', 'life_kinds', 'cousin', 'lines'], x: 'lines', y: 'life_kinds', likes: 'gol.likes', link: a => `#/life/${a}`,
+    columns: ['all_agents', 'links', 'core_2', 'way', 'dimension', 'life_kinds', 'cousin', 'lines'], x: 'lines', y: 'life_kinds', likes: 'gol.likes', link: a => `#/world/${a}`,
     rules: questions, answer: (r, k) => r.large[k],
     foot: el('span', {}, `Read from the lab on ${made}. Press “Only living ones” to see also those that died or stood still, with their last reading. Worlds of the old engine stand in `, el('a', { href: '#/old-atlas' }, 'the old Atlas'), '.'),
   });

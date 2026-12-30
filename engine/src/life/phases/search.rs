@@ -6,6 +6,7 @@
 
 use super::in_turn;
 use crate::life::mind::{Looks, Own, To2};
+use crate::life::story::{Event, Scene};
 use crate::life::table::*;
 use crate::life::world::{Why, World};
 use crate::rng::{below, mix2};
@@ -18,6 +19,8 @@ struct Trip {
     /// To whom it pays a token for a step.
     fares: Vec<u32>,
     met: Option<u32>,
+    /// Whom it saw on its way. Only for those who watch.
+    path: Vec<u32>,
 }
 
 /// Neighbours in the order of their names, so that a step by chance need not ask all of them. A list is made when
@@ -56,8 +59,10 @@ pub fn play(w: &mut World) {
     if w.law.turns == Turns::Together {
         let trips: Vec<Trip> = who.into_iter().filter(|&i| seeks(w, &looks, i)).map(|i| go(w, &mut signs, &everybody, i)).collect();
         arrive(w, &mut signs, &trips);
+        w.scene(Scene::Meet);
     } else {
-        for i in who { if seeks(w, &looks, i) { let trip = go(w, &mut signs, &everybody, i); arrive(w, &mut signs, &[trip]); } }
+        for i in who { if seeks(w, &looks, i) { w.tell(Event::Turn); let trip = go(w, &mut signs, &everybody, i); arrive(w, &mut signs, &[trip]); } }
+        w.scene(Scene::MeetInTurn);
     }
 }
 
@@ -72,11 +77,12 @@ fn seeks(w: &World, looks: &Option<Looks>, i: u32) -> bool {
 
 fn go(w: &World, signs: &mut Signposts, everybody: &[u32], i: u32) -> Trip {
     let (l, name) = (&w.law, w.name(i));
-    let mut trip = Trip { who: i, first: None, fares: vec![], met: None };
+    let mut trip = Trip { who: i, first: None, fares: vec![], met: None, path: vec![] };
+    let watched = w.story.is_some();
     let welcome = |x: u32| x != i && !w.linked(i, x) && agree(w, i, x);
     if l.meets_anybody() {
         let x = everybody[below(w.luck(Why::Walk, name, 0), everybody.len() as u32) as usize];
-        if welcome(x) { trip.met = Some(x); }
+        if welcome(x) { trip.met = Some(x); if watched { trip.path.push(x); } }
         return trip;
     }
     let has = w.tokens[i as usize];
@@ -93,6 +99,7 @@ fn go(w: &World, signs: &mut Signposts, everybody: &[u32], i: u32) -> Trip {
         };
         let Some(next) = next else { break };
         here = next;
+        if watched { trip.path.push(here); }
         trip.first.get_or_insert(here);
         if l.finds == Finds::Steer { seen.insert(here); }
         if l.fare == Fare::Paid { trip.fares.push(here); }
@@ -112,6 +119,10 @@ fn arrive(w: &mut World, signs: &mut Signposts, trips: &[Trip]) {
         let paid = w.take(t.who, 1);
         w.owe(paid, w.name(t.who), To::OtherEnd, w.name(x));
     } }
+    if w.story.is_some() {
+        for t in trips { let who = w.name(t.who); let mut from = who; for &x in &t.path { let to = w.name(x); w.tell(Event::Walked { who, from, to }); from = to; } }
+        if w.law.turns == Turns::Together { w.scene(Scene::Walk); }
+    }
     for t in trips {
         let (i, Some(x)) = (t.who, t.met) else { continue };
         match t.first.filter(|_| w.law.instead) {

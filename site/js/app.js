@@ -2,9 +2,10 @@
 import * as home from './home.js';
 
 const pages = {
-  world: () => import('./page-world.js'), life: () => import('./page-life.js'), 'old-world': () => import('./page-world.js'), space: () => import('./page-space.js'), worldgen: () => import('./page-worldgen.js'), learn: () => import('./page-learn.js'), structure: () => import('./page-structure.js'), atlas: () => import('./page-old-atlas.js'), 'life-atlas': () => import('./page-atlas.js'), 'old-atlas': () => import('./page-old-atlas.js'), compare: () => import('./page-compare.js'), cousin: () => import('./page-cousin.js'),
+  world: () => import('./page-life.js'), learn: () => import('./page-life-learn.js'), atlas: () => import('./page-atlas.js'), structure: () => import('./page-structure.js'), space: () => import('./page-space.js'), worldgen: () => import('./page-worldgen.js'), cousin: () => import('./page-cousin.js'), compare: () => import('./page-compare.js'), 'old-world': () => import('./page-world.js'), 'old-learn': () => import('./page-learn.js'), 'old-atlas': () => import('./page-old-atlas.js'),
   tree: () => import('./page-tree.js'), notebook: () => import('./page-notebook.js'), meta: () => import('./page-meta.js'), lab: () => import('./page-lab.js'),
 };
+const TITLES = { meta: 'Meta-analysis', worldgen: '3DWorldGen', cousin: '3DWorldGen cousin', 'old-world': 'World, old engine', 'old-learn': 'Learn, old engine', 'old-atlas': 'The old Atlas' };
 const page = document.getElementById('page'), front = document.getElementById('view-home'), nav = document.getElementById('nav');
 let leave = null, turn = 0;
 
@@ -17,10 +18,10 @@ async function show() {
   close();
   const isHome = !pages[name];
   front.hidden = !isHome; front.classList.toggle('active', isHome); page.hidden = isHome;
-  document.title = isHome ? 'Graph of Life' : name === 'meta' ? 'Meta-analysis · Graph of Life' : name === 'old-world' ? 'World, old engine · Graph of Life' : name === 'old-atlas' ? 'The old Atlas · Graph of Life' : name === 'worldgen' ? '3DWorldGen · Graph of Life' : name === 'cousin' ? '3DWorldGen cousin · Graph of Life' : `${name[0].toUpperCase()}${name.slice(1)} · Graph of Life`;
+  document.title = isHome ? 'Graph of Life' : `${TITLES[name] || `${name[0].toUpperCase()}${name.slice(1)}`} · Graph of Life`;
   home.setActive(isHome);
   if (isHome) return;
-  page.className = `view ${{ life: 'page-world page-life', 'old-world': 'page-world' }[name] || `page-${name}`}`;
+  page.className = `view ${{ world: 'page-world page-life', learn: 'page-world page-life page-life-learn', 'old-world': 'page-world', 'old-learn': 'page-learn', 'old-atlas': 'page-atlas' }[name] || `page-${name}`}`;
   scrollTo(0, 0);
   try {
     const module = await pages[name]();
