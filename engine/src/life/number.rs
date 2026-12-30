@@ -1,0 +1,176 @@
+//! The number of a world, and its settings in words. Both are read here:
+//! `Ocbud-C2w1-T4096-S1`, `contest=places,winner=lottery`, or a number (or the
+//! name of an example) followed by words. A comma means: it must fit. A
+//! semicolon means a wish: what means nothing beside it is left out.
+
+use super::table::{find, Law, Setting, TABLE};
+
+/// Worlds that show what can be done. They are worlds like any other.
+pub const EXAMPLES: &[(&str, &str, &str)] = &[
+    ("start", "Places", "Ocbud-C2-B0-H1-U0-K0-D0-M1-W1:4-T4096-S1"),
+    ("river", "A river", "Ofb2n2.1d-F2m1-B0a0-H0-N0c0-K0p1t16-D0-W32-T4096-S1"),
+    ("circle", "Three kinds in a circle", "Ocbud-C0-B0-H1-U0-K0-D0-M0-W1:4-T4096-S1"),
+];
+
+impl Setting {
+    /// A question of its own: one capital letter. It is always answered, if it means something.
+    pub fn question(&self) -> bool { self.at.len() == 1 }
+}
+
+/// Cuts `C2w1.5` into `C`=`2` and `Cw`=`1.5`. The order of a step is written in small letters itself.
+fn pieces(text: &str) -> Result<Vec<(&'static Setting, String)>, String> {
+    let mut out = vec![];
+    let mut capital = ' ';
+    let all: Vec<char> = text.chars().filter(|c| *c != '-' && !c.is_whitespace()).collect();
+    let mut k = 0;
+    while k < all.len() {
+        let c = all[k];
+        k += 1;
+        let at = if c.is_ascii_uppercase() {
+            capital = c;
+            // `Cw1` may stand alone, without its question.
+            if c != 'O' && all.get(k).is_some_and(|c| c.is_ascii_lowercase()) { k += 1; format!("{c}{}", all[k - 1]) } else if c == 'O' && all.get(k) == Some(&'t') { k += 1; "Ot".into() } else { c.to_string() }
+        } else if c.is_ascii_lowercase() && capital != ' ' { format!("{capital}{c}") } else { return Err(format!("{c} stands where a letter should be")); };
+        let from = k;
+        let mut wide = at == "O";
+        while k < all.len() && (all[k].is_ascii_digit() || all[k] == '.' || all[k] == ':' || wide && all[k].is_ascii_lowercase() && all[k] != 't') { k += 1; }
+        wide = false;
+        let _ = wide;
+        let setting = TABLE.iter().find(|s| s.at == at).ok_or_else(|| format!("no setting is called {at}"))?;
+        if from == k { return Err(format!("{at} needs a value")); }
+        out.push((setting, all[from..k].iter().collect()));
+    }
+    Ok(out)
+}
+
+impl Law {
+    pub fn number(&self) -> String {
+        let (mut law, usual, mut out, mut last) = (self.clone(), Law::usual(), String::new(), ' ');
+        law.quiet();
+        for s in TABLE {
+            let value = law.code(s.name);
+            if (s.idle)(&law).is_some() || !s.question() && value == usual.code(s.name) { continue; }
+            let capital = s.at.chars().next().unwrap();
+            if capital != last && !out.is_empty() { out.push('-'); }
+            // Without its question a detail names it itself.
+            out.push_str(if capital == last { &s.at[s.at.len() - 1..] } else { s.at });
+            last = capital;
+            out.push_str(&value);
+        }
+        out
+    }
+
+    /// All that means something here, in words.
+    pub fn words(&self) -> String {
+        let usual = Law::usual();
+        TABLE.iter().filter(|s| (s.idle)(self).is_none() && (s.question() || self.code(s.name) != usual.code(s.name))).map(|s| format!("{}={}", s.name, self.word(s.name))).collect::<Vec<_>>().join(",")
+    }
+
+    /// Reads a world. The answer has every setting at rest and makes a world, or says why not.
+    pub fn read(text: &str) -> Result<Law, String> {
+        let mut law = Law::usual();
+        let mut asked: Vec<&str> = vec![];
+        let mut from = 0;
+        let ends = text.char_indices().filter(|(_, c)| matches!(c, ',' | ';')).map(|(k, c)| (k, c)).chain([(text.len(), ',')]);
+        let mut wish = false;
+        for (end, sign) in ends {
+            let part = text[from..end].trim();
+            from = end + 1;
+            if let Some((name, value)) = part.split_once('=') {
+                let (name, value) = (name.trim(), value.trim());
+                law.put(name, value)?;
+                if !wish { asked.push(find(name).unwrap().name); }
+            } else if let Some(e) = EXAMPLES.iter().find(|e| e.0 == part) {
+                law = Law::read(e.2)?;
+            } else if !part.is_empty() {
+                for (s, value) in pieces(part)? { law.put(s.name, &value).map_err(|why| format!("{}: {why}", s.at))?; }
+            }
+            wish = wish || sign == ';';
+        }
+        for name in asked { if let Some(why) = (find(name).unwrap().idle)(&law) { return Err(format!("{name} means nothing here, because {why}")); } }
+        law.quiet();
+        if let Some(why) = law.wrong() { return Err(why); }
+        Ok(law)
+    }
+
+    /// Every setting of this world for a page: its value, and why it means nothing, if so.
+    pub fn told(&self) -> String {
+        let usual = Law::usual();
+        let all: Vec<String> = TABLE.iter().map(|s| format!("\"{}\":{{\"is\":{:?},\"word\":{:?},\"usual\":{},\"idle\":{}}}", s.name, self.code(s.name), self.word(s.name), self.code(s.name) == usual.code(s.name), (s.idle)(self).map_or("null".into(), |w| format!("{w:?}")))).collect();
+        format!("{{{}}}", all.join(","))
+    }
+}
+
+/// The whole table for a page or the lab.
+pub fn table() -> String {
+    let usual = Law::usual();
+    let all: Vec<String> = TABLE.iter().map(|s| {
+        let answers: Vec<String> = s.answers.iter().filter(|a| s.offers.is_empty() || s.offers.contains(&a.0)).map(|a| {
+            let code = s.answers.iter().position(|b| b.0 == a.0).unwrap();
+            format!("{{\"code\":\"{code}\",\"word\":{:?},\"text\":{:?},\"about\":{:?}}}", a.0, a.1, a.2)
+        }).collect();
+        let offers = if s.answers.is_empty() { s.offers.iter().map(|o| format!("{o:?}")).collect::<Vec<_>>().join(",") } else { String::new() };
+        format!("{{\"at\":{:?},\"name\":{:?},\"ask\":{:?},\"about\":{:?},\"mark\":{:?},\"usual\":{:?},\"answers\":[{}],\"offers\":[{offers}]}}", s.at, s.name, s.ask, s.about, format!("{:?}", s.mark), usual.code(s.name), answers.join(","))
+    }).collect();
+    format!("[{}]", all.join(",\n"))
+}
+
+#[cfg(test)]
+pub mod tests {
+    use super::*;
+    use crate::rng::{below, mix2};
+
+    /// A law drawn by chance: every setting anew, among what a menu offers.
+    pub fn drawn(luck: u64) -> Law {
+        let mut law = Law::usual();
+        let mut order = String::new();
+        for k in 0..2 + below(mix2(luck, 1), 8) as u64 {
+            order.push(b"ifgcbnudm"[below(mix2(luck, 100 + k), 9) as usize] as char);
+            if below(mix2(luck, 200 + k), 4) == 0 { order.push_str(["2", "2.1", "3.2"][below(mix2(luck, 300 + k), 3) as usize]); }
+        }
+        law.put("order", &order).unwrap();
+        for (k, s) in TABLE.iter().enumerate() {
+            let words: Vec<&str> = if !s.offers.is_empty() { s.offers.to_vec() } else { s.answers.iter().map(|a| a.0).collect() };
+            if words.is_empty() || matches!(s.name, "tokens" | "founders") { continue; }
+            law.put(s.name, words[below(mix2(luck, 1000 + k as u64), words.len() as u32) as usize]).unwrap();
+        }
+        law.put("tokens", "600").unwrap();
+        law.put("founders", ["1:4", "40", "1:10"][below(mix2(luck, 2), 3) as usize]).unwrap();
+        law.put("seed", &(luck % 1000).to_string()).unwrap();
+        if law.wrong().is_some() { law.put("ring", "2").unwrap(); }
+        law.quiet();
+        law
+    }
+
+    #[test]
+    fn every_world_has_one_number() {
+        let mut seen = std::collections::HashMap::new();
+        for k in 0..20_000 {
+            let law = drawn(k);
+            let number = law.number();
+            assert_eq!(Law::read(&number).unwrap_or_else(|e| panic!("{number}: {e}")), law, "{number}");
+            assert_eq!(Law::read(&law.words()).unwrap(), law, "{}", law.words());
+            if let Some(other) = seen.insert(number.clone(), law.clone()) { assert_eq!(other, law, "{number}"); }
+        }
+    }
+
+    #[test]
+    fn letters_and_names_are_used_once() {
+        for (k, a) in TABLE.iter().enumerate() {
+            for b in &TABLE[..k] { assert!(a.at != b.at && a.name != b.name, "{} {}", a.name, b.name); }
+            for o in a.offers { let mut l = Law::usual(); l.put(a.name, o).unwrap_or_else(|e| panic!("{e}")); }
+            assert!(a.ask.ends_with(|c: char| c == '?' || c.is_alphabetic()), "{}", a.ask);
+        }
+    }
+
+    #[test]
+    fn examples_are_whole() { for e in EXAMPLES { assert_eq!(Law::read(e.0).unwrap().number(), e.2); } }
+
+    #[test]
+    fn what_means_nothing_is_refused_in_words_and_left_out_as_a_wish() {
+        assert!(Law::read("winner=lottery").is_ok());
+        assert!(Law::read("contest=pot,winner=lottery").unwrap_err().contains("common pot"));
+        assert_eq!(Law::read("contest=pot;winner=lottery").unwrap(), Law::read("contest=pot").unwrap());
+        assert!(Law::read("nonsense=1").is_err() && Law::read("C9").is_err() && Law::read("Zz1").is_err());
+    }
+}

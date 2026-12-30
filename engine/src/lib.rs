@@ -1,3 +1,4 @@
+pub mod life;
 pub mod deal;
 pub mod names;
 pub mod rules;

@@ -1,0 +1,19 @@
+[
+ {"world": "C1c3g45F2P0-B0c20m2H1-X3a7-L1K0-M4l8r5u5-R1e0f1:100l4p50-T100000-S6213", "marks": ["3D"], "said": "very 3D: why?"},
+ {"world": "C5i4k0.5D1w3P3-B1c5H3-X1t4-L0K1-M2r1u3-R0f1:100l4-T16384-S763", "marks": ["3D", "stable", "quiet"], "said": "also 3D and stable, but not much happens"},
+ {"world": "C5i1.5k0.1D0P2-B3c5m1p1-X3-L7v16K0-M2c0l6r3u5-R0f1:100l4p50-T10000-S439", "marks": ["organic", "decentralized"], "said": "very organic and still decentralized"},
+ {"world": "C3i2k0.1D1F1P2-B2c5H3-X4c1h5m1n100-L6K0-M8b32e0g1h16.16k2p0.5s0.3t1w30z0-R0f1000l4p100-T4096-S2455", "marks": ["3D", "quiet"], "said": "kind of 3D, more structure, but very inactive"},
+ {"world": "C0P1-B3c5h1l3m3p1-X4b1c1h6n10o300-L8p1s6u1v32K3-M8d0.05f1h16.16k2l6m1p0.5r6t1w5z1-R2e0f32l20p5-T4096-S3332", "marks": ["organic"], "said": "kind of organic"},
+ {"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S201", "marks": ["collapses"], "said": "starts very nicely, then collapses: why?"},
+ {"world": "C1c3g45F3P3-B2c20H1-X4b1h2m1n1000o50s1-L8n3p1w1K2-M8a1f1g1h16.16l6m1r7s0.3z10-R1e5f1000l6s1-T10000-S3789", "marks": ["one source"], "said": "a richest one is the origin of all others: can the world downstream be stable?"},
+ {"world": "C0P3-B0H4-X3a5t8-L1K1-M8b32h16.16k2l6m1r4t1-R0f1000l6p100-T10000-S3782", "marks": ["organic", "dense"], "said": "kind of organic, but not loose enough"},
+ {"world": "C0P0-B3g1k1l2m3p1-X3a7t8-L6v32K2-M8a1d0.1f1g1h16.16l6m1n30p0.05q1r1t1w16z2-R0f32-T5000-S4693", "marks": ["stable", "decentralized"], "said": "kind of stable, slow, decentralized, but a few nodes have many links"},
+ {"world": "C3k0.5D1F3P2-B0c20H0-X4c1h6n1000-L6K0-M8b32e0g1h16.16k2l6s0.01w5z2-R1e0f100l10p50s1-T16384-S822", "marks": ["organic"], "said": "also kind of organic"},
+ {"world": "C0P1-B3c20f1g1h1k1l1m3p1-X4h1n100o300-L8m1p3s6v16w1K3-M8d0.05g1h16.16i1k0l8m1p0r5s0.01t1w16z10-R2e0f1:100p100-T16384-S1524", "marks": ["alien"], "said": "looks alien"},
+ {"world": "C0P3-B0c5H0-X2a5-L4K0-M8b32d0.4e0h16.16k2l6m1r2w30z2-R1e0f1:100l20p50-T16384-S1324", "marks": ["dynamic"], "said": "looks really dynamic"},
+ {"world": "C0P0-B3c20g1h1k1l3m3-X4c1m1o50-L8c2e1m1p3r1s6u2v6K3-M8a1d0.4g1h16.16k0l6m1q1t1w1z2-R2e0f3p100-T16384-S1333", "marks": ["dynamic"], "said": "also dynamic"},
+ {"world": "C0P0-B3c5k1l3m1p1-X4b1c1h1m1n100o300-L8n2p1v32K3-M4l8u3-R2e0f1:100l20p5-T16384-S6541", "marks": ["many sources"], "said": "several rich ones lead to trails of births"},
+ {"world": "C2c6D1F3P0-B2c20H0-X2a7j1024k8t9-L8p3K0-M8b8f1g1h16.16k2l6p0.05r1s0.3w5z2-R0f100-T16384-S8275", "marks": ["decentralized", "loose"], "said": "kind of decentralized and loose"},
+ {"world": "C2D0F1P3-B0c20H4-X4-L7K1-M8a1f1h16.16k0l8p0.05r1s0.3w2z2-R0f1000-T16384-S7550", "marks": ["good"], "said": "also a good one"},
+ {"world": "C3i4k0.5D0F3P1-B1c20H1-X4c1h4n10o50-L6K1-M2l6r4u3-R0f3-T16384-S3569", "marks": ["decentralized", "quiet"], "said": "decentralized, but not much is happening"}
+]

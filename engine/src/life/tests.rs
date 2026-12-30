@@ -1,0 +1,77 @@
+//! What must hold in every world, whatever its rules are. New rules need no new
+//! tests of this kind: the worlds are drawn from the whole table.
+
+use super::number::tests::drawn;
+use super::table::*;
+use super::world::World;
+use std::thread;
+
+const STEPS: u64 = 24;
+
+/// Plays many drawn worlds on some threads. `each` says what is wrong with one.
+fn many(worlds: u64, each: impl Fn(Law) -> Result<(), String> + Sync) {
+    let threads = 4;
+    let wrong: Vec<String> = thread::scope(|s| {
+        let all: Vec<_> = (0..threads).map(|t| { let each = &each; s.spawn(move || (t..worlds).step_by(threads as usize).filter_map(|k| {
+            let law = drawn(k);
+            let number = law.number();
+            let answer = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| each(law))).unwrap_or_else(|_| Err("it broke down".into()));
+            answer.err().map(|why| format!("{number}\n   {why}"))
+        }).collect::<Vec<_>>()) }).collect();
+        all.into_iter().flat_map(|t| t.join().unwrap()).collect()
+    });
+    assert!(wrong.is_empty(), "{} of {worlds} worlds are wrong. The first:\n{}", wrong.len(), wrong.iter().take(3).cloned().collect::<Vec<_>>().join("\n"));
+}
+
+#[test]
+fn no_token_is_lost_and_no_link_is_broken() {
+    many(3000, |law| {
+        let mut w = World::new(law);
+        w.check()?;
+        while w.step < STEPS && !w.over() {
+            for (k, phase) in w.begin() { w.play(k, phase); w.check().map_err(|e| format!("after {}: {e}", phase.word()))?; }
+            w.finish();
+            w.check()?;
+        }
+        Ok(())
+    });
+}
+
+#[test]
+fn nothing_hangs_on_places_in_memory() {
+    many(3000, |law| {
+        let (mut a, mut b) = (World::new(law.clone()), World::new(law));
+        while a.step < STEPS && !a.over() {
+            b = b.shuffled(a.step + 1);
+            b.check().map_err(|e| format!("shuffling is wrong: {e}"))?;
+            for (k, phase) in a.begin() {
+                b.begin();
+                a.play(k, phase);
+                b.play(k, phase);
+                if a.fingerprint() != b.fingerprint() { return Err(format!("step {}, phase {}: the same world came out otherwise after everybody moved in memory", a.step, phase.word())); }
+            }
+            a.finish();
+            b.finish();
+            if a.fingerprint() != b.fingerprint() { return Err(format!("step {}: the end of the step hangs on places in memory", a.step)); }
+        }
+        Ok(())
+    });
+}
+
+#[test]
+fn nobody_has_more_links_than_it_may() {
+    many(1500, |law| {
+        let mut w = World::new(law);
+        w.step();
+        while w.step < STEPS && !w.over() {
+            w.step();
+            for &i in &w.live {
+                let l = &w.law;
+                if l.most_links > 0 && w.degree(i) > l.most_links as usize { return Err(format!("{} links at step {}", w.degree(i), w.step)); }
+                // Tokens that arrive last at the end of a step can only make more room.
+                if l.room != Room::Free && w.degree(i) > w.tokens[i as usize] as usize { return Err(format!("{} links and {} tokens at step {}", w.degree(i), w.tokens[i as usize], w.step)); }
+            }
+        }
+        Ok(())
+    });
+}
