@@ -1,0 +1,177 @@
+//! Who puts how many tokens where. Nothing moves yet.
+
+use crate::life::phases::in_turn;
+use crate::life::table::*;
+use crate::life::world::{apportion, Why, World};
+use std::collections::BinaryHeap;
+
+/// All stakes in flat lists. The links of the agent at place `i` in memory stand from `from[i]` on, in their order.
+pub struct Stakes {
+    pub from: Vec<u32>,
+    /// What this end staked at the other one, and what the other end staked here.
+    pub out: Vec<u32>,
+    pub on: Vec<u32>,
+    /// What everybody staked at home, by place in memory.
+    pub home: Vec<u32>,
+}
+
+impl Stakes {
+    pub fn none(w: &World) -> Stakes {
+        let mut from = vec![0; w.id.len()];
+        let mut ends = 0;
+        for &i in &w.live { from[i as usize] = ends; ends += w.degree(i) as u32; }
+        Stakes { from, out: vec![0; ends as usize], on: vec![0; ends as usize], home: vec![0; w.id.len()] }
+    }
+    /// Agent `i` stakes so much at its neighbour `k`.
+    pub fn lay(&mut self, w: &World, i: u32, k: usize, n: u32) {
+        let l = &w.links[i as usize][k];
+        self.out[self.from[i as usize] as usize + k] = n;
+        self.on[(self.from[l.to as usize] + l.rev) as usize] = n;
+    }
+    /// Writes on every link what was staked, for minds and for the end of links. `most(at, to)` is the largest stake where this link leads to.
+    pub fn note(&self, w: &mut World, most: impl Fn(usize, u32) -> f64) {
+        for a in 0..w.live.len() {
+            let i = w.live[a];
+            let from = self.from[i as usize] as usize;
+            for k in 0..w.degree(i) {
+                let l = &mut w.links[i as usize][k];
+                let n = self.out[from + k];
+                (l.staked, l.did) = (n, if n == 0 { 1 } else if (n as f64) < most(from + k, l.to) { 2 } else { 3 });
+                // The same as `use_link`, but each end sees both stakes and sets its own half: a walk to the other end costs more than all the rest.
+                if n > 0 || self.on[from + k] > 0 { l.idle = 0; }
+            }
+        }
+    }
+}
+
+/// Tokens that an agent may stake.
+fn free(w: &World, i: u32) -> u32 { w.tokens[i as usize].saturating_sub(if w.law.room == Room::Bound { w.degree(i) as u32 } else { 0 }) }
+
+/// What must stay at home whatever the mind says.
+pub fn kept(share: f64, free: u32) -> u32 { if share > 0.0 && free > 0 { ((share * free as f64).ceil() as u32).clamp(1, free) } else { 0 } }
+
+/// Everybody stakes, as `split` says. `home` is how much an agent likes to stake at home, `away` how much at its neighbour `k`.
+pub fn put(w: &World, home: impl Fn(u32) -> f64, away: impl Fn(u32, usize) -> f64) -> Stakes {
+    let law = &w.law;
+    let mut s = Stakes::none(w);
+    let even = law.split == Split::Even;
+    // On links the weight of home is that of staking nothing. A yes or no for each link needs no such thing.
+    let at_home = !(even && law.contest == Fight::Links);
+    let weight = |x: f64| if x > 0.0 { if even { 1.0 } else { x } } else { 0.0 };
+    match law.split {
+        Split::Even | Split::Any => {
+            let (mut weights, mut parts) = (vec![], vec![]);
+            for &i in &w.live {
+                let all = free(w, i);
+                if all == 0 { continue; }
+                let kept = kept(law.keep_home, all);
+                weights.clear();
+                weights.push(if at_home { weight(home(i)) } else { 0.0 });
+                weights.extend((0..w.degree(i)).map(|k| weight(away(i, k))));
+                // Who says yes to nothing stakes nothing.
+                s.home[i as usize] = kept;
+                if weights.iter().all(|&x| x == 0.0) { continue; }
+                let me = w.name(i);
+                apportion(&weights, all - kept, |k| w.luck(Why::Stake, me, if k == 0 { me } else { w.name(w.links[i as usize][k - 1].to) }), &mut parts);
+                s.home[i as usize] += parts[0];
+                for k in 1..parts.len() { if parts[k] > 0 { s.lay(w, i, k - 1, parts[k]); } }
+            }
+        }
+        Split::PoorestFirst => rounds(w, home, away, Turns::Poorest, &mut s),
+        Split::RichestFirst => rounds(w, home, away, Turns::Richest, &mut s),
+    }
+    // At a contested place all counts that lies there, also what nobody put there on purpose.
+    if law.contest == Fight::Places {
+        for &i in &w.live {
+            let from = s.from[i as usize] as usize;
+            s.home[i as usize] = free(w, i) - s.out[from..from + w.degree(i)].iter().sum::<u32>();
+        }
+    }
+    s
+}
+
+/// Who has the largest stake at a place or on a link while the game goes on.
+#[derive(Clone, Copy)]
+struct Lead { spot: u32, turn: u32, claim: f64, alone: bool }
+const NONE: u32 = u32::MAX;
+
+/// One token after the other. In each round everybody puts one down, in the same order. It goes where the weight, divided
+/// by one more than what already lies there from the same agent, is highest, but not where it leads alone already: such a spot
+/// waits until somebody draws level. Who leads wherever it likes waits too, and comes again in the round after that.
+fn rounds(w: &World, likes_home: impl Fn(u32) -> f64, likes: impl Fn(u32, usize) -> f64, turns: Turns, s: &mut Stakes) {
+    let (law, ends) = (&w.law, s.out.len());
+    let who = in_turn(w, w.live.clone(), turns);
+    // A spot is where one agent may stake: one for each end of a link, then one for each home.
+    let mut put = vec![0u32; ends + w.id.len()];
+    let mut waits = vec![false; put.len()];
+    let mut leads = vec![Lead { spot: NONE, turn: 0, claim: 0.0, alone: false }; if law.contest == Fight::Links { ends } else { w.id.len() }];
+    // Where stakes meet: on the link, which has the smaller number of its two ends, or at the place. Nobody is met at home where links are contested.
+    let from = s.from.clone();
+    let meet = |i: u32, spot: u32| -> Option<usize> {
+        let link = |k: u32| w.links[i as usize][(k - from[i as usize]) as usize];
+        match (law.contest == Fight::Links, spot as usize >= ends) {
+            (true, true) => None,
+            (true, false) => { let l = link(spot); Some(spot.min(from[l.to as usize] + l.rev) as usize) }
+            (false, true) => Some(i as usize),
+            (false, false) => Some(link(spot).to as usize),
+        }
+    };
+    let home = |i: u32| ends as u32 + i;
+    // How much an agent likes to put its next token on a spot. Bits of positive numbers have the order of the numbers.
+    let wish = |i: u32, spot: u32, there: u32| -> Option<(u64, u64, u32)> {
+        let (x, other) = if spot == home(i) { (likes_home(i), i) } else { let k = (spot - from[i as usize]) as usize; (likes(i, k), w.links[i as usize][k].to) };
+        (x > 0.0).then(|| ((x / (there as f64 + 1.0)).to_bits(), w.luck(Why::Stake, w.name(i), w.name(other)), spot))
+    };
+    let claim = |i: u32, spot: u32, there: u32| there as f64 * if spot == home(i) { law.home_weight } else { 1.0 };
+
+    let mut left: Vec<u32> = vec![];
+    let mut wishes: Vec<BinaryHeap<(u64, u64, u32)>> = vec![];
+    for (turn, &i) in who.iter().enumerate() {
+        let (all, h) = (free(w, i), home(i));
+        let kept = kept(law.keep_home, all);
+        put[h as usize] = kept;
+        if kept > 0 { leads[i as usize] = Lead { spot: h, turn: turn as u32, claim: claim(i, h, kept), alone: true }; }
+        left.push(all - kept);
+        let spots = from[i as usize]..from[i as usize] + w.degree(i) as u32;
+        wishes.push(if all > kept { spots.chain([h]).filter_map(|x| wish(i, x, put[x as usize])).collect() } else { BinaryHeap::new() });
+    }
+
+    let mut asleep = vec![false; who.len()];
+    let mut now: Vec<u32> = (0..who.len() as u32).filter(|&t| left[t as usize] > 0).collect();
+    let mut next: Vec<u32> = vec![];
+    while !now.is_empty() {
+        for &turn in &now {
+            let t = turn as usize;
+            let i = who[t];
+            let spot = loop {
+                let Some((_, _, spot)) = wishes[t].pop() else { break NONE };
+                if !meet(i, spot).is_some_and(|m| leads[m].spot == spot && leads[m].alone) { break spot; }
+                waits[spot as usize] = true;
+            };
+            if spot == NONE { asleep[t] = true; continue; }
+            let there = &mut put[spot as usize];
+            *there += 1;
+            let there = *there;
+            left[t] -= 1;
+            if left[t] > 0 { next.push(turn); }
+            wishes[t].extend(wish(i, spot, there));
+            let Some(m) = meet(i, spot) else { continue };
+            let (claim, lead) = (claim(i, spot, there), leads[m]);
+            if lead.spot != spot && claim < lead.claim { continue; }
+            if lead.spot != spot && lead.spot != NONE && std::mem::take(&mut waits[lead.spot as usize]) {
+                let o = lead.turn as usize;
+                wishes[o].extend(wish(who[o], lead.spot, put[lead.spot as usize]));
+                if std::mem::take(&mut asleep[o]) && left[o] > 0 { next.push(lead.turn); }
+            }
+            if lead.spot != spot && claim == lead.claim { leads[m].alone = false; } else { leads[m] = Lead { spot, turn, claim, alone: true }; }
+        }
+        next.sort();
+        std::mem::swap(&mut now, &mut next);
+        next.clear();
+    }
+
+    for &i in &who {
+        s.home[i as usize] = put[home(i) as usize];
+        for k in 0..w.degree(i) { let n = put[from[i as usize] as usize + k]; if n > 0 { s.lay(w, i, k, n); } }
+    }
+}
