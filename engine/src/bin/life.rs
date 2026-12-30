@@ -44,6 +44,10 @@ fn main() {
         Some("words") => say(law(1).words()),
         Some("settings") => say(law(1).told()),
         Some("all-settings") => say(number::table()),
+        // Worlds by chance, as the button "Random world" draws them: life any LIMITS HOW_MANY LUCK
+        Some("any") => for k in 0..amount(&args, 2, 1) { say(Law::usual().any(args.get(1).map_or("", |s| s), gol2::rng::mix2(amount(&args, 3, 1), k)).unwrap_or_else(|e| fail(e)).number()); },
+        // All that the page World knows of the settings.
+        Some("page") => say(gol2::life::menu::page()),
         Some("examples") => for e in number::EXAMPLES { say(format!("{}\t{}\t{}", e.0, e.1, e.2)); },
         // The numbers of many worlds, one for each line of the standard input.
         Some("names") => for line in std::io::stdin().lock().lines().map_while(Result::ok) { say(Law::read(&line).map_or_else(|why| format!("no world: {why}"), |l| l.number())); },
@@ -68,6 +72,6 @@ fn main() {
             let parts: Vec<String> = names.zip(spent).filter(|x| x.1 > 0.0).map(|(name, s)| format!("\"{name}\":{:.3}", 1e3 * s / done.max(1) as f64)).collect();
             say(format!("{{\"agents\":{},\"links\":{},\"ms\":{:.3},{}}}", w.live.len(), w.link_count, 1e3 * spent.iter().sum::<f64>() / done.max(1) as f64, parts.join(",")));
         }
-        _ => fail("life run | name | names | words | settings | all-settings | examples | state | links | agents | speed".into()),
+        _ => fail("life run | name | names | words | settings | all-settings | page | any | examples | state | links | agents | speed".into()),
     }
 }

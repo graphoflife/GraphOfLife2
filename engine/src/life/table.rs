@@ -417,7 +417,7 @@ laws! {
 
     "M" minds: Kind = Kind::Compares, AtOnce, "What kind of mind do agents have?", "A mind answers all questions of the other rules.", &[], ANY, thinks;
     "Mu" mistakes: f64 = 0.0625, AtOnce, "How often is a mind copied with a mistake?", "", CHANCES, (0.0, 1.0), thinks;
-    "Ml" living: f64 = 0.03, AtOnce, "How often does a living mind change?", "The chance each time the phase “minds change” comes.", CHANCES, (0.0, 1.0), |l| needs(l, Phase::Minds).or(thinks(l));
+    "Ml" living: f64 = 0.03, AtOnce, "How often does a living mind change?", "The chance each time the phase “Minds change” comes.", &["0.01", "0.03", "0.0625", "0.1", "0.2", "0.5", "1"], (0.0, 1.0), |l| needs(l, Phase::Minds).or(thinks(l));
     "Mr" at_random: bool = false, AtOnce, "Do minds answer by chance?", "This is a test: whatever still happens needs no mind.", &[], ANY, thinks;
     "Mh" layers: Layers = Layers(vec![16]), Still, "How large is a net?", "Its hidden layers.", &["8", "16", "32", "16.16", "50.45.40.35.30"], ANY, nets;
     "Mk" digits: Digits = Digits::Real, Still, "What is a brain made of?", "", &[], ANY, brains;
@@ -426,7 +426,7 @@ laws! {
     "Md" noise: f64 = 0.2, Still, "How large is a change in a brain?", "One weight in ten changes, by about this much of its usual size.", &["0.05", "0.1", "0.2", "0.4"], (0.0, 10.0), brains;
     "Mz" chance_inputs: u32 = 2, Still, "Does a brain hear a dice?", "So many inputs are drawn by chance at every look.", &["0", "1", "2", "5", "10"], (0.0, 64.0), brains;
 
-    "W" founders: Many = Many::OneIn(4), Still, "How many agents begin?", "A number, or one for every so many tokens.", &["2", "3", "32", "100", "1000", "1:100", "1:10", "1:4"], ANY, |_| None;
+    "W" founders: Many = Many::OneIn(4), Still, "How many agents begin?", "A number, or one for every so many tokens.", &["3", "32", "100", "1000", "1:100", "1:10", "1:4"], ANY, |_| None;
     "Wl" ring: u32 = 2, Still, "How many links has each at the start?", "They stand on a ring, and each is linked with the next ones on both sides.", &["2", "4", "6", "10", "20"], (2.0, 1000.0), |_| None;
     "Wm" moved: f64 = 0.0, Still, "Which share of these links leads anywhere?", "They are moved to agents drawn by chance.", &["0", "0.05", "0.2", "0.5", "1"], (0.0, 1.0), |_| None;
     "Wr" rival: Rival = Rival::No, Still, "Has every second founder another kind of mind?", "Then two kinds of minds compete.", &[], ANY, thinks;

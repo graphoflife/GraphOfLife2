@@ -96,7 +96,7 @@ impl Law {
     /// Every setting of this world for a page: its value, and why it means nothing, if so.
     pub fn told(&self) -> String {
         let usual = Law::usual();
-        let all: Vec<String> = TABLE.iter().map(|s| format!("\"{}\":{{\"is\":{:?},\"word\":{:?},\"usual\":{},\"idle\":{}}}", s.name, self.code(s.name), self.word(s.name), self.code(s.name) == usual.code(s.name), (s.idle)(self).map_or("null".into(), |w| format!("{w:?}")))).collect();
+        let all: Vec<String> = TABLE.iter().map(|s| format!("\"{}\":{{\"is\":{:?},\"word\":{:?},\"says\":{:?},\"usual\":{},\"idle\":{}}}", s.name, self.code(s.name), self.word(s.name), s.says(&self.code(s.name)), self.code(s.name) == usual.code(s.name), (s.idle)(self).map_or("null".into(), |w| format!("{w:?}")))).collect();
         format!("{{{}}}", all.join(","))
     }
 }
@@ -109,8 +109,8 @@ pub fn table() -> String {
             let code = s.answers.iter().position(|b| b.0 == a.0).unwrap();
             format!("{{\"code\":\"{code}\",\"word\":{:?},\"text\":{:?},\"about\":{:?}}}", a.0, a.1, a.2)
         }).collect();
-        let offers = if s.answers.is_empty() { s.offers.iter().map(|o| format!("{o:?}")).collect::<Vec<_>>().join(",") } else { String::new() };
-        format!("{{\"at\":{:?},\"name\":{:?},\"ask\":{:?},\"about\":{:?},\"mark\":{:?},\"usual\":{:?},\"answers\":[{}],\"offers\":[{offers}]}}", s.at, s.name, s.ask, s.about, format!("{:?}", s.mark), usual.code(s.name), answers.join(","))
+        let offers = |f: &dyn Fn(&str) -> String| if s.answers.is_empty() { s.offers.iter().map(|o| format!("{:?}", f(o))).collect::<Vec<_>>().join(",") } else { String::new() };
+        format!("{{\"at\":{:?},\"name\":{:?},\"ask\":{:?},\"about\":{:?},\"mark\":{:?},\"usual\":{:?},\"answers\":[{}],\"offers\":[{}],\"says\":[{}],\"kind\":{:?},\"range\":{:?},\"group\":{}}}", s.at, s.name, s.ask, s.about, format!("{:?}", s.mark), usual.code(s.name), answers.join(","), offers(&|o| o.into()), offers(&|o| s.says(o)), s.kind(), [s.range.0, s.range.1], s.group())
     }).collect();
     format!("[{}]", all.join(",\n"))
 }

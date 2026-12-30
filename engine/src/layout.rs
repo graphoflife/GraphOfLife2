@@ -4,6 +4,7 @@
 //!
 //! This is only a picture. Nothing in a world depends on it.
 
+use crate::life::world::World as Life;
 use crate::rng::mix2;
 use crate::structure::Net;
 use crate::world::World;
@@ -29,6 +30,17 @@ impl Alive for World {
 impl Near for World {
     fn everyone(&self) -> Vec<u32> { self.live.clone() }
     fn degree(&self, i: u32) -> usize { World::degree(self, i) }
+    fn each(&self, i: u32, mut f: impl FnMut(u32)) { for l in &self.links[i as usize] { f(l.to); } }
+}
+
+impl Alive for Life {
+    fn places(&self) -> usize { self.id.len() }
+    fn name(&self, i: u32) -> u64 { self.id[i as usize] }
+}
+
+impl Near for Life {
+    fn everyone(&self) -> Vec<u32> { self.live.clone() }
+    fn degree(&self, i: u32) -> usize { Life::degree(self, i) }
     fn each(&self, i: u32, mut f: impl FnMut(u32)) { for l in &self.links[i as usize] { f(l.to); } }
 }
 

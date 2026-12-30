@@ -1,11 +1,19 @@
 """The website on this computer, with the choices and the lab's switch.
 
     python3.12 lab/server.py            http://127.0.0.1:8020
+    python3.12 lab/server.py 8031       another port, to try something out
 """
-import functools, http.server, json, time, urllib.parse
+import functools, http.server, json, re, sys, time, urllib.parse
 import atlas, beauty, export
 
-PORT = 8020
+PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8020
+INTERESTING = "create table if not exists interesting(id integer primary key, number text not null, step integer not null, remark text not null, time real not null)"
+
+
+def interesting(db):
+    """The worlds somebody found interesting on the page World, the newest first."""
+    db.execute(INTERESTING)
+    return [dict(r) for r in db.execute("select number, step, remark, time from interesting order by id desc")]
 
 
 class Page(http.server.SimpleHTTPRequestHandler):
@@ -33,7 +41,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         path = urllib.parse.urlsplit(self.path).path
         live = {"/api/lab": export.lab, "/data/lab.json": export.lab, "/data/atlas.json": export.worlds, "/data/tree.json": export.tree, "/data/notebook.json": lambda db: export.notebook(),
-                "/data/compare.json": export.compare, "/api/votes": atlas.votes}
+                "/data/compare.json": export.compare, "/api/votes": atlas.votes, "/api/interesting": interesting}
         if not self.at_home():
             return self.say("only on this computer", 403)
         if path in live:
@@ -52,6 +60,9 @@ class Page(http.server.SimpleHTTPRequestHandler):
             atlas.set_switch(db, "choice " + said["id"], said["choice"])
         elif self.path == "/api/vote" and said.get("said") in (*beauty.WIN, "neither") and {said.get("left"), said.get("right")} <= set(export.compare(db)["worlds"]):
             db.execute("insert into votes(at, said) values(?, ?)", (time.time(), json.dumps(said)))
+        elif self.path == "/api/interesting" and isinstance(said.get("number"), str) and re.fullmatch(r"O[\w.:-]{1,600}", said["number"]) and type(said.get("step")) is int and said["step"] >= 0 and isinstance(said.get("remark"), str) and len(said["remark"]) <= 300:
+            db.execute(INTERESTING)
+            db.execute("insert into interesting(number, step, remark, time) values(?, ?, ?, ?)", (said["number"], said["step"], said["remark"], time.time()))
         else:
             return self.say("not understood", 400)
         self.say("done")
