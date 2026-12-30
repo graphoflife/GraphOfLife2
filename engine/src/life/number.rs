@@ -105,6 +105,13 @@ impl Law {
     }
 }
 
+impl Law {
+    /// What the large questions have for an answer, in their order. `-`: its phase is not played.
+    pub fn large(&self) -> Vec<String> {
+        super::draw::LARGE.iter().map(|&(name, phase)| if phase.is_some_and(|p| !self.order.has(p)) { "-".into() } else { self.code(name) }).collect()
+    }
+}
+
 /// The whole table for a page or the lab.
 pub fn table() -> String {
     let usual = Law::usual();

@@ -3,15 +3,21 @@
     python3.12 lab/export.py
 """
 import glob, json, os, re, time
-import atlas
+import atlas, worlds as lives
 
 DATA = f"{atlas.ROOT}/site/data"
-# What the Atlas can show. site/js/page-atlas.js says each in words; "ratio" is worked out below.
+# What the archive of the old engine can show. site/js/page-old-atlas.js says each in words; "ratio" is worked out below.
 KEEP = ("agents", "links", "agents_per_token", "links_per_agent", "top_hub", "degree_tail", "degree_spread", "loops_per_agent", "in_core", "clustering",
         "distance", "width", "dimension", "ratio", "order", "centres_64", "levels", "kinds_2", "shared",
         "births", "conquests", "links_made", "links_cut", "moved", "culled", "median_age", "gini", "richest",
         "life_kinds", "wealth_kinds", "links_kinds", "age_kinds", "agent_cut", "link_cut", "trade_rarer", "trade_mixed",
         "strategies", "strategy_bits", "kept_changes", "median_mind_age")
+
+# What the Atlas shows of a world of the new engine: of its lives and minds, and of its shape. site/js/page-atlas.js says each in words.
+LIVES = ("all_agents", "agents_per_token", "ratio", "kinds_2", "agent_cut", "link_cut", "births", "deaths", "conquests", "links_made", "links_cut", "moved", "median_age", "gini", "richest",
+         "life_kinds", "wealth_kinds", "links_kinds", "age_kinds", "strategies", "strategy_bits", "minds_changed", "median_mind_age")
+SHAPE = ("pieces", "largest", "alone", "links", "leaves", "hub", "uneven", "tail", "core_2", "core_3", "clustering", "loops_4", "loops_5", "way", "longest", "dimension", "dimension_walk", "waist_power", "communities")
+BESIDE = ("lines", "ms", "settled", "cousin", "chance")
 
 
 def ratio(readings):
@@ -26,8 +32,13 @@ def head(text):
 
 
 def ledger(db):
-    return [{"branch": r[0], "worlds": r[1], "minutes": round((r[2] or 0) / 60, 1)} for r in
-            db.execute("select branch, count(*), sum(seconds) from runs where state='done' group by branch order by branch")]
+    """Worlds and minutes of each branch, on both engines."""
+    spent = {}
+    for one in (atlas.connect(), db):
+        for branch, count, seconds in one.execute("select branch, count(*), sum(seconds) from runs where state='done' group by branch"):
+            was = spent.get(branch, (0, 0))
+            spent[branch] = (was[0] + count, was[1] + (seconds or 0))
+    return [{"branch": b, "worlds": n, "minutes": round(s / 60, 1)} for b, (n, s) in sorted(spent.items())]
 
 
 def beside():
@@ -65,14 +76,14 @@ def beside():
 
 def lab(db):
     def rows(where, note, limit=12):
-        return [{"address": r["address"], "branch": r["branch"], "why": r["why"], "note": note(r)} for r in db.execute(f"select * from runs where {where} limit {limit}")]
-    ends = {"asked": "lives", "dead": "died", "still": "stood still"}
+        return [{"address": r["world"], "branch": r["branch"], "why": r["why"], "note": note(r)} for r in db.execute(f"select * from runs where {where} limit {limit}")]
+    ends = {"asked": "lives", "dead": "died", "still": "stood still", "too many links": "too many links"}
     count = lambda state: db.execute("select count(*) from runs where state=?", (state,)).fetchone()[0]
-    return {"made": time.strftime("%-d %B %Y, %H:%M"), "paused": atlas.switch(db, "paused") == "1", "waiting": count("waiting"), "done": count("done"),
+    return {"made": time.strftime("%-d %B %Y, %H:%M"), "paused": lives.switch(db, "paused") == "1", "waiting": count("waiting"), "done": count("done"),
             "playing": rows("state='playing'", lambda r: f"{time.time() - r['started']:.0f} s"),
             "next": rows("state='waiting' order by rank, id", lambda r: f"{r['steps']:,}", 6),
             "last": rows("state='done' order by ended desc", lambda r: f"{ends.get(r['ending'], r['ending'])}, step {r['step']:,}, {r['seconds']:.1f} s", 10),
-            "ledger": ledger(db), "beside": beside()}
+            "ledger": ledger(db), "beside": [b for b in beside() if b["done"] < b["all"]]}
 
 
 def compare(db):
@@ -86,7 +97,7 @@ def tree(db):
     for path in sorted(glob.glob(f"{atlas.ROOT}/tree/*.md")):
         top, text = head(open(path).read())
         summary, text = re.fullmatch(r"## Summary\n(.*?)\n\n(?=## )(.*)", text.strip(), re.S).groups()
-        out.append({**top, "summary": summary, "choice": atlas.switch(db, "choice " + top["id"], top["choice"]), "text": text,
+        out.append({**top, "summary": summary, "choice": lives.switch(db, "choice " + top["id"], top["choice"]), "text": text,
                     "played": spent.get(top["id"], {}).get("worlds", 0), "minutes": spent.get(top["id"], {}).get("minutes", 0)})
     return {"branches": out}
 
@@ -127,6 +138,19 @@ def meta(branches):
 
 
 def worlds(db):
+    """What the Atlas shows, and the large questions with their answers."""
+    out = []
+    for r in db.execute("select runs.*, cousins.distance, cousins.chance from runs left join cousins on run=id where state='done' order by id"):
+        read, shape = json.loads(r["readings"]), json.loads(r["shape"])
+        read["ratio"] = ratio(read)
+        out.append([r["world"], r["tokens"], r["ending"], r["step"], r["large"], *(shorter(v) for v in (*(read.get(k) for k in LIVES), *(shape.get(k) for k in SHAPE), r["lines"], r["ms"], r["settled"], r["distance"], r["chance"]))])
+    page = json.loads("".join(lives.life("page")))
+    by, missing = {s["name"]: s for s in page["settings"]}, {p.get("large"): p["missing"] for p in page["phases"]}
+    questions = [[by[q]["ask"], [[a["code"], a["text"]] for a in by[q]["answers"]] + ([["-", missing[q]]] if missing.get(q) else [])] for q in page["large"]]
+    return {"made": time.strftime("%-d %B %Y"), "readings": (*LIVES, *SHAPE, *BESIDE), "questions": questions, "runs": out}
+
+
+def old_worlds(db):
     out = []
     for r in db.execute("select address, tokens, ending, step, readings from runs where state='done' order by id"):
         x = json.loads(r["readings"])
@@ -145,8 +169,8 @@ def shorter(value):
 
 if __name__ == "__main__":
     os.makedirs(DATA, exist_ok=True)
-    db = atlas.connect()
-    for name, what in (("atlas", worlds(db)), ("tree", grown := tree(db)), ("meta", meta(grown["branches"])), ("notebook", notebook()), ("lab", lab(db)), ("compare", compare(db))):
+    db = lives.connect()
+    for name, what in (("worlds", worlds(db)), ("atlas", old_worlds(atlas.connect())), ("tree", grown := tree(db)), ("meta", meta(grown["branches"])), ("notebook", notebook()), ("lab", lab(db)), ("compare", compare(db))):
         with open(f"{DATA}/{name}.json", "w") as f:
             json.dump(what, f, separators=(",", ":"))
         print(name, os.path.getsize(f"{DATA}/{name}.json"), "bytes")

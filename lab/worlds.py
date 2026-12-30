@@ -14,13 +14,15 @@ LIFE = os.environ.get("LIFE") or f"{ROOT}/engine/target/release/life"
 PATH = f"{ROOT.split('/.claude/')[0]}/atlas/worlds.db"
 LONGEST = 600  # seconds of processor time, so that a busy computer does not decide which worlds count
 PATIENCE = 6 * LONGEST  # seconds on the clock
+ROUNDS = 200  # how long a cousin is searched for
 
 SCHEMA = """
 create table if not exists runs(
   id integer primary key, world text not null, law text not null, tokens integer not null, seed text not null,
   steps integer not null, branch text not null, why text not null, rank real not null default 0,
+  large text not null, lines integer not null,
   state text not null default 'waiting', added real, started real, ended real,
-  seconds real, step integer, ending text, fingerprint text, lines integer, ms real, settled integer, readings text, shape text,
+  seconds real, step integer, ending text, fingerprint text, ms real, settled integer, readings text, shape text,
   unique(world, steps));
 create index if not exists by_state on runs(state, rank);
 create index if not exists by_branch on runs(branch, law);
@@ -33,10 +35,18 @@ create table if not exists interesting(id integer primary key, number text not n
 
 def connect():
     os.makedirs(os.path.dirname(PATH), exist_ok=True)
-    db = sqlite3.connect(PATH, timeout=30, isolation_level=None)
+    db = sqlite3.connect(f"file:{PATH}", timeout=30, isolation_level=None, uri=True)
     db.row_factory = sqlite3.Row
     db.execute("pragma journal_mode=wal")
     db.executescript(SCHEMA)
+    # Choices and remarks made while the old engine had the only database move over, once.
+    old = f"{os.path.dirname(PATH)}/atlas.db"
+    if switch(db, "moved") != "1" and os.path.exists(old):
+        db.execute("attach ? as old", (f"file:{old}?mode=ro",))
+        there = {r[0] for r in db.execute("select name from old.sqlite_master where type='table'")}
+        for table in {"switches", "interesting"} & there: db.execute(f"insert or ignore into main.{table} select * from old.{table}")
+        db.execute("detach old")
+        set_switch(db, "moved", 1)
     return db
 
 
@@ -44,9 +54,11 @@ def life(*args, text=None):
     return subprocess.run([LIFE, *map(str, args)], input=text, capture_output=True, text=True, check=True).stdout.splitlines()
 
 
-def names(worlds):
-    """The number of each world, whatever way it was written. None: no world."""
-    return [None if n.startswith("no world") else n for n in life("names", text="\n".join(worlds) + "\n")]
+def facts(worlds):
+    """Of each world, whatever way it was written: its number, its answers to the large questions, and its lines of code."""
+    out = [l.split("\t") for l in life("facts", text="\n".join(worlds) + "\n")]
+    if wrong := [f[0] for f in out if len(f) != 3]: raise ValueError(wrong[0])
+    return [(n, large, int(lines)) for n, large, lines in out]
 
 
 def drawn(count, luck, limits=""):
@@ -56,11 +68,10 @@ def drawn(count, luck, limits=""):
 
 def ask(db, worlds, steps, branch, why, rank=0.0):
     """Puts worlds in the queue, each once. Lower ranks go first. The law is the number without tokens and seed."""
-    for n in names(worlds):
-        if n is None: raise ValueError("one of these is no world")
+    for n, large, lines in facts(worlds) if worlds else []:
         *law, tokens, seed = n.split("-")
         assert tokens[0] == "T" and seed[0] == "S", n
-        db.execute("insert or ignore into runs(world,law,tokens,seed,steps,branch,why,rank,added) values(?,?,?,?,?,?,?,?,?)", (n, "-".join(law), int(tokens[1:]), seed[1:], steps, branch, why, rank, time.time()))
+        db.execute("insert or ignore into runs(world,law,tokens,seed,steps,branch,why,rank,added,large,lines) values(?,?,?,?,?,?,?,?,?,?,?)", (n, "-".join(law), int(tokens[1:]), seed[1:], steps, branch, why, rank, time.time(), large, lines))
 
 
 def switch(db, name, default=""):
@@ -99,9 +110,24 @@ def play(db, row):
         return
     db.execute("begin immediate")
     db.executemany("insert or replace into looks values(?,?,?,?)", [(row["id"], l["step"], json.dumps(l["readings"]), json.dumps(l["shape"])) for l in looks])
-    db.execute("update runs set state='done', ended=?, seconds=?, step=?, ending=?, fingerprint=?, lines=?, ms=?, settled=?, readings=?, shape=? where id=?",
-               (time.time(), end["seconds"], end["step"], end["end"], end["state"], end["lines"], end["ms"], end["settled"], json.dumps(looks[-1]["readings"]), json.dumps(looks[-1]["shape"]), row["id"]))
+    db.execute("update runs set state='done', ended=?, seconds=?, step=?, ending=?, fingerprint=?, ms=?, settled=?, readings=?, shape=? where id=?",
+               (time.time(), end["seconds"], end["step"], end["end"], end["state"], end["ms"], end["settled"], json.dumps(looks[-1]["readings"]), json.dumps(looks[-1]["shape"]), row["id"]))
     db.execute("commit")
+
+
+def cousin(db):
+    """The graph of 3DWorldGen that looks most like a world that lives, for one world that has none yet. False: nothing to do."""
+    db.execute("begin immediate")
+    row = db.execute("select id, world, step from runs where state='done' and ending='asked' and id not in (select run from cousins) order by rank, id limit 1").fetchone()
+    if row: db.execute("insert into cousins(run, rounds) values(?, 0)", (row["id"],))
+    db.execute("commit")
+    if not row: return False
+    out = subprocess.run(["nice", "-n", "19", LIFE, "cousin", row["world"], str(row["step"]), str(ROUNDS)], capture_output=True, text=True)
+    found = json.loads(out.stdout) if out.returncode == 0 else {}
+    # The mark "seeds" is how far two seeds of the generator are apart, "random" how far a network of chance is.
+    db.execute("update cousins set number=?, distance=?, twin=?, chance=?, verdict=?, rounds=? where run=?",
+               (found.get("best"), found.get("distance"), found.get("twin"), found.get("random"), found.get("cousin", "too small"), ROUNDS, row["id"]))
+    return True
 
 
 def worker(once):
@@ -109,6 +135,7 @@ def worker(once):
     while True:
         row = None if switch(db, "paused") == "1" else take(db)
         if row: play(db, row)
+        elif switch(db, "paused") != "1" and cousin(db): pass
         elif once: return
         else: time.sleep(2)
 
@@ -116,9 +143,9 @@ def worker(once):
 def first(db):
     """The first set. Drawn worlds are asked with one hidden layer at most, else they would mostly show how slow large brains are."""
     import carry
-    ask(db, [l.split("\t")[2] for l in life("examples")], 1024, "start", "an example of the page World", 0)
-    ask(db, [carry.carry(w["world"])[0] for w in json.load(open(f"{ROOT}/lab/interesting.json"))], 1024, "start", "marked as interesting, carried over from the old engine", 1)
-    ask(db, drawn(1000, 2027, "layers=8|16|32"), 1024, "start", "drawn by chance from all settings", 2)
+    ask(db, [l.split("\t")[2] for l in life("examples")], 1024, "U", "an example of the page World", 0)
+    ask(db, [carry.carry(w["world"])[0] for w in json.load(open(f"{ROOT}/lab/interesting.json"))], 1024, "U", "marked as interesting, carried over from the old engine", 1)
+    ask(db, drawn(1000, 2027, "layers=8|16|32"), 1024, "U", "drawn by chance from all settings", 2)
 
 
 if __name__ == "__main__":
@@ -127,6 +154,7 @@ if __name__ == "__main__":
     if args[:1] == ["play"]:
         # Whatever was being played when the lab last stopped starts again.
         db.execute("update runs set state='waiting' where state='playing'")
+        db.execute("delete from cousins where rounds=0")
         many = next((int(a) for a in args[1:] if a.isdigit()), 4)
         threads = [threading.Thread(target=worker, args=("once" in args,)) for _ in range(many)]
         [t.start() for t in threads]

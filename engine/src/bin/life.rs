@@ -59,6 +59,10 @@ fn main() {
         Some("examples") => for e in number::EXAMPLES { say(format!("{}\t{}\t{}", e.0, e.1, e.2)); },
         // The numbers of many worlds, one for each line of the standard input.
         Some("names") => for line in std::io::stdin().lock().lines().map_while(Result::ok) { say(Law::read(&line).map_or_else(|why| format!("no world: {why}"), |l| l.number())); },
+        // The same with the answers of the large questions and the lines of code behind each number: what the lab writes down of a law.
+        Some("facts") => for line in std::io::stdin().lock().lines().map_while(Result::ok) {
+            say(Law::read(&line).map_or_else(|why| format!("no world: {why}"), |l| format!("{}\t{}\t{}", l.number(), l.large().join(" "), l.program_lines())));
+        },
         Some("state") => say(format!("{:016x}", played(amount(&args, 2, 100)).fingerprint())),
         Some("links") => for (a, b) in played(amount(&args, 2, 1024)).net().edges() { say(format!("{a} {b}")); },
         // The graph of 3DWorldGen that looks most like the world after so many steps, as the page Cousin finds it: life cousin NUMBER STEPS ROUNDS
@@ -101,6 +105,6 @@ fn main() {
             let parts: Vec<String> = names.zip(spent).filter(|x| x.1 > 0.0).map(|(name, s)| format!("\"{name}\":{:.3}", 1e3 * s / done.max(1) as f64)).collect();
             say(format!("{{\"agents\":{},\"links\":{},\"ms\":{:.3},{}}}", w.live.len(), w.link_count, 1e3 * spent.iter().sum::<f64>() / done.max(1) as f64, parts.join(",")));
         }
-        _ => fail("life run | name | names | words | settings | all-settings | page | any | examples | state | whole | links | cousin | agents | speed | program | lines | draw".into()),
+        _ => fail("life run | name | names | facts | words | settings | all-settings | page | any | examples | state | whole | links | cousin | agents | speed | program | lines | draw".into()),
     }
 }
