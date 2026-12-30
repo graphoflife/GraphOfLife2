@@ -8,9 +8,9 @@ closest: F1, M6, S11
 ---
 ## Summary
 - **Asked:** What if all is asked again, over all settings?
-- **Found:** Large brains show no difference (U1). Small worlds rank rules as large ones (U2). Half of all worlds live (U3), most where only the largest piece does. Joined hands help too (U11). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, safe cuts do not (U9). Of 13 single rules 7 show a difference (U6). Springs with veins wake worlds (U13). The rules alone tell for 71% of worlds whether they live (U12).
-- **Open:** Whether growth and variety go on. Variety rose with size in 20 worlds (U10).
-- **Stands:** Running: U15, U8 (old engine), then U16 (new engine).
+- **Found:** Large brains show no difference (U1). Small worlds rank rules as large ones (U2). Half of all worlds live (U3), most where only the largest piece does. Joined hands help too (U11). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, safe cuts do not (U9). Of 13 single rules 7 show a difference (U6). Springs with veins wake worlds (U13). The rules alone tell for 71% of worlds whether they live (U12). Variety rose with size in 20 worlds (U10), but in none twice (U15).
+- **Open:** Whether growth goes on.
+- **Stands:** Running: U8 (old engine), U16 (new engine).
 
 *Covers all up to U16. Updated on 30 December 2026.*
 
@@ -656,6 +656,23 @@ The numbers in brackets hold in 95 of 100 cases. The last column was read afterw
 3. **U15c.** Of the 10 others at most 1 goes on growing.
 
 **What it cannot tell:** whether variety grows without limit. The kinds of lives are made of tokens, links and age only, each in doublings, so there is room for a few hundred of them at most. That is not yet open-ended evolution. What goes on here must have its next size foreseen, 262,144 tokens, before we claim it.
+
+**Result, 30 December 2026** (all 540 worlds, 57.5 hours of computing, `lab/later.py U15`):
+
+| | worlds | rise from 4,096 to 16,384 | from 16,384 to 65,536 | in both | the middle rise, first and second step |
+|---|---|---|---|---|---|
+| rose in U10 | 20 | 7 | 3 | 0 | 1.30 and 1.15 |
+| others | 10 | 2 | 2 | 1 | 1.06 and 1.02 |
+
+1. **U15a. Wrong.** Only 7 of the 20 rise again, and 10 were foreseen.
+2. **U15b. Wrong.** None of the 20 goes on growing.
+3. **U15c. Held.** One of the 10 others rises in both steps. It holds only 5 kinds of lives at the end, and its largest hub is linked with 4 of 10 agents. One in ten may be luck.
+
+**One choice matters here.** Four of the 20 mostly die with 4,096 tokens, so their middle is 0. The reading does not count a rise from nothing, and this was fixed before the runs. But the text above does not say so. If a rise from nothing counted, 11 of the 20 would rise in the first step, and U15a would have held. Two would rise in both, and U15b would have held at its lowest edge. These worlds show that larger ones live more easily, not that a living world holds more kinds of lives when larger.
+
+**What it means.** That variety goes on growing is *not shown within the budget*. The first sign from U10 fades: 65,536 tokens hold about 1.15 times as many kinds as 16,384 in the middle of the 20 worlds.
+
+**Read afterwards, not foreseen:** 7 of the 20 rise by more than a tenth in both steps, and 1 of the 10 others. So variety may still grow slowly in some worlds. The test was not made to see that.
 
 ## U16. A first look at the new engine
 **Closest earlier experiments:** U3, which drew 1,000 worlds of the old engine and asked which settings decide, and U12, which told from the rules whether a world lives. New here: another engine. It has one language for all rules, more phases, and new laws such as gifts, tax and flow that the mind does not steer. A random world now answers nine large questions, and whether a phase is played at all is one of the answers. So nothing of U3 may be taken over, and nothing is.

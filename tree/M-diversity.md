@@ -8,11 +8,11 @@ closest: G-E38, G-E17, S-E029
 ---
 ## Summary
 - **Asked:** Which worlds are healthy, and which hold many kinds of lives?
-- **Found:** Healthy worlds are rare: 3 of 400 drawn from all settings. But one change makes the world B2 healthy: never cut unused links. With new seeds 28 of 30 such worlds stayed healthy, and three of them also with four times the tokens. Variety does not grow in them. But 20 drawn worlds hold at least 1.4 times as many kinds of lives when four times larger (U10). In drawn worlds never cutting made one of 300 healthy (U5) and none of 196 (U9).
-- **Open:** What near B2 makes “never cut” work. Whether variety goes on growing in those 20.
+- **Found:** Healthy worlds are rare: 3 of 400 drawn from all settings. But one change makes the world B2 healthy: never cut unused links. With new seeds 28 of 30 such worlds stayed healthy, and three of them also with four times the tokens. Variety does not grow in them. 20 drawn worlds held clearly more kinds of lives when four times larger (U10), but none did so again (U15). In drawn worlds never cutting made one of 300 healthy (U5) and none of 196 (U9).
+- **Open:** What near B2 makes “never cut” work. Whether variety grows slowly anywhere.
 - **Stands:** Waits for a larger test.
 
-*Covers all up to M8. Updated on 29 December 2026.*
+*Covers all up to M8. Updated on 30 December 2026.*
 
 ## Question
 Is there a law that agents can follow whose worlds are healthy and hold many kinds of lives side by side?

@@ -2,7 +2,7 @@
 
 What all {branches} research branches say together, on at most three pages. {worlds} worlds were played for them. A branch gets more room if it is more telling, not if it is newer. The letters name the branches of the [Tree](#/tree). Last weighed on 30 December 2026. All results so far come from the old engine, which was replaced on that day. The branches start again on the new one.
 
-**In short:** simple rules can build a network, repair it and keep it awake. In most worlds a larger one holds hardly more kinds of lives. Twenty worlds drawn by chance did, but only one step in size was tested. So nothing open-ended has been shown.
+**In short:** simple rules can build a network, repair it and keep it awake. A larger world holds hardly more kinds of lives. Twenty drawn worlds did in one step of size, but none of them in two. So nothing open-ended has been shown.
 
 ## What several branches agree on
 
@@ -16,7 +16,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 
 - **I. A world without fights.** Nobody takes anything. Food runs downhill through the network, and an agent lives on what comes by. Of 40 such laws 8 built more structure in larger worlds, and 7 of them held in a harder test. One law does it with rules that agents can follow by themselves, but it builds one crowd, not many centres. *(shown)*
 - **J. Is structure made, or left over?** We destroyed the network of living worlds and watched. Without fights it came back in eight laws of eight, in the fastest after 64 steps. With fights it came back in three laws of eight, and in 12 of 20 worlds drawn by chance. *(shown)*
-- **M. Healthy and diverse worlds.** Healthy worlds are rare: 3 of 400 mixed ones. But the world B2 becomes healthy if unused links are never cut, in 28 of 30 worlds, also when four times larger. In worlds drawn by chance that does not help. Larger worlds seldom hold more kinds of lives, but 20 drawn ones do. *(shown)*
+- **M. Healthy and diverse worlds.** Healthy worlds are rare: 3 of 400 mixed ones. But the world B2 becomes healthy if unused links are never cut, in 28 of 30 worlds, also when four times larger. In worlds drawn by chance that does not help. Larger worlds seldom hold more kinds of lives, and none of 20 promising ones went on so. *(shown)*
 - **A. Which laws grow?** Of 400 laws ten looked good at first. Longer runs and other starts left two, and later searches found a few more. Growth needed several rules together, and one of them, that only the largest piece lives on, cannot be followed by agents alone. In drawn worlds joined hands round the dead do part of the same. *(shown)*
 - **T. Space, then matter.** Agents that divide and die with care, and pay for new links with old ones, keep up a space of three dimensions. All 13 worlds held while everybody was replaced 20 to 40 times. Tokens in it form packets, and packets form small lumps that outlive agents. But it is played outside our engine, with a cap on agents. *(shown)*
 
@@ -59,7 +59,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 ## What is still open
 
 - Can a rule that agents follow by themselves make many centres, and not one crowd?
-- Some larger worlds hold more ways to live. Does that go on?
+- Can any world go on finding new ways to live as it grows?
 - Why do some laws grow and others not?
 
 ## How the branches are weighed

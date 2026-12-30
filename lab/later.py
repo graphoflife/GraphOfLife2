@@ -330,6 +330,9 @@ def u15_read(c, seen):
         up = lambda two: two[0] > 0 and two[1] >= RISE * two[0]
         both = {a: steps_up(rows[a], str(LONG)) for a in done}
         print(f"\n{kind}: {len(done)} of {len(worlds)} are played with all seeds. {RISE} times as many kinds from {SIZES[0]} to {SIZES[1]} tokens: {sum(up(both[a][0]) for a in done)}, from {SIZES[1]} to {SIZES[2]}: {sum(up(both[a][1]) for a in done)}, in both steps: {sum(all(map(up, both[a])) for a in done)}")
+        rise = lambda k: [both[a][k][1] / both[a][k][0] for a in done if both[a][k][0]]
+        print(f"   the middle rise: {statistics.median(rise(0)):.2f} in {len(rise(0))} worlds, then {statistics.median(rise(1)):.2f} in {len(rise(1))}. Both steps above 1.1: {sum(all(x and y > 1.1 * x for x, y in both[a]) for a in done)}. "
+              f"Counting a rise from nothing too: {sum(both[a][0][1] >= RISE * both[a][0][0] and both[a][0][1] > 0 for a in done)} in the first step, {sum(all(y > 0 and y >= RISE * x for x, y in both[a]) for a in done)} in both")
         for a in sorted(done, key=lambda a: -min(y / x if x else 0 for x, y in both[a])):
             say = lambda k: statistics.median([r["readings"].get(k) or 0 for r in rows[a][2] if fresh.alive(r)] or [0])
             early = steps_up(rows[a], "1024")[1]
