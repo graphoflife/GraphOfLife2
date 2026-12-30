@@ -8,11 +8,11 @@ closest: F1, M6, S11
 ---
 ## Summary
 - **Asked:** What if all is asked again, over all settings?
-- **Found:** Large brains show no difference (U1). Small worlds rank rules as large ones (U2). Half of all worlds live (U3), most where only the largest piece lives on. Joined hands round the dead help too (U11). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, cutting safe ones does not (U9). Of 13 single rules 7 show a difference (U6). Springs with veins wake worlds (U13). For 71% of new worlds the rules alone tell whether they live (U12).
+- **Found:** Large brains show no difference (U1). Small worlds rank rules as large ones (U2). Half of all worlds live (U3), most where only the largest piece does. Joined hands help too (U11). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, safe cuts do not (U9). Of 13 single rules 7 show a difference (U6). Springs with veins wake worlds (U13). The rules alone tell for 71% of worlds whether they live (U12).
 - **Open:** Whether growth and variety go on. Variety rose with size in 20 worlds (U10).
-- **Stands:** Running: U15, then U8.
+- **Stands:** Running: U15, U8 (old engine), then U16 (new engine).
 
-*Covers all up to U15. Updated on 29 December 2026.*
+*Covers all up to U16. Updated on 30 December 2026.*
 
 ## Why
 Since 27 December 2026 one engine plays every mixture of all settings, and since 28 December they stand in one list. Before, most branches looked only at a small part of it: the 115,648 laws. A "we did not find it" there says nothing about the rest. The author asked for a new start of all branches, and from scratch, because old answers would lead us to the same places again.
@@ -656,3 +656,18 @@ The numbers in brackets hold in 95 of 100 cases. The last column was read afterw
 3. **U15c.** Of the 10 others at most 1 goes on growing.
 
 **What it cannot tell:** whether variety grows without limit. The kinds of lives are made of tokens, links and age only, each in doublings, so there is room for a few hundred of them at most. That is not yet open-ended evolution. What goes on here must have its next size foreseen, 262,144 tokens, before we claim it.
+
+## U16. A first look at the new engine
+**Closest earlier experiments:** U3, which drew 1,000 worlds of the old engine and asked which settings decide, and U12, which told from the rules whether a world lives. New here: another engine. It has one language for all rules, more phases, and new laws such as gifts, tax and flow that the mind does not steer. A random world now answers nine large questions, and whether a phase is played at all is one of the answers. So nothing of U3 may be taken over, and nothing is.
+
+**Played** (`lab/worlds.py`): 1,000 worlds drawn by chance, with 4,096 tokens and 1,024 steps. Brains have one hidden layer, else the set would mostly show how slow large brains are. Beside them stand the examples of the page World and the 17 worlds that the author marked as interesting, carried over from the old engine. These 20 are not drawn, so they count in no answer below.
+
+**How it is read.** A world **lives** if it reaches step 1,024 with 50 agents or more in its largest piece. Its shape has **settled** if six numbers of its network changed by less than a tenth over at least two doublings of its age. **Lines** are the lines of code of the world as a Python program.
+
+**Prediction, written on 30 December 2026 before these worlds were played:**
+1. **U16a.** Between 250 and 450 of the 1,000 live. In U3 it was about half, but now a whole phase is often missing.
+2. **U16b.** Of the nine large questions, the one about the gap that a death leaves parts the living from the dead most clearly.
+3. **U16c.** Of those that live, at most 3 in 10 have settled at step 1,024.
+4. **U16d.** Longer laws do not make richer worlds: among the living, lines of code and kinds of lives go together with a rank correlation below 0.2.
+
+**What it cannot tell:** nothing about larger or older worlds, and nothing about large brains.

@@ -1,7 +1,7 @@
 //! The program for the new engine. It takes the place of `gol2` when all pages use it.
 
 use gol2::life::{measure::{self, Tally}, number, order::Phase, table::Law, world::World};
-use gol2::{cousin::Cousin, structure::Reading};
+use gol2::{cousin::Cousin, shape, structure::Reading};
 use std::io::{BufRead, Write};
 use std::time::Instant;
 
@@ -16,22 +16,30 @@ fn amount(args: &[String], at: usize, or: u64) -> u64 { args.get(at).map_or(or, 
 
 /// Plays a world and reads it at every doubling of its age, until it is dead, still, or as old as asked.
 /// The random twin takes time, so it is read at the last look only, or at every look from step `twins` on.
+/// Beside the readings stands the shape of the network in the numbers of `shape.rs`. The last line says at which age it settled,
+/// how many milliseconds a step took without all this reading, and how many lines of code the world has.
 fn run(law: Law, steps: u64, twins: u64, lives: bool) {
-    let start = Instant::now();
+    let (start, lines, mut playing, mut shapes) = (Instant::now(), law.program_lines(), 0.0, vec![]);
     let (name, tokens, mut w, mut tally, mut look) = (law.number(), law.tokens as usize, World::new(law), Tally::default(), 1);
     let end = loop {
+        let one = Instant::now();
         let c = w.step();
+        playing += one.elapsed().as_secs_f64();
         tally.add(&c, w.live.len());
         let end = if w.over() { Some("dead") } else if w.link_count > 4 * tokens { Some("too many links") } else if tally.still >= 64 { Some("still") } else if w.step >= steps { Some("asked") } else { None };
         if w.step == look || end.is_some() {
             let counts = if lives { format!(",\"lives\":{:?}", measure::life_counts(&w)) } else { String::new() };
-            say(format!("{{\"step\":{},\"readings\":{}{counts}}}", w.step, json(&measure::all(&w, &tally, end.is_some() || w.step >= twins))));
+            let shape = shape::quick(&w.net(), 1);
+            say(format!("{{\"step\":{},\"readings\":{},\"shape\":{}{counts}}}", w.step, json(&measure::all(&w, &tally, end.is_some() || w.step >= twins)), shape::json(&shape)));
+            shapes.push((w.step, shape));
             tally.restart();
             look *= 2;
         }
         if let Some(why) = end { break why; }
     };
-    say(format!("{{\"end\":\"{end}\",\"step\":{},\"seconds\":{:.3},\"state\":\"{:016x}\",\"address\":\"{name}\"}}", w.step, start.elapsed().as_secs_f64(), w.fingerprint()));
+    let settled = shape::settled(&shapes);
+    let settled = settled.since.map_or("null".into(), |s| s.to_string());
+    say(format!("{{\"end\":\"{end}\",\"step\":{},\"settled\":{settled},\"lines\":{lines},\"ms\":{:.4},\"seconds\":{:.3},\"state\":\"{:016x}\",\"address\":\"{name}\"}}", w.step, 1e3 * playing / w.step.max(1) as f64, start.elapsed().as_secs_f64(), w.fingerprint()));
 }
 
 fn main() {
