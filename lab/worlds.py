@@ -2,7 +2,7 @@
 
     python3.12 lab/worlds.py                       how many wait, play and are done
     python3.12 lab/worlds.py first                 puts the first set in the queue: the examples, the interesting worlds, and 1,000 drawn by chance
-    python3.12 lab/worlds.py play [WORKERS] [once] plays the queue at the lowest priority. `once`: until it is empty
+    python3.12 lab/worlds.py play [WORKERS] [once] [runs] plays the queue at the lowest priority. `once`: until it is empty. `runs`: without the search for cousins
 
 A world is its number. The same number gives the same world, so runs are replayed and never stored.
 """
@@ -130,12 +130,12 @@ def cousin(db):
     return True
 
 
-def worker(once):
+def worker(once, runs):
     db = connect()
     while True:
         row = None if switch(db, "paused") == "1" else take(db)
         if row: play(db, row)
-        elif switch(db, "paused") != "1" and cousin(db): pass
+        elif not runs and switch(db, "paused") != "1" and cousin(db): pass
         elif once: return
         else: time.sleep(2)
 
@@ -156,7 +156,7 @@ if __name__ == "__main__":
         db.execute("update runs set state='waiting' where state='playing'")
         db.execute("delete from cousins where rounds=0")
         many = next((int(a) for a in args[1:] if a.isdigit()), 4)
-        threads = [threading.Thread(target=worker, args=("once" in args,)) for _ in range(many)]
+        threads = [threading.Thread(target=worker, args=("once" in args, "runs" in args)) for _ in range(many)]
         [t.start() for t in threads]
         [t.join() for t in threads]
     print(", ".join(f"{r[1]} {r[0]}" for r in db.execute("select state, count(*) from runs group by state")) or "nothing asked yet")
