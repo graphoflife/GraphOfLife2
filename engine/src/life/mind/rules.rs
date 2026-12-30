@@ -21,8 +21,9 @@ pub struct Rules {
     pub looks: u64,
 }
 
-/// The bit for this answer to this question.
-fn look(asks: u8, answer: u8) -> u64 { 1 << (asks * 4 + answer) }
+/// The bit for this answer to this question. The question about spreading comes after bit 63 and begins again at bit 0,
+/// where the question about moves stands: no world asks both.
+fn look(asks: u8, answer: u8) -> u64 { 1u64.wrapping_shl((asks * 4 + answer) as u32) }
 
 impl Rule {
     fn drawn(sight: &Sight, asked: &[usize], asks: usize, luck: u64) -> Rule {
