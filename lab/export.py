@@ -42,36 +42,16 @@ def ledger(db):
 
 
 def beside():
-    """Worlds of the first project's own algorithm are played beside the atlas: how many of each question are done."""
-    import again, bigger, cuts, fate, fresh, grown, healthy, later, memory, pairs, remaining, same, shared, singles, small, stays
-    # While they run they stand in the folder of the branch that plays them.
+    """What still runs on the old engine, outside the queue: how many worlds of each question are done."""
+    import grown, later
     def lines(name):
+        # While they run they stand in the folder of the branch that plays them.
         found = glob.glob(f"{atlas.ROOT}/notebook/data/{name}.jsonl") + glob.glob(f"{atlas.ROOT}/.claude/worktrees/*/notebook/data/{name}.jsonl")
-        return max(([json.loads(l) for l in open(p) if l.endswith("\n")] for p in found), key=len, default=[])
-    why = {"poor": ("N7g", "who holds a single token?"), "whole": ("N7f", "a network that cannot break"), "bidder": ("N7c", "the highest bidder, or a raffle?"), "minds": ("N7b", "do minds matter?"),
-           "lives": ("N7e", "do larger worlds live longer?"), "apart": ("N7d", "what if pieces that break off live on?"), "sizes": ("N7a", "how do size and shape follow the tokens?"), "rules": ("B5", "which rule gives structure to larger worlds?")}
-    done, asked = [r["part"] for r in lines("again")], [j[0] for j in again.jobs()]
-    return [{"branch": "S11", "why": "B1 and B2 in the first program and here", "done": len(lines("same")), "all": 2 * sum(map(len, same.SEEDS.values()))},
-            *({"branch": b, "why": w, "done": done.count(k), "all": asked.count(k)} for k, (b, w) in why.items()),
-            {"branch": "N8", "why": "does memory win?", "done": len(lines("memory")), "all": len(memory.WORLDS) * len(memory.SEEDS)},
-            {"branch": "M6", "why": "healthy worlds among all settings?", "done": len(lines("healthy")), "all": len(healthy.jobs())},
-            {"branch": "U1", "why": "do large brains make other worlds?", "done": len(lines("fresh-brains")), "all": fresh.asked()},
-            {"branch": "U2", "why": "how small and how short may a world be?", "done": len(lines("fresh-sizes")), "all": len(small.jobs())},
-            {"branch": "U3", "why": "which settings decide what a world becomes?", "done": len(lines("fresh-shared")), "all": len(shared.jobs())},
-            {"branch": "M7", "why": "are the healthy worlds healthy as laws, or by luck?", "done": len(lines("healthy-again")), "all": len(stays.jobs())},
-            {"branch": "U4", "why": "which worlds get more structure when they are larger?", "done": len(lines("fresh-bigger")), "all": len(bigger.jobs())},
-            {"branch": "U5", "why": "does it matter whether unused links are cut?", "done": len(lines("fresh-pairs")), "all": len(pairs.jobs())},
-            {"branch": "U6", "why": "the single rules of seven branches, asked again together", "done": len(lines("fresh-singles")), "all": len({j[1] for j in singles.jobs()})},
-            {"branch": "U7", "why": "groups, left over or made, seen from afar, space: four looks at each world", "done": len(lines("fresh-remaining")), "all": len(remaining.jobs())},
-            {"branch": "U9", "why": "cut every unused link, only the safe ones, or none?", "done": len(lines("fresh-cuts")), "all": len(cuts.jobs())},
-            {"branch": "U12", "why": "can we tell from the rules alone what becomes of a world?", "done": len(lines("fresh-fate")), "all": len(fate.jobs())},
-            *({"branch": q, "why": why, "done": len(lines(f"fresh-{q}")), "all": len(later.jobs(q))} for q, why in (
-                ("U13", "springs with veins, moves that never lose, a net in place of a list"), ("U14", "do minds that change make worlds alike?"),
-                ("U11", "what is lost without the rule that sees the whole network?"), ("U10", "do worlds hold more kinds of lives when larger, again?"))),
-            {"branch": "U15", "why": "does variety go on growing, larger and older?", "done": len(lines("fresh-U15")), "all": len(later.jobs("U15"))},
-            {"branch": "new engine", "why": "what 60 worlds did with the old engine, so that the new one can be held against it", "done": len(lines("targets")), "all": 360},
-            {"branch": "U8", "why": "do worlds that grew twice go on when larger and older?", "done": len(lines("fresh-grown")), "all": len(grown.jobs())},
-            {"branch": "M8", "why": "do the healthy worlds stay healthy when larger?", "done": len(lines("healthy-larger")), "all": len(stays.larger())}]
+        return max((sum(l.endswith("\n") for l in open(p)) for p in found), default=0)
+    all_ = [{"branch": "U15", "why": "does variety go on growing, larger and older?", "done": lines("fresh-U15"), "all": len(later.jobs("U15"))},
+            {"branch": "U8", "why": "do worlds that grew twice go on when larger and older?", "done": lines("fresh-grown"), "all": len(grown.jobs())},
+            {"branch": "U", "why": "what 60 worlds did with the old engine, so that the new one can be held against it", "done": lines("targets"), "all": 360}]
+    return [b for b in all_ if b["done"] < b["all"]]
 
 
 def lab(db):
@@ -83,7 +63,7 @@ def lab(db):
             "playing": rows("state='playing'", lambda r: f"{time.time() - r['started']:.0f} s"),
             "next": rows("state='waiting' order by rank, id", lambda r: f"{r['steps']:,}", 6),
             "last": rows("state='done' order by ended desc", lambda r: f"{ends.get(r['ending'], r['ending'])}, step {r['step']:,}, {r['seconds']:.1f} s", 10),
-            "ledger": ledger(db), "beside": [b for b in beside() if b["done"] < b["all"]]}
+            "ledger": ledger(db), "beside": beside()}
 
 
 def compare(db):
