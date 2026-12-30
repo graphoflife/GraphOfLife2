@@ -35,16 +35,16 @@ pub struct Shape<'a> {
     /// All inputs: the own face, filled up to fours, then the other face and what is between, filled up to fours.
     inputs: usize,
     deeds: usize,
-    memory: bool,
+    pub(in crate::life) memory: bool,
     pub says: usize,
-    dice: usize,
-    noise: f32,
+    pub(in crate::life) dice: usize,
+    pub(in crate::life) noise: f32,
     hidden: &'a [usize],
 }
 
 /// The weights from `at` on, from so many inputs to so many units. Empty units are not counted, and their weights stay 0.
 #[derive(Clone, Copy)]
-struct Layer { at: usize, from: usize, to: usize }
+pub(in crate::life) struct Layer { pub(in crate::life) at: usize, pub(in crate::life) from: usize, pub(in crate::life) to: usize }
 impl Layer {
     fn wide(&self) -> usize { self.to.next_multiple_of(WIDE) }
     /// The weight from an input to a unit. A block has all weights into eight units.
@@ -64,7 +64,7 @@ impl<'a> Shape<'a> {
         Shape { kind, whole: !brain || law.digits == Digits::Signs, face, inputs: face.next_multiple_of(4) + (face + between).next_multiple_of(4), deeds: sight.deeds, memory, says, dice, noise: law.noise as f32, hidden: &law.layers.0 }
     }
 
-    fn layers(&self) -> impl Iterator<Item = Layer> + 'a {
+    pub(in crate::life) fn layers(&self) -> impl Iterator<Item = Layer> + 'a {
         let (mut at, mut from, hidden, out) = (0, self.inputs, self.hidden, ITSELF + ABOUT + self.says);
         (0..=hidden.len()).map(move |k| {
             let l = Layer { at, from, to: hidden.get(k).copied().unwrap_or(out) };
@@ -77,9 +77,16 @@ impl<'a> Shape<'a> {
 
     /// No unit gives more than this, nor less than the same below 0.
     #[inline(always)]
-    fn limit(&self) -> f32 { if self.whole { 4.0 } else { 1.0 } }
+    pub(in crate::life) fn limit(&self) -> f32 { if self.whole { 4.0 } else { 1.0 } }
     /// Whole weights lie between this and the same below 0.
-    fn most(&self) -> i32 { if self.kind == Kind::Net { 3 } else { 1 } }
+    pub(in crate::life) fn most(&self) -> i32 { if self.kind == Kind::Net { 3 } else { 1 } }
+    /// So many of 4,096 weights change when a mind changes.
+    pub(in crate::life) fn bar(&self) -> u64 {
+        let share = if !self.whole { 0.1 } else if self.kind == Kind::Net { 1.0 / 64.0 } else { 0.1 * self.noise.min(1.0) };
+        (share * 4096.0) as u64
+    }
+    /// All weights of a brain that change also shrink by this much.
+    pub(in crate::life) fn shrink(&self) -> f32 { (1.0 + self.noise * self.noise).sqrt() }
 
     /// How often something doubled from 1 on: 0 for 0, 1 for 1, 2 for 3, 3 for 7. Straight lines between, which is close to a logarithm and needs none. It ends at 65,535, or for rough eyes at 15.
     #[inline(always)]
@@ -96,7 +103,7 @@ impl<'a> Shape<'a> {
     fn some(&self, x: f32) -> f32 { let d = self.doubled(x); if self.whole { d } else { d * 0.5 } }
 
     /// An agent in numbers, for itself and for all who look at it. The first is 1, so all are 0 only where nobody is.
-    pub fn draw_face(&self, f: &Face, out: &mut [f32]) {
+    pub(super) fn draw_face(&self, f: &Face, out: &mut [f32]) {
         out[..3].copy_from_slice(&[1.0, self.size(f.tokens as f32), self.size(f.links as f32)]);
         let won = f.gain.signum() as f32;
         if self.kind == Kind::Net { out[3] = won; return; }
@@ -219,8 +226,7 @@ impl Net {
     /// Whole numbers cannot move a little: fewer of them become another number, and at least one does.
     pub fn changed(&self, s: &Shape, luck: u64) -> Net {
         let mut net = self.clone();
-        let share = if !s.whole { 0.1 } else if s.kind == Kind::Net { 1.0 / 64.0 } else { 0.1 * s.noise.min(1.0) };
-        let (bar, shrink) = ((share * 4096.0) as u64, (1.0 + s.noise * s.noise).sqrt());
+        let (bar, shrink) = (s.bar(), s.shrink());
         let other = |w: f32, l: u64| (super::other((w as i32 + s.most()) as u8, 2 * s.most() as u32 + 1, l) as i32 - s.most()) as f32;
         for (p, from) in s.layers().flat_map(Layer::places) {
             let l = mix2(luck, p as u64);

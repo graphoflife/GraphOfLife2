@@ -41,9 +41,9 @@ pub extern "C" fn life_any(length: usize, luck: u32) -> i32 {
     answer(Law::read(like).and_then(|l| l.any(limits, luck as u64)).map(|l| l.number()))
 }
 
-/// The world as a Python program. Empty as long as there is none.
+/// The world as a Python program.
 #[no_mangle]
-pub extern "C" fn life_program() -> i32 { answer(Ok(String::new())) }
+pub extern "C" fn life_program() -> i32 { answer(Ok(page().world.law.program())) }
 
 /// Begins a step and returns how many phases it has. The page plays them one by one with `life_play` and then calls `life_finish`,
 /// so that it can take the time of each: there is no clock in here.

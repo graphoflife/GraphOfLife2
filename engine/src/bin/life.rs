@@ -53,6 +53,21 @@ fn main() {
         Some("names") => for line in std::io::stdin().lock().lines().map_while(Result::ok) { say(Law::read(&line).map_or_else(|why| format!("no world: {why}"), |l| l.number())); },
         Some("state") => say(format!("{:016x}", played(amount(&args, 2, 100)).fingerprint())),
         Some("links") => for (a, b) in played(amount(&args, 2, 1024)).net().edges() { say(format!("{a} {b}")); },
+        // The world as a Python program, and how many lines of code that has.
+        Some("program") => { let mut text = law(1).program(); text.truncate(text.trim_end().len()); say(text); }
+        Some("lines") => say(law(1).program_lines().to_string()),
+        // As the program with `--state` says it: name, tokens, what lies on the ground (if anything ever does), and the names of all neighbours.
+        Some("whole") => {
+            let w = played(amount(&args, 2, 100));
+            for i in w.in_order() {
+                let mut near: Vec<u64> = w.neighbours(i).map(|j| w.name(j)).collect();
+                near.sort_unstable();
+                let ground = if w.law.to_ground() { format!(" {}", w.ground[i as usize]) } else { String::new() };
+                say(format!("{} {}{ground}{}", w.name(i), w.tokens[i as usize], near.iter().map(|n| format!(" {n}")).collect::<String>()));
+            }
+        }
+        // Worlds drawn by chance: from which number on, and how many.
+        Some("draw") => { let from = amount(&args, 1, 0); for k in from..from + amount(&args, 2, 1) { say(number::drawn(k).number()); } }
         // Tokens, links and age of every agent.
         Some("agents") => for f in measure::facts(&played(amount(&args, 2, 1024))) { say(format!("{} {} {}", f[0], f[1], f[2])); },
         // Milliseconds of each phase, for one step on average, after a world has run in.
@@ -72,6 +87,6 @@ fn main() {
             let parts: Vec<String> = names.zip(spent).filter(|x| x.1 > 0.0).map(|(name, s)| format!("\"{name}\":{:.3}", 1e3 * s / done.max(1) as f64)).collect();
             say(format!("{{\"agents\":{},\"links\":{},\"ms\":{:.3},{}}}", w.live.len(), w.link_count, 1e3 * spent.iter().sum::<f64>() / done.max(1) as f64, parts.join(",")));
         }
-        _ => fail("life run | name | names | words | settings | all-settings | page | any | examples | state | links | agents | speed".into()),
+        _ => fail("life run | name | names | words | settings | all-settings | page | any | examples | state | whole | links | agents | speed | program | lines | draw".into()),
     }
 }

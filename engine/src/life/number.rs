@@ -4,6 +4,7 @@
 //! semicolon means a wish: what means nothing beside it is left out.
 
 use super::table::{find, Law, Setting, TABLE};
+use crate::rng::{below, mix2};
 
 /// Worlds that show what can be done. They are worlds like any other.
 pub const EXAMPLES: &[(&str, &str, &str)] = &[
@@ -118,32 +119,32 @@ pub fn table() -> String {
     format!("[{}]", all.join(",\n"))
 }
 
+/// A small world drawn by chance: every setting anew, among what a menu offers. The tests play many of these.
+pub fn drawn(luck: u64) -> Law {
+    let mut law = Law::usual();
+    let mut order = String::new();
+    for k in 0..2 + below(mix2(luck, 1), 8) as u64 {
+        order.push(b"ifgcbnudm"[below(mix2(luck, 100 + k), 9) as usize] as char);
+        if below(mix2(luck, 200 + k), 4) == 0 { order.push_str(["2", "2.1", "3.2"][below(mix2(luck, 300 + k), 3) as usize]); }
+    }
+    law.put("order", &order).unwrap();
+    for (k, s) in TABLE.iter().enumerate() {
+        let words: Vec<&str> = if !s.offers.is_empty() { s.offers.to_vec() } else { s.answers.iter().map(|a| a.0).collect() };
+        if words.is_empty() || matches!(s.name, "tokens" | "founders") { continue; }
+        law.put(s.name, words[below(mix2(luck, 1000 + k as u64), words.len() as u32) as usize]).unwrap();
+    }
+    law.put("tokens", "600").unwrap();
+    law.put("founders", ["1:4", "40", "1:10"][below(mix2(luck, 2), 3) as usize]).unwrap();
+    law.put("seed", &(luck % 1000).to_string()).unwrap();
+    if law.wrong().is_some() { law.put("ring", "2").unwrap(); }
+    law.quiet();
+    law
+}
+
 #[cfg(test)]
 pub mod tests {
+    pub use super::drawn;
     use super::*;
-    use crate::rng::{below, mix2};
-
-    /// A law drawn by chance: every setting anew, among what a menu offers.
-    pub fn drawn(luck: u64) -> Law {
-        let mut law = Law::usual();
-        let mut order = String::new();
-        for k in 0..2 + below(mix2(luck, 1), 8) as u64 {
-            order.push(b"ifgcbnudm"[below(mix2(luck, 100 + k), 9) as usize] as char);
-            if below(mix2(luck, 200 + k), 4) == 0 { order.push_str(["2", "2.1", "3.2"][below(mix2(luck, 300 + k), 3) as usize]); }
-        }
-        law.put("order", &order).unwrap();
-        for (k, s) in TABLE.iter().enumerate() {
-            let words: Vec<&str> = if !s.offers.is_empty() { s.offers.to_vec() } else { s.answers.iter().map(|a| a.0).collect() };
-            if words.is_empty() || matches!(s.name, "tokens" | "founders") { continue; }
-            law.put(s.name, words[below(mix2(luck, 1000 + k as u64), words.len() as u32) as usize]).unwrap();
-        }
-        law.put("tokens", "600").unwrap();
-        law.put("founders", ["1:4", "40", "1:10"][below(mix2(luck, 2), 3) as usize]).unwrap();
-        law.put("seed", &(luck % 1000).to_string()).unwrap();
-        if law.wrong().is_some() { law.put("ring", "2").unwrap(); }
-        law.quiet();
-        law
-    }
 
     #[test]
     fn every_world_has_one_number() {
