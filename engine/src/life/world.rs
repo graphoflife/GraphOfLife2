@@ -12,6 +12,7 @@ use super::mind::Mind;
 use super::order::Phase;
 use super::table::*;
 use crate::rng::{below, mix2, race};
+use std::cell::OnceCell;
 use std::collections::HashMap;
 use std::hash::{BuildHasherDefault, Hasher};
 
@@ -53,6 +54,10 @@ struct Grave { near: Vec<u64>, parents: [u64; 2] }
 /// Tokens on their way: from whom, to whom, and who is meant by `Winner` or `OtherEnd`.
 #[derive(Clone, Copy, Debug)]
 struct Due { n: u32, from: u64, to: To, other: u64 }
+
+/// Lists of the whole world that some payees need. Each is made at most once while tokens are dealt out.
+#[derive(Default)]
+struct Crowd { order: OnceCell<Vec<u32>>, children: OnceCell<Names<Vec<u32>>> }
 
 /// A gift that must be paid back.
 #[derive(Clone, Copy, Debug)]
@@ -274,6 +279,7 @@ impl World {
         let mut gets: Vec<(u32, u32, u64)> = vec![];
         let mut falls: Vec<(u32, u32)> = vec![];
         let mut lost = 0u64;
+        let crowd = Crowd::default();
         let mut from = 0;
         while from < dues.len() {
             // All that goes to the same kind of payee is dealt together where that is one pot for the whole world.
@@ -287,18 +293,18 @@ impl World {
             match to {
                 To::Reserve => lost += all,
                 To::Poorest => self.fill(whole(self, &|_| true), all, NOBODY, &mut gets),
-                To::Newborns => { let who = whole(self, &|i| now - self.born[i as usize] <= 1 && self.parents[i as usize][0] != NOBODY); self.share(who, all, 1, &mut gets, &mut lost); }
-                To::Parents => { let who = whole(self, &|i| self.bred[i as usize] > 0 && now + 1 - self.bred[i as usize] <= 1); self.share(who, all, 2, &mut gets, &mut lost); }
-                To::NotParents => { let who = whole(self, &|i| self.bred[i as usize] == 0 || now + 1 - self.bred[i as usize] > 1); self.share(who, all, 3, &mut gets, &mut lost); }
-                To::Anybody => self.scatter(all, 4, &mut gets, &mut lost),
-                To::ByWealth => self.by_wealth(all, &mut gets, &mut lost),
+                To::Newborns => { let who = whole(self, &|i| now - self.born[i as usize] <= 1 && self.parents[i as usize][0] != NOBODY); self.share(who, all, 1, &crowd, &mut gets, &mut lost); }
+                To::Parents => { let who = whole(self, &|i| self.bred[i as usize] > 0 && now + 1 - self.bred[i as usize] <= 1); self.share(who, all, 2, &crowd, &mut gets, &mut lost); }
+                To::NotParents => { let who = whole(self, &|i| self.bred[i as usize] == 0 || now + 1 - self.bred[i as usize] > 1); self.share(who, all, 3, &crowd, &mut gets, &mut lost); }
+                To::Anybody => self.scatter(all, 4, &crowd, &mut gets, &mut lost),
+                To::ByWealth => self.by_wealth(all, &crowd, &mut gets, &mut lost),
                 To::Springs => {
                     let mut who: Vec<(u64, u32, u32)> = self.live.iter().filter(|&&i| self.springs[i as usize] > 0).map(|&i| (self.name(i), i, self.springs[i as usize])).collect();
                     who.sort_unstable();
                     let holes: Vec<u32> = who.iter().flat_map(|&(_, i, n)| std::iter::repeat_n(i, n as usize)).collect();
-                    if holes.is_empty() { self.scatter(all, 5, &mut gets, &mut lost); } else { self.deal(&holes, all, 5, NOBODY, &mut gets); }
+                    if holes.is_empty() { self.scatter(all, 5, &crowd, &mut gets, &mut lost); } else { self.deal(&holes, all, 5, NOBODY, &mut gets); }
                 }
-                _ => for d in part { self.near(*d, &mut gets, &mut falls, &mut lost); }
+                _ => for d in part { self.near(*d, &crowd, &mut gets, &mut falls, &mut lost); }
             }
         }
         self.reserve += lost;
@@ -311,7 +317,7 @@ impl World {
     }
 
     /// Payees that hang on who had the tokens.
-    fn near(&self, d: Due, gets: &mut Vec<(u32, u32, u64)>, falls: &mut Vec<(u32, u32)>, lost: &mut u64) {
+    fn near(&self, d: Due, crowd: &Crowd, gets: &mut Vec<(u32, u32, u64)>, falls: &mut Vec<(u32, u32)>, lost: &mut u64) {
         let home = self.find(d.from);
         let (near, parents): (Vec<u32>, [u64; 2]) = match home {
             Some(i) => (self.neighbours(i).collect(), self.parents[i as usize]),
@@ -332,16 +338,29 @@ impl World {
             }
             To::PoorestNeighbour if !near.is_empty() => return self.fill(near, all, d.from, gets),
             To::Children => {
-                let own: Vec<u32> = self.live.iter().copied().filter(|&i| self.parents[i as usize].contains(&d.from)).collect();
-                if own.is_empty() { near } else { own }
+                let all = crowd.children.get_or_init(|| {
+                    let mut all = Names::<Vec<u32>>::default();
+                    for &i in &self.live { for p in self.parents[i as usize] { if p != NOBODY { all.entry(p).or_default().push(i); } } }
+                    all
+                });
+                all.get(&d.from).cloned().unwrap_or(near)
             }
             To::NotRelatives => {
                 let some: Vec<u32> = near.iter().copied().filter(|&i| stranger(i)).collect();
-                if some.is_empty() { self.live.iter().copied().filter(|&i| stranger(i) && Some(i) != home).collect() } else { some }
+                if some.is_empty() {
+                    // Anybody who is no relative. Nearly all are none, so a few draws find one.
+                    let who = self.order(crowd);
+                    for k in 0..d.n {
+                        let one = (0..32).filter(|_| !who.is_empty()).map(|t| who[below(self.luck(Why::Settle, mix2(9, d.from), (k as u64) << 8 | t), who.len() as u32) as usize]).find(|&i| stranger(i) && Some(i) != home);
+                        match one { Some(i) => gets.push((i, 1, d.from)), None => *lost += 1 }
+                    }
+                    return;
+                }
+                some
             }
             _ => near,
         };
-        if who.is_empty() { self.scatter(all, mix2(7, d.from), gets, lost) } else { self.deal(&who, all, mix2(8, d.from ^ d.other), d.from, gets) }
+        if who.is_empty() { self.scatter(all, mix2(7, d.from), crowd, gets, lost) } else { self.deal(&who, all, mix2(8, d.from ^ d.other), d.from, gets) }
     }
 
     /// Evenly, and what does not divide goes to some by chance.
@@ -352,22 +371,22 @@ impl World {
         if rest > 0 { order.sort_unstable(); }
         gets.extend(order.into_iter().enumerate().map(|(k, o)| (o.2, each + (k < rest) as u32, from)).filter(|g| g.1 > 0));
     }
-    fn share(&self, who: Vec<u32>, n: u64, luck: u64, gets: &mut Vec<(u32, u32, u64)>, lost: &mut u64) { if who.is_empty() { self.scatter(n, luck, gets, lost) } else { self.deal(&who, n, luck, NOBODY, gets) } }
+    fn share(&self, who: Vec<u32>, n: u64, luck: u64, crowd: &Crowd, gets: &mut Vec<(u32, u32, u64)>, lost: &mut u64) { if who.is_empty() { self.scatter(n, luck, crowd, gets, lost) } else { self.deal(&who, n, luck, NOBODY, gets) } }
 
     /// Every token to somebody drawn by chance.
-    fn scatter(&self, n: u64, luck: u64, gets: &mut Vec<(u32, u32, u64)>, lost: &mut u64) {
+    fn scatter(&self, n: u64, luck: u64, crowd: &Crowd, gets: &mut Vec<(u32, u32, u64)>, lost: &mut u64) {
         if self.live.is_empty() { *lost += n; return; }
-        let who = self.in_order();
+        let who = self.order(crowd);
         // More than some for everybody go out evenly first.
         let each = (n / who.len() as u64).saturating_sub(4);
         if each > 0 { gets.extend(who.iter().map(|&i| (i, each as u32, NOBODY))); }
         for k in 0..n - each * who.len() as u64 { gets.push((who[below(self.luck(Why::Settle, mix2(luck, 0xA), k), who.len() as u32) as usize], 1, NOBODY)); }
     }
-    fn by_wealth(&self, n: u64, gets: &mut Vec<(u32, u32, u64)>, lost: &mut u64) {
-        let who = self.in_order();
+    fn by_wealth(&self, n: u64, crowd: &Crowd, gets: &mut Vec<(u32, u32, u64)>, lost: &mut u64) {
+        let who = self.order(crowd);
         let mut sum = 0u64;
         let up: Vec<u64> = who.iter().map(|&i| { sum += self.tokens[i as usize] as u64; sum }).collect();
-        if sum == 0 { return self.scatter(n, 0xB, gets, lost); }
+        if sum == 0 { return self.scatter(n, 0xB, crowd, gets, lost); }
         for k in 0..n {
             let ticket = (self.luck(Why::Settle, 0xB, k) as u128 * sum as u128 >> 64) as u64;
             gets.push((who[up.partition_point(|&u| u <= ticket)], 1, NOBODY));
@@ -386,6 +405,7 @@ impl World {
         some.sort_unstable();
         gets.extend(some.into_iter().enumerate().map(|(k, x)| (x.2, (level - x.1 as u64) as u32 + ((k as u64) < rest) as u32, from)).filter(|g| g.1 > 0));
     }
+    fn order<'a>(&self, crowd: &'a Crowd) -> &'a [u32] { crowd.order.get_or_init(|| self.in_order()) }
     /// All who live, in an order that hangs on names only.
     pub fn in_order(&self) -> Vec<u32> {
         let mut who = self.live.clone();
