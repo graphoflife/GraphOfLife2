@@ -420,8 +420,8 @@ impl World {
     // ---------------------------- links
 
     /// The contract for every new link: whether there is room at both ends, and whether `payer` can pay and keep a token.
-    /// `old`, if there is one, is a link that would end first: an agent and the place in its list.
-    fn may(&self, payer: u32, i: u32, j: u32, old: Option<(u32, usize)>) -> bool {
+    /// `old`, if there is one, is a link that would end first: an agent and the place in its list. `gap`: it closes the gap of a dead one.
+    fn may(&self, payer: u32, i: u32, j: u32, old: Option<(u32, usize)>, gap: bool) -> bool {
         let l = &self.law;
         let ends = old.map(|(a, k)| { let x = self.links[a as usize][k]; [(a, x.held), (x.to, self.links[x.to as usize][x.rev as usize].held)] });
         // Links and tokens of an agent once the old link is gone and what it held came back.
@@ -429,7 +429,9 @@ impl World {
         let room = |x: u32| {
             let (links, tokens) = then(x);
             let keeps = if x == payer { tokens.saturating_sub(l.price) } else { tokens };
-            (l.most_links == 0 || links < l.most_links as usize) && (l.room == Room::Free || links < keeps as usize)
+            // Where the network must stay whole, a link too many is no reason to refuse one: it is handed on later. So is no link that only changes its other end.
+            let easy = l.crowded == Crowded::Hand && (gap || links < self.degree(x));
+            (l.most_links == 0 || links < l.most_links as usize) && (l.room == Room::Free || easy || links < keeps as usize)
         };
         i != j && !self.linked(i, j) && room(i) && room(j) && (l.price == 0 || then(payer).1 > l.price)
     }
@@ -438,15 +440,26 @@ impl World {
     /// the new one, and it only ends if the new one can be made. If it is gone already, this is `link`.
     pub fn link_instead(&mut self, payer: u32, i: u32, j: u32, old: (u32, u32)) -> bool {
         let Some(k) = self.between(old.0, old.1) else { return self.link(payer, i, j) };
-        if !self.may(payer, i, j, Some((old.0, k))) { return false; }
+        if !self.may(payer, i, j, Some((old.0, k)), false) { return false; }
         self.cut(old.0, k);
-        self.link(payer, i, j)
+        self.pay_and_tie(payer, i, j);
+        true
     }
 
     /// The only way in which a link is made while a world runs. `payer` wants it: it pays the price, and keeps at
     /// least one token. False if there is no room, no money, or a link already.
     pub fn link(&mut self, payer: u32, i: u32, j: u32) -> bool {
-        if !self.may(payer, i, j, None) { return false; }
+        let good = self.may(payer, i, j, None, false);
+        if good { self.pay_and_tie(payer, i, j); }
+        good
+    }
+    /// As `link`, to close the gap of a dead one.
+    pub fn mend(&mut self, payer: u32, i: u32, j: u32) -> bool {
+        let good = self.may(payer, i, j, None, true);
+        if good { self.pay_and_tie(payer, i, j); }
+        good
+    }
+    fn pay_and_tie(&mut self, payer: u32, i: u32, j: u32) {
         let price = self.law.price;
         let paid = self.take(payer, price);
         if self.law.price_to == To::Held && (payer == i || payer == j) {
@@ -458,7 +471,6 @@ impl World {
             let other = self.name(if payer == i { j } else { i });
             self.owe(paid, self.name(payer), to, other);
         }
-        true
     }
     fn tie(&mut self, i: u32, j: u32, a: u16, b: u16) {
         let (x, y) = (self.degree(i) as u32, self.degree(j) as u32);
@@ -509,12 +521,45 @@ impl World {
         self.links[to as usize][rev as usize].idle = 0;
     }
 
-    /// Who has more links than it may have gives up some, the longest unused first, else by chance. All at once.
+    /// Nobody keeps more links than it may have.
     fn trim(&mut self) {
+        let hand = self.law.crowded == Crowded::Hand && self.law.room != Room::Free;
+        if hand { self.hand_on(); }
+        self.give_up(hand);
+    }
+
+    /// Who has more links than tokens lets go of those whose two ends share a neighbour. If that is not enough, the neighbour
+    /// with the most room takes others over. The network stays whole, so one after another must do it, by luck.
+    fn hand_on(&mut self) {
+        let mut crowded: Vec<(u64, u32)> = self.live.iter().filter(|&&i| self.degree(i) > self.tokens[i as usize] as usize).map(|&i| (self.luck(Why::Trim, self.name(i), NOBODY), i)).collect();
+        crowded.sort_unstable();
+        // Whose neighbour somebody is, as far as it is known here.
+        let mut beside = vec![u32::MAX; self.id.len()];
+        for (_, i) in crowded {
+            let over = |w: &World| w.degree(i) > w.tokens[i as usize] as usize;
+            let mut near: Vec<(u8, u64, u32)> = self.links[i as usize].iter().map(|l| (255 - l.idle, pair(self, Why::Trim, i, l.to), l.to)).collect();
+            near.sort_unstable();
+            for x in &near { beside[x.2 as usize] = i; }
+            for &(_, _, x) in &near {
+                if !over(self) { break; }
+                if self.neighbours(x).any(|c| beside[c as usize] == i) { beside[x as usize] = u32::MAX; self.cut_between(i, x); }
+            }
+            if !over(self) { continue; }
+            let room = |w: &World, y: u32| w.tokens[y as usize] as i64 - w.degree(y) as i64;
+            let Some(y) = self.neighbours(i).max_by_key(|&y| (room(self, y), self.name(y))) else { continue };
+            for (_, _, x) in near {
+                if !over(self) || room(self, y) <= 0 { break; }
+                if x != y && beside[x as usize] == i { self.link_instead(y, y, x, (i, x)); }
+            }
+        }
+    }
+
+    /// Links that are too many end, the longest unused first, else by chance. All at once.
+    fn give_up(&mut self, any: bool) {
         let mut gone: Vec<(u64, u64)> = vec![];
         for &i in &self.live {
             let l = &self.law;
-            let most = if l.room == Room::Free { usize::MAX } else { self.tokens[i as usize] as usize }.min(if l.most_links == 0 { usize::MAX } else { l.most_links as usize });
+            let most = if any || l.room == Room::Free { usize::MAX } else { self.tokens[i as usize] as usize }.min(if l.most_links == 0 { usize::MAX } else { l.most_links as usize });
             if self.degree(i) <= most { continue; }
             let mut all: Vec<(u8, u64, u64)> = self.links[i as usize].iter().map(|l| (255 - l.idle, pair(self, Why::Trim, i, l.to), self.name(l.to))).collect();
             all.sort_unstable();

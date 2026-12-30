@@ -142,12 +142,12 @@ fn go(w: &mut World, mut who: Vec<u32>) {
     }).collect();
     for ((_, near), heir) in gaps.iter().zip(heirs) {
         if let Some(heir) = heir {
-            for &j in near { w.link(heir, heir, j); }
+            for &j in near { w.mend(heir, heir, j); }
         } else {
             // A ring. Each is linked with the next one and pays for that. If it cannot, the next one may.
             for (k, &a) in near.iter().enumerate() {
                 let b = near[(k + 1) % near.len()];
-                if !w.link(a, a, b) { w.link(b, a, b); }
+                if !w.mend(a, a, b) { w.mend(b, a, b); }
             }
         }
     }

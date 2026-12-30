@@ -287,7 +287,8 @@ pub(super) mod tests {
         assert_eq!(born("dowry=one", 9, 0), Some((8, 1)));
         assert_eq!(born("dowry=half", 9, 0), Some((5, 4)));
         assert_eq!(born("dowry=most", 9, 0), Some((1, 8)));
-        assert_eq!(born("dowry=gain", 9, 5), Some((7, 2)));
+        assert_eq!(born("dowry=gain", 9, 5), Some((6, 3)));
+        assert_eq!(born("dowry=gain", 9, 1), Some((8, 1)));
         assert_eq!(born("dowry=gain", 9, -5), None);
         assert_eq!(born("dowry=gain", 9, 100), Some((1, 8)));
         assert_eq!(born("dowry=half,least_child=5", 9, 0), None);

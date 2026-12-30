@@ -70,11 +70,30 @@ fn nobody_has_more_links_than_it_may() {
                 let l = &w.law;
                 if l.most_links > 0 && w.degree(i) > l.most_links as usize { return Err(format!("{} links at step {}", w.degree(i), w.step)); }
                 // Tokens that arrive last at the end of a step can only make more room.
-                if l.room != Room::Free && w.degree(i) > w.tokens[i as usize] as usize { return Err(format!("{} links and {} tokens at step {}", w.degree(i), w.tokens[i as usize], w.step)); }
+                if l.room != Room::Free && l.crowded == Crowded::End && w.degree(i) > w.tokens[i as usize] as usize { return Err(format!("{} links and {} tokens at step {}", w.degree(i), w.tokens[i as usize], w.step)); }
             }
         }
         Ok(())
     });
+}
+
+#[test]
+fn links_that_are_handed_on_keep_the_network_whole() {
+    let handed = std::sync::atomic::AtomicUsize::new(0);
+    many(1500, |mut law| {
+        if law.room == Room::Free { law.room = Room::Tokens; }
+        (law.crowded, law.most_links) = (Crowded::Hand, 0);
+        let mut w = World::new(law);
+        while w.step < STEPS && !w.over() {
+            for (k, phase) in w.begin() { w.play(k, phase); }
+            let (before, links) = (w.net().largest().1.len(), w.fingerprint());
+            w.finish();
+            if w.net().largest().1.len() != before { return Err(format!("{before} pieces became {} at step {}", w.net().largest().1.len(), w.step)); }
+            handed.fetch_add((w.fingerprint() != links) as usize, std::sync::atomic::Ordering::Relaxed);
+        }
+        Ok(())
+    });
+    assert!(handed.into_inner() > 1000);
 }
 
 #[test]

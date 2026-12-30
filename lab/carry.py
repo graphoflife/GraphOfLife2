@@ -116,6 +116,8 @@ def carry(number):
     for s in search: w.update(s)
     w["most_links"] = o["valence"]
     if o["link_cost"] == "room": w["room"] = "tokens"
+    # The old engine never tore the network here, unless only the largest piece lived on.
+    if o["link_cost"] in ("room", "locked") and kind != "largest_piece": w["crowded"] = "hand"
     if o["link_cost"] == "locked": w.update(room="bound" if contest and o["contested"] != "moves" else "tokens")
     if o["link_cost"] == "held": w.update(price=1, price_to="held", birth_payer="child")
     if "buy" in links: w.update(price=1, price_to="other_end")

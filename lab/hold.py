@@ -70,8 +70,8 @@ def play(workers):
     with ThreadPoolExecutor(workers) as pool: list(pool.map(one, [j for j in todo if (j[1], j[2]) not in have]))
 
 
-PLAIN = "C3D0F1P0-B0H0-X0-L0K2-M1-R0f1000-T4096-S1"
-ONE = """C1 C2 C5 D1 D2 F0 F2 F3 P1 P2 P3 B1 B2 B3 H1 H2 H3 H4 X1 X2 X3 X4 L1 L2 L3 L4 L5 L6 L7 L8 K0 K1 K3 M0 M2 M3 M4 M5 M8 R1 R2 Ci2 Ck0.3 Bl3 Xa6 Mu63 Ml6""".split()
+PLAIN = "C3D0F1P0-B0H0-X0-L0K0-M1-R0f1000-T4096-S1"
+ONE = (os.environ.get("ONE") or "C1 C2 C5 D1 D2 F0 F2 F3 P1 P2 P3 B1 B2 B3 H1 H2 H3 H4 X1 X2 X3 X4 L1 L2 L3 L4 L5 L6 L7 L8 K0 K1 K3 M0 M2 M3 M4 M5 M8 R1 R2 Ci2 Ck0.3 Bl3 Xa6 Mu63 Ml6").split()
 
 
 def rules(workers=3):
