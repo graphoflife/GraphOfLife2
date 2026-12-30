@@ -8,7 +8,7 @@ use super::table::{find, Law, Setting, TABLE};
 /// Worlds that show what can be done. They are worlds like any other.
 pub const EXAMPLES: &[(&str, &str, &str)] = &[
     ("start", "Places", "Ocbud-C2-B0-H0n1-U0-K0-D0-M1-W1:4-T4096-S1"),
-    ("river", "A river", "Ofb2n2.1d-F2m1-B3a0-H0w1-N0c0-K0p1t16-D0-W32-T4096-S1"),
+    ("river", "A river", "Ofb2n2.1d-F2m1-B0-H0-N0c0-K0p1-D0-W32-T4096-S1"),
     ("circle", "Three kinds in a circle", "Ocbud-C0-B0-H0n1-U0-K0-D0-M0-W1:4-T4096-S1"),
 ];
 
