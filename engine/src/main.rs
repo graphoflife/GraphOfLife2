@@ -1,6 +1,6 @@
 //! The lab's side of the engine. Every command prints plain JSON lines.
 
-use gol2::{groups::{self, Follower, Look}, law::{self, Spec}, measure::{self, Tally}, mind::{self, Mind, Side}, rng::{below, mix2}, names::SETTINGS, rules::Rules, structure::{self, known, Net, Reading}, world::{hand, Luck, World}};
+use gol2::{geo, groups::{self, Follower, Look}, law::{self, Spec}, measure::{self, Tally}, mind::{self, Mind, Side}, rng::{below, mix2}, names::SETTINGS, rules::Rules, structure::{self, known, Net, Reading}, world::{hand, Luck, World}};
 use std::io::{BufRead, Write};
 use std::time::Instant;
 
@@ -297,6 +297,23 @@ fn main() {
             }
             for (size, (pieces, tokens)) in sizes { say(format!("{{\"size\":{size},\"pieces\":{pieces},\"tokens\":{tokens}}}")); }
         }
+        // A graph grown from points in a box (`geo.rs`): what it is, and all readings of its network. `links` prints its links, `places` its points, `facts` leaves out the readings, which take long in large graphs.
+        Some("grow") => {
+            let start = Instant::now();
+            let g = geo::Grown::new(geo::Recipe::parse(args.get(1).map_or("", |s| s)).unwrap_or_else(|e| fail(e)));
+            let ms = start.elapsed().as_secs_f64() * 1000.0;
+            match args.get(2).map(String::as_str) {
+                Some("links") => { let mut out = std::io::BufWriter::new(std::io::stdout().lock()); for (a, b) in g.net.edges() { if writeln!(out, "{a} {b}").is_err() { return; } } }
+                Some("places") => { let mut out = std::io::BufWriter::new(std::io::stdout().lock()); for i in 0..g.left.len() as u32 { let [x, y, z] = g.place(i); if writeln!(out, "{x} {y} {z}").is_err() { return; } } }
+                Some("facts") => say(format!("{{\"ms\":{ms:.1},\"grown\":{}}}", g.told())),
+                None => say(format!("{{\"ms\":{ms:.1},\"grown\":{},\"readings\":{}}}", g.told(), json(&structure::read(&g.net, 1)))),
+                Some(other) => fail(format!("links, places or facts, not {other}")),
+            }
+        }
+        // The facts of many graphs, one for each line of the standard input.
+        Some("grow-many") => for line in std::io::stdin().lock().lines().map_while(Result::ok) { say(geo::Recipe::parse(&line).map_or_else(|why| format!("no graph: {why}"), |r| geo::Grown::new(r).told())); },
+        Some("grow-settings") => say(geo::table()),
+        Some("grow-name") => say(geo::Recipe::parse(&args[1..].join(" ")).unwrap_or_else(|e| fail(e)).text()),
         Some("read") => {
             let net = from_input();
             let mut r = structure::read(&net, 1);
@@ -336,6 +353,6 @@ fn main() {
                             1u32 << power, w.agents(), w.link_count, t / work.max(1) as f64, t / steps as f64 / (1u64 << power) as f64));
             }
         }
-        _ => fail("gol2 laws | run | watch | first | deal | leave | name | names | words | settings | all-settings | state | states | links | minds | mistakes | groups | pieces | read | known | speed".into()),
+        _ => fail("gol2 laws | run | watch | first | deal | leave | name | names | words | settings | all-settings | state | states | links | minds | mistakes | groups | pieces | grow | grow-many | grow-settings | grow-name | read | known | speed".into()),
     }
 }

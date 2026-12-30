@@ -1,7 +1,7 @@
 //! What the browser calls. The page writes an address into `inbox`, and reads
 //! numbers out of `outbox` and drawings out of the arrays below.
 
-use crate::{layout::Layout, measure::{self, Tally}, rules::Rules, structure, world::World};
+use crate::{geo, layout::Layout, measure::{self, Tally}, rules::Rules, structure, world::World};
 use std::ptr::addr_of_mut;
 
 struct Page { world: World, tally: Tally, layout: Layout }
@@ -192,3 +192,64 @@ pub extern "C" fn level(k: u32, twin: bool) -> u32 {
     spots().extend(places.at.iter().flatten());
     net.len() as u32
 }
+
+// ---- Graphs grown from points in a box, for the page 3DWorldGen. They stand beside the open world and do not touch it.
+
+static mut GROWN: Option<geo::Grown> = None;
+fn grown() -> &'static mut Option<geo::Grown> { unsafe { &mut *addr_of_mut!(GROWN) } }
+fn recipe(length: usize) -> Result<geo::Recipe, String> {
+    geo::Recipe::parse(std::str::from_utf8(unsafe { &(&*addr_of_mut!(INBOX))[..length.min(LONGEST)] }).unwrap_or(""))
+}
+/// Writes a text and returns its length, below zero for a mistake.
+fn answer(said: Result<String, String>) -> i32 {
+    let good = if said.is_ok() { 1 } else { -1 };
+    *text() = said.unwrap_or_else(|why| why);
+    good * text().len() as i32
+}
+
+/// All settings of a graph, as JSON.
+#[no_mangle]
+pub extern "C" fn grow_table() -> i32 { answer(Ok(geo::table())) }
+
+/// Reads the number in the inbox without growing anything: its plain form and its settings.
+#[no_mangle]
+pub extern "C" fn grow_fit(length: usize) -> i32 { answer(recipe(length).map(|r| format!("{{\"address\":\"{}\",\"told\":{}}}", r.text(), r.told()))) }
+
+/// The number of a graph with rules by chance and as many points as the one in the inbox.
+#[no_mangle]
+pub extern "C" fn grow_any(length: usize, luck: u32) -> i32 { answer(recipe(length).map(|r| r.any(luck as u64, false).text())) }
+
+/// Grows the graph in the inbox. If only its links differ from those of the last one, the points are used again.
+#[no_mangle]
+pub extern "C" fn grow_open(length: usize) -> i32 {
+    answer(recipe(length).map(|r| {
+        let told = r.told();
+        let g = geo::Grown::again(r, grown().take());
+        let said = format!("{{\"told\":{told},\"grown\":{}}}", g.told());
+        *grown() = Some(g);
+        said
+    }))
+}
+
+/// Fills `spots_at` with x, y, z, links and own reach (0: none) of each point, and `links_at` with the links. Returns how many points there are.
+#[no_mangle]
+pub extern "C" fn grow_draw() -> u32 {
+    let Some(g) = grown() else { return 0 };
+    let (s, l) = (spots(), links());
+    s.clear();
+    l.clear();
+    for i in 0..g.net.len() as u32 {
+        s.extend(g.place(i));
+        s.extend([g.net.degree(i) as f32, g.own.get(i as usize).copied().unwrap_or(0.0)]);
+    }
+    for i in 0..g.net.len() as u32 { for &j in g.net.of(i) { if i < j { l.extend([i, j]); } } }
+    g.net.len() as u32
+}
+
+/// Fills `spots_at` with how crowded it is around each point.
+#[no_mangle]
+pub extern "C" fn grow_crowds() -> u32 { let Some(g) = grown() else { return 0 }; *spots() = g.crowds(); spots().len() as u32 }
+
+/// Fills `spots_at` with the density on a flat cut through the box. Returns how many numbers that is: 0 where every place is as likely.
+#[no_mangle]
+pub extern "C" fn grow_slice(z: f64, side: usize) -> u32 { let Some(g) = grown() else { return 0 }; *spots() = g.slice(z, side).unwrap_or_default(); spots().len() as u32 }
