@@ -34,7 +34,7 @@ jobs:
       - name: The page Space plays the rule of the lab
         run: python3 -m pip install --quiet --break-system-packages numpy && node tests/matter.mjs
       - name: Grown graphs are the same everywhere
-        run: node tests/worldgen.mjs && node tests/cousin.mjs
+        run: node tests/worldgen.mjs && node tests/cousin.mjs && node tests/life_cousin.mjs
       - name: The site is whole
         run: node tests/site.mjs
       - uses: actions/upload-pages-artifact@v5

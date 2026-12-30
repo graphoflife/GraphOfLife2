@@ -312,6 +312,31 @@ pub extern "C" fn cousin_round() -> i32 {
     answer(cousin().as_mut().ok_or("no search was begun".to_string()).map(|c| { c.go(); c.told() }))
 }
 
+/// All numbers of the shapes of the network and of its best cousin, and what each of them says, as JSON. See `shape.rs`.
+#[no_mangle]
+pub extern "C" fn cousin_compared() -> i32 { answer(cousin().as_ref().and_then(Cousin::compared).ok_or("there is no cousin yet".into())) }
+
 /// Forgets the search and gives its memory back.
 #[no_mangle]
 pub extern "C" fn cousin_close() { *cousin() = None; }
+
+// ---- Any network laid out from its links alone, as `grow_lay` lays out a grown graph: so two pictures can be compared.
+
+static mut LOOSE: Option<(structure::Net, Layout)> = None;
+
+/// Begins with the links written after `cousin_links` between so many `nodes`, or with none if a link leads nowhere. Fills `spots_at` with x, y and z of each node, and returns how many nodes there are.
+#[no_mangle]
+pub extern "C" fn loose_open(nodes: usize) -> u32 {
+    let pairs: Vec<(u32, u32)> = links().chunks_exact(2).map(|l| (l[0], l[1])).collect();
+    let good = pairs.iter().all(|&(a, b)| (a.max(b) as usize) < nodes);
+    unsafe { LOOSE = good.then(|| { let net = structure::Net::from_edges(nodes, &pairs); let at = Layout::loose(&net, 1); (net, at) }); }
+    loose_lay(0)
+}
+/// Goes on for so many rounds.
+#[no_mangle]
+pub extern "C" fn loose_lay(rounds: u32) -> u32 {
+    let Some((net, l)) = (unsafe { (*addr_of_mut!(LOOSE)).as_mut() }) else { return 0 };
+    for _ in 0..rounds { l.relax(net); }
+    *spots() = l.at.concat();
+    net.len() as u32
+}

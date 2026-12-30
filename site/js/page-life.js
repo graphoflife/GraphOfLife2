@@ -7,6 +7,7 @@ import { timing } from './life-times.js';
 import { keeping } from './life-keep.js';
 import { afloat } from './afloat.js';
 import { tip } from './rules.js';
+import { hand } from './cousin-hand.js';
 import { el, number } from './dom.js';
 
 const FIRST = 'grown', SPEEDS = [1, 2, 4, 8, 16, 32, 64, 128, 256];
@@ -65,6 +66,7 @@ export function show(page, [given]) {
     },
     jumped: () => { told.textContent = ''; },
     heavy: h => { run(false); told.textContent = h.links > 5e5 ? `Stopped, because the world has ${h.links.toLocaleString('en-US')} links now, and that makes a browser slow. “Play” goes on.` : `Stopped, because one step took ${(h.ms / 1000).toFixed(1)} seconds. “Play” goes on.`; },
+    net: net => hand(address, net),
     program: text => { const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/x-python' })), download: `graph-of-life-${address.replace(/[^\w.-]/g, '_')}.py` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); },
     lives: (r, step) => {
       for (const s of sparks) {
@@ -80,6 +82,7 @@ export function show(page, [given]) {
   world.graph.steer(i => { const a = world.pickAt(i); told.textContent = a ? `${many(a.tokens, 'token')}, ${many(a.links, 'link')}, born ${many(a.age, 'step')} ago, this mind for ${many(a.mindAge, 'step')}${twoKinds() ? `, ${['the first', 'the other'][a.trade]} kind of mind` : ''}` : ''; });
 
   const program = el('button', { type: 'button', hidden: true, title: 'The whole world as one Python program, to read, to run and to change', onclick: () => world.tell({ program: true }) }, 'Download as Python'), lines = el('span', { class: 'note', hidden: true });
+  const cousin = el('button', { type: 'button', title: 'Which graph made from points in a box looks most like this network, as it stands now?', onclick: () => world.tell({ net: true }) }, 'Find its 3DWorldGen cousin');
   const keep = keeping(() => ({ number: address, step: now }));
 
   // The clerk reads every number before it is played. So the open world lives on until the next one is sure.
@@ -114,7 +117,7 @@ export function show(page, [given]) {
         el('div', { class: 'row controls' }, view.colours, view.styles),
         el('div', { class: 'row controls' }, view.looks, view.legend),
         view.means,
-        el('div', { class: 'row take' }, keep.button, program, lines), keep.form),
+        el('div', { class: 'row take' }, cousin, keep.button, program, lines), keep.form),
       el('div', { class: 'side' }, el('div', { class: 'panel sparks' }, el('div', { class: 'spark-scale' }, scale), sparks.map(s => s.all)), timesBox)),
     settings);
 

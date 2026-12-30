@@ -24,7 +24,7 @@
 
 pub mod library;
 
-use crate::{geo::{plain::{exp, unit}, Grown, Recipe, SETTINGS}, rng::{below, ln, mix2}, shape::{apart, place, quick}, structure::{Net, Reading}};
+use crate::{geo::{plain::{exp, unit}, Grown, Recipe, SETTINGS}, rng::{below, ln, mix2}, shape::{apart, json, names, place, quick}, structure::{Net, Reading}};
 use library::Known;
 use std::collections::HashSet;
 
@@ -404,6 +404,12 @@ impl Cousin {
         let read = |r: &Reading, name: &str| r.iter().find(|x| x.0 == name).map_or("null".into(), |x| x.1.to_string());
         let worst = parts.iter().take(5).map(|(k, v)| format!("{{\"name\":\"{k}\",\"part\":{v},\"target\":{},\"cousin\":{}}}", read(&self.target, k), read(&b.shape, k))).collect::<Vec<_>>().join(",");
         format!("{start},\"best\":\"{}\",\"distance\":{},\"nearest\":{},\"seeds\":{},\"cousin\":\"{}\",\"worst\":[{worst}],\"parts\":{{{all}}}}}", b.recipe.text(), b.distance, b.nearest, b.seeds, self.verdict())
+    }
+
+    /// All numbers of both shapes and what each of them says, as JSON. Too long to be told after every round.
+    pub fn compared(&self) -> Option<String> {
+        let b = self.best.as_ref()?;
+        Some(format!("{{\"target\":{},\"cousin\":{},\"table\":[{}]}}", json(&self.target), json(&b.shape), names().join(",")))
     }
 
     /// Is it worth its name? It must look like the target, and beat both networks of chance clearly.

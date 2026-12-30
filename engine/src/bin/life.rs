@@ -1,7 +1,7 @@
 //! The program for the new engine. It takes the place of `gol2` when all pages use it.
 
 use gol2::life::{measure::{self, Tally}, number, order::Phase, table::Law, world::World};
-use gol2::structure::Reading;
+use gol2::{cousin::Cousin, structure::Reading};
 use std::io::{BufRead, Write};
 use std::time::Instant;
 
@@ -53,6 +53,12 @@ fn main() {
         Some("names") => for line in std::io::stdin().lock().lines().map_while(Result::ok) { say(Law::read(&line).map_or_else(|why| format!("no world: {why}"), |l| l.number())); },
         Some("state") => say(format!("{:016x}", played(amount(&args, 2, 100)).fingerprint())),
         Some("links") => for (a, b) in played(amount(&args, 2, 1024)).net().edges() { say(format!("{a} {b}")); },
+        // The graph of 3DWorldGen that looks most like the world after so many steps, as the page Cousin finds it: life cousin NUMBER STEPS ROUNDS
+        Some("cousin") => {
+            let mut c = Cousin::new(played(amount(&args, 2, 1024)).net(), 1, None).unwrap_or_else(|e| fail(e));
+            for _ in 0..amount(&args, 3, 300) { c.go(); }
+            say(c.told());
+        }
         // The world as a Python program, and how many lines of code that has.
         Some("program") => { let mut text = law(1).program(); text.truncate(text.trim_end().len()); say(text); }
         Some("lines") => say(law(1).program_lines().to_string()),
@@ -87,6 +93,6 @@ fn main() {
             let parts: Vec<String> = names.zip(spent).filter(|x| x.1 > 0.0).map(|(name, s)| format!("\"{name}\":{:.3}", 1e3 * s / done.max(1) as f64)).collect();
             say(format!("{{\"agents\":{},\"links\":{},\"ms\":{:.3},{}}}", w.live.len(), w.link_count, 1e3 * spent.iter().sum::<f64>() / done.max(1) as f64, parts.join(",")));
         }
-        _ => fail("life run | name | names | words | settings | all-settings | page | any | examples | state | whole | links | agents | speed | program | lines | draw".into()),
+        _ => fail("life run | name | names | words | settings | all-settings | page | any | examples | state | whole | links | cousin | agents | speed | program | lines | draw".into()),
     }
 }

@@ -107,3 +107,16 @@ pub extern "C" fn life_read() -> u32 {
 /// The state in one number, as sixteen hexadecimal digits.
 #[no_mangle]
 pub extern "C" fn life_state() -> u32 { *text() = format!("{:016x}", page().world.fingerprint()); 16 }
+
+// ---- The network alone, for the page that looks for its cousin.
+
+/// Fills `links_at` with the links between agents numbered by their names, as `life cousin` numbers them on the laptop: the same numbers give the same cousin.
+/// Returns how many agents there are.
+#[no_mangle]
+pub extern "C" fn life_net() -> u32 {
+    let net = page().world.net();
+    let l = links();
+    l.clear();
+    for (a, b) in net.edges() { l.extend([a, b]); }
+    net.len() as u32
+}

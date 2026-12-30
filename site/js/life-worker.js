@@ -75,6 +75,7 @@ async function hear(data) {
   if ('playing' in data) { playing = data.playing; if (!playing) goal = 0; last = performance.now(); calm = 0; }
   if ('step' in data) { for (let k = 0; k < data.step && !dead(); k++) step(); lives(); calm = 0; draw(); }
   if ('jump' in data) { goal = data.jump; shown = performance.now(); }
+  if (data.net) postMessage({ net: one.net() });
   if (data.program) postMessage({ program: one.program() });
 }
 // One message after the other, and what goes wrong is told in words.

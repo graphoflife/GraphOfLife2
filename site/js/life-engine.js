@@ -10,6 +10,8 @@ export async function engine(source) {
   const numbers = (kind, at, n) => new kind(gol.memory.buffer, at, n).slice();
   return {
     gol,
+    /** What stands behind a length that the engine gave back. */
+    said,
     /** Settings, groups, phases, examples: see engine/src/life/menu.rs. */
     table: () => JSON.parse(said(gol.life_table())),
     /** The number and all settings of a world. A mistake is thrown in words. */
@@ -31,6 +33,8 @@ export async function engine(source) {
       lap(last);
       gol.life_follow();
     },
+    /** The links alone, between agents numbered as on the laptop. */
+    net() { const n = gol.life_net(); return { n, step: gol.life_now(), links: numbers(Uint32Array, gol.links_at(), gol.links_count() * 2) }; },
     draw() {
       const n = gol.life_draw(), m = gol.links_count(), wide = gol.widths_count();
       return { n, step: gol.life_now(), still: gol.life_still(), spots: numbers(Float32Array, gol.spots_at(), n * 10), links: numbers(Uint32Array, gol.links_at(), m * 2), widths: wide ? numbers(Uint8Array, gol.widths_at(), wide) : null };

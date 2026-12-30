@@ -1,0 +1,79 @@
+/* The page Cousin: a world on the left, the graph that looks most like it on the right. */
+.page-cousin .lead { max-width: 110ch; margin-bottom: 12px; }
+.page-cousin .top { margin-bottom: 12px; }
+.page-cousin .address { margin: 0; align-items: center; }
+.page-cousin .step-field { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); }
+.page-cousin .address .step-field input { flex: none; width: 104px; font-size: 13px; }
+.page-cousin .top .wrong { margin: 7px 0 0; }
+.page-cousin .top .wrong:empty { display: none; }
+.page-cousin > h2 { font-size: 19px; margin: 22px 0 10px; }
+.examples { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.examples a { display: grid; gap: 4px; height: 100%; align-content: start; color: var(--text); text-decoration: none; }
+.examples a:hover { border-color: var(--accent); }
+.examples b { color: var(--accent); font-weight: 500; }
+
+.page-cousin .desk { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; align-items: start; }
+.page-cousin .stage { display: flex; height: calc(100vh - var(--topbar-h, 47px) - 330px); min-height: 400px; }
+.page-cousin .stage:fullscreen { height: 100vh; }
+.page-cousin .view { position: relative; flex: 1; min-width: 0; min-height: 0; }
+.page-cousin .view + .view { border-left: 1px solid var(--border); }
+.page-cousin .named { position: absolute; left: 14px; bottom: 10px; right: 14px; pointer-events: none; color: var(--muted); font-size: 12px; text-shadow: 0 0 4px rgba(var(--halo-rgb), 1); }
+.page-cousin .told { bottom: 34px; }
+.page-cousin .desk > div > button { margin-top: 10px; }
+.page-cousin .pieces { max-width: 100ch; margin: 10px 0 0; padding-left: 12px; border-left: 3px solid var(--accent); color: var(--text-soft); }
+
+.page-cousin .verdict h2 { font-size: 21px; margin: 0 0 6px; }
+.page-cousin .verdict > p { margin: 0 0 12px; }
+.page-cousin .verdict .row { flex-wrap: nowrap; margin-bottom: 14px; }
+.page-cousin .verdict .row button { flex: none; min-width: 96px; }
+.page-cousin .verdict .row .note { margin: 0; font-size: 11.5px; min-height: 3em; }
+.page-cousin .side h3 { font-size: 13.5px; margin: 0 0 6px; }
+.page-cousin .side .facts { grid-template-columns: 1fr 1fr; margin: 0 0 12px; }
+.page-cousin .facts dt .tip { width: 15px; height: 15px; font-size: 9.5px; vertical-align: 1px; }
+.page-cousin .verdict .chart { margin-bottom: 10px; }
+.page-cousin .verdict .chart text { font-size: 10px; }
+.page-cousin .chart .axis { fill: none; }
+.page-cousin .fell { fill: none; stroke: var(--accent); stroke-width: 2; }
+.page-cousin line.chance, .page-cousin line.seeds { stroke: var(--muted-2); stroke-dasharray: 4 4; }
+.page-cousin line.seeds { stroke: var(--gold); }
+.page-cousin .verdict .chart text.seeds { fill: var(--gold); }
+.page-cousin .verdict .note:last-child { margin: 0; font-size: 12px; }
+.page-cousin .named-panel p { margin: 0 0 10px; overflow-wrap: anywhere; }
+.page-cousin a.button { display: inline-block; padding: 6px 11px; border: 1px solid var(--accent-dim); border-radius: 5px; background: var(--accent-dim); color: var(--on-accent); text-decoration: none; }
+.said { margin: 0; }
+.said div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 5px 0; border-top: 1px solid var(--border); font-size: 12px; }
+.said dt { color: var(--muted); }
+.said dd { margin: 0; text-align: right; }
+
+.page-cousin .numbers { margin-top: 14px; }
+.page-cousin .numbers > .note { max-width: 110ch; margin: 0 0 12px; }
+.fits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 18px 34px; }
+.fits section { min-width: 0; }
+.fits h3 { font-size: 14px; margin: 0 0 4px; }
+.page-cousin .numbers table { width: 100%; }
+.page-cousin .numbers tbody th { white-space: normal; color: var(--text-soft); font-weight: 400; }
+.page-cousin .numbers th .tip { display: inline-block; vertical-align: 1px; }
+.page-cousin .numbers td { white-space: nowrap; }
+.page-cousin .share { width: 110px; padding-right: 0; }
+.share i { display: inline-block; height: 8px; max-width: 60px; margin-right: 7px; border-radius: 2px; background: var(--accent); }
+.spread { display: inline-flex; align-items: flex-end; gap: 1px; height: 20px; }
+.spread i { width: 5px; background: var(--muted); border-radius: 1px 1px 0 0; }
+.page-cousin .numbers details { margin-top: 14px; }
+.page-cousin .numbers summary { cursor: pointer; color: var(--muted); }
+
+@media (max-width: 1100px) { .page-cousin .desk { grid-template-columns: minmax(0, 1fr) 310px; } }
+@media (max-width: 860px) {
+  .page-cousin .desk { grid-template-columns: minmax(0, 1fr); }
+  .page-cousin .stage { flex-direction: column; height: 118vw; max-height: 1000px; min-height: 0; }
+  .page-cousin .view + .view { border-left: 0; border-top: 1px solid var(--border); }
+}
+@media (max-width: 520px) {
+  .page-cousin .address > input { flex: 1 1 100%; font-size: 13px; }
+  .page-cousin .address button { flex: 1; }
+  .page-cousin .numbers { padding: 12px 10px; }
+  .page-cousin .numbers th, .page-cousin .numbers td { padding-right: 8px; }
+  .page-cousin .numbers td:nth-child(4) i { display: none; }
+  .page-cousin .share { width: auto; }
+}
+/* The marks “?” reach a little beyond their lines. That is no reason for a second bar to scroll with. */
+.page-cousin .numbers .scroll { overflow-y: hidden; }
