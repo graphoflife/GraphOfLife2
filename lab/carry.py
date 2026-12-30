@@ -18,6 +18,9 @@ link_steering link_search link_upkeep valence inactive_window link_cost minds hi
 living_minds random_decisions mutation_probability rival mistakes message_amount random_input_amount round founders ring_links ring_moved sink total_tokens seed allocation pool springs wear veins revolt_tokens wealth_guard""".split())
 
 
+# A fresh small mind said yes to a stranger one time in two. Now it is three times in four, so it is asked less often.
+RARE = {k: dict(seek_rate=0.67) for k in ("2", "3", "4")}
+
 def told(number):
     out = subprocess.run([OLD, "settings", number], capture_output=True, text=True, check=True).stdout
     return {k: (v[0], v[1], v[2]) for k, v in json.loads(out)["is"].items()}
@@ -123,7 +126,7 @@ def carry(number):
             # Where only the largest piece lived on, cuts could break the network. Elsewhere the two ends had to share a neighbour.
             w.update(ends="unused", needs_shared=0 if kind in ("largest_piece", "estate") else 1)
         if "step_on" in links: search.append(dict(seekers="losers" if contest else "everybody", finds="walk", way=2, consent="nobody", instead="yes"))
-        if "buy" in links: search.append(dict(seekers="everybody", finds="walk", way=2, consent="seeker"))
+        if "buy" in links: search.append(dict(seekers="everybody", finds="walk", way=2, consent="seeker", **RARE.get(o["minds"], {})))
         if len(search) == 2: lost.append("links are bought too: a world has one kind of search")
         search = search[:1]
     if trial == 10 or int(o["strangers_meet"]):
