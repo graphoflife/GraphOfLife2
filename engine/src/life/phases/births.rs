@@ -67,7 +67,7 @@ pub fn play(w: &mut World) {
 
 fn plan(w: &World, said: &Said, i: u32) -> Option<Plan> {
     let (l, has, gain) = (&w.law, w.tokens[i as usize], w.gain[i as usize]);
-    let wants = match l.births { When::Enough => true, When::Mind => said.own(i, Own::Breed) > 0.0, When::Won => gain > 0 };
+    let wants = match l.births { When::Can => true, When::Enough => has as u64 >= 2 * (w.degree(i) as u64 + 1), When::Mind => said.own(i, Own::Breed) > 0.0, When::Won => gain > 0 };
     let dowry = match l.dowry {
         Dowry::One => 1,
         Dowry::Half => has / 2,
@@ -76,7 +76,19 @@ fn plan(w: &World, said: &Said, i: u32) -> Option<Plan> {
         Dowry::Most => has,
     }.min(if l.parent_keeps { w.spare(i) } else { has });
     if !wants || dowry < l.least_child { return None; }
-    Some(Plan { parent: i, dowry, offers: offers(w, said, i) })
+    let plan = Plan { parent: i, dowry, offers: offers(w, said, i) };
+    (!l.with_parent || room_for_child(w, &plan)).then_some(plan)
+}
+
+/// Whether parent and child can be linked: else the child would be born apart from everybody. It counts the links that
+/// the parent hands over, as far as the child can take them.
+fn room_for_child(w: &World, p: &Plan) -> bool {
+    let l = &w.law;
+    let pays = |by: Pays| if l.birth_payer == by { l.price } else { 0 };
+    let (Some(child), Some(parent)) = (p.dowry.checked_sub(pays(Pays::Child)), (w.tokens[p.parent as usize] - p.dowry).checked_sub(pays(Pays::Parent))) else { return false };
+    let most = |tokens: u32| (if l.room == Room::Free { u32::MAX } else { tokens }).min(if l.most_links == 0 { u32::MAX } else { l.most_links });
+    let handed = (p.offers.iter().filter(|o| o.1).count() as u32).min(most(child).saturating_sub(1));
+    child > 0 && (l.price == 0 || parent > 0) && w.degree(p.parent) as u32 + 1 - handed <= most(parent)
 }
 
 fn offers(w: &World, said: &Said, i: u32) -> Vec<(u32, bool)> {
@@ -120,12 +132,12 @@ fn round(w: &mut World, plans: &[Plan], has_child: &mut [bool]) {
     // Room and money may be scarce. The plans stand in the order of their turns, or of their tickets.
     for (p, child) in plans.iter().zip(children) {
         let payer = match w.law.birth_payer { Pays::Child => child, Pays::Parent => p.parent };
-        if w.law.with_parent { w.link(payer, p.parent, child); }
+        let mut waits = w.law.with_parent && !w.link(payer, p.parent, child);
         for &(j, handed) in &p.offers {
             if handed { w.link_instead(payer, j, child, (p.parent, j)); } else { w.link(payer, j, child); }
+            // A parent without room for its child has some as soon as it handed a link over.
+            if waits { waits = !w.link(payer, p.parent, child); }
         }
-        // A parent without room for its child may have some now, after it handed links over.
-        if w.law.with_parent { w.link(payer, p.parent, child); }
     }
 }
 
@@ -254,7 +266,7 @@ pub(super) mod tests {
     #[test]
     fn a_surface_grows_and_stays_whole_along_borders() {
         for seed in 0..20 {
-            let mut w = built(&format!("order=b,offered=border,dowry=half,turns={},seed={seed}", ["chance", "richest", "poorest"][seed % 3]), &[100; 6], &OCTAHEDRON);
+            let mut w = built(&format!("order=b,births=can,offered=border,dowry=half,turns={},seed={seed}", ["chance", "richest", "poorest"][seed % 3]), &[100; 6], &OCTAHEDRON);
             assert!(sphere(&w));
             for _ in 0..8 { w.step(); assert!(sphere(&w), "{} agents", w.live.len()); }
             assert!(w.live.len() > 300);
@@ -264,7 +276,7 @@ pub(super) mod tests {
     #[test]
     fn a_child_gets_what_the_dowry_says() {
         let born = |words: &str, tokens: u32, gain: i64| {
-            let mut w = built(&format!("order=b,{words}"), &[tokens, 1, 1], &[(0, 1), (0, 2)]);
+            let mut w = built(&format!("order=b,births=can,{words}"), &[tokens, 1, 1], &[(0, 1), (0, 2)]);
             w.gain[0] = gain;
             w.step();
             if w.live.len() == 3 { return None; }
@@ -288,7 +300,7 @@ pub(super) mod tests {
         let star: Vec<(u32, u32)> = (1..6).map(|j| (0, j)).collect();
         // Links of the child with the parent's neighbours, and with the parent; links of the parent.
         let links = |words: &str| {
-            let mut w = built(&format!("order=b,dowry=half,{words}"), &[20, 1, 1, 1, 1, 1], &star);
+            let mut w = built(&format!("order=b,births=can,dowry=half,{words}"), &[20, 1, 1, 1, 1, 1], &star);
             w.step();
             let of = near(&w, 6);
             (of.iter().filter(|&&j| j > 0).count(), of.contains(&0), w.degree(0))
@@ -309,8 +321,11 @@ pub(super) mod tests {
             assert_eq!(more, (some + 2).min(5));
         }
         // Whoever has no room for one link more has room for the one that is handed over.
-        assert_eq!(links("offered=everybody,most_links=5"), (5, false, 5));
-        assert_eq!(links("offered=everybody,given=handed,most_links=5"), (5, false, 0));
+        assert_eq!(links("offered=everybody,given=handed,most_links=5"), (4, true, 2));
+        assert_eq!(links("offered=everybody,with_parent=no,most_links=5"), (5, false, 5));
+        let mut full = built("order=b,births=can,offered=everybody,most_links=5", &[20, 1, 1, 1, 1, 1], &star);
+        full.step();
+        assert_eq!(full.live.len(), 6, "a child was born though its parent had no room for it");
         assert_eq!(links("offered=half,given=handed,most_links=5"), (3, true, 3));
         // The child has 10 tokens, a link costs 3, and one token stays with it: the parent comes first.
         assert_eq!(links("offered=everybody,price=3"), (2, true, 6));
@@ -320,12 +335,12 @@ pub(super) mod tests {
 
     #[test]
     fn a_second_parent_pays_if_it_can() {
-        let tokens = |words: &str, tokens: [u32; 3]| { let mut w = built(&format!("order=b,dowry=half,least_child=4,second_parent=richest,{words}"), &tokens, &[(0, 1), (0, 2)]); w.step(); assert_eq!(w.parents[3], [w.id[0], w.id[1]]); w.tokens };
+        let tokens = |words: &str, tokens: [u32; 3]| { let mut w = built(&format!("order=b,births=can,dowry=half,least_child=4,second_parent=richest,{words}"), &tokens, &[(0, 1), (0, 2)]); w.step(); assert_eq!(w.parents[3], [w.id[0], w.id[1]]); w.tokens };
         assert_eq!(tokens("mate_pays=no", [8, 6, 3]), [4, 6, 3, 4]);
         assert_eq!(tokens("mate_pays=yes", [8, 6, 3]), [4, 2, 3, 8]);
         assert_eq!(tokens("mate_pays=yes", [8, 4, 3]), [4, 4, 3, 4]);
         // Only who has a child too can be the second parent.
-        let mut w = built("order=b,dowry=half,least_child=4,second_parent=parents", &[8, 7, 9], &[(0, 1), (0, 2)]);
+        let mut w = built("order=b,births=can,dowry=half,least_child=4,second_parent=parents", &[8, 7, 9], &[(0, 1), (0, 2)]);
         w.step();
         assert_eq!(w.live.len(), 5);
         for i in 3..5 { let p = w.parents[i]; assert!(p == [w.id[0], w.id[2]] || p == [w.id[2], w.id[0]]); }
@@ -335,7 +350,7 @@ pub(super) mod tests {
     fn who_comes_first_gets_the_free_place() {
         // The agents 0 and 1 both have a child. Their neighbour 2 has room for one link more.
         let first = |turns: &str, seed: u32| {
-            let mut w = built(&format!("order=b,dowry=half,least_child=3,offered=everybody,most_links=3,turns={turns},seed={seed}"), &[8, 20, 1], &[(0, 2), (1, 2)]);
+            let mut w = built(&format!("order=b,births=can,dowry=half,least_child=3,offered=everybody,most_links=3,turns={turns},seed={seed}"), &[8, 20, 1], &[(0, 2), (1, 2)]);
             w.step();
             assert_eq!(w.degree(2), 3);
             let child = w.neighbours(2).find(|&j| j > 2).unwrap();

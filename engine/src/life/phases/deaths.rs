@@ -241,7 +241,7 @@ mod tests {
     fn a_surface_stays_whole_while_agents_die_without_a_trace() {
         let mut dead = 0;
         for seed in 0..12 {
-            let mut w = built(&format!("order=bd,offered=border,dowry=half,turns=chance,gap=clean,by_chance={},oldest={},seed={seed}", ["0.1", "0.03", "0"][seed % 3], ["0", "50", "6"][seed % 3]), &[100; 6], &OCTAHEDRON);
+            let mut w = built(&format!("order=bd,births=can,offered=border,dowry=half,turns=chance,gap=clean,by_chance={},oldest={},seed={seed}", ["0.1", "0.03", "0"][seed % 3], ["0", "50", "6"][seed % 3]), &[100; 6], &OCTAHEDRON);
             for _ in 0..40 { dead += w.step().deaths; assert!(sphere(&w), "{} agents at step {}", w.live.len(), w.step); }
         }
         assert!(dead > 5000, "{dead}");

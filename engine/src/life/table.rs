@@ -143,9 +143,10 @@ answers! {
         Relatives "relatives" "relatives" "The stakes of parents, children, brothers and sisters count together.";
     }
     When {
-        Enough "enough" "as soon as it has enough tokens" "";
+        Enough "enough" "as soon as it has enough for two" "Enough is two tokens for itself and two for each of its links. So who has many links must be rich to have a child.";
         Mind "mind" "if its mind says yes" "";
         Won "won" "after it won something" "Only who gained tokens in the last contest has a child.";
+        Can "can" "whenever it can" "Whoever has the tokens for a child has one.";
     }
     Dowry {
         One "one" "one token" "";
@@ -372,7 +373,7 @@ laws! {
 
     "H" offered: Offered = Offered::Nobody, AsSet, "To which neighbours of its parent is a child linked?", "What a link costs, who may have how many, and when it ends is the same for all links. See “Links”.", &[], ANY, births;
     "Hn" by_chance_too: u32 = 0, AtOnce, "And to how many of them by chance?", "In any case, whatever the parent's mind says.", &["0", "1", "2", "3", "5"], (0.0, 1e6), |l| births(l).or(unless(matches!(l.offered, Offered::Nobody | Offered::Mind), "the number follows by itself"));
-    "Ho" with_parent: bool = true, AtOnce, "And to the parent itself?", "", &[], ANY, |l| births(l).or(unless(l.offers(), "else it would have no link at all"));
+    "Ho" with_parent: bool = true, AtOnce, "And to the parent itself?", "Then no child is born where there is no room or no token for this link.", &[], ANY, |l| births(l).or(unless(l.offers(), "else it would have no link at all"));
     "Hg" given: Given = Given::Copied, AtOnce, "And what about the parent's own link there?", "", &[], ANY, |l| births(l).or(unless(l.offers() && l.offered != Offered::Border, "no such link is offered"));
     "Hw" birth_payer: Pays = Pays::Child, AtOnce, "Who pays for the links of a child?", "", &[], ANY, |l| births(l).or(unless(l.price > 0, "a link costs nothing"));
 
