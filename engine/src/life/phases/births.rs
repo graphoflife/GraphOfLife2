@@ -344,7 +344,7 @@ pub(super) mod tests {
         assert_eq!(tokens("mate_pays=yes", [8, 6, 3]), [4, 2, 3, 8]);
         assert_eq!(tokens("mate_pays=yes", [8, 4, 3]), [4, 4, 3, 4]);
         // Only who has a child too can be the second parent.
-        let mut w = built("order=b,births=can,dowry=half,least_child=4,second_parent=parents", &[8, 7, 9], &[(0, 1), (0, 2)]);
+        let mut w = built("order=b,births=can,dowry=half,least_child=4,second_parent=parents", &[8, 4, 9], &[(0, 1), (0, 2)]);
         w.step();
         assert_eq!(w.live.len(), 5);
         for i in 3..5 { let p = w.parents[i]; assert!(p == [w.id[0], w.id[2]] || p == [w.id[2], w.id[0]]); }
