@@ -22,7 +22,7 @@ pub fn play(w: &mut World) {
     w.heard(&looks);
     let had = w.tokens.clone();
     for a in 0..w.live.len() { let i = w.live[a]; w.taker[i as usize] = w.name(i); }
-    let stakes = |w: &World| stakes::put(w, |i| looks.own(i, Own::Home), |i, k| looks.each(i, k, To2::Stake));
+    let stakes = |w: &World| stakes::put(w, |i| looks.own(i, Own::Home), |i, k| looks.each(i, k, To2::Stake), |i| looks.own(i, Own::Spread) > 0.0);
     match w.law.contest {
         Fight::Moves => moves(w, &had, |i, k| looks.each(i, k, To2::Move)),
         Fight::Links => { let s = stakes(w); links(w, &s) }

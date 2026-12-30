@@ -39,7 +39,7 @@ def carry(number):
         w["contest"] = {"moves": "moves", "links": "links", "places": "places", "shares": "places"}[o["contested"]]
         w["game"] = o["game_of_moves"]
         # The old small rules staked evenly where the mind said so.
-        w["split"] = {"full": "any" if o["contested"] == "shares" else "even", "weakest_first": "poorest_first", "strongest_first": "richest_first"}[o["allocation"]]
+        w["split"] = {"full": "either" if o["contested"] == "shares" else "even", "weakest_first": "poorest_first", "strongest_first": "richest_first"}[o["allocation"]]
         w["home_weight"], w["keep_home"] = o["incumbency"], o["keep_home"]
         w["winner"] = "lottery" if o["winner"] == "lottery" else "larger"
         if o["winner"] == "coalition": w["union"] = "heads" if o["wealth_guard"] == "heads" else "tokens"
@@ -58,8 +58,9 @@ def carry(number):
         w.update(flow="poorest", flow_of="ground", tax="wear", wear=o["wear"], income_to="springs" if int(o["springs"]) else "ground", springs=max(1, int(o["springs"])), veins="yes" if on("veins") else "no")
 
     # Births.
-    if large: w.update(births="mind", dowry="any")
-    else: w.update(births={"enough": "enough", "choice": "mind", "win": "won"}[o["births"]], dowry="half")
+    # The old large births asked only how much. Any amount meant a child.
+    if large: w.update(births="can", dowry="any")
+    else: w.update(births={"enough": "enough", "choice": "mind", "win": "won"}[o["births"]], dowry="gain" if o["births"] == "win" else "half")
     w["least_child"] = o["least_child"]
     w["parent_keeps"] = "yes" if on("parent_keeps") or not large else "no"
     if o["two_parents"] != "no": w["second_parent"] = o["two_parents"]

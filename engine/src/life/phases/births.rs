@@ -72,7 +72,7 @@ fn plan(w: &World, said: &Said, i: u32) -> Option<Plan> {
     let dowry = match l.dowry {
         Dowry::One => 1,
         Dowry::Half => has / 2,
-        Dowry::Gain => (gain.max(0) / 2).min(has as i64) as u32,
+        Dowry::Gain => ((gain.max(0) + 1) / 2).min(has as i64) as u32,
         Dowry::Any => (share(said.own(i, Own::Give), said.own(i, Own::Hold)) * has as f64) as u32,
         Dowry::Most => has,
     }.min(if l.parent_keeps { w.spare(i) } else { has });

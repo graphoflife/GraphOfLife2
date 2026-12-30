@@ -32,17 +32,30 @@ const REACH = { radius: ['Radius', 4], reach: ['Reach', 4, 'The distance in whic
 const WIDE = 60;
 /** More links than this are not all drawn. */
 const MOST = 1_200_000;
+/** Graphs with more nodes are only shown in their box: to lay them out from their links would take the browser too long. */
+const LARGEST = 150_000;
+/** For so many pictures a layout goes on. Then it rests. */
+const ROUNDS = 450;
 
-/** The graph in three dimensions, with the box around it. */
+/** The graph in three dimensions. With `loose` its nodes stand where their links pull them, else where they are in the box, which is then drawn too. */
 class GrownView {
-  constructor(canvas, need) { this.graph = new Graph(canvas); this.need = need; this.colour = 'links'; this.across = true; this.focus = -1; this.wearing = 'page'; this.retheme(); }
+  constructor(canvas, need, loose = false) { this.loose = loose; this.places = null; this.graph = new Graph(canvas); this.need = need; this.colour = 'links'; this.across = true; this.focus = -1; this.wearing = 'page'; this.retheme(); }
   retheme(key = this.wearing) { this.wearing = key; this.look = look(key); this.hues = hues(this.look.light); this.graph.dress(this.look); if (this.last) this.paint(); }
 
-  show(g) {
+  show(g, places = null) {
+    this.places = places;
+    if (this.loose) this.graph.fitted = false;
     // The camera goes along at once only if the box changed its shape.
     if (g.facts.depth !== this.last?.facts.depth) this.graph.fitted = false;
     this.last = g; this.rings = null; this.crowds = null; this.focus = -1;
     this.paint();
+  }
+  /** Only the places changed. */
+  move(places) {
+    this.places = places;
+    const at = this.drawn.spots.slice();
+    for (let i = 0; i < this.last.n; i++) for (let c = 0; c < 3; c++) at[i * 4 + c] = places[i * 3 + c];
+    this.graph.set(this.drawn = { ...this.drawn, spots: at });
   }
   /** What the worker worked out for a colour. */
   take({ rings, crowds }) { if (rings) this.rings = rings; if (crowds) this.crowds = crowds; this.paint(); }
@@ -67,7 +80,7 @@ class GrownView {
     let least = Infinity, most = -Infinity;
     for (let i = 0; i < n; i++) { const v = value(i); if (v < least) least = v; if (v > most) most = v; }
     const share = 1 / Math.max(0.7, most - least);
-    const side = [1, 1, depth], place = (i, k) => (spots[i * 5 + k] - side[k] / 2) * WIDE;
+    const side = [1, 1, depth], { loose, places } = this, place = loose ? (i, k) => places[i * 3 + k] : (i, k) => (spots[i * 5 + k] - side[k] / 2) * WIDE;
 
     let near = null;
     if (this.focus >= 0 && this.focus < n) {
@@ -79,7 +92,9 @@ class GrownView {
     // A link that goes over an edge is drawn as two short ends: from each of its points to where it leaves the box.
     const lines = [], ends = [];
     for (let k = 0; k < links.length; k += 2 * every) {
-      const a = links[k], b = links[k + 1], hop = [0, 1, 2].map(c => { const d = spots[b * 5 + c] - spots[a * 5 + c]; return Math.abs(d) > side[c] / 2 ? -Math.sign(d) * side[c] : 0; });
+      const a = links[k], b = links[k + 1];
+      if (loose) { lines.push(a, b, k / 2); continue; }
+      const hop = [0, 1, 2].map(c => { const d = spots[b * 5 + c] - spots[a * 5 + c]; return Math.abs(d) > side[c] / 2 ? -Math.sign(d) * side[c] : 0; });
       if (!hop[0] && !hop[1] && !hop[2]) { lines.push(a, b, k / 2); continue; }
       if (!this.across) continue;
       for (const [from, to, sign] of [[a, b, 1], [b, a, -1]]) {
@@ -90,10 +105,10 @@ class GrownView {
         ends.push([from, [0, 1, 2].map(c => (spots[from * 5 + c] + way[c] * Math.max(0, far) - side[c] / 2) * WIDE)]);
       }
     }
-    const corners = [...Array(8).keys()].map(k => [k & 1, k >> 1 & 1, k >> 2].map((v, c) => (v - 0.5) * side[c] * WIDE)), frame = [];
-    for (let k = 0; k < 8; k++) for (const bit of [1, 2, 4]) if (!(k & bit)) frame.push(n + k, n + (k | bit));
+    const corners = loose ? [] : [...Array(8).keys()].map(k => [k & 1, k >> 1 & 1, k >> 2].map((v, c) => (v - 0.5) * side[c] * WIDE)), frame = [];
+    if (!loose) for (let k = 0; k < 8; k++) for (const bit of [1, 2, 4]) if (!(k & bit)) frame.push(n + k, n + (k | bit));
 
-    const all = n + 8 + ends.length, m = lines.length / 3, at = new Float32Array(all * 4), inks = new Uint8Array(all * 4).fill(255);
+    const all = n + corners.length + ends.length, m = lines.length / 3, at = new Float32Array(all * 4), inks = new Uint8Array(all * 4).fill(255);
     const flat = outer.map(Math.round), faint = [0, 1, 2].map(c => Math.round(tone[c]));
     for (let i = 0; i < n; i++) {
       for (let c = 0; c < 3; c++) at[i * 4 + c] = place(i, c);
@@ -109,7 +124,7 @@ class GrownView {
     corners.forEach((p, k) => { at.set(p, (n + k) * 4); inks.set(flat, (n + k) * 4); });
     ends.forEach(([, p], k) => { at.set(p, (n + 8 + k) * 4); inks.set(flat, (n + 8 + k) * 4); });
 
-    const whole = m + 12, pairs = new Uint32Array(whole * 2), tints = new Uint8Array(whole * 4), thick = new Float32Array(whole).fill(1);
+    const whole = m + frame.length / 2, pairs = new Uint32Array(whole * 2), tints = new Uint8Array(whole * 4), thick = new Float32Array(whole).fill(1);
     const strength = Math.min(0.75, 1.75 / Math.log10(m + 10)) * 255;
     for (let k = 0; k < m; k++) {
       const a = lines[3 * k], b = lines[3 * k + 1], ghost = b >= n ? ends[b - n - 8][0] : -1, other = ghost >= 0 ? ghost : b;
@@ -121,27 +136,69 @@ class GrownView {
     }
     frame.forEach((i, k) => { pairs[2 * m + k] = i; });
     for (let k = m; k < whole; k++) { tints.set([...faint, light ? 150 : 120], 4 * k); thick[k] = 0.8; }
-    this.graph.set({ spots: at, inks, links: pairs, linkInks: tints, thick });
+    // With names the nodes glide from one place to the next.
+    this.drawn = { spots: at, inks, links: pairs, linkInks: tints, thick, ids: loose ? Uint32Array.from({ length: n }, (_, i) => i) : null };
+    this.graph.set(this.drawn);
   }
   pick(i) { this.focus = i >= 0 && i < this.last.n ? i : -1; this.paint(); return this.focus; }
 }
 
 export function show(page, [given]) {
   let address = given || FIRST, frame = 0, known = null, table = null, waiting = null, busy = false, closed = false;
-  const canvas = el('canvas', { 'aria-label': 'The graph in three dimensions' });
-  const count = el('div', { class: 'count' }), told = el('div', { class: 'told', role: 'status' }, 'Growing …'), stage = el('div', { class: 'stage' }, canvas, count, told);
+  const canvas = el('canvas', { 'aria-label': 'The graph in its box, in three dimensions' }), free = el('canvas', { 'aria-label': 'The same graph, laid out from its links alone' });
+  const count = el('div', { class: 'count' }), told = el('div', { class: 'told', role: 'status' }, 'Growing …'), stirs = el('span');
+  const boxed = el('div', { class: 'view' }, canvas, el('div', { class: 'named' }, 'In its box')), linked = el('div', { class: 'view' }, free, el('div', { class: 'named' }, 'From its links alone', stirs));
+  const stage = el('div', { class: 'stage both' }, boxed, linked, count, told);
   const field = el('input', { value: address, 'aria-label': 'The number of a graph', spellcheck: 'false' }), wrong = el('p', { class: 'wrong', role: 'alert' });
-  const worker = new Worker(new URL('./grow-worker.js', import.meta.url), { type: 'module' }), answers = new Map();
-  let calls = 0;
-  const ask = (what, about) => new Promise(done => { answers.set(++calls, done); worker.postMessage([calls, what, about]); });
-  worker.onmessage = ({ data: [id, answer] }) => { const done = answers.get(id); answers.delete(id); if (!closed) done(answer); };
-  worker.onerror = e => { told.textContent = ''; wrong.textContent = `The graph could not grow: ${e.message || 'the browser did not start the engine'}`; };
+  /** A worker that answers questions. */
+  function helper() {
+    const worker = new Worker(new URL('./grow-worker.js', import.meta.url), { type: 'module' }), answers = new Map();
+    let calls = 0;
+    worker.onmessage = ({ data: [id, answer] }) => { const done = answers.get(id); answers.delete(id); if (!closed) done(answer); };
+    worker.onerror = e => { told.textContent = ''; wrong.textContent = `The graph could not grow: ${e.message || 'the browser did not start the engine'}`; };
+    return { ask: (what, about) => new Promise(done => { answers.set(++calls, done); worker.postMessage([calls, what, about]); }), close: () => worker.terminate() };
+  }
+  // The second one lays graphs out from their links, so that the rules answer at once meanwhile.
+  const grower = helper(), layer = helper(), ask = grower.ask;
 
   const world = new GrownView(canvas, async name => {
     const g = world.last, { colour, wrong: why } = await ask('colour', name);
-    if (why) wrong.textContent = why; else if (world.last === g) { world.take(colour); if (world.colour === name) view.explain(); }
+    if (why) wrong.textContent = why; else if (world.last === g) { world.take(colour); if (loose.last === g) loose.take(colour); if (world.colour === name) view.explain(); }
   });
-  const cut = slice(i => { world.pick(i); point(i); }, async z => { const { slice: s } = await ask('slice', [z, 100]); if (s) cut.shade(s); });
+  const loose = new GrownView(free, () => {}, true);
+  const pick = i => { const at = world.pick(i); if (loose.last === world.last) loose.pick(at); return at; };
+
+  let next = null, laying = false;
+  /** Lays a graph out from its links alone, picture by picture. Only the newest one is followed. */
+  async function unfold(g) {
+    next = g;
+    if (laying) return;
+    laying = true;
+    while (next && !closed) {
+      const g = next;
+      next = null;
+      if (linked.hidden || !g.n) continue;
+      if (g.n > LARGEST) { free.style.visibility = 'hidden'; stirs.textContent = `: too large, more than ${LARGEST.toLocaleString('en-US')} nodes`; continue; }
+      stirs.textContent = ' …';
+      const { places, wrong: why } = await layer.ask('lay', g.address);
+      if (why) { stirs.textContent = `: ${why}`; continue; }
+      if (next) continue;
+      stirs.textContent = '';
+      free.style.visibility = '';
+      loose.rings = loose.crowds = null;
+      loose.focus = world.focus;
+      loose.show(g, places);
+      loose.take({ rings: world.rings, crowds: world.crowds });
+      for (let k = 0; k < ROUNDS && !next && !closed && !linked.hidden; k++) {
+        const { places } = await layer.ask('relax', 1);
+        if (!places) break;
+        if (!next) loose.move(places);
+        await new Promise(requestAnimationFrame);
+      }
+    }
+    laying = false;
+  }
+  const cut = slice(i => { pick(i); point(i); }, async z => { const { slice: s } = await ask('slice', [z, 100]); if (s) cut.shade(s); });
   const facts = el('dl', { class: 'facts' }), chart = el('div');
 
   /** Grows a graph. While one is growing only the last wish waits, so that a slider can be pulled. */
@@ -168,6 +225,7 @@ export function show(page, [given]) {
     if (decodeURIComponent(location.hash) !== `#/worldgen/${address}`) history.replaceState(null, '', `#/worldgen/${address}`);
     rules?.fill(g.told);
     world.show(g);
+    unfold(g);
     view.explain();
     const f = g.facts;
     count.replaceChildren('nodes ', el('b', {}, f.nodes.toLocaleString('en-US')), '   links ', el('b', {}, f.links.toLocaleString('en-US')), ...world.leftOut > 1 ? [`   (one of ${world.leftOut} is drawn)`] : []);
@@ -207,9 +265,10 @@ export function show(page, [given]) {
       el('button', { type: 'button', title: 'All rules by chance, with as many points', onclick: any }, '⚄ Random graph'),
       el('button', { type: 'button', title: 'The same rules with other luck', onclick: () => known && go(`${address};seed=${(+known.told.seed[0] + 1) % 2 ** 32}`) }, 'Next seed')),
     wrong);
-  const view = views([world], [stage], { COLOURS, ENDS, MEANS });
-  const turn = el('button', { 'aria-pressed': 'false', title: 'Turns the graph slowly', onclick: () => { const on = world.graph.spin = !world.graph.spin; turn.setAttribute('aria-pressed', String(on)); } }, 'Turn');
+  const view = views([world, loose], [stage], { COLOURS, ENDS, MEANS });
+  const turn = el('button', { 'aria-pressed': 'false', title: 'Turns the graph slowly', onclick: () => { const on = world.graph.spin = loose.graph.spin = !world.graph.spin; turn.setAttribute('aria-pressed', String(on)); } }, 'Turn');
   const float = afloat(stage, top);
+  function which(name) { boxed.hidden = name === 'links'; linked.hidden = name === 'box'; stage.classList.toggle('both', name === 'both'); if (!linked.hidden && known && loose.last !== known) unfold(known); }
   page.append(
     el('div', { class: 'head' }, el('h1', {}, '3DWorldGen')),
     el('p', { class: 'lead' }, 'Graphs made from points in a box. First the points are put into it, then those near each other are linked, then some of it is taken away again. The box has no edge and no middle: who leaves it on one side comes in on the other. Nothing lives here: these are networks to look at, and to compare worlds with.'),
@@ -217,8 +276,10 @@ export function show(page, [given]) {
     el('div', { class: 'desk' },
       el('div', {}, float.perch,
         el('div', { class: 'row controls' },
+          el('div', { class: 'row' }, el('span', { class: 'note' }, 'Show'), seg([['both', 'Both'], ['box', 'In its box'], ['links', 'From its links alone']], 'both', which, 'Which pictures are shown'),
+            tip('Two pictures of one graph', () => meaning('Two pictures of one graph', 'The first shows every node where it stands in the box. The second forgets where that is. It knows only who is linked with whom, and lays the graph out as the page World does: linked nodes pull on each other, and all push each other apart. So it can be compared with a world, which has no places at all. A box without an edge closes on itself, so what is a cube on the left often becomes round on the right. A click on a node marks it in both.'))),
           el('div', { class: 'row' }, el('span', { class: 'note' }, 'Links across the edge'), seg([[true, 'Up to the edge'], [false, 'Hidden']], true, on => { world.across = on; if (world.last) world.paint(); }, 'Links across the edge')),
-          el('div', { class: 'row' }, turn, el('button', { onclick: () => world.graph.home() }, 'Fit'), el('button', { onclick: () => stage.requestFullscreen?.() }, 'Full screen'))),
+          el('div', { class: 'row' }, turn, el('button', { onclick: () => { world.graph.home(); loose.graph.home(); } }, 'Fit'), el('button', { onclick: () => stage.requestFullscreen?.() }, 'Full screen'))),
         el('div', { class: 'row controls' }, view.colours, view.styles),
         el('div', { class: 'row controls' }, view.looks, view.legend),
         view.means,
@@ -228,14 +289,14 @@ export function show(page, [given]) {
         el('div', { class: 'panel' }, el('h2', {}, 'Chance of a link'), chart))),
     settings);
 
-  world.graph.steer(i => { if (!world.last) return; const at = world.pick(i); point(at); if (at >= 0) cut.look(at); });
+  for (const v of [world, loose]) v.graph.steer(i => { if (!v.last || v.last !== world.last) return; const at = pick(i); point(at); if (at >= 0) cut.look(at); });
   const wear = () => { view.wear(); if (known) cut.draw(); };
   view.wear();
   addEventListener('themechange', wear);
   const size = new ResizeObserver(() => cut.draw());
   size.observe(cut.box);
   go(address);
-  const draw = () => { world.graph.draw(); frame = requestAnimationFrame(draw); };
+  const draw = () => { if (!boxed.hidden) world.graph.draw(); if (!linked.hidden) loose.graph.draw(); frame = requestAnimationFrame(draw); };
   frame = requestAnimationFrame(draw);
-  return () => { closed = true; cancelAnimationFrame(frame); removeEventListener('themechange', wear); size.disconnect(); float.close(); worker.terminate(); };
+  return () => { closed = true; cancelAnimationFrame(frame); removeEventListener('themechange', wear); size.disconnect(); float.close(); grower.close(); layer.close(); };
 }

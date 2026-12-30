@@ -16,11 +16,10 @@ const WIDE: usize = 8;
 /// The most units in a layer, and the most inputs: 256 is the limit of `layers`, and messages and dices have at most 64 numbers.
 const MOST: usize = 256;
 
-/// The answers of a net: first those about itself and the sign it shows, which fill one block, then the four moves, the other answers about a neighbour, and the message.
-const ITSELF: usize = OWN + 1;
+/// The answers of a net: first those about itself and the sign it shows, filled up to whole blocks, then the four moves, the other answers about a neighbour, and the message.
+const ITSELF: usize = (OWN + 1).next_multiple_of(WIDE);
 const MOVES: usize = 4;
 const ABOUT: usize = MOVES + TOWARDS - 1;
-const _: () = assert!(ITSELF == WIDE);
 
 /// The most numbers that describe one agent.
 pub const FACE: usize = 12;

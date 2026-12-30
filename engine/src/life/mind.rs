@@ -35,8 +35,8 @@ pub const TOWARDS: usize = 9;
 /// Questions about itself.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Own { /** How much to stake at home. */ Home, /** Whether to have a child. */ Breed, /** Which part of its tokens the child gets: weights for giving and for keeping. */ Give, Hold,
-    /** Which part it gives away as gifts. */ Gifts, /** Whether to pick up what lies on the ground. */ Eat, /** Whether to look for new neighbours. */ Seek }
-pub const OWN: usize = 7;
+    /** Which part it gives away as gifts. */ Gifts, /** Whether to pick up what lies on the ground. */ Eat, /** Whether to look for new neighbours. */ Seek, /** Whether to spread stakes, or to put all on one. */ Spread }
+pub const OWN: usize = 8;
 
 /// Inside this module all questions have one number: those about others, those about itself, and at last which sign to show.
 const SIGN: usize = TOWARDS + OWN;
@@ -64,7 +64,7 @@ impl Law {
         ] { on[q as usize] = yes; }
         for (q, yes) in [
             (Own::Home, stakes), (Own::Breed, births && self.births == When::Mind), (Own::Give, births && self.dowry == Dowry::Any), (Own::Hold, births && self.dowry == Dowry::Any || gifts),
-            (Own::Gifts, gifts), (Own::Eat, self.bite == Bite::Mind && self.to_ground()), (Own::Seek, search && self.seekers == Seeks::Mind),
+            (Own::Gifts, gifts), (Own::Eat, self.bite == Bite::Mind && self.to_ground()), (Own::Seek, search && self.seekers == Seeks::Mind), (Own::Spread, stakes && self.split == Split::Either),
         ] { on[TOWARDS + q as usize] = yes; }
         on
     }
@@ -89,7 +89,7 @@ impl Sight {
         Sight { deeds: if !contest { 1 } else if law.contest == Fight::Moves { moves + 1 } else { 4 }, lucks: if contest { 3 } else { 1 }, moves }
     }
     /// How many different answers a small mind or a rule has to a question. The answers are 0, 1, 2 and so on: 0 is no.
-    fn answers(&self, q: usize) -> u32 { [self.moves as u32, 4, 2, 2, 2, 4, 4, 2, 4, 4, 2, 4, 4, 4, 2, 2, SIGNS as u32][q] }
+    fn answers(&self, q: usize) -> u32 { [self.moves as u32, 4, 2, 2, 2, 4, 4, 2, 4, 4, 2, 4, 4, 4, 2, 2, 2, SIGNS as u32][q] }
     /// How many different things can have happened last, for a question about another one or about itself.
     fn lasts(&self, q: usize) -> u32 { if q < TOWARDS { self.deeds as u32 } else { self.lucks as u32 } }
 }
@@ -399,5 +399,5 @@ impl World {
     }
 }
 
-/// The part of the first of two answers.
-pub fn share(a: f64, b: f64) -> f64 { if a <= 0.0 { 0.0 } else { a / (a + b.max(0.0)) } }
+/// The part of the first of two answers. Half, if it likes neither.
+pub fn share(a: f64, b: f64) -> f64 { let (a, b) = (a.max(0.0), b.max(0.0)); if a + b > 0.0 { a / (a + b) } else { 0.5 } }

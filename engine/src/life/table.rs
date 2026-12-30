@@ -125,6 +125,8 @@ answers! {
     Split {
         Even "even" "evenly, where its mind says so" "The mind only says yes or no for each neighbour.";
         Any "any" "as the mind likes" "The mind says how much goes where.";
+        Best "best" "all on one" "All goes to the place or link the mind likes best.";
+        Either "either" "spread or all on one, as the mind says" "The mind says how much it likes each place, and whether to spread or to put all on the best.";
         PoorestFirst "poorest_first" "one by one, the poorest first" "Everybody puts one token down in turn and sees the game as it stands.";
         RichestFirst "richest_first" "one by one, the richest first" "Everybody puts one token down in turn and sees the game as it stands.";
     }

@@ -23,6 +23,9 @@ const asks = {
     n = gol.grow_draw();
     return { grown: { ...grown, told, ms, n, spots: floats(n * 5), links: pairs() } };
   },
+  /** Where the points of a graph go if only its links count: first this, then `relax` again and again. */
+  lay(text) { const size = gol.grow_open(send(text)); return size < 0 ? { wrong: words(size) } : { places: floats(gol.grow_lay(gol.grow_lay(0) > 20000 ? 2 : 30) * 3) }; },
+  relax: rounds => ({ places: floats(gol.grow_lay(rounds) * 3) }),
   /** Rules by chance. `luck` is any whole number. */
   any: ([text, luck]) => { const size = gol.grow_any(send(text), luck); return size < 0 ? { wrong: words(size) } : { number: words(size) }; },
   slice([z, side]) { const size = gol.grow_slice(z, side); return { slice: { z, side, density: size ? floats(size) : null } }; },

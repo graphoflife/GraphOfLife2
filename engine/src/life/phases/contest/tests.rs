@@ -203,12 +203,13 @@ fn who_loses_more_than_it_has_pays_some_by_luck() {
 #[test]
 fn tokens_are_split_as_the_mind_says() {
     let away = |i: u32, k: usize| if i > 0 { -1.0 } else { [3.0, 1.0, -2.0][k] };
-    let split = |words: &str, n: u32, home: f64| { let w = star(words, &[n, 4, 4, 4]); let s = put(&w, |_| home, away); assert_eq!(s.on[s.from[1] as usize], s.out[s.from[0] as usize]); (s.home[0], s.out[s.from[0] as usize..][..3].to_vec(), s.home[1]) };
+    let split = |words: &str, n: u32, home: f64| { let w = star(words, &[n, 4, 4, 4]); let s = put(&w, |_| home, away, |_| true); assert_eq!(s.on[s.from[1] as usize], s.out[s.from[0] as usize]); (s.home[0], s.out[s.from[0] as usize..][..3].to_vec(), s.home[1]) };
     assert_eq!(split("", 12, 2.0), (4, vec![6, 2, 0], 4));
     assert_eq!(split("split=even", 12, 2.0), (4, vec![4, 4, 0], 4));
     assert_eq!(split("split=even", 12, -1.0), (0, vec![6, 6, 0], 4));
     // A half stays at home, and the rest is dealt out.
-    assert_eq!(split("keep_home=0.5", 16, -1.0), (8, vec![6, 2, 0], 4));
+    // The neighbours like nothing, so they deal their other half out evenly.
+    assert_eq!(split("keep_home=0.5", 16, -1.0), (8, vec![6, 2, 0], 3));
     // Three tokens are bound by three links. They lie at home, but are no stake.
     assert_eq!(split("room=bound", 15, 2.0), (4, vec![6, 2, 0], 3));
     // On links a yes or no knows no home, and as the mind likes it is the weight of keeping.
@@ -219,7 +220,7 @@ fn tokens_are_split_as_the_mind_says() {
 #[test]
 fn one_by_one_nobody_adds_where_it_leads() {
     // Only the middle and 1 want anything, and both want place 1. The middle has more.
-    let play = |words: &str, tokens: &[u32]| { let w = star(words, tokens); let s = put(&w, |i| if i == 1 { 1.0 } else { -1.0 }, |i, k| if i == 0 && k == 0 { 1.0 } else { -1.0 }); (s.out[s.from[0] as usize], s.home[0], s.home[1]) };
+    let play = |words: &str, tokens: &[u32]| { let w = star(words, tokens); let s = put(&w, |i| if i == 1 { 1.0 } else { -1.0 }, |i, k| if i == 0 && k == 0 { 1.0 } else { -1.0 }, |_| true); (s.out[s.from[0] as usize], s.home[0], s.home[1]) };
     // It goes on until the poorer one has nothing left, puts one on top, and keeps the rest.
     assert_eq!(play("split=poorest_first", &[20, 5, 1]), (6, 14, 5));
     assert_eq!(play("split=richest_first", &[20, 5, 1]), (6, 14, 5));
@@ -227,7 +228,7 @@ fn one_by_one_nobody_adds_where_it_leads() {
     assert_eq!(play("split=poorest_first", &[20, 0, 1]), (1, 19, 0));
     // By the weights, where others lead: 2 and 1 for the neighbours, who defend themselves.
     let w = star("split=poorest_first", &[9, 50, 50]);
-    let s = put(&w, |i| if i == 0 { -1.0 } else { 1.0 }, |i, k| if i == 0 { [2.0, 1.0][k] } else { -1.0 });
+    let s = put(&w, |i| if i == 0 { -1.0 } else { 1.0 }, |i, k| if i == 0 { [2.0, 1.0][k] } else { -1.0 }, |_| true);
     assert_eq!(s.out[s.from[0] as usize..][..2], [6, 3]);
 }
 
@@ -258,7 +259,7 @@ fn what_is_won_and_lost_adds_up() {
 #[ignore]
 fn how_fast() {
     let ms = |t: std::time::Instant| t.elapsed().as_secs_f64() * 1000.0;
-    let staked = |w: &World, looks: &crate::life::mind::Looks| put(w, |i| looks.own(i, Own::Home), |i, k| looks.each(i, k, To2::Stake));
+    let staked = |w: &World, looks: &crate::life::mind::Looks| put(w, |i| looks.own(i, Own::Home), |i, k| looks.each(i, k, To2::Stake), |i| looks.own(i, Own::Spread) > 0.0);
     for words in ["", "split=even", "winner=lottery", "union=tokens", "side=relatives", "side=same_mind", "lost_to=neighbours", "split=poorest_first", "contest=links", "contest=moves", "contest=pot", "founders=165000,ring=2", "tokens=1048576"] {
         let mut w = World::new(law(&format!("ring=4,moved=0.2,tokens=262144,{words}")));
         for _ in 0..4 { w.step(); }

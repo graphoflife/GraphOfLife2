@@ -174,7 +174,10 @@ impl Net {
     /// chance, and each that is still free takes in its free neighbours. Who is
     /// alone then joins the group of a neighbour. Without that a star stays a
     /// star for ever, and even a grid turns into stars (tree L).
-    pub fn coarse(&self, seed: u64) -> Net {
+    pub fn coarse(&self, seed: u64) -> Net { self.merged(seed).0 }
+
+    /// The same, and who is in which group.
+    pub fn merged(&self, seed: u64) -> (Net, Vec<u32>) {
         let n = self.len();
         let mut order: Vec<u32> = (0..n as u32).collect();
         order.sort_unstable_by_key(|&i| mix2(seed, i as u64));
@@ -203,7 +206,7 @@ impl Net {
             .filter(|(a, b)| a != b).map(|(a, b)| (a.min(b), a.max(b))).collect();
         edges.sort_unstable();
         edges.dedup();
-        Net::from_edges(blocks as usize, &edges)
+        (Net::from_edges(blocks as usize, &edges), block)
     }
 
     /// Closed corners among all corners.

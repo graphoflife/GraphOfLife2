@@ -26,7 +26,7 @@ export function views(worlds, stages, kinds = { COLOURS, ENDS, MEANS }) {
   const bar = el('span', { class: 'bar' }), low = el('span'), high = el('span'), legend = el('div', { class: 'legend' }, low, bar, high);
 
   function explain() {
-    const ends = kinds.ENDS[first.colour], rings = worlds.map(w => w.rings);
+    const ends = kinds.ENDS[first.colour], rings = [...new Set(worlds.map(w => w.rings))];
     low.textContent = ends?.[0] || ''; high.textContent = ends?.[1] || '';
     const tone = k => `rgb(${first.look.ramp.slice(3 * TRADE[k], 3 * TRADE[k] + 3).join(', ')})`;
     bar.style.background = kinds.bar?.(first) || (first.colour === 'trades' ? `linear-gradient(90deg, ${tone(0)} 50%, ${tone(1)} 50%)` : ends ? gradient(first.look) : wheel(first.look));

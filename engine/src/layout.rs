@@ -125,6 +125,21 @@ impl Layout {
         l
     }
 
+    /// A still network in space, from its links alone. Neighbours are merged again and again until few are left. These
+    /// find their places first, and then each group makes room for its members. So a large network does not begin as a tangle.
+    pub fn loose(net: &Net, seed: u64) -> Layout {
+        let n = net.len();
+        let (few, group) = if n > 40 { net.merged(seed) } else { Default::default() };
+        let from = |i: usize, by: f32| scatter(mix2(seed, i as u64), by);
+        let at = if n > 40 && few.len() * 10 < n * 9 {
+            let mut first = Layout::loose(&few, mix2(seed, u64::MAX));
+            for _ in 0..(400_000 / few.len()).clamp(12, 100) { first.relax(&few); }
+            let wider = (n as f32 / few.len() as f32).cbrt();
+            (0..n).map(|i| { let (p, s) = (first.at[group[i] as usize], from(i, 1.5)); std::array::from_fn(|k| p[k] * wider + s[k]) }).collect()
+        } else { (0..n).map(|i| from(i, 3.0 * (n as f32).cbrt())).collect() };
+        Layout { at, speed: vec![[0.0; 3]; n], heat: 0.6, ..Layout::default() }
+    }
+
     pub fn relax(&mut self, w: &impl Near) {
         let live = w.everyone();
         if live.is_empty() { return; }
@@ -228,6 +243,22 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_grid_unfolds_from_its_links_alone() {
+        // A sheet of 30 by 30, its agents numbered by chance: far apart on the sheet must be far apart in the picture.
+        let (side, mut name): (u32, Vec<u32>) = (30, (0..900).collect());
+        name.sort_by_key(|&i| mix2(7, i as u64));
+        let edges: Vec<(u32, u32)> = (0..900).flat_map(|i| [(i % side + 1 < side).then_some((i, i + 1)), (i + side < 900).then_some((i, i + side))]).flatten()
+            .map(|(a, b)| (name[a as usize], name[b as usize])).map(|(a, b)| (a.min(b), a.max(b))).collect();
+        let net = Net::from_edges(900, &edges);
+        let mut l = Layout::loose(&net, 1);
+        for _ in 0..200 { l.relax(&net); }
+        let far = |a: u32, b: u32| (0..3).map(|k| (l.at[name[a as usize] as usize][k] - l.at[name[b as usize] as usize][k]).powi(2)).sum::<f32>().sqrt();
+        let (corners, near) = (far(0, 899).min(far(29, 870)), edges.len() as f32);
+        let mean = (0..870).map(|i| far(i, i + side)).sum::<f32>() / 870.0;
+        assert!(near > 0.0 && corners > 12.0 * mean, "corners {corners}, neighbours {mean}");
     }
 
     #[test]

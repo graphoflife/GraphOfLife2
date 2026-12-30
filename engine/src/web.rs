@@ -203,7 +203,9 @@ pub extern "C" fn level(k: u32, twin: bool) -> u32 {
 // ---- Graphs grown from points in a box, for the page 3DWorldGen. They stand beside the open world and do not touch it.
 
 static mut GROWN: Option<geo::Grown> = None;
+static mut LAID: Option<Layout> = None;
 fn grown() -> &'static mut Option<geo::Grown> { unsafe { &mut *addr_of_mut!(GROWN) } }
+fn laid() -> &'static mut Option<Layout> { unsafe { &mut *addr_of_mut!(LAID) } }
 fn recipe(length: usize) -> Result<geo::Recipe, String> {
     geo::Recipe::parse(std::str::from_utf8(unsafe { &(&*addr_of_mut!(INBOX))[..length.min(LONGEST)] }).unwrap_or(""))
 }
@@ -234,6 +236,7 @@ pub extern "C" fn grow_open(length: usize) -> i32 {
         let g = geo::Grown::again(r, grown().take());
         let said = format!("{{\"told\":{told},\"grown\":{}}}", g.told());
         *grown() = Some(g);
+        *laid() = None;
         said
     }))
 }
@@ -250,6 +253,17 @@ pub extern "C" fn grow_draw() -> u32 {
         s.extend([g.net.degree(i) as f32, g.own.get(i as usize).copied().unwrap_or(0.0)]);
     }
     for i in 0..g.net.len() as u32 { for &j in g.net.of(i) { if i < j { l.extend([i, j]); } } }
+    g.net.len() as u32
+}
+
+/// Lays the grown graph out from its links alone, by the forces that the page World uses: where its points stand is not asked.
+/// The first call begins, and each further one goes on for so many rounds. Fills `spots_at` with x, y and z of each point, and returns how many points there are.
+#[no_mangle]
+pub extern "C" fn grow_lay(rounds: u32) -> u32 {
+    let Some(g) = grown() else { return 0 };
+    let l = laid().get_or_insert_with(|| Layout::loose(&g.net, 1));
+    for _ in 0..rounds { l.relax(&g.net); }
+    *spots() = l.at.concat();
     g.net.len() as u32
 }
 
