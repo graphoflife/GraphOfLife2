@@ -378,11 +378,11 @@ laws! {
 
     "N" seekers: Seeks = Seeks::Mind, AsSet, "Who looks for a new neighbour?", "", &[], ANY, seeks;
     "Nr" seek_rate: f64 = 1.0, AtOnce, "How often?", "The chance in each step.", &["1", "0.5", "0.1", "0.03", "0.01", "0.001"], (0.0, 1.0), seeks;
-    "Nf" finds: Finds = Finds::Walk, AsSet, "How does it find somebody?", "", &[], ANY, seeks;
-    "Ns" way: u32 = 2, AtOnce, "How many steps does it go at most?", "2 steps lead to a neighbour's neighbour. 0: as many as it has tokens.", &["0", "2", "3", "5", "10"], (0.0, 1e6), |l| seeks(l).or(unless(l.finds != Finds::Anybody, "it does not walk"));
-    "Np" fare: Fare = Fare::Free, AtOnce, "What does a step cost?", "", &[], ANY, |l| seeks(l).or(unless(l.finds != Finds::Anybody, "it does not walk"));
+    "Nf" finds: Finds = Finds::Walk, AsSet, "How does it find somebody?", "", &[], ANY, |l| seeks(l).or(unless(l.seekers != Seeks::Lonely, "who has no link cannot walk and can only meet anybody"));
+    "Ns" way: u32 = 2, AtOnce, "How many steps does it go at most?", "2 steps lead to a neighbour's neighbour. 0: as many as it has tokens.", &["0", "2", "3", "5", "10"], (0.0, 1e6), |l| seeks(l).or(unless(!l.meets_anybody(), "it does not walk"));
+    "Np" fare: Fare = Fare::Free, AtOnce, "What does a step cost?", "", &[], ANY, |l| seeks(l).or(unless(!l.meets_anybody(), "it does not walk"));
     "Nc" consent: Agree = Agree::Both, AtOnce, "Who must agree to the link?", "", &[], ANY, seeks;
-    "Nm" instead: bool = false, AtOnce, "Does it give up the link it went over?", "Then it steps on, and its number of links stays the same.", &[], ANY, |l| seeks(l).or(unless(l.finds != Finds::Anybody && l.seekers != Seeks::Lonely, "it went over no link of its own"));
+    "Nm" instead: bool = false, AtOnce, "Does it give up the link it went over?", "Then it steps on, and its number of links stays the same.", &[], ANY, |l| seeks(l).or(unless(!l.meets_anybody(), "it went over no link of its own"));
 
     "U" ends: Ends = Ends::Unused, AsSet, "When does a link end?", "Tokens that are staked, sent, given or lost along a link use it. A new link counts as used.", &[], ANY, ends;
     "Uw" unused_for: u32 = 1, AtOnce, "How many times in a row must it be unused?", "Counted each time this phase comes.", &["1", "2", "4", "8", "16", "64"], (1.0, 200.0), |l| ends(l).or(unless(matches!(l.ends, Ends::Unused | Ends::Both), "unused links stay"));
@@ -440,6 +440,9 @@ impl Law {
 
     /// Whether anybody can die who still holds tokens.
     fn leaves_tokens(&self) -> bool { self.by_chance > 0.0 || self.oldest > 0 || self.pieces != Pieces::Live || self.hangers != Hang::Stay || self.disaster > 0.0 || self.price > 0 && self.price_to == To::Held || self.to_ground() }
+
+    /// Whether searchers walk nowhere, but meet somebody drawn out of all.
+    pub fn meets_anybody(&self) -> bool { self.finds == Finds::Anybody || self.seekers == Seeks::Lonely }
 
     /// Whether a child is linked to neighbours of its parent at all.
     pub fn offers(&self) -> bool { self.offered != Offered::Nobody || self.by_chance_too > 0 }

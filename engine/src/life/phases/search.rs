@@ -51,7 +51,7 @@ pub fn play(w: &mut World) {
     let looks = (w.law.seekers == Seeks::Mind).then(|| w.look());
     if let Some(l) = &looks { w.heard(l); }
     let who = in_turn(w, w.live.clone(), w.law.turns);
-    let everybody = if w.law.finds == Finds::Anybody { w.in_order() } else { vec![] };
+    let everybody = if w.law.meets_anybody() { w.in_order() } else { vec![] };
     let mut signs = Signposts(vec![vec![]; w.id.len()]);
     if w.law.turns == Turns::Together {
         let trips: Vec<Trip> = who.into_iter().filter(|&i| seeks(w, &looks, i)).map(|i| go(w, &mut signs, &everybody, i)).collect();
@@ -74,7 +74,7 @@ fn go(w: &World, signs: &mut Signposts, everybody: &[u32], i: u32) -> Trip {
     let (l, name) = (&w.law, w.name(i));
     let mut trip = Trip { who: i, first: None, fares: vec![], met: None };
     let welcome = |x: u32| x != i && !w.linked(i, x) && agree(w, i, x);
-    if l.finds == Finds::Anybody {
+    if l.meets_anybody() {
         let x = everybody[below(w.luck(Why::Walk, name, 0), everybody.len() as u32) as usize];
         if welcome(x) { trip.met = Some(x); }
         return trip;
@@ -201,7 +201,7 @@ mod tests {
     #[test]
     fn the_lonely_find_anybody_and_turns_see_what_came_before() {
         // Nobody has a link. At once everybody makes its own. In turn, who was found is lonely no more.
-        let links = |turns: &str, seed: u32| { let mut w = built(&format!("order=n,seekers=lonely,finds=anybody,consent=nobody,turns={turns},seed={seed}"), &[2; 40], &[]); w.step(); w.link_count };
+        let links = |turns: &str, seed: u32| { let mut w = built(&format!("order=n,seekers=lonely,consent=nobody,turns={turns},seed={seed}"), &[2; 40], &[]); w.step(); w.link_count };
         let sum = |turns: &str| (0..20).map(|s| links(turns, s)).sum::<usize>() / 20;
         assert!(sum("together") >= 36);
         assert!(sum("chance") < 32);

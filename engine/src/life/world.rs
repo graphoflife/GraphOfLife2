@@ -293,8 +293,6 @@ impl World {
             let whole = |w: &World, fits: &dyn Fn(u32) -> bool| -> Vec<u32> { w.live.iter().copied().filter(|&i| fits(i)).collect() };
             let now = self.step as u32;
             match to {
-                // Where nobody lives any more, there is nobody to get them.
-                _ if self.live.is_empty() => lost += all,
                 To::Reserve => lost += all,
                 To::Poorest => self.fill(whole(self, &|_| true), all, NOBODY, &mut gets),
                 To::Newborns => { let who = whole(self, &|i| now - self.born[i as usize] <= 1 && self.parents[i as usize][0] != NOBODY); self.share(who, all, 1, &crowd, &mut gets, &mut lost); }
