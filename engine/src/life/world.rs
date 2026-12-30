@@ -645,19 +645,31 @@ pub fn pair(w: &World, why: Why, i: u32, j: u32) -> u64 { let (a, b) = (w.name(i
 pub fn apportion(weights: &[f64], n: u32, tie: impl Fn(usize) -> u64, out: &mut Vec<u32>) {
     out.clear();
     out.resize(weights.len(), 0);
-    let sum: f64 = { let mut w: Vec<f64> = weights.iter().map(|w| w.max(0.0)).collect(); w.sort_unstable_by(f64::total_cmp); w.iter().sum() };
     if weights.is_empty() || n == 0 { return; }
-    if sum <= 0.0 { out[(0..weights.len()).min_by_key(|&k| tie(k)).unwrap()] = n; return; }
+    // This runs for every agent in every step, and most have few neighbours: then no memory is asked for.
+    const FEW: usize = 24;
+    let (mut few, mut many) = ([(0.0, 0usize); FEW], vec![]);
+    let some: &mut [(f64, usize)] = if weights.len() > FEW { many.resize(weights.len(), (0.0, 0)); &mut many } else { &mut few };
+    let mut m = 0;
+    for (k, &w) in weights.iter().enumerate() { if w > 0.0 { some[m] = (w, k); m += 1; } }
+    let some = &mut some[..m];
+    match some {
+        [] => { out[(0..weights.len()).min_by_key(|&k| tie(k)).unwrap()] = n; return; }
+        [one] => { out[one.1] = n; return; }
+        _ => {}
+    }
+    some.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
+    let sum: f64 = some.iter().map(|s| s.0).sum();
     let mut left = n;
-    let mut rests: Vec<(f64, u64, usize)> = vec![];
-    for (k, w) in weights.iter().enumerate() {
-        let part = w.max(0.0) / sum * n as f64;
+    for s in some.iter_mut() {
+        let (part, k) = (s.0 / sum * n as f64, s.1);
         out[k] = (part.floor() as u32).min(left);
         left -= out[k];
-        rests.push((out[k] as f64 - part, tie(k), k));
+        s.0 = out[k] as f64 - part;
     }
-    rests.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
-    for r in rests.iter().take(left as usize) { out[r.2] += 1; }
+    // Luck is asked only where two rests are alike.
+    if left > 0 && (left as usize) < m { some.select_nth_unstable_by(left as usize, |a, b| a.0.total_cmp(&b.0).then_with(|| tie(a.1).cmp(&tie(b.1)))); }
+    for s in some.iter().take(left as usize) { out[s.1] += 1; }
 }
 
 /// Draws one by weight. `tie` must hang on names only.
