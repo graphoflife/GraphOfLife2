@@ -104,6 +104,8 @@ pub struct World {
     pub way: Vec<u64>,
     pub springs: Vec<u32>,
     pub links: Vec<Vec<Link>>,
+    /// What brains wrote to an agent last: `law.says()` numbers for each of its links, in the order of `links`. Read by `look`.
+    pub words: Vec<Vec<i8>>,
     /// The places that are taken, and those that are free.
     pub live: Vec<u32>,
     free: Vec<u32>,
@@ -128,7 +130,7 @@ impl World {
         let n = law.founders() as usize;
         let mut w = World {
             step: 0, beat: 0, id: vec![], tokens: vec![], ground: vec![], born: vec![], since: vec![], mind: vec![], parents: vec![], bred: vec![], gain: vec![], taker: vec![], way: vec![], springs: vec![],
-            links: vec![], live: vec![], free: vec![], spot: vec![], at: Names::default(), link_count: 0, reserve: 0, made: 0, debts: vec![], dues: vec![], graves: Names::default(), homeless: 0, counts: Counts::default(), story: None, law,
+            links: vec![], words: vec![], live: vec![], free: vec![], spot: vec![], at: Names::default(), link_count: 0, reserve: 0, made: 0, debts: vec![], dues: vec![], graves: Names::default(), homeless: 0, counts: Counts::default(), story: None, law,
         };
         let (each, rest) = (w.law.tokens / n as u32, w.law.tokens % n as u32);
         for k in 0..n {
@@ -424,6 +426,8 @@ impl World {
         let new = Link { to: j, rev: y, held: a, did: 0, staked: 0, gave: 0, idle: 0, width: 1 };
         self.links[i as usize].push(new);
         self.links[j as usize].push(Link { to: i, rev: x, held: b, ..new });
+        let m = self.law.says();
+        if m > 0 { for (k, n) in [(i, x), (j, y)] { self.words[k as usize].resize((n as usize + 1) * m, 0); } }
         self.link_count += 1;
         self.counts.linked += 1;
         let (a, b) = (self.name(i), self.name(j));
@@ -447,6 +451,13 @@ impl World {
         let mine = &mut self.links[i as usize];
         mine.swap_remove(k);
         if let Some(&Link { to, rev, .. }) = mine.get(k) { self.links[to as usize][rev as usize].rev = k as u32; }
+        let m = self.law.says();
+        if m > 0 {
+            let words = &mut self.words[i as usize];
+            let last = words.len() - m;
+            words.copy_within(last.., k * m);
+            words.truncate(last);
+        }
     }
     pub fn cut_between(&mut self, i: u32, j: u32) -> bool { self.between(i, j).map(|k| self.cut(i, k)).is_some() }
 
@@ -481,7 +492,7 @@ impl World {
         let i = self.free.pop().unwrap_or(self.id.len() as u32);
         if i as usize == self.id.len() {
             self.id.push(id); self.tokens.push(tokens); self.ground.push(0); self.born.push(now); self.since.push(now); self.mind.push(mind); self.parents.push(parents);
-            self.bred.push(0); self.gain.push(0); self.taker.push(id); self.way.push(NOBODY); self.springs.push(0); self.links.push(vec![]); self.spot.push(0);
+            self.bred.push(0); self.gain.push(0); self.taker.push(id); self.way.push(NOBODY); self.springs.push(0); self.links.push(vec![]); self.words.push(vec![]); self.spot.push(0);
         } else {
             let u = i as usize;
             (self.id[u], self.tokens[u], self.ground[u], self.born[u], self.since[u], self.mind[u], self.parents[u]) = (id, tokens, 0, now, now, mind, parents);
@@ -558,6 +569,7 @@ impl World {
         let mut ends = 0;
         for &i in &self.live {
             if self.id[i as usize] == NOBODY || self.at.get(&self.name(i)) != Some(&i) { return bad(format!("place {i} has no name")); }
+            if self.words[i as usize].len() != self.degree(i) * self.law.says() { return bad(format!("the words that place {i} heard do not fit its links")); }
             let mut seen = std::collections::HashSet::new();
             for (k, l) in self.links[i as usize].iter().enumerate() {
                 ends += 1;
@@ -575,7 +587,11 @@ impl World {
         for &i in &self.live {
             let u = i as usize;
             let mut h = [self.tokens[u] as u64, self.ground[u] as u64, self.mind[u].name, self.born[u] as u64, self.springs[u] as u64, self.way[u]].into_iter().fold(self.name(i), mix2);
-            for l in &self.links[u] { h = h.wrapping_add([l.held as u64, l.did as u64, l.staked as u64, l.gave as u64, l.idle as u64, l.width as u64].into_iter().fold(self.name(l.to), mix2)); }
+            let m = self.law.says();
+            for (k, l) in self.links[u].iter().enumerate() {
+                let words = self.words[u][k * m..(k + 1) * m].iter().map(|&x| x as u64);
+                h = h.wrapping_add([l.held as u64, l.did as u64, l.staked as u64, l.gave as u64, l.idle as u64, l.width as u64].into_iter().chain(words).fold(self.name(l.to), mix2));
+            }
             all = all.wrapping_add(mix2(h, 0xF1));
         }
         self.debts.iter().fold(all, |h, d| h.wrapping_add(mix2(mix2(d.by, d.to), mix2(d.n as u64, d.due))))
@@ -595,6 +611,9 @@ impl World {
             (w.bred[j], w.gain[j], w.taker[j], w.way[j], w.springs[j]) = (self.bred[i], self.gain[i], self.taker[i], self.way[i], self.springs[i]);
             w.links[j] = vec![Link { to: 0, rev: 0, held: 0, did: 0, staked: 0, gave: 0, idle: 0, width: 1 }; self.links[i].len()];
             for (k, l) in self.links[i].iter().enumerate() { w.links[j][lists[i][k] as usize] = Link { to: to[l.to as usize], rev: lists[l.to as usize][l.rev as usize], ..*l }; }
+            let m = self.law.says();
+            w.words[j] = vec![0; self.words[i].len()];
+            if m > 0 { for (k, words) in self.words[i].chunks_exact(m).enumerate() { w.words[j][lists[i][k] as usize * m..][..m].copy_from_slice(words); } }
             if self.id[i] != NOBODY { w.at.insert(self.id[i], j as u32); }
         }
         let mixed = |v: &[u32], salt: u64| order(v.len(), salt).into_iter().map(|k| to[v[k as usize] as usize]).collect();

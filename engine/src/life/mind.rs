@@ -31,6 +31,12 @@ pub struct Mind {
 
 impl Rival { pub fn kind(self) -> Option<Kind> { [None, Some(Kind::Fixed), Some(Kind::Compares), Some(Kind::Remembers), Some(Kind::Listens), Some(Kind::Rules), Some(Kind::Net), Some(Kind::Brain)][self as usize] } }
 
+impl Law {
+    /// How many numbers a brain writes to each neighbour. 0 in a world without brains.
+    #[inline(always)]
+    pub fn says(&self) -> usize { if self.minds == Kind::Brain || self.rival == Rival::Brain { self.message as usize } else { 0 } }
+}
+
 impl Mind {
     /// The mind of a founder, drawn by chance.
     pub fn founder(_law: &Law, kind: Kind, luck: u64) -> Mind { Mind { kind, name: luck } }
