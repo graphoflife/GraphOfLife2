@@ -76,3 +76,13 @@ fn nobody_has_more_links_than_it_may() {
         Ok(())
     });
 }
+
+#[test]
+fn tokens_of_the_last_ones_leave_the_world() {
+    for to in ["poorest", "anybody", "springs", "ground", "newborns", "not_relatives"] {
+        let mut w = World::new(Law::read(&format!("start,order=d,by_chance=1,dead_to={to}")).unwrap());
+        w.step();
+        assert!(w.live.is_empty() || w.live.len() == w.law.founders() as usize, "{to}");
+        w.check().unwrap();
+    }
+}

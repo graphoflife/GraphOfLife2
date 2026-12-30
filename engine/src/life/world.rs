@@ -272,6 +272,8 @@ impl World {
 
     /// Deals out all that is on its way. Everybody is seen as it was before the first token arrives.
     pub fn settle(&mut self) {
+        // Where nobody is left to get anything, it leaves the world.
+        if self.live.is_empty() { self.reserve += self.dues.drain(..).map(|d| d.n as u64).sum::<u64>(); }
         if self.dues.is_empty() { self.graves.clear(); return; }
         let mut dues = std::mem::take(&mut self.dues);
         // In an order that hangs on names only.
