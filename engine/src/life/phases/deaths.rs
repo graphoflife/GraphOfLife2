@@ -131,7 +131,7 @@ fn go(w: &mut World, mut who: Vec<u32>) {
     for i in who { w.bury(i); }
     // All heirs are found before the first link is made. The other neighbours stand in an order by luck.
     let heirs: Vec<Option<u32>> = gaps.iter().map(|(_, near)| match w.law.gap {
-        Gap::Open | Gap::Hands => None,
+        Gap::Open | Gap::Hands | Gap::Chain => None,
         // Of two as good, the first one by luck.
         Gap::Heir => near.iter().rev().copied().max_by_key(|&j| w.tokens[j as usize]),
         Gap::Clean => {
@@ -144,8 +144,8 @@ fn go(w: &mut World, mut who: Vec<u32>) {
         if let Some(heir) = heir {
             for &j in near { w.mend(heir, heir, j); }
         } else {
-            // A ring. Each is linked with the next one and pays for that. If it cannot, the next one may.
-            for (k, &a) in near.iter().enumerate() {
+            // Each is linked with the next one and pays for that. If it cannot, the next one may. The last link makes a ring of the chain.
+            for (k, &a) in near.iter().enumerate().take(near.len() - (w.law.gap == Gap::Chain) as usize) {
                 let b = near[(k + 1) % near.len()];
                 if !w.mend(a, a, b) { w.mend(b, a, b); }
             }
@@ -214,6 +214,8 @@ mod tests {
             assert_eq!(after("open").link_count, 0);
             let w = after("hands");
             assert!(w.link_count == 5 && w.live.iter().all(|&i| w.degree(i) == 2));
+            let w = after("chain");
+            assert!(w.link_count == 4 && w.live.iter().filter(|&&i| w.degree(i) == 1).count() == 2);
             let w = after("heir");
             assert_eq!((w.link_count, near(&w, 5)), (4, vec![3, 4, 6, 7]));
             // Who has nothing dies in any case, also if that leaves a trace.

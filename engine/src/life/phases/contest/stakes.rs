@@ -72,12 +72,15 @@ pub fn put(w: &World, home: impl Fn(u32) -> f64, away: impl Fn(u32, usize) -> f6
                 s.home[i as usize] = kept;
                 if weights.iter().all(|&x| x == 0.0) {
                     // Who says yes to nothing stakes nothing. Who only says how much it likes each likes all alike.
-                    if even { continue; }
+                    if even || law.split == Split::Best { continue; }
                     weights.fill(1.0);
                 }
                 let me = w.name(i);
                 let tie = |k: usize| w.luck(Why::Stake, me, if k == 0 { me } else { w.name(w.links[i as usize][k - 1].to) });
-                if law.split == Split::Best || law.split == Split::Either && !spreads(i) {
+                if law.split == Split::Best {
+                    let most = weights.iter().copied().fold(0.0, f64::max);
+                    for x in &mut weights { *x = (*x == most) as u8 as f64; }
+                } else if law.split == Split::Either && !spreads(i) {
                     let best = (0..weights.len()).reduce(|a, b| if weights[a] > weights[b] || weights[a] == weights[b] && tie(a) < tie(b) { a } else { b }).unwrap();
                     for (k, x) in weights.iter_mut().enumerate() { *x = (k == best) as u8 as f64; }
                 }

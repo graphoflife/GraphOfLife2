@@ -428,7 +428,8 @@ impl World {
         let then = |x: u32| match ends.iter().flatten().find(|e| e.0 == x) { Some(e) => (self.degree(x) - 1, self.tokens[x as usize] + e.1 as u32), None => (self.degree(x), self.tokens[x as usize]) };
         let room = |x: u32| {
             let (links, tokens) = then(x);
-            let keeps = if x == payer { tokens.saturating_sub(l.price) } else { tokens };
+            // What the other end is paid for the link counts for its room.
+            let keeps = if x == payer { tokens.saturating_sub(l.price) } else if l.price_to == To::OtherEnd { tokens + l.price } else { tokens };
             // Where the network must stay whole, a link too many is no reason to refuse one: it is handed on later. So is no link that only changes its other end.
             let easy = l.crowded == Crowded::Hand && (gap || links < self.degree(x));
             (l.most_links == 0 || links < l.most_links as usize) && (l.room == Room::Free || easy || links < keeps as usize)
@@ -436,10 +437,16 @@ impl World {
         i != j && !self.linked(i, j) && room(i) && room(j) && (l.price == 0 || then(payer).1 > l.price)
     }
 
+    /// Whether an agent may have one more link, as it stands.
+    pub fn has_room(&self, i: u32) -> bool {
+        let (l, links) = (&self.law, self.degree(i));
+        (l.most_links == 0 || links < l.most_links as usize) && (l.room == Room::Free || links < self.tokens[i as usize] as usize)
+    }
+
     /// As `link`, but in place of the link between the two agents `old`. Its room and the tokens it held come free for
-    /// the new one, and it only ends if the new one can be made. If it is gone already, this is `link`.
+    /// the new one, and it only ends if the new one can be made. False also if it is gone already: a link cannot be handed over twice.
     pub fn link_instead(&mut self, payer: u32, i: u32, j: u32, old: (u32, u32)) -> bool {
-        let Some(k) = self.between(old.0, old.1) else { return self.link(payer, i, j) };
+        let Some(k) = self.between(old.0, old.1) else { return false };
         if !self.may(payer, i, j, Some((old.0, k)), false) { return false; }
         self.cut(old.0, k);
         self.pay_and_tie(payer, i, j);

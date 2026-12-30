@@ -23,6 +23,13 @@ def told(number):
     return {k: (v[0], v[1], v[2]) for k, v in json.loads(out)["is"].items()}
 
 
+def counts(o, contest):
+    """The share of the 48 answers of an old small mind that a world ever asked. Mistakes in the others changed nothing, and the new minds have only answers that are asked."""
+    towards = {"0": 1, "1": 3, "2": 12}.get(o["minds"], 36) if contest else 0
+    itself = (o["contested"] in ("links", "places")) + (o["births"] == "choice") + (o["passes"] in ("signals", "both")) + (contest and o["winner"] == "coalition")
+    return (towards + 3 * itself) / 48
+
+
 def carry(number):
     """Words for the new engine, and what they leave out."""
     all_ = told(number)
@@ -38,8 +45,8 @@ def carry(number):
     if contest:
         w["contest"] = {"moves": "moves", "links": "links", "places": "places", "shares": "places"}[o["contested"]]
         w["game"] = o["game_of_moves"]
-        # The old small rules staked evenly where the mind said so.
-        w["split"] = {"full": "either" if o["contested"] == "shares" else "even", "weakest_first": "poorest_first", "strongest_first": "richest_first"}[o["allocation"]]
+        # The old small rules staked evenly on those the mind liked most.
+        w["split"] = {"full": "either" if o["contested"] == "shares" else "best", "weakest_first": "poorest_first", "strongest_first": "richest_first"}[o["allocation"]]
         w["home_weight"], w["keep_home"] = o["incumbency"], o["keep_home"]
         w["winner"] = "lottery" if o["winner"] == "lottery" else "larger"
         if o["winner"] == "coalition": w["union"] = "heads" if o["wealth_guard"] == "heads" else "tokens"
@@ -73,7 +80,7 @@ def carry(number):
 
     # Deaths.
     kind, trial = o["deaths"], int(o["trial"])
-    w["gap"] = {"join_hands": "hands", "one_heir": "heir", "no_passage": "heir", "largest_piece": "open", "estate": "hands" if on("mend_on_death") else "open"}[kind]
+    w["gap"] = {"join_hands": "chain", "one_heir": "heir", "no_passage": "heir", "largest_piece": "open", "estate": "hands" if on("mend_on_death") else "open"}[kind]
     if kind == "no_passage": w["hangers"] = "passages"
     if trial == 4: w["hangers"] = "leaves"
     apart = kind == "estate" and o["cull"] == "off" or kind == "largest_piece" and trial in (9, 10)
@@ -107,7 +114,7 @@ def carry(number):
             # Where only the largest piece lived on, cuts could break the network. Elsewhere the two ends had to share a neighbour.
             w.update(ends="unused", needs_shared=0 if kind in ("largest_piece", "estate") else 1)
         if "step_on" in links: search.append(dict(seekers="losers", finds="walk", way=2, consent="nobody", instead="yes"))
-        if "buy" in links: search.append(dict(seekers="mind", finds="walk", way=2, consent="seeker"))
+        if "buy" in links: search.append(dict(seekers="everybody", finds="walk", way=2, consent="seeker"))
         if len(search) == 2: lost.append("links are bought too: a world has one kind of search")
         search = search[:1]
     if trial == 10 or int(o["strangers_meet"]):
@@ -125,8 +132,9 @@ def carry(number):
     # Minds.
     w["minds"] = "brain" if brain else SMALL[int(o["minds"])]
     if o["rival"] != "none": w["rival"] = SMALL[int(o["rival"])]
-    w["mistakes"] = o["mutation_probability"] if brain else chance("mistakes")
-    living = chance("living_minds")
+    share = counts(o, contest) if o["minds"] in ("0", "1", "2", "3") else 1
+    w["mistakes"] = o["mutation_probability"] if brain else chance("mistakes") * share
+    living = chance("living_minds") * share
     # Living brains changed after every contest unless only copies did.
     if brain and not on("mutate_on_replication"): living = max(living, float(o["mutation_probability"]))
     if living: w["living"] = living

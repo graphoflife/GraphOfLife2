@@ -207,6 +207,10 @@ fn tokens_are_split_as_the_mind_says() {
     assert_eq!(split("", 12, 2.0), (4, vec![6, 2, 0], 4));
     assert_eq!(split("split=even", 12, 2.0), (4, vec![4, 4, 0], 4));
     assert_eq!(split("split=even", 12, -1.0), (0, vec![6, 6, 0], 4));
+    // Only what it likes most counts. The neighbours like nothing and stay at home.
+    assert_eq!(split("split=best", 12, 2.0), (0, vec![12, 0, 0], 4));
+    assert_eq!(split("split=best", 12, 3.0), (6, vec![6, 0, 0], 4));
+    assert_eq!(split("split=best", 12, -1.0), (0, vec![12, 0, 0], 4));
     // A half stays at home, and the rest is dealt out.
     // The neighbours like nothing, so they deal their other half out evenly.
     assert_eq!(split("keep_home=0.5", 16, -1.0), (8, vec![6, 2, 0], 3));

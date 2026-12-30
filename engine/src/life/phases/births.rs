@@ -103,10 +103,10 @@ fn offers(w: &World, said: &Said, i: u32) -> Vec<(u32, bool)> {
         Offered::Border => return far_half(w, &near),
         Offered::Everybody => {}
         Offered::Half => near.truncate(near.len().div_ceil(2)),
-        // The order is by luck already, so the first ones the mind did not choose are drawn by chance.
+        // The order is by luck already, so the first ones with room that the mind did not choose are drawn by chance.
         Offered::Nobody | Offered::Mind => near.retain(|&j| {
             let drawn = !(l.offered == Offered::Mind && said.about(w, i, j).0);
-            if drawn && by_chance == 0 { return false; }
+            if drawn && (by_chance == 0 || !w.has_room(j)) { return false; }
             by_chance -= drawn as u32;
             true
         }),

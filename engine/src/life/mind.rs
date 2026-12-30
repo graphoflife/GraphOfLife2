@@ -100,7 +100,7 @@ fn other(now: u8, of: u32, luck: u64) -> u8 { ((now as u32 + 1 + below(luck, of 
 /// All that small minds and rules see of somebody.
 #[derive(Clone, Copy, Debug)]
 struct Case {
-    /// 0: the other one is poorer, 1: as rich, 2: richer. For a question about itself: whether more of its neighbours are poorer or richer.
+    /// 0: the other one is poorer, 1: as rich, 2: richer. For a question about itself: whether it has less than one token for itself and each of its links, at least one, or at least two.
     rich: u8,
     /// What the other one did last. For a question about itself: whether it lost, neither, or won in the last contest.
     last: u8,
@@ -232,17 +232,15 @@ impl<'a> Eyes<'a> {
         let (w, u) = (self.w, i as usize);
         let (tokens, gain) = (w.tokens[u], w.gain[u]);
         let mut f = Face { tokens, links: w.degree(i) as u32, last: if self.sight.lucks == 1 { 0 } else { (gain.signum() + 1) as u8 }, poorest: u32::MAX, ground: w.ground[u], age: w.step as u32 - w.born[u], gain, ..Face::default() };
-        let mut richer = 0;
         for j in w.neighbours(i) {
             let t = w.tokens[j as usize];
-            richer += (t > tokens) as i64 - (t < tokens) as i64;
             f.poorest = f.poorest.min(t);
             f.richest = f.richest.max(t);
             f.tokens_around += t as u64;
             if self.far { f.links_around += w.degree(j) as u64; }
         }
         if f.links == 0 { f.poorest = 0; }
-        f.rich = (richer.signum() + 1) as u8;
+        f.rich = (tokens / (f.links + 1)).min(2) as u8;
         f
     }
 

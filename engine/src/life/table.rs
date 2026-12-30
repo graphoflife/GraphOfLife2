@@ -125,8 +125,8 @@ answers! {
     Split {
         Even "even" "evenly, where its mind says so" "The mind only says yes or no for each neighbour.";
         Any "any" "as the mind likes" "The mind says how much goes where.";
-        Best "best" "all on one" "All goes to the place or link the mind likes best.";
-        Either "either" "spread or all on one, as the mind says" "The mind says how much it likes each place, and whether to spread or to put all on the best.";
+        Best "best" "evenly on those it likes most" "The mind says how much it likes each place or link. Only the ones it likes most get something. Who likes nothing stakes nothing, or stays at home.";
+        Either "either" "spread or all on one, as the mind says" "The mind says how much it likes each place, and whether to spread or to put all on the best one.";
         PoorestFirst "poorest_first" "one by one, the poorest first" "Everybody puts one token down in turn and sees the game as it stands.";
         RichestFirst "richest_first" "one by one, the richest first" "Everybody puts one token down in turn and sees the game as it stands.";
     }
@@ -212,7 +212,8 @@ answers! {
     }
     Gap {
         Open "open" "nothing: its links are gone" "";
-        Hands "hands" "its neighbours join hands" "They are linked in a ring, in an order drawn by chance.";
+        Hands "hands" "its neighbours join hands, in a ring" "In an order drawn by chance. Each death leaves one more loop.";
+        Chain "chain" "its neighbours join hands, in a chain" "In an order drawn by chance. What hung together still does, and no new loop comes.";
         Heir "heir" "one of them takes over all its links" "The richest neighbour does.";
         Clean "clean" "one of them takes over, but only where it leaves no trace" "Nobody dies of age or by chance where the neighbours do not hang together without it. So surfaces and spaces stay whole.";
     }
@@ -228,7 +229,7 @@ answers! {
     }
     Kind {
         Fixed "fixed" "always the same move" "";
-        Compares "compares" "it compares tokens" "It sees whether the other one is poorer, as rich or richer.";
+        Compares "compares" "it compares tokens" "It sees whether the other one is poorer, as rich or richer, and whether it has itself less than one token for each link, enough for one, or enough for two.";
         Remembers "remembers" "it compares and remembers" "It also sees what the other one did to it last.";
         Listens "listens" "it compares, remembers and listens" "It also sees a signal the other one shows.";
         Rules "rules" "a list of rules that can grow" "The first rule that fits decides. Rules can also read how the other one looks, which is written in its own rules.";
@@ -378,7 +379,7 @@ laws! {
     "Bp" mate_pays: bool = false, AtOnce, "Does the second parent pay too?", "It gives as much as the first one, if it has it.", &[], ANY, |l| births(l).or(unless(l.second_parent != Mate::No, "there is no second parent"));
 
     "H" offered: Offered = Offered::Nobody, AsSet, "To which neighbours of its parent is a child linked?", "What a link costs, who may have how many, and when it ends is the same for all links. See “Links”.", &[], ANY, births;
-    "Hn" by_chance_too: u32 = 0, AtOnce, "And to how many of them by chance?", "In any case, whatever the parent's mind says.", &["0", "1", "2", "3", "5"], (0.0, 1e6), |l| births(l).or(unless(matches!(l.offered, Offered::Nobody | Offered::Mind), "the number follows by itself"));
+    "Hn" by_chance_too: u32 = 0, AtOnce, "And to how many of them by chance?", "In any case, whatever the parent's mind says. Chance picks among those that have room for a link.", &["0", "1", "2", "3", "5"], (0.0, 1e6), |l| births(l).or(unless(matches!(l.offered, Offered::Nobody | Offered::Mind), "the number follows by itself"));
     "Ho" with_parent: bool = true, AtOnce, "And to the parent itself?", "Then no child is born where there is no room or no token for this link.", &[], ANY, |l| births(l).or(unless(l.offers(), "else it would have no link at all"));
     "Hg" given: Given = Given::Copied, AtOnce, "And what about the parent's own link there?", "", &[], ANY, |l| births(l).or(unless(l.offers() && l.offered != Offered::Border, "no such link is offered"));
     "Hw" birth_payer: Pays = Pays::Child, AtOnce, "Who pays for the links of a child?", "", &[], ANY, |l| births(l).or(unless(l.price > 0, "a link costs nothing"));
