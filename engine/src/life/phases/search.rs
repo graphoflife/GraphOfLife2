@@ -19,6 +19,8 @@ struct Trip {
     /// To whom it pays a token for a step.
     fares: Vec<u32>,
     met: Option<u32>,
+    /// Whether it gives up the link it went over.
+    steps_on: bool,
     /// Whom it saw on its way. Only for those who watch.
     path: Vec<u32>,
 }
@@ -77,7 +79,7 @@ fn seeks(w: &World, looks: &Option<Looks>, i: u32) -> bool {
 
 fn go(w: &World, signs: &mut Signposts, everybody: &[u32], i: u32) -> Trip {
     let (l, name) = (&w.law, w.name(i));
-    let mut trip = Trip { who: i, first: None, fares: vec![], met: None, path: vec![] };
+    let mut trip = Trip { who: i, first: None, fares: vec![], met: None, steps_on: false, path: vec![] };
     let watched = w.story.is_some();
     let welcome = |x: u32| x != i && !w.linked(i, x) && agree(w, i, x);
     if l.meets_anybody() {
@@ -106,6 +108,7 @@ fn go(w: &World, signs: &mut Signposts, everybody: &[u32], i: u32) -> Trip {
         if l.finds != Finds::Walk && welcome(here) { trip.met = Some(here); break; }
     }
     if l.finds == Finds::Walk && welcome(here) { trip.met = Some(here); }
+    if let (Some(first), Some(_)) = (trip.first, trip.met) { trip.steps_on = match l.instead { If::No => false, If::Yes => true, If::Mind => w.meet(i, first)[To2::Cut as usize] > 0.0 }; }
     trip
 }
 
@@ -125,7 +128,7 @@ fn arrive(w: &mut World, signs: &mut Signposts, trips: &[Trip]) {
     }
     for t in trips {
         let (i, Some(x)) = (t.who, t.met) else { continue };
-        match t.first.filter(|_| w.law.instead) {
+        match t.first.filter(|_| t.steps_on) {
             Some(first) => if w.link_instead(i, i, x, (i, first)) { signs.change(w, i, x, true); signs.change(w, i, first, false); },
             None => if w.link(i, i, x) { signs.change(w, i, x, true); },
         }

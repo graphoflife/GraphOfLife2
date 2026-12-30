@@ -16,10 +16,12 @@ const WIDE: usize = 8;
 /// The most units in a layer, and the most inputs: 256 is the limit of `layers`, and messages and dices have at most 64 numbers.
 const MOST: usize = 256;
 
-/// The answers of a net: first those about itself and the sign it shows, filled up to whole blocks, then the four moves, the other answers about a neighbour, and the message.
+/// The answers of a net: first those about itself and the sign it shows, filled up to whole blocks, then the four moves, the other answers about a neighbour, the message, and the answers to questions that came later.
 const ITSELF: usize = (OWN + 1).next_multiple_of(WIDE);
 const MOVES: usize = 4;
-const ABOUT: usize = MOVES + TOWARDS - 1;
+const ABOUT: usize = MOVES + FIRST - 1;
+/// The unit for a question about itself, or for the sign. Later questions stand behind the sign.
+pub(in crate::life) fn output(q: usize) -> usize { match TICKET[q] { t @ 9..=17 => t - 9, t => t - 13 } }
 
 /// The most numbers that describe one agent.
 pub const FACE: usize = 12;
@@ -39,6 +41,8 @@ pub struct Shape<'a> {
     deeds: usize,
     pub(in crate::life) memory: bool,
     pub says: usize,
+    /// How many questions that came later it answers.
+    pub(in crate::life) more: usize,
     pub(in crate::life) dice: usize,
     pub(in crate::life) noise: f32,
     hidden: &'a [usize],
@@ -63,11 +67,11 @@ impl<'a> Shape<'a> {
         let (says, dice) = if brain { (law.message as usize, law.chance_inputs as usize) } else { (0, 0) };
         let deeds = if memory { 2 * (sight.deeds - 1) } else { 0 };
         let between = 1 + deeds + if !brain { 1 } else if memory { 6 + says + dice } else { says + dice };
-        Shape { kind, whole: !brain || law.digits == Digits::Signs, positive: brain && law.passes == Passes::Positive, face, inputs: face.next_multiple_of(4) + (face + between).next_multiple_of(4), deeds: sight.deeds, memory, says, dice, noise: law.noise as f32, hidden: &law.layers.0 }
+        Shape { kind, whole: !brain || law.digits == Digits::Signs, positive: brain && law.passes == Passes::Positive, face, inputs: face.next_multiple_of(4) + (face + between).next_multiple_of(4), deeds: sight.deeds, memory, says, more: if law.asks_more() { TOWARDS - FIRST } else { 0 }, dice, noise: law.noise as f32, hidden: &law.layers.0 }
     }
 
     pub(in crate::life) fn layers(&self) -> impl Iterator<Item = Layer> + 'a {
-        let (mut at, mut from, hidden, out) = (0, self.inputs, self.hidden, ITSELF + ABOUT + self.says);
+        let (mut at, mut from, hidden, out) = (0, self.inputs, self.hidden, ITSELF + ABOUT + self.says + self.more);
         (0..=hidden.len()).map(move |k| {
             let l = Layer { at, from, to: hidden.get(k).copied().unwrap_or(out) };
             (at, from) = (at + from * l.wide(), l.wide());
@@ -196,12 +200,16 @@ fn sit_plainly(net: &Net, s: &Shape, desk: &mut Desk) {
 fn think_plainly(net: &Net, s: &Shape, itself: bool, desk: &mut Desk) {
     let (mine, last, limit) = (s.face.next_multiple_of(4), s.hidden.len(), s.limit());
     let Desk { x, start, y, z } = desk;
+    let mut units = 0;
     for (k, l) in s.layers().enumerate() {
         let w = &net.weights[l.at..];
-        if k == 0 { send(w, l.from, mine, &x[..l.from - mine], &start[..], &mut y[..l.wide()]); continue; }
+        if k == 0 { send(w, l.from, mine, &x[..l.from - mine], &start[..], &mut y[..l.wide()]); units = l.to; continue; }
         // What the layer before gives out has a limit.
         let (low, middle, part) = if !s.positive { (-limit, 0.0, 1.0) } else if s.whole { (0.0, 0.0, 1.0) } else { (0.0, 0.5, 0.25) };
         for (z, y) in z[..l.from].iter_mut().zip(&y[..l.from]) { *z = (middle + y * part).max(low).min(limit); }
+        // Empty units say nothing, also where a silent one says a half.
+        z[units..l.from].fill(0.0);
+        units = l.to;
         let (from, to) = if k < last { (0, l.wide()) } else if itself { (0, ITSELF) } else { (ITSELF, l.wide()) };
         send(&w[from * l.from..], l.from, 0, &z[..l.from], &EMPTY, &mut y[..to - from]);
     }
@@ -276,7 +284,7 @@ impl Net {
     /// The answers about itself, and the sign it shows: 1 or 2.
     pub fn itself(&self, s: &Shape, c: &Case, b: &Between, luck: impl Fn(u64) -> u64, desk: &mut Desk) -> ([f32; OWN], u8) {
         self.about(s, &[], c, b, luck, true, desk);
-        (std::array::from_fn(|q| desk.y[q]), if desk.y[OWN] > 0.0 { 1 } else { 2 })
+        (std::array::from_fn(|q| desk.y[output(TOWARDS + q)]), if desk.y[output(SIGN)] > 0.0 { 1 } else { 2 })
     }
 
     /// The answers about another one, and the message to it.
@@ -286,7 +294,8 @@ impl Net {
         let y = &desk.y;
         // The move with the highest number, of equal ones the first.
         out[To2::Move as usize] = (1..moves).fold(0, |best, k| if y[k] > y[best] { k } else { best }) as f32;
-        out[1..].copy_from_slice(&y[MOVES..ABOUT]);
+        out[1..FIRST].copy_from_slice(&y[MOVES..ABOUT]);
+        if s.more > 0 { out[FIRST..].copy_from_slice(&y[ABOUT + s.says..][..s.more]); }
         for (w, &v) in says.iter_mut().zip(&y[ABOUT..ABOUT + s.says]) {
             *w = if s.whole { (v > 0.0) as i8 * LOUD as i8 - (v < 0.0) as i8 * LOUD as i8 } else { (v.max(-1.0).min(1.0) * LOUD) as i8 };
         }

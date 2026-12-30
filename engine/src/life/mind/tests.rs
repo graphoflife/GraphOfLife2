@@ -159,9 +159,21 @@ fn a_mixed_mind_has_something_from_both() {
     }
 }
 
-/// `Law::asks` and `Law::asked` say the same in two ways.
+/// Nets have units for later questions just where one of these is asked.
 #[test]
-fn a_world_asks_minds_if_it_has_a_question() { for k in 0..5000 { let law = drawn(k); assert_eq!(law.asks(), law.asked().contains(&true), "{}", law.number()); } }
+fn nets_have_units_for_all_questions() {
+    let mut seen = [false; QUESTIONS];
+    for k in 0..20_000 {
+        let law = drawn(k);
+        let asked = law.asked();
+        for (s, a) in seen.iter_mut().zip(asked) { *s |= a; }
+        assert_eq!(law.asks_more(), asked[FIRST..TOWARDS].contains(&true), "{}", law.number());
+    }
+    assert!(seen[..SIGN].iter().all(|&s| s), "no drawn world asks some question: {seen:?}");
+    let mut tickets = TICKET;
+    tickets.sort_unstable();
+    assert!(tickets.into_iter().eq(0..QUESTIONS));
+}
 
 #[test]
 fn living_minds_change_as_often_as_the_law_says() {

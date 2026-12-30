@@ -8,6 +8,7 @@ def settle():
     # All tokens that are on their way arrive at once. Everybody is seen as it was before.
     parts = []
     @+owed{
+    @liked_first| owed.sort(key=lambda due: due[0] is not to_liked)  # minds speak before anything falls to the ground
     for payee, *what in owed:
         parts += payee(*what)
     owed.clear()
@@ -149,6 +150,21 @@ def to_neighbours(n, giver$other_param):
 def to_poorest_neighbour(n, giver):
     who = around(giver)
     return fill(n, who, giver) if who else scatter(n, mix2(7, giver))
+
+def to_liked(n, giver):
+    # Who had them says how much each neighbour gets. If it likes nobody, all neighbours share them.
+    who = around(giver)
+    @wills{
+    if giver in near:
+        likes = {b: $about_giver["gift"] for b in who}
+    else:
+        likes = {b: graves[giver][b] for b in who}
+    likes = {b: weight for b, weight in likes.items() if weight > 0}
+    @}
+    @!wills| likes = {b: $about_giver["gift"] for b in who if $about_giver["gift"] > 0}
+    if likes:
+        return portions(n, likes, lambda b: luck("settle", mix2(13, giver), b)).items()
+    return deal(n, who, mix2(8, giver)) if who else scatter(n, mix2(7, giver))
 
 def to_children(n, giver):
     # The living children share them. If there are none: the neighbours.

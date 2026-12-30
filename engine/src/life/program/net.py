@@ -17,9 +17,11 @@ def $new_net(dice):
     })
     @}
 
-$OWN_UNITS = $own_units  # its outputs for questions about itself
+# Its outputs for questions about itself.
+$OWN_UNITS = $own_units
 
-$OTHER_UNITS = $other_units  # and for those about another one
+# Its outputs for questions about another one.
+$OTHER_UNITS = $other_units
 
 class $Net:
     # A mind: a neural net$with_what. Each unit has a list of weights, one for each number that comes in.

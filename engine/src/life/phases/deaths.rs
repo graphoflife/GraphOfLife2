@@ -7,6 +7,7 @@
 //! token there. So no round leaves behind somebody who should have died in it.
 
 use super::births::{among, hub};
+use crate::life::mind::Own;
 use crate::life::story::Scene;
 use crate::life::table::*;
 use crate::life::world::{Why, World, NOBODY};
@@ -21,6 +22,9 @@ pub fn play(w: &mut World) {
 /// Who has nothing, who is struck by a disaster, and who dies of age or by chance.
 fn first_round(w: &mut World) -> Vec<u32> {
     let l = w.law.clone();
+    let looks = (l.oldest > 0 && l.buys_life == If::Mind).then(|| w.look());
+    if let Some(l) = &looks { w.heard(l); }
+    let pays = |i: u32| match l.buys_life { If::No => false, If::Yes => true, If::Mind => looks.as_ref().is_some_and(|l| l.own(i, Own::Live) > 0.0) };
     let mut dies: Vec<bool> = (0..w.id.len()).map(|u| w.id[u] != NOBODY && w.tokens[u] == 0 && w.ground[u] == 0).collect();
     if l.disaster > 0.0 && !w.live.is_empty() && w.chance(Why::Disaster, 0, 0) < l.disaster {
         for i in within(w, w.anybody(w.luck(Why::Disaster, 0, 1)), l.radius) { dies[i as usize] = true; }
@@ -32,7 +36,7 @@ fn first_round(w: &mut World) -> Vec<u32> {
         if w.chance(Why::Die, w.name(i), 0) < l.by_chance { asked.push(i); }
         else if old {
             // Another step costs a token, and nobody pays with its last one.
-            if l.buys_life && w.spare(i) > 0 { let paid = w.take(i, 1); w.owe(paid, w.name(i), l.dead_to, NOBODY); } else { asked.push(i); }
+            if pays(i) && w.spare(i) > 0 { let paid = w.take(i, 1); w.owe(paid, w.name(i), l.dead_to, NOBODY); } else { asked.push(i); }
         }
     }
     if l.gap == Gap::Clean { asked = without_trace(w, &dies, asked); }
@@ -117,6 +121,7 @@ fn groups(w: &World, who: Vec<u32>, fits: impl Fn(u32) -> bool) -> Vec<Vec<u32>>
 /// All these die at once. Those who were linked leave one gap together.
 fn go(w: &mut World, mut who: Vec<u32>, scene: Scene) {
     if who.is_empty() { return w.scene(scene); }
+    w.last_words(&who);
     let mut gaps: Vec<(u64, Vec<u32>)> = vec![];
     if w.law.gap != Gap::Open {
         let mut dies = vec![false; w.id.len()];
@@ -127,6 +132,11 @@ fn go(w: &mut World, mut who: Vec<u32>, scene: Scene) {
             near.dedup();
             let name = first_name(w, &dead);
             near.sort_by_cached_key(|&j| w.luck(Why::Gap, name, w.name(j)));
+            // Those whom any of the dead liked more come first.
+            if w.law.gap == Gap::Mind {
+                let most = |j: u32| dead.iter().map(|&i| w.liked(w.name(i), j)).fold(f64::NEG_INFINITY, f64::max);
+                near.sort_by(|&a, &b| most(b).total_cmp(&most(a)));
+            }
             if w.law.gap == Gap::Hands { near = one_of_each(w, near); }
             if near.len() > 1 { gaps.push((w.luck(Why::Gap, name, NOBODY), near)); }
         }
@@ -139,6 +149,7 @@ fn go(w: &mut World, mut who: Vec<u32>, scene: Scene) {
     // All heirs are found before the first link is made. The other neighbours stand in an order by luck.
     let heirs: Vec<Option<u32>> = gaps.iter().map(|(_, near)| match w.law.gap {
         Gap::Open | Gap::Hands | Gap::Chain => None,
+        Gap::Mind => near.first().copied(),
         // Of two as good, the first one by luck.
         Gap::Heir => near.iter().rev().copied().max_by_key(|&j| w.tokens[j as usize]),
         Gap::Clean => {

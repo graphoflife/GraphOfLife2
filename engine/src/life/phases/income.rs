@@ -38,11 +38,18 @@ pub fn eat(w: &mut World) {
 }
 
 fn tax(w: &mut World) {
+    let looks = (w.law.tax == Tax::Mind).then(|| w.look());
+    if let Some(l) = &looks { w.heard(l); }
     let chance = 1.0 / (1u64 << w.law.wear) as f64;
     for at in 0..w.live.len() {
         let i = w.live[at];
         let id = w.name(i);
-        let n = if w.law.tax == Tax::Each { 1 } else { some_of(w.tokens[i as usize], chance, w.luck(Why::Tax, id, 0)) };
+        let n = match w.law.tax {
+            Tax::No => 0,
+            Tax::Each => 1,
+            Tax::Wear => some_of(w.tokens[i as usize], chance, w.luck(Why::Tax, id, 0)),
+            Tax::Mind => if looks.as_ref().is_some_and(|l| l.own(i, Own::Pay) > 0.0) { w.spare(i).min(1) } else { 0 },
+        };
         let n = w.take(i, n);
         w.owe(n, id, w.law.tax_to, NOBODY);
     }

@@ -8,9 +8,9 @@ closest: F1, M6, S11
 ---
 ## Summary
 - **Asked:** What if all is asked again, over all settings?
-- **Found:** Large brains show no difference (U1). Small worlds rank rules as large ones (U2). Half of all worlds live (U3), most where only the largest piece does. Joined hands help too (U11). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, safe cuts do not (U9). Of 13 single rules 7 show a difference (U6). Springs with veins wake worlds (U13). The rules alone tell for 71% of worlds whether they live (U12). Variety rose with size in 20 worlds (U10), but in none twice (U15).
+- **Found:** Large brains show no difference (U1). Small worlds rank rules as large ones (U2). Half of all worlds live in the old engine (U3), 18% in the new one, most where no death leaves an open gap (U16). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, safe cuts do not (U9). Springs with veins wake worlds (U13). The rules alone tell for 71% of worlds whether they live (U12). Variety rose with size in 20 worlds (U10), but in none twice (U15).
 - **Open:** Whether growth goes on.
-- **Stands:** Running: U8 (old engine), U16 (new engine).
+- **Stands:** Running: U8 (old engine).
 
 *Covers all up to U16. Updated on 30 December 2026.*
 
@@ -688,3 +688,24 @@ The numbers in brackets hold in 95 of 100 cases. The last column was read afterw
 4. **U16d.** Longer laws do not make richer worlds: among the living, lines of code and kinds of lives go together with a rank correlation below 0.2.
 
 **What it cannot tell:** nothing about larger or older worlds, and nothing about large brains.
+
+**Result, 30 December 2026** (all 1,020 worlds, `lab/first_look.py`):
+
+1. **U16a. Wrong.** Only 176 of the 1,000 live, and at least 250 were foreseen. 564 died out, and 45 made more links than we can play. Of the 384 that reached the last step, 208 had fewer than 50 agents left in their largest piece.
+2. **U16b. Held.** The gap parts the living from the dead most clearly, and it is the only one of the nine questions that says more than chance does. The other eight, also the kind of mind, stay below what chance alone gives in 1 of 100 cases.
+
+   | What closes the gap of a dead one | Drawn | Live |
+   |---|---|---|
+   | nobody dies | 167 | 43% |
+   | an heir that brings no strangers together | 164 | 17% |
+   | all neighbours, in a chain | 161 | 16% |
+   | those who would lose touch, in a ring | 160 | 13% |
+   | the richest neighbour takes over | 180 | 11% |
+   | nothing | 168 | 6% |
+
+3. **U16c. Held.** 38 of the 176 living ones have settled, about 2 in 10. So most shapes in the Atlas are still changing at step 1,024.
+4. **U16d. Wrong.** Longer laws do have more kinds of lives: the rank correlation is 0.47. A part of it is simple. Where nobody is born or dies, the law is short and lives are alike. Among the 97 living worlds with births and deaths it is 0.25, just above what chance gives (0.20).
+
+**What it means.** A law thrown together by chance mostly falls apart in the new engine, more often than in the old one. The best single advice is to close the gap that a death leaves. The link between long laws and varied lives is weak, and we looked at the 97 worlds only after we saw the first number. So it is a hint, not a finding.
+
+**A change on the same day.** After these worlds were played, minds got a say in every phase. No number changed its world, but for brains that had several layers of different sizes and passed on only positive numbers. No world of U16 was one of these.

@@ -233,6 +233,13 @@ def release():
             if b != heir and b in near[a]:
                 <<instead|heir|heir|b|a|b>>
 
+@when crowded-mind
+def least_liked(a, each):
+    @has-ends| # Its links, those its mind likes least first, then the longest unused.
+    @has-ends| return sorted(near[a], key=lambda b: (each[a, b]["keep"], -near[a][b]["idle"], luck("trim", *pair(a, b))))
+    @!has-ends| # Its links, those its mind likes least first.
+    @!has-ends| return sorted(near[a], key=lambda b: (each[a, b]["keep"], luck("trim", *pair(a, b))))
+
 def least_used(a):
     @has-ends| # Its links, the longest unused first, else by chance.
     @has-ends| return sorted(near[a], key=lambda b: (-near[a][b]["idle"], luck("trim", *pair(a, b))))
@@ -243,13 +250,15 @@ def trim():
     # Nobody keeps more links than it may have.
     @hand| release()
     @trim_all{
+    @crowded-mind| each = look_around()
     gone = set()
     for a in near:
         @easy/!room| many = len(near[a]) - $most_links
         @!easy&room&most_links| many = len(near[a]) - min($most_links, tokens[a])
         @!easy&room&!most_links| many = len(near[a]) - tokens[a]
         if many > 0:
-            gone.update(pair(a, b) for b in least_used(a)[:many])
+            @!crowded-mind| gone.update(pair(a, b) for b in least_used(a)[:many])
+            @crowded-mind| gone.update(pair(a, b) for b in least_liked(a, each)[:many])
     for a, b in gone:
         cut(a, b)
     @}

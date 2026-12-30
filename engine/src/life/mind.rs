@@ -20,7 +20,7 @@ use super::table::*;
 use super::world::*;
 use crate::rng::{below, mix2};
 use net::{Between, Desk, Net, FACE, LOUD};
-pub(in crate::life) use net::Shape;
+pub(in crate::life) use net::{output, Shape};
 use rules::Rules;
 use small::Table;
 use std::cmp::Ordering;
@@ -29,19 +29,25 @@ use std::sync::Arc;
 /// Questions about another agent.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum To2 { /** The move in a small game: 0, 1, 2 or 3. */ Move, /** How much to stake there. */ Stake, /** Whether to join the smaller ones against the largest at its place. */ Join,
-    /** Whether to link a child with it. */ Child, /** Whether to hand the own link over to the child. */ Hand, /** How much to give it. */ Gift, /** Whether to pay for the link. */ Keep, /** Whether to cut the link. */ Cut,
-    /** Whether to be linked with it, asked about strangers; and how gladly to walk there. */ Meet }
-pub const TOWARDS: usize = 9;
+    /** Whether to link a child with it. */ Child, /** Whether to hand the own link over to the child. */ Hand, /** How much to give it, whatever the reason. */ Gift, /** Whether to pay for the link, and how gladly to keep it. */ Keep, /** Whether to cut the link. */ Cut,
+    /** Whether to be linked with it, asked about strangers; and how gladly to walk there. */ Meet,
+    /** How much runs there of what runs along links. */ Run, /** Whether its stake at the other one's place counts for that one. */ Side, /** Whether to have a child with it, and how gladly. */ Mate, /** Whether to take over its mind, and how gladly. */ Learn }
+pub const TOWARDS: usize = 13;
+/// The questions that stood here first. The others came later, and nets only have units for them in a world that asks one of them.
+const FIRST: usize = To2::Run as usize;
 
 /// Questions about itself.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Own { /** How much to stake at home. */ Home, /** Whether to have a child. */ Breed, /** Which part of its tokens the child gets: weights for giving and for keeping. */ Give, Hold,
-    /** Which part it gives away as gifts. */ Gifts, /** Whether to pick up what lies on the ground. */ Eat, /** Whether to look for new neighbours. */ Seek, /** Whether to spread stakes, or to put all on one. */ Spread }
-pub const OWN: usize = 8;
+    /** Which part it gives away as gifts. */ Gifts, /** Whether to pick up what lies on the ground. */ Eat, /** Whether to look for new neighbours. */ Seek, /** Whether to spread stakes, or to put all on one. */ Spread,
+    /** Whether to give a token for living. */ Pay, /** Which part of what it has runs along links. */ Send, /** Whether to pay for the links of its child. */ Treat, /** Whether to be linked with its child. */ Bind, /** Whether to pay to live on. */ Live }
+pub const OWN: usize = 13;
 
 /// Inside this module all questions have one number: those about others, those about itself, and at last which sign to show.
 pub(in crate::life) const SIGN: usize = TOWARDS + OWN;
 pub(in crate::life) const QUESTIONS: usize = SIGN + 1;
+/// The number by which luck and nets know a question. It never changes: so a new question changes no world that does not ask it.
+pub(in crate::life) const TICKET: [usize; QUESTIONS] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 18, 19, 20, 21, 9, 10, 11, 12, 13, 14, 15, 16, 22, 23, 24, 25, 26, 17];
 /// How many different signs there are.
 const SIGNS: usize = 3;
 
@@ -49,6 +55,16 @@ impl Law {
     /// How many numbers a brain writes to each neighbour. 0 in a world without brains.
     #[inline(always)]
     pub fn says(&self) -> usize { if self.minds == Kind::Brain || self.rival == Rival::Brain { self.message as usize } else { 0 } }
+
+    /// Whether any rule asks a mind.
+    pub fn asks(&self) -> bool { self.asked().contains(&true) }
+
+    /// Whether a question about others is asked that is none of the `FIRST`.
+    fn asks_more(&self) -> bool {
+        let has = |p| self.order.has(p);
+        has(Phase::Flow) && self.flow == Runs::Mind || has(Phase::Contest) && self.contest == Fight::Places && self.side == Side::Mind || has(Phase::Births) && self.second_parent == Mate::Mind || self.learns()
+    }
+    fn learns(&self) -> bool { self.order.has(Phase::Minds) && self.living > 0.0 && self.change == Change::Mind }
 
     /// The questions that some rule of this world asks. Mistakes only touch answers to these, so that they are as frequent as the law says.
     /// A new rule that asks a mind must be named here. If it is not, the tests break down where it asks.
@@ -58,15 +74,21 @@ impl Law {
         let (stakes, births, search, ends) = (has(Phase::Contest) && self.contest != Fight::Moves, has(Phase::Births), has(Phase::Search), has(Phase::Ends));
         let gives = matches!(self.dowry, Dowry::Any | Dowry::Either);
         let gifts = has(Phase::Gifts) && self.gifts == Gives::Mind;
+        let (flow, deaths, two) = (has(Phase::Flow), has(Phase::Deaths), births && self.second_parent != Mate::No);
+        let sends = flow && self.flow_amount == Sent::Mind;
+        let stands_by = |a: Offered| births && self.offers() && a != Offered::Border;
         for (q, yes) in [
             (To2::Move, has(Phase::Contest) && self.contest == Fight::Moves), (To2::Stake, stakes), (To2::Join, stakes && self.contest == Fight::Places && self.union != Union::No),
-            (To2::Child, births && self.offered == Offered::Mind), (To2::Hand, births && self.given == Given::Mind), (To2::Gift, gifts),
-            (To2::Keep, ends && matches!(self.ends, Ends::Unpaid | Ends::Both)), (To2::Cut, ends && self.minds_cut != Cuts::No),
+            (To2::Child, births && self.offered == Offered::Mind), (To2::Hand, stands_by(self.offered) && self.given == Given::Mind), (To2::Gift, gifts || two && self.mate_pays == If::Mind || deaths && self.gap == Gap::Mind || self.to_liked()),
+            (To2::Keep, ends && matches!(self.ends, Ends::Unpaid | Ends::Both) || self.room != Room::Free && self.crowded == Crowded::Mind),
+            (To2::Cut, ends && self.minds_cut != Cuts::No || search && self.instead == If::Mind && !self.meets_anybody()),
             (To2::Meet, search && (self.consent != Agree::Nobody || self.finds == Finds::Steer)),
+            (To2::Run, flow && self.flow == Runs::Mind), (To2::Side, stakes && self.contest == Fight::Places && self.side == Side::Mind), (To2::Mate, two && self.second_parent == Mate::Mind), (To2::Learn, self.learns()),
         ] { on[q as usize] = yes; }
         for (q, yes) in [
-            (Own::Home, stakes), (Own::Breed, births && self.births == When::Mind), (Own::Give, births && gives), (Own::Hold, births && gives || gifts),
+            (Own::Home, stakes), (Own::Breed, births && self.births == When::Mind), (Own::Give, births && gives), (Own::Hold, births && gives || gifts || sends),
             (Own::Gifts, gifts), (Own::Eat, self.bite == Bite::Mind && self.to_ground()), (Own::Seek, search && self.seekers == Seeks::Mind), (Own::Spread, stakes && self.split == Split::Either),
+            (Own::Pay, has(Phase::Income) && self.tax == Tax::Mind), (Own::Send, sends), (Own::Treat, births && self.birth_payer == Pays::Mind && self.price > 0), (Own::Bind, births && self.offers() && self.with_parent == If::Mind), (Own::Live, deaths && self.oldest > 0 && self.buys_life == If::Mind),
         ] { on[TOWARDS + q as usize] = yes; }
         on
     }
@@ -91,7 +113,11 @@ impl Sight {
         Sight { deeds: if !contest { 1 } else if law.contest == Fight::Moves { moves + 1 } else { 4 }, lucks: if contest { 3 } else { 1 }, moves }
     }
     /// How many different answers a small mind or a rule has to a question. The answers are 0, 1, 2 and so on: 0 is no.
-    pub(in crate::life) fn answers(&self, q: usize) -> u32 { [self.moves as u32, 4, 2, 2, 2, 4, 4, 2, 4, 4, 2, 4, 4, 4, 2, 2, 2, SIGNS as u32][q] }
+    pub(in crate::life) fn answers(&self, q: usize) -> u32 {
+        const ABOUT_OTHERS: [u32; TOWARDS] = [4, 4, 2, 2, 2, 4, 4, 2, 4, 4, 2, 4, 4];
+        const ABOUT_ITSELF: [u32; OWN] = [4, 2, 4, 4, 4, 2, 2, 2, 2, 4, 2, 2, 2];
+        if q == To2::Move as usize { self.moves as u32 } else if q < TOWARDS { ABOUT_OTHERS[q] } else if q < SIGN { ABOUT_ITSELF[q - TOWARDS] } else { SIGNS as u32 }
+    }
     /// How many different things can have happened last, for a question about another one or about itself.
     pub(in crate::life) fn lasts(&self, q: usize) -> u32 { if q < TOWARDS { self.deeds as u32 } else { self.lucks as u32 } }
 }
@@ -109,7 +135,7 @@ struct Case {
     /// The sign the other one shows.
     sign: u8,
     /// Which rules the other one has, or itself. 0 where a mind has none.
-    looks: u64,
+    looks: u128,
 }
 
 fn compare(me: u32, other: u32) -> u8 { match other.cmp(&me) { Ordering::Less => 0, Ordering::Equal => 1, Ordering::Greater => 2 } }
@@ -166,7 +192,7 @@ impl Mind {
         Mind { kind: one.kind, name: mix2(mix2(one.name, two.name), luck), make }
     }
 
-    fn looks(&self) -> u64 { if let Make::Rules(r) = &self.make { r.looks } else { 0 } }
+    fn looks(&self) -> u128 { if let Make::Rules(r) = &self.make { r.looks } else { 0 } }
 }
 
 /// The questions that a mind of this kind is asked in this world. The sign it shows counts where its own kind reads it.
@@ -193,6 +219,8 @@ impl Looks {
         assert!(self.asked[TOWARDS + q as usize], "a rule asks {q:?}, but `Law::asked` in mind.rs does not know of it, so mistakes would never touch it");
         self.own[i as usize][q as usize] as f64
     }
+    /// All answers about a neighbour, also to questions that nobody asks here.
+    pub fn all(&self, i: u32, k: usize) -> [f32; TOWARDS] { self.each[self.from[i as usize] as usize + k] }
     #[inline(always)]
     pub fn each(&self, i: u32, k: usize, q: To2) -> f64 {
         #[cfg(test)]
@@ -313,7 +341,7 @@ impl<'a> Eyes<'a> {
     /// Where minds answer by chance: all answers of a small mind, each as likely. `from` is where in the list of questions to begin.
     fn by_chance(&self, i: u32, j: u32, from: usize, out: &mut [f32]) {
         let luck = self.w.luck(Why::Dice, self.w.name(i), self.w.name(j));
-        for (q, o) in out.iter_mut().enumerate() { *o = below(mix2(luck, (from + q) as u64), self.sight.answers(from + q)) as f32; }
+        for (q, o) in out.iter_mut().enumerate() { *o = below(mix2(luck, TICKET[from + q] as u64), self.sight.answers(from + q)) as f32; }
     }
 }
 

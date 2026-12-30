@@ -2,6 +2,7 @@
 //! there when the phase began, and tokens that run several links go by that too.
 
 use super::income::some_of;
+use crate::life::mind::{share, Looks, Own, To2};
 use crate::life::story::{Event, Scene};
 use crate::life::table::*;
 use crate::life::world::{Why, World, NOBODY};
@@ -15,10 +16,13 @@ pub fn play(w: &mut World) {
     if w.law.flow == Runs::River { find_ways(w); }
     let has = if ground { w.ground.clone() } else { w.tokens.clone() };
     let must = w.law.must || ground && matches!(w.law.flow, Runs::River | Runs::Chance);
-    let ways = Ways::new(w, &has, must);
+    let looks = (w.law.flow == Runs::Mind || w.law.flow_amount == Sent::Mind).then(|| w.look());
+    if let Some(l) = &looks { w.heard(l); }
+    let before = Before { has: &has, must, looks: looks.as_ref() };
+    let ways = Ways::new(w, &before);
 
     let mut runs: Vec<Run> = vec![];
-    for &i in &w.live { ways.start(w, &has, must, i, &mut runs); }
+    for &i in &w.live { ways.start(w, &before, i, &mut runs); }
     for r in &runs { if ground { w.ground[r.from as usize] -= r.n; } else { w.take(r.from, r.n); } }
 
     let mut crossed: Vec<(u32, u32)> = vec![];
@@ -60,6 +64,12 @@ fn find_ways(w: &mut World) {
     }
 }
 
+/// All that was there when the phase began, and what minds said then.
+struct Before<'a> { has: &'a [u32], /** Whether everybody sends, also uphill and its last one. */ must: bool, looks: Option<&'a Looks> }
+
+/// How gladly a mind sends something over a link, as a whole number, because these can be added up in any order.
+fn weight(likes: f64) -> u64 { if likes > 0.0 { ((likes.min(1e6) * 65536.0) as u64).max(1) } else { 0 } }
+
 /// Where tokens may run from each place, in one long list.
 /// With weights they may run over all these links. Without (then `upto` is 0) they run over the first one, and the
 /// second one is for those that came over the first.
@@ -72,14 +82,15 @@ struct Ways {
 }
 
 impl Ways {
-    fn new(w: &World, has: &[u32], must: bool) -> Ways {
+    fn new(w: &World, before: &Before) -> Ways {
+        let &Before { has, must, looks } = before;
         let mut ways = Ways { from: vec![0], k: vec![], upto: vec![] };
         // The key decides the order. What stands third is the weight.
         let mut some: Vec<(u64, u64, u64, u32)> = vec![];
         for (i, links) in w.links.iter().enumerate() {
             let (id, mine) = (w.id[i], has[i]);
             let less = |j: u32| mine.saturating_sub(has[j as usize]);
-            let runs = |j: u32| must || w.law.flow == Runs::Richest || less(j) >= 2;
+            let runs = |j: u32| must || matches!(w.law.flow, Runs::Richest | Runs::Mind) || less(j) >= 2;
             let near = || links.iter().enumerate().filter(|(_, l)| runs(l.to)).map(|(k, l)| (k as u32, l));
             let first = |wealth: &dyn Fn(u32) -> u32, some: &mut Vec<(u64, u64, u64, u32)>| {
                 some.clear();
@@ -98,6 +109,16 @@ impl Ways {
                     // Who must send and has no choice among poorer ones sends to the poorest there is.
                     if must && some.len() < 2 { first(&|n| n, &mut some); }
                 }
+                Runs::Mind => {
+                    let likes = |k: u32| looks.map_or(0.0, |s| s.each(i as u32, k as usize, To2::Run));
+                    some.extend(near().map(|(k, l)| (w.name(l.to), 0, weight(likes(k)) * l.width as u64, k)).filter(|x| x.2 > 0));
+                    // Who must send and likes nobody sends to the one it dislikes least.
+                    if must && some.is_empty() {
+                        let mut all: Vec<(f64, u64, u32)> = near().map(|(k, l)| (likes(k), w.luck(Why::Flow, id, w.name(l.to)), k)).collect();
+                        all.sort_unstable_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+                        some.extend(all.iter().take(2).enumerate().map(|(at, x)| (at as u64, 0, 0, x.2)));
+                    }
+                }
             }
             some.sort_unstable();
             let mut sum = 0;
@@ -111,16 +132,18 @@ impl Ways {
     fn of(&self, i: u32) -> &[u32] { &self.k[self.at(i)] }
 
     /// What an agent sends off at the start.
-    fn start(&self, w: &World, has: &[u32], must: bool, i: u32, out: &mut Vec<Run>) {
+    fn start(&self, w: &World, before: &Before, i: u32, out: &mut Vec<Run>) {
         // Who need not send keeps its last one.
-        let most = has[i as usize].saturating_sub(!must as u32);
+        let most = before.has[i as usize].saturating_sub(!before.must as u32);
         if most == 0 || self.of(i).is_empty() { return; }
-        if w.law.flow == Runs::Poorer && self.upto[self.at(i).end - 1] > 0 {
-            self.send(w, i, None, amount(w, has, i, self.of(i)).min(most as u64) as u32, 0, out);
+        if matches!(w.law.flow, Runs::Poorer | Runs::Mind) && self.upto[self.at(i).end - 1] > 0 {
+            let n = amount(w, before, i, self.of(i)).min(most as u64) as u32;
+            if n > 0 { self.send(w, i, None, n, 0, out); }
         } else {
             self.send(w, i, None, 1, 0, out);
             let r = out.last_mut().unwrap();
-            r.n = amount(w, has, i, &[r.k]).min(most as u64) as u32;
+            r.n = amount(w, before, i, &[r.k]).min(most as u64) as u32;
+            if r.n == 0 { out.pop(); }
         }
     }
 
@@ -157,16 +180,19 @@ impl Ways {
     }
 }
 
-/// How much runs from `i` over all these links together, if it has that much. At least one.
-fn amount(w: &World, has: &[u32], i: u32, over: &[u32]) -> u64 {
+/// How much runs from `i` over all these links together, if it has that much. At least one, unless its mind may keep all.
+fn amount(w: &World, before: &Before, i: u32, over: &[u32]) -> u64 {
+    let &Before { has, must, looks } = before;
     let mine = has[i as usize];
     let (mut gaps, mut weights, mut wide) = (0u64, 0u64, 0u64);
     for &k in over {
         let l = &w.links[i as usize][k as usize];
         let gap = mine.abs_diff(has[l.to as usize]) as u64;
         gaps += gap;
-        weights += gap.max(1);
-        wide += gap.max(1) * l.width as u64;
+        // Of several links each counts as much as runs over it.
+        let counts = if w.law.flow == Runs::Mind && over.len() > 1 { looks.map_or(1, |s| weight(s.each(i, k as usize, To2::Run))) } else { gap.max(1) };
+        weights += counts;
+        wide += counts * l.width as u64;
     }
     let n = match w.law.flow_amount {
         Sent::One => 1,
@@ -174,9 +200,11 @@ fn amount(w: &World, has: &[u32], i: u32, over: &[u32]) -> u64 {
         Sent::Level => gaps / (over.len() as u64 + 1),
         Sent::Half => mine as u64 / 2,
         Sent::All => mine as u64,
+        Sent::Mind => looks.map_or(0, |s| (share(s.own(i, Own::Send), s.own(i, Own::Hold)) * mine as f64) as u64),
     };
+    let least = (must || w.law.flow_amount != Sent::Mind) as u64;
     // A link that is twice as wide takes twice as much.
-    (n.max(1) as u128 * wide as u128 / weights as u128) as u64
+    (n.max(least) as u128 * wide as u128 / weights as u128) as u64
 }
 
 /// Links over which something ran widen by one, all others narrow by one.

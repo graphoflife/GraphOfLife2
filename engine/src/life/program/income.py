@@ -34,6 +34,14 @@ def income():
         tokens[a] -= n
         <<owe|tax_to|n|a>>
     @}
+    @tax-mind{
+    own = look_inside()
+    @talk| look_around()  # they only write to each other
+    for a in near:
+        if own[a]["pay"] > 0 and tokens[a] > 1:
+            tokens[a] -= 1
+            <<owe|tax_to|1|a>>
+    @}
     @new_tokens| new_tokens()
 
 def new_tokens():

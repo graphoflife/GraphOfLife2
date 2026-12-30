@@ -78,7 +78,7 @@ scenes! {
     Hang "hang" "Those who only hang on die" "Then it is asked who hardly belongs to the network." ["hangers" "dead_to"];
     Break "break" "Pieces die" "Then it is asked which pieces are not linked with the rest." ["pieces" "small" "dead_to"];
     Close "close" "Gaps close" "The neighbours of the dead make new links." ["gap" "price" "price_to" "room" "most_links"];
-    Change "change" "Minds change" "Some living minds change, each by itself." ["living"];
+    Change "change" "Minds change" "Some living minds change." ["living" "change"];
     Nothing "nothing" "Nothing happens" "There is nothing to do here in this step." [];
     Trim "trim" "Too many links" "Who has more links than it may have must let go of some." ["room" "crowded" "most_links"];
 }
@@ -358,7 +358,7 @@ impl Law {
                 Phase::Search => links.to_vec(),
                 Phase::Ends => vec!["turns"],
                 Phase::Deaths => if self.gap == Gap::Open { vec![] } else { links[1..].to_vec() },
-                Phase::Minds => vec!["living"],
+                Phase::Minds => if self.change == Change::Mistake { vec!["living", "change"] } else { vec!["living", "change", "mistakes"] },
             };
             let turn = match b.phase {
                 Phase::Births | Phase::Search => in_turn,

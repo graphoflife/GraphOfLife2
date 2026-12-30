@@ -52,6 +52,8 @@ const RULES: &[(&str, &str)] = &[
     ("contest_counts", "contest-places/contest-pot/loss_counts/+taker/+mind&moves_in/+gain/talk"),
     ("winner_counts", "+taken/!lost_to-winner"),
     ("mate_counts", "mate_pays/mate&+mind/mate&+parents"),
+    ("births-each", "births-asks/second-mind&mate_counts"),
+    ("births-look", "births-own/births-each"),
     ("link_says", "retry/+link_instead/price&has-deaths&gap-hands/price&has-deaths&gap-chain"),
 ];
 /// What is known of each agent, and forgotten when it dies.

@@ -12,4 +12,6 @@ pub mod table;
 pub mod web;
 pub mod world;
 #[cfg(test)]
+mod steer;
+#[cfg(test)]
 mod tests;

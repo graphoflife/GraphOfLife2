@@ -90,8 +90,7 @@ def contest():
             continue  # nobody else wants it
         claims[place] = put[place][place]
         @winner_counts{
-        @decides&!union| winner, winners = decide(place, claims)
-        @decides&union| winner, winners = decide(place, claims, each)
+        @decides| winner, winners = decide($decide_args)
         @!decides&home_weight{
         worth = {**claims, place: claims[place] * $home_weight}
         winner = max(claims, key=lambda a: (worth[a], -luck("win", place, a)))
@@ -273,7 +272,7 @@ def remember(put):
             @}
 
 @when !union
-def decide(place, claims):
+def decide($decide_args):
     @!sides| # Who wins a place, and whose stakes stay there.
     @sides| # Who wins a place, and whose stakes stay there. Stakes of one side count together.
     <<strongest>>
@@ -288,7 +287,7 @@ def decide(place, claims):
     @}
 
 @when union
-def decide(place, claims, each):
+def decide($decide_args):
     @!sides| # Who wins a place, and whose stakes stay there.
     @sides| # Who wins a place, and whose stakes stay there. Stakes of one side count together.
     <<strongest>>
@@ -329,6 +328,11 @@ def sides(claims):
                         found.append(b)
     return side
 
+@when side-mind
+def sides(place, claims, each):
+    # Who stakes tokens here says whether they count for the one who lives here.
+    return {a: place if a != place and each[a, place]["side"] > 0 else a for a in claims}
+
 def minds_move_in(taken):
     @always_moves_in{
     # Who lost goes on with a copy of the winner's mind, as it was before.
@@ -356,7 +360,8 @@ for a in near:
 @}
 
 @partial strongest
-@sides| side = sides(claims)
+@sides&!side-mind| side = sides(claims)
+@side-mind| side = sides(place, claims, each)
 @sides&winner-larger{
 worth = Counter()
 for a, n in claims.items():

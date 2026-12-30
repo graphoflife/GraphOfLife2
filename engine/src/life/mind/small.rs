@@ -27,6 +27,12 @@ impl Cases {
         let (rich, last, sign) = ((c.rich as usize).min(self.rich - 1), c.last as usize, (c.sign as usize).min(self.signs - 1));
         if itself { self.about() * TOWARDS + (rich * self.lucks + last.min(self.lucks - 1)) * ROW } else { ((rich * self.deeds + last.min(self.deeds - 1)) * self.signs + sign) * TOWARDS }
     }
+    /// The number by which luck knows the answer at a place. Questions of the first days stand in rows of nine, as they always did.
+    fn ticket(&self, place: usize) -> u64 {
+        let (others, t) = (self.about() * TOWARDS, TICKET[self.at(place).0]);
+        let row = 9 * if place < others { place / TOWARDS } else { (place - others) / ROW };
+        (row + match t { 0..=8 => t, 9..=17 => self.about() * 9 + t - 9, _ => (t - 17) << 16 }) as u64
+    }
     fn len(&self) -> usize { self.about() * TOWARDS + self.rich * self.lucks * ROW }
     /// Which question stands at a place, and in which case.
     fn at(&self, place: usize) -> (usize, Case) {
@@ -44,7 +50,7 @@ impl Cases {
 impl Table {
     pub fn founder(sight: &Sight, kind: Kind, luck: u64) -> Table {
         let cases = Cases::of(kind, sight);
-        Table { cases, answers: (0..cases.len()).map(|p| below(mix2(luck, p as u64), sight.answers(cases.at(p).0)) as u8).collect() }
+        Table { cases, answers: (0..cases.len()).map(|p| below(mix2(luck, cases.ticket(p)), sight.answers(cases.at(p).0)) as u8).collect() }
     }
 
     /// The answers in this case: to all questions about another one, or to all about itself.
@@ -67,7 +73,7 @@ impl Table {
     /// Each answer from the one or the other. If the other one tells apart more or less, its answer in the same case counts.
     pub fn mixed(&self, them: &Table, luck: u64) -> Table {
         let answers = self.answers.iter().enumerate().map(|(p, &mine)| {
-            if mix2(luck, p as u64) & 1 == 0 { return mine; }
+            if mix2(luck, self.cases.ticket(p)) & 1 == 0 { return mine; }
             let (q, case) = self.cases.at(p);
             if q < TOWARDS { them.answers[them.cases.row(false, &case) + q] } else { them.answers[them.cases.row(true, &case) + q - TOWARDS] }
         }).collect();

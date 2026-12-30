@@ -18,9 +18,10 @@ def births():
     @mate_pays{
     extra = {}
     for a, dowry$and_what in plans:
-        # The other parent gives as much, if it can and keeps a token.
+        # The other parent gives as much, if it can and keeps a token$and_likes.
         mate = mates[a]
-        extra[a] = dowry if mate and tokens[mate] > dowry else 0
+        @!mate_pays-mind| extra[a] = dowry if mate and tokens[mate] > dowry else 0
+        @mate_pays-mind| extra[a] = dowry if mate and tokens[mate] > dowry and $says_gift > 0 else 0
         if extra[a] > 0:
             tokens[mate] -= dowry
     @}
@@ -43,8 +44,9 @@ def births():
         @mate_counts| mate = second_parent($mate_args)
         tokens[a] -= dowry
         @mate_pays{
-        if mate and tokens[mate] > dowry:
-            # The other parent gives as much, if it can and keeps a token.
+        @!mate_pays-mind| if mate and tokens[mate] > dowry:
+        @mate_pays-mind| if mate and tokens[mate] > dowry and $says_gift > 0:
+            # The other parent gives as much, if it can and keeps a token$and_likes.
             tokens[mate] -= dowry
             dowry *= 2
         @}
@@ -55,6 +57,11 @@ def second_parent($mate_args):
     @second-any| return min(near[a], key=lambda b: luck("mate", a, b), default=None)
     @second-richest| # Its richest neighbour.
     @second-richest| return max(near[a], key=lambda b: (tokens[b], luck("mate", a, b)), default=None)
+    @second-mind{
+    # The neighbour it likes most, if it likes any.
+    liked = [b for b in near[a] if $says_mate > 0]
+    return max(liked, key=lambda b: ($says_mate, luck("mate", a, b)), default=None)
+    @}
     @mate-parents| # One of its neighbours by chance, of those that have a child now.
     @mate-parents| return min((b for b in near[a] if b in having), key=lambda b: luck("mate", a, b), default=None)
 
@@ -108,7 +115,8 @@ offers = [b for b in offers if b in liked or b in others[:$by_chance_too]]
 @offered-border| offers, handed = far_half(offers)
 @given-mind&offers| handed = [b for b in offers if $says_hand > 0]
 @room_check{
-if not room_for_child($room_args):
+@!with_parent-mind| if not room_for_child($room_args):
+@with_parent-mind| if own[a]["bind"] > 0 and not room_for_child($room_args):
     continue
 @}
 
@@ -124,9 +132,16 @@ appear(child, dowry)
 @mistakes| mind[child] = <<copy|its_mind|luck("copy", a, 0)>>
 @}
 @+mind&!mate| mind[child] = <<copy|mind[a]|luck("copy", a, 0)>>
-@with_parent&simple_links| tie(a, child)
-@with_parent&!simple_links&!retry| <<link|$payer|a|child|>>
-@retry| linked = <<link|$payer|a|child|>>
+@birth_payer-mind| payer = a if own[a]["treat"] > 0 else child  # who pays for its links
+@with_parent-yes&simple_links| tie(a, child)
+@with_parent-yes&!simple_links&!retry| <<link|$payer|a|child|>>
+@with_parent-mind&!retry{
+if own[a]["bind"] > 0:
+    @simple_links| tie(a, child)
+    @!simple_links| <<link|$payer|a|child|>>
+@}
+@with_parent-yes&retry| linked = <<link|$payer|a|child|>>
+@with_parent-mind&retry| linked = own[a]["bind"] <= 0 or <<link|$payer|a|child|>>
 @offers{
 for b in offers:
     @!hands&simple_links| tie(b, child)
@@ -161,6 +176,10 @@ def room_for_child($room_params):
     # Whether parent and child can be linked, else the child would be born apart from everybody.
     @price&birth_payer-child| child, parent = dowry - $price, tokens[a] - dowry
     @price&birth_payer-parent| child, parent = dowry, tokens[a] - dowry - $price
+    @birth_payer-mind{
+    treats = own[a]["treat"] > 0  # the parent pays
+    child, parent = dowry - $price * (not treats), tokens[a] - dowry - $price * treats
+    @}
     @price&!limited| return child > 0 and parent > 0
     @price&limited{
     if child < 1 or parent < 1:

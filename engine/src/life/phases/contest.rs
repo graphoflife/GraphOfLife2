@@ -27,7 +27,7 @@ pub fn play(w: &mut World) {
     match w.law.contest {
         Fight::Moves => moves(w, &had, |i, k| looks.each(i, k, To2::Move)),
         Fight::Links => { let s = stakes(w); links(w, &s) }
-        Fight::Places => { let s = stakes(w); places::settle(w, &s, |i, k| looks.each(i, k, To2::Join) > 0.0) }
+        Fight::Places => { let s = stakes(w); places::settle(w, &s, |i, k| looks.each(i, k, To2::Join) > 0.0, |i, k| looks.each(i, k, To2::Side) > 0.0) }
         Fight::Pot => { let s = stakes(w); places::pot(w, &s) }
     }
     // What the contest itself changed. What third ones get comes later and is not won.

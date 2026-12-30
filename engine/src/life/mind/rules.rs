@@ -12,18 +12,17 @@ const MOST: usize = 64;
 /// (0: any, else its case and 1), and has such a rule itself (0: any, else its `look`). A question about itself is
 /// about how it stands among its neighbours, what the last contest brought, and its own rules.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-struct Rule { asks: u8, answer: u8, rich: u8, last: u8, knows: u64 }
+struct Rule { asks: u8, answer: u8, rich: u8, last: u8, knows: u128 }
 
 #[derive(Debug)]
 pub struct Rules {
     list: Vec<Rule>,
     /// How it looks: one bit for each question and answer that stands together in one of its rules.
-    pub looks: u64,
+    pub looks: u128,
 }
 
-/// The bit for this answer to this question. The question about spreading comes after bit 63 and begins again at bit 0,
-/// where the question about moves stands: no world asks both.
-fn look(asks: u8, answer: u8) -> u64 { 1u64.wrapping_shl((asks * 4 + answer) as u32) }
+/// The bit for this answer to this question. No question has more than four answers.
+fn look(asks: u8, answer: u8) -> u128 { 1 << (asks * 4 + answer) }
 
 impl Rule {
     fn drawn(sight: &Sight, asked: &[usize], asks: usize, luck: u64) -> Rule {
@@ -34,7 +33,7 @@ impl Rule {
 }
 
 /// Something to know about another one, or in half of all cases nothing.
-fn known(sight: &Sight, asked: &[usize], luck: u64) -> u64 {
+fn known(sight: &Sight, asked: &[usize], luck: u64) -> u128 {
     let q = asked[below(mix2(luck, 1), asked.len() as u32) as usize];
     if luck & 1 == 0 { 0 } else { look(q as u8, below(mix2(luck, 2), sight.answers(q)) as u8) }
 }

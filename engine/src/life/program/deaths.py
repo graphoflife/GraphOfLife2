@@ -1,5 +1,7 @@
 def deaths():
     # Who has nothing left dies$also_dies.
+    @buys_life-mind| own = look_inside()
+    @buys_life-mind&talk| look_around()  # they only write to each other
     @!to_ground| dead = {a for a in near if tokens[a] == 0}
     @to_ground| dead = {a for a in near if tokens[a] == 0 and ground[a] == 0}
     @disaster{
@@ -22,7 +24,8 @@ def deaths():
         @gap-clean| if step - born[a] > $oldest and a not in dead and a not in asked:
         @!gap-clean| if step - born[a] > $oldest and a not in dead:
             # Another step costs a token, and nobody pays with its last one.
-            if tokens[a] > 1:
+            @!buys_life-mind| if tokens[a] > 1:
+            @buys_life-mind| if tokens[a] > 1 and own[a]["live"] > 0:
                 tokens[a] -= 1
                 <<owe|dead_to|1|a|0>>
             else:
@@ -76,16 +79,23 @@ def groups(who):
 @when gap-open
 def let_die(dead):
     # Their links end with them.
+    <<last_words>>
     for a in sorted(dead):
         bury(a)
 
 @when !gap-open
 def let_die(dead):
     # All go at once. Those who were linked leave one gap together, and then the gaps close.
+    <<last_words>>
     gaps = []
     for group in groups(dead):
         beside = {b for a in group for b in near[a]} - dead
-        @!gap-hands| gaps.append((min(group), sorted(beside, key=lambda b: luck("gap", min(group), b))))
+        @gap-mind{
+        # Whom one of the dead liked most comes first.
+        will = {b: max(graves[a][b] for a in group if b in graves[a]) for b in beside}
+        gaps.append((min(group), sorted(beside, key=lambda b: (-will[b], luck("gap", min(group), b)))))
+        @}
+        @!gap-hands&!gap-mind| gaps.append((min(group), sorted(beside, key=lambda b: luck("gap", min(group), b))))
         @gap-hands{
         # Those who are linked among themselves stand in one team, and the one with the fewest links joins for all.
         teams = sorted(groups(beside), key=lambda team: min(luck("gap", min(group), b) for b in team))
@@ -108,8 +118,9 @@ def let_die(dead):
                 tie(a, b)
             @}
     @}
-    @gap-heir/gap-clean{
+    @gap-heir/gap-clean/gap-mind{
     @gap-heir| heirs = [(max(beside, key=tokens.get), beside) for name, beside in gaps if beside]
+    @gap-mind| heirs = [(beside[0], beside) for name, beside in gaps if beside]
     @gap-clean| heirs = [(quiet_heir(beside), beside) for name, beside in gaps if beside]
     for heir, beside in heirs:
         # The heir takes over all links.
@@ -120,6 +131,12 @@ def let_die(dead):
             @}
             @!simple_links| <<link|heir|heir|b|(heir, b)>>
     @}
+
+@partial last_words
+@wills{
+for a in dead:
+    graves[a] = {b: $about_ab["gift"] for b in near[a]}  # how much it likes those who stay behind
+@}
 
 def quiet_heir(beside):
     # Who brings no strangers together, and of these who needs the fewest new links.
@@ -151,7 +168,7 @@ def bury(a):
         heir = max(near[a], key=lambda b: (tokens[b], luck("settle", a, b)), default=None)
         springs[:] = [heir if place == a else place for place in springs]
     @}
-    @+graves| graves[a] = list(near[a])
+    @+graves&!wills| graves[a] = list(near[a])
     for b in list(near[a]):
         cut(a, b)
     @dead_tokens| <<owe|dead_to|tokens[a]|a|0>>
@@ -159,6 +176,27 @@ def bury(a):
     for facts in $dicts:
         facts.pop(a, None)
 
+@when !change-mistake
+def minds_change():
+    @change-richest| # Now and then somebody takes over a copy of the mind of its richest neighbour.
+    @change-mind| # Now and then somebody takes over a copy of the mind of the neighbour it likes most, if it likes any.
+    @change-mind| each = look_around()
+    new = {}
+    for a in near:
+        @!always_change{
+        if unit(luck("living", a, 0)) >= $living:
+            continue
+        @}
+        @change-richest| b = max(near[a], key=lambda b: (tokens[b], luck("living", a, b)), default=None)
+        @change-mind{
+        liked = [b for b in near[a] if each[a, b]["learn"] > 0]
+        b = max(liked, key=lambda b: (each[a, b]["learn"], luck("living", a, b)), default=None)
+        @}
+        if b:
+            new[a] = <<copy|mind[b]|luck("copy", a, b)>>
+    mind.update(new)
+
+@when change-mistake
 def minds_change():
     # Living minds change by themselves.
     for a in near:

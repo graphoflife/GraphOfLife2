@@ -1,6 +1,6 @@
 # Meta-analysis
 
-What all {branches} research branches say together, on at most three pages. {worlds} worlds were played for them. A branch gets more room if it is more telling, not if it is newer. The letters name the branches of the [Tree](#/tree). Last weighed on 30 December 2026. All results so far come from the old engine, which was replaced on that day. The branches start again on the new one.
+What all {branches} research branches say together, on at most three pages. {worlds} worlds were played for them. A branch gets more room if it is more telling, not if it is newer. The letters name the branches of the [Tree](#/tree). Last weighed on 30 December 2026. Nearly all results come from the old engine, which was replaced on that day. The branches start again on the new one.
 
 **In short:** simple rules can build a network, repair it and keep it awake. A larger world holds hardly more kinds of lives. Twenty drawn worlds did in one step of size, but none of them in two. So nothing open-ended has been shown.
 
@@ -28,7 +28,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **S. Question everything.** Of 14 growing laws 13 also grow from the start of the first project. In that project's program, changing brains make worlds alike. Its algorithm now plays here too, link for link the same. *(in part)*
 - **H. Two trades.** Agents that need each other's waste live side by side, though nobody can see a trade. But there is room for fewer agents. *(in part)*
 - **N. The first project again.** In its own algorithm all eight findings we asked about came back: larger worlds live longer, a raffle is safer, memory does not win. In our law most did not. *(shown)*
-- **U. From scratch.** All questions again, in worlds drawn by chance from all settings. If every unused link is cut, most fall to dust or die. If those are spared that hold the network together, twice as many live. *(shown)*
+- **U. From scratch.** All questions, in worlds drawn by chance. If only unused links go that the network can spare, twice as many live. In the new engine 18 of 100 live, fewest where deaths leave gaps. *(shown)*
 - **E. Forecast.** The rules alone tell for 71 of 100 new worlds whether they live. Another seed of the same world tells 90. So fate lies mostly in the rules. Which laws grow could not be told. *(shown)*
 
 ## In one line

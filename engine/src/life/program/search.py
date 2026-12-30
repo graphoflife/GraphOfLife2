@@ -7,20 +7,25 @@ def search():
     @!turns-together/search-scarce| for a in in_turn():
     @turns-together&!search-scarce| for a in near:
         <<seeks>>
-        @turns-together&path| trips.append((a, *walk(a)))
+        @turns-together&path&!instead-mind| trips.append((a, *walk(a)))
+        @turns-together&instead-mind{
+        path, met = walk(a)
+        trips.append((a, path, met, met and $about_first["cut"] > 0))
+        @}
         @turns-together&!path| trips.append((a, walk(a)))
         @!turns-together{
         @path| path, met = walk(a)
+        @instead-mind| leaves = met and $about_first["cut"] > 0
         @!path| met = walk(a)
         <<fares>>
         <<arrive>>
         @}
     @turns-together&fare-paid{
-    for a, path, met in trips:
+    for $trip in trips:
         <<fares>>
     @}
     @turns-together{
-    @path| for a, path, met in trips:
+    @path| for $trip in trips:
     @!path| for a, met in trips:
         <<arrive>>
     @}
@@ -86,12 +91,24 @@ if met and met not in near[a]:
 if met:
     <<link|a|a|met|>>
 @}
-@instead&simple_links{
+@instead-mind&simple_links{
+if met and met not in near[a] and (not leaves or path[0] in near[a]):
+    if leaves:
+        cut(a, path[0])  # its mind gives up the link that it went over
+    tie(a, met)
+@}
+@instead-mind&!simple_links{
+if met and leaves:
+    <<instead|a|a|met|a|path[0]>>  # its mind gives up the link that it went over
+elif met:
+    <<link|a|a|met|>>
+@}
+@instead-yes&simple_links{
 if met and met not in near[a] and path[0] in near[a]:
     cut(a, path[0])  # it gives up the link that it went over
     tie(a, met)
 @}
-@instead&!simple_links{
+@instead-yes&!simple_links{
 if met:
     <<instead|a|a|met|a|path[0]>>
 @}

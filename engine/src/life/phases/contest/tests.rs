@@ -108,7 +108,7 @@ fn conquered(words: &str) -> World {
     // The other two tokens of the middle were staked at 1, where they lose against 4.
     let mut s = s;
     s.lay(&w, 0, 0, 2);
-    places::settle(&mut w, &s, |_, _| false);
+    places::settle(&mut w, &s, |_, _| false, |_, _| false);
     w
 }
 
@@ -123,6 +123,19 @@ fn a_place_goes_on_with_the_stakes_that_won_and_with_the_mind_of_the_winner() {
     let end = |i: usize| (w.links[i][0].staked, w.links[i][0].did);
     assert_eq!((end(1), end(2), end(0)), ((2, 2), (4, 3), (2, 2)));
     assert_eq!((w.links[0][1].staked, w.links[0][1].did), (0, 1));
+}
+
+#[test]
+fn who_helps_a_neighbour_counts_for_it() {
+    // At home lie 5, 1 stakes 3 there and 2 stakes 7. Alone 2 wins. If it helps, the one who lives there stays.
+    for helps in [false, true] {
+        let mut w = star("side=mind,lost_to=winner,mistakes=0", &[5, 6, 8]);
+        let was = w.mind[0].name;
+        let s = at_the_middle(&w, &[5, 3, 7]);
+        places::settle(&mut w, &s, |_, _| false, |i, _| helps && i == 2);
+        assert_eq!(w.mind[0].name == was, helps);
+        assert_eq!(w.taker[0], if helps { w.id[0] } else { w.id[2] });
+    }
 }
 
 #[test]

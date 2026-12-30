@@ -5,7 +5,7 @@
 //! has a round of its own, and plans when its turn comes.
 
 use super::in_turn;
-use crate::life::mind::{share, Looks, Own, To2};
+use crate::life::mind::{share, Looks, Own, To2, TOWARDS};
 use crate::life::story::{Event, Scene};
 use crate::life::table::*;
 use crate::life::world::{Why, World, NOBODY};
@@ -17,39 +17,39 @@ struct Plan {
     dowry: u32,
     /// The neighbours offered to the child, in an order by luck, and whether the parent hands its own link over.
     offers: Vec<(u32, bool)>,
+    /// Whether the child is linked with its parent, and who pays for its links.
+    bound: bool,
+    payer: Pays,
 }
 
 /// What minds said when the phase began. It holds for the whole phase, however links move meanwhile.
 struct Said {
     looks: Option<Looks>,
-    /// For each agent, by the place of the neighbour: whether to link a child with it, and whether to hand the link over.
-    near: Vec<Vec<(u32, bool, bool)>>,
+    /// For each agent, by the place of the neighbour, the answers about it.
+    near: Vec<Vec<(u32, [f32; TOWARDS])>>,
 }
 
 impl Said {
     fn now(w: &World) -> Said {
         let l = &w.law;
-        let (chosen, given) = (l.offered == Offered::Mind, l.given == Given::Mind);
-        let of_others = chosen || given;
-        let looks = (of_others || l.births == When::Mind || matches!(l.dowry, Dowry::Any | Dowry::Either)).then(|| w.look());
+        let of_others = l.offered == Offered::Mind || l.given == Given::Mind || l.second_parent == Mate::Mind || l.mate_pays == If::Mind;
+        let looks = (of_others || l.births == When::Mind || matches!(l.dowry, Dowry::Any | Dowry::Either) || l.birth_payer == Pays::Mind || l.with_parent == If::Mind).then(|| w.look());
         let mut near = vec![];
         if let (true, Some(s)) = (of_others, &looks) {
             near.resize(w.id.len(), vec![]);
             for &i in &w.live {
-                near[i as usize] = w.neighbours(i).enumerate().map(|(k, j)| (j, chosen && s.each(i, k, To2::Child) > 0.0, given && s.each(i, k, To2::Hand) > 0.0)).collect();
-                near[i as usize].sort_unstable();
+                near[i as usize] = w.neighbours(i).enumerate().map(|(k, j)| (j, s.all(i, k))).collect();
+                near[i as usize].sort_unstable_by_key(|s| s.0);
             }
         }
         Said { looks, near }
     }
     fn own(&self, i: u32, q: Own) -> f64 { self.looks.as_ref().map_or(0.0, |s| s.own(i, q)) }
     /// Who became a neighbour since then is looked at now.
-    fn about(&self, w: &World, i: u32, j: u32) -> (bool, bool) {
-        let near = &self.near[i as usize];
-        match near.binary_search_by_key(&j, |s| s.0) {
-            Ok(k) => (near[k].1, near[k].2),
-            Err(_) => { let a = w.meet(i, j); (a[To2::Child as usize] > 0.0, a[To2::Hand as usize] > 0.0) }
-        }
+    fn about(&self, w: &World, i: u32, j: u32, q: To2) -> f64 {
+        // Newborns may stand beyond the end of the list, and nobody looked at them yet.
+        let known = self.near.get(i as usize).and_then(|near| near.binary_search_by_key(&j, |s| s.0).ok().map(|k| near[k].1));
+        known.unwrap_or_else(|| w.meet(i, j))[q as usize] as f64
     }
 }
 
@@ -61,10 +61,10 @@ pub fn play(w: &mut World) {
     let mut has_child = vec![false; w.id.len()];
     if w.law.turns == Turns::Together {
         let plans: Vec<Plan> = who.iter().filter_map(|&i| plan(w, &said, i)).collect();
-        round(w, &plans, &mut has_child);
+        round(w, &said, &plans, &mut has_child);
         w.scene(Scene::Bind);
     } else {
-        for i in who { if let Some(p) = plan(w, &said, i) { w.tell(Event::Turn); round(w, &[p], &mut has_child); } }
+        for i in who { if let Some(p) = plan(w, &said, i) { w.tell(Event::Turn); round(w, &said, &[p], &mut has_child); } }
         w.scene(Scene::BornInTurn);
     }
 }
@@ -81,15 +81,17 @@ fn plan(w: &World, said: &Said, i: u32) -> Option<Plan> {
         Dowry::Most => has,
     }.min(if l.parent_keeps { w.spare(i) } else { has });
     if !wants || dowry < l.least_child { return None; }
-    let plan = Plan { parent: i, dowry, offers: offers(w, said, i) };
-    (!l.with_parent || room_for_child(w, &plan)).then_some(plan)
+    let bound = match l.with_parent { If::No => false, If::Yes => true, If::Mind => said.own(i, Own::Bind) > 0.0 };
+    let payer = if l.birth_payer == Pays::Parent || l.birth_payer == Pays::Mind && said.own(i, Own::Treat) > 0.0 { Pays::Parent } else { Pays::Child };
+    let plan = Plan { parent: i, dowry, offers: offers(w, said, i), bound, payer };
+    (!bound || room_for_child(w, &plan)).then_some(plan)
 }
 
 /// Whether parent and child can be linked: else the child would be born apart from everybody. It counts the links that
 /// the parent hands over, as far as the child can take them.
 fn room_for_child(w: &World, p: &Plan) -> bool {
     let l = &w.law;
-    let pays = |by: Pays| if l.birth_payer == by { l.price } else { 0 };
+    let pays = |by: Pays| if p.payer == by { l.price } else { 0 };
     let (Some(child), Some(parent)) = (p.dowry.checked_sub(pays(Pays::Child)), (w.tokens[p.parent as usize] - p.dowry).checked_sub(pays(Pays::Parent))) else { return false };
     let most = |tokens: u32| (if l.room == Room::Free { u32::MAX } else { tokens }).min(if l.most_links == 0 { u32::MAX } else { l.most_links });
     let handed = (p.offers.iter().filter(|o| o.1).count() as u32).min(most(child).saturating_sub(1));
@@ -109,19 +111,19 @@ fn offers(w: &World, said: &Said, i: u32) -> Vec<(u32, bool)> {
         Offered::Half => near.truncate(near.len().div_ceil(2)),
         // The order is by luck already, so the first ones with room that the mind did not choose are drawn by chance.
         Offered::Nobody | Offered::Mind => near.retain(|&j| {
-            let drawn = !(l.offered == Offered::Mind && said.about(w, i, j).0);
+            let drawn = !(l.offered == Offered::Mind && said.about(w, i, j, To2::Child) > 0.0);
             if drawn && (by_chance == 0 || !w.has_room(j)) { return false; }
             by_chance -= drawn as u32;
             true
         }),
     }
-    near.into_iter().map(|j| (j, match l.given { Given::Copied => false, Given::Handed => true, Given::Mind => said.about(w, i, j).1 })).collect()
+    near.into_iter().map(|j| (j, match l.given { Given::Copied => false, Given::Handed => true, Given::Mind => said.about(w, i, j, To2::Hand) > 0.0 })).collect()
 }
 
 /// Carries out plans that were made at the same moment.
-fn round(w: &mut World, plans: &[Plan], has_child: &mut [bool]) {
+fn round(w: &mut World, said: &Said, plans: &[Plan], has_child: &mut [bool]) {
     for p in plans { has_child[p.parent as usize] = true; }
-    let mates: Vec<Option<u32>> = plans.iter().map(|p| mate(w, p.parent, has_child)).collect();
+    let mates: Vec<Option<u32>> = plans.iter().map(|p| mate(w, said, p.parent, has_child)).collect();
     // Everybody pays for its own child first. Only what is left can go to a child with somebody else.
     for p in plans { w.take(p.parent, p.dowry); }
     let children: Vec<u32> = plans.iter().zip(mates).map(|(p, mate)| {
@@ -129,7 +131,8 @@ fn round(w: &mut World, plans: &[Plan], has_child: &mut [bool]) {
         let (mut mind, mut gets) = (w.mind[p.parent as usize].clone(), p.dowry);
         if let Some(m) = mate {
             mind = mind.mixed(&w.mind[m as usize], &w.law, w.luck(Why::Mate, name, NOBODY));
-            if w.law.mate_pays && w.spare(m) >= p.dowry { gets += w.take(m, p.dowry); }
+            let pays = match w.law.mate_pays { If::No => false, If::Yes => true, If::Mind => said.about(w, m, p.parent, To2::Gift) > 0.0 };
+            if pays && w.spare(m) >= p.dowry { gets += w.take(m, p.dowry); }
         }
         let mind = mind.copy(&w.law, w.luck(Why::Copy, name, NOBODY));
         let child = w.spawn(p.parent, mate, gets, mind);
@@ -141,8 +144,8 @@ fn round(w: &mut World, plans: &[Plan], has_child: &mut [bool]) {
     if w.law.turns == Turns::Together { w.scene(Scene::Born); }
     // Room and money may be scarce. The plans stand in the order of their turns, or of their tickets.
     for (p, child) in plans.iter().zip(children) {
-        let payer = match w.law.birth_payer { Pays::Child => child, Pays::Parent => p.parent };
-        let mut waits = w.law.with_parent && !w.link(payer, p.parent, child);
+        let payer = if p.payer == Pays::Parent { p.parent } else { child };
+        let mut waits = p.bound && !w.link(payer, p.parent, child);
         for &(j, handed) in &p.offers {
             if handed { w.link_instead(payer, j, child, (p.parent, j)); } else { w.link(payer, j, child); }
             // A parent without room for its child has some as soon as it handed a link over.
@@ -151,12 +154,16 @@ fn round(w: &mut World, plans: &[Plan], has_child: &mut [bool]) {
     }
 }
 
-fn mate(w: &World, i: u32, has_child: &[bool]) -> Option<u32> {
+fn mate(w: &World, said: &Said, i: u32, has_child: &[bool]) -> Option<u32> {
     let luck = |j: u32| w.luck(Why::Mate, w.name(i), w.name(j));
     match w.law.second_parent {
         Mate::No => None,
         Mate::Any => w.neighbours(i).min_by_key(|&j| luck(j)),
         Mate::Richest => w.neighbours(i).max_by_key(|&j| (w.tokens[j as usize], luck(j))),
+        Mate::Mind => {
+            let likes = |j: u32| said.about(w, i, j, To2::Mate);
+            w.neighbours(i).filter(|&j| likes(j) > 0.0).max_by(|&a, &b| likes(a).total_cmp(&likes(b)).then(luck(a).cmp(&luck(b))))
+        }
         // The newborn may stand beyond the end of the list. They have no child yet.
         Mate::Parents => w.neighbours(i).filter(|&j| has_child.get(j as usize) == Some(&true)).min_by_key(|&j| luck(j)),
     }

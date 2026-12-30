@@ -8,7 +8,7 @@
 //! `shuffled` moves everybody about in memory; the tests do that before each
 //! step, and the world must stay the same.
 
-use super::mind::Mind;
+use super::mind::{Looks, Mind, To2};
 use super::order::Phase;
 use super::story::{Event, Scene, State, BEGIN, END};
 use super::table::*;
@@ -48,9 +48,9 @@ pub struct Link {
     pub width: u8,
 }
 
-/// What is left of an agent until its tokens are dealt out: who was near, and its parents.
+/// What is left of an agent until its tokens are dealt out: who was near, its parents, and how much it liked each neighbour, if anybody asks.
 #[derive(Clone, Debug)]
-struct Grave { near: Vec<u64>, parents: [u64; 2] }
+struct Grave { near: Vec<u64>, parents: [u64; 2], will: Vec<f64> }
 
 /// Tokens on their way: from whom, to whom, and who is meant by `Winner` or `OtherEnd`.
 #[derive(Clone, Copy, Debug)]
@@ -58,7 +58,7 @@ struct Due { n: u32, from: u64, to: To, other: u64 }
 
 /// Lists of the whole world that some payees need. Each is made at most once while tokens are dealt out.
 #[derive(Default)]
-struct Crowd { order: OnceCell<Vec<u32>>, children: OnceCell<Names<Vec<u32>>> }
+struct Crowd { order: OnceCell<Vec<u32>>, children: OnceCell<Names<Vec<u32>>>, looks: OnceCell<Looks> }
 
 /// A gift that must be paid back.
 #[derive(Clone, Copy, Debug)]
@@ -335,6 +335,20 @@ impl World {
                 return;
             }
             To::PoorestNeighbour if !near.is_empty() => return self.fill(near, all, d.from, gets),
+            To::Liked => {
+                // Nobody hears what is said here: that would change what others see before their tokens arrive.
+                let likes: Vec<f64> = match home {
+                    Some(i) => { let looks = crowd.looks.get_or_init(|| self.look()); (0..near.len()).map(|k| looks.each(i, k, To2::Gift)).collect() }
+                    None => near.iter().map(|&j| self.liked(d.from, j)).collect(),
+                };
+                let (some, weights): (Vec<u32>, Vec<f64>) = near.iter().zip(likes).filter(|x| x.1 > 0.0).unzip();
+                if some.is_empty() { near } else {
+                    let mut parts = vec![];
+                    apportion(&weights, d.n, |k| self.luck(Why::Settle, mix2(13, d.from), self.name(some[k])), &mut parts);
+                    gets.extend(some.into_iter().zip(parts).filter(|g| g.1 > 0).map(|(j, n)| (j, n, d.from)));
+                    return;
+                }
+            }
             To::Children => {
                 let all = crowd.children.get_or_init(|| {
                     let mut all = Names::<Vec<u32>>::default();
@@ -358,7 +372,8 @@ impl World {
             }
             _ => near,
         };
-        if who.is_empty() { self.scatter(all, mix2(7, d.from), crowd, gets, lost) } else { self.deal(&who, all, mix2(8, d.from ^ d.other), d.from, gets) }
+        let other = if d.to == To::Liked { NOBODY } else { d.other };
+        if who.is_empty() { self.scatter(all, mix2(7, d.from), crowd, gets, lost) } else { self.deal(&who, all, mix2(8, d.from ^ other), d.from, gets) }
     }
 
     /// Evenly, and what does not divide goes to some by chance.
@@ -425,7 +440,7 @@ impl World {
             // What the other end is paid for the link counts for its room.
             let keeps = if x == payer { tokens.saturating_sub(l.price) } else if l.price_to == To::OtherEnd { tokens + l.price } else { tokens };
             // Where the network must stay whole, a link too many is no reason to refuse one: it is handed on later. So is no link that only changes its other end.
-            let easy = l.crowded != Crowded::End && (gap || links < self.degree(x));
+            let easy = !l.crowded.ends() && (gap || links < self.degree(x));
             (l.most_links == 0 || links < l.most_links as usize) && (l.room == Room::Free || easy || links < keeps as usize)
         };
         i != j && !self.linked(i, j) && room(i) && room(j) && (l.price == 0 || then(payer).1 > l.price)
@@ -524,9 +539,10 @@ impl World {
 
     /// Nobody keeps more links than it may have.
     fn trim(&mut self) {
-        let stay = self.law.crowded != Crowded::End;
         if self.law.crowded == Crowded::Hand && self.law.room != Room::Free { self.hand_on(); }
-        self.give_up(stay);
+        let looks = (self.law.crowded == Crowded::Mind).then(|| self.look());
+        if let Some(l) = &looks { self.heard(l); }
+        self.give_up(!self.law.crowded.ends(), looks);
     }
 
     /// Who has more links than tokens lets go of those whose two ends share a neighbour. If that is not enough, the neighbour
@@ -555,16 +571,17 @@ impl World {
         }
     }
 
-    /// Links that are too many end, the longest unused first, else by chance. All at once.
-    fn give_up(&mut self, any: bool) {
+    /// Links that are too many end, the least liked first where minds say so, then the longest unused, else by chance. All at once.
+    fn give_up(&mut self, any: bool, looks: Option<Looks>) {
         let mut gone: Vec<(u64, u64)> = vec![];
         for &i in &self.live {
             let l = &self.law;
             let most = if any || l.room == Room::Free { usize::MAX } else { self.tokens[i as usize] as usize }.min(if l.most_links == 0 { usize::MAX } else { l.most_links as usize });
             if self.degree(i) <= most { continue; }
-            let mut all: Vec<(u8, u64, u64)> = self.links[i as usize].iter().map(|l| (255 - l.idle, pair(self, Why::Trim, i, l.to), self.name(l.to))).collect();
-            all.sort_unstable();
-            gone.extend(all[..self.degree(i) - most].iter().map(|x| (self.name(i).min(x.2), self.name(i).max(x.2))));
+            let likes = |k: usize| looks.as_ref().map_or(0.0, |l| l.each(i, k, To2::Keep));
+            let mut all: Vec<(f64, (u8, u64, u64))> = self.links[i as usize].iter().enumerate().map(|(k, l)| (likes(k), (255 - l.idle, pair(self, Why::Trim, i, l.to), self.name(l.to)))).collect();
+            all.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+            gone.extend(all[..self.degree(i) - most].iter().map(|x| (self.name(i).min(x.1 .2), self.name(i).max(x.1 .2))));
         }
         gone.sort_unstable();
         gone.dedup();
@@ -601,6 +618,18 @@ impl World {
         i
     }
 
+    /// These are about to die, all at the same moment. If their minds have a say in what comes after them, they speak now.
+    pub fn last_words(&mut self, who: &[u32]) {
+        if self.law.gap != Gap::Mind && !self.law.to_liked() { return; }
+        let looks = self.look();
+        for &i in who {
+            let (near, will) = self.neighbours(i).enumerate().map(|(k, j)| (self.name(j), looks.each(i, k, To2::Gift))).unzip();
+            self.graves.insert(self.name(i), Grave { near, parents: self.parents[i as usize], will });
+        }
+    }
+    /// How much a dead one liked somebody who was its neighbour.
+    pub fn liked(&self, dead: u64, j: u32) -> f64 { self.graves.get(&dead).and_then(|g| g.near.iter().position(|&n| n == self.name(j)).map(|k| g.will[k])).unwrap_or(f64::NEG_INFINITY) }
+
     /// An agent goes. Its links end, a spring at its place goes to its richest neighbour, and its tokens go where the law says.
     pub fn bury(&mut self, i: u32) {
         let u = i as usize;
@@ -614,7 +643,8 @@ impl World {
         }
         while let Some(k) = self.degree(i).checked_sub(1) { self.cut(i, k); }
         let (left, lay) = (std::mem::take(&mut self.tokens[u]), std::mem::take(&mut self.ground[u]));
-        self.graves.insert(id, Grave { near, parents: self.parents[u] });
+        let parents = self.parents[u];
+        self.graves.entry(id).or_insert(Grave { near, parents, will: vec![] });
         self.owe(left, id, self.law.dead_to, NOBODY);
         self.owe(lay, id, To::Ground, NOBODY);
         self.id[u] = NOBODY;
