@@ -32,9 +32,9 @@ def deaths():
     @}
     let_die(dead)
     @hangers{
-    # Who only hangs on dies. Of two who hang on each other only one goes, by luck.
-    ticket = {a: luck("die", a, 1) for a in near if hangs_on(a)}
-    let_die({a for a in ticket if not any(b in ticket and ticket[b] < ticket[a] for b in near[a])})
+    # Who only hangs on dies. Of two who hang on each other only the poorer one goes.
+    hanging = {a for a in near if hangs_on(a)}
+    let_die({a for a in hanging if not any(poverty(b) < poverty(a) for b in near[a] if b in hanging)})
     @}
     @pieces-small{
     # Small pieces die.
@@ -50,12 +50,16 @@ def hangs_on(a):
     @hangers-leaves| # Whether it has only one link.
     @hangers-leaves| return len(near[a]) == 1
     @hangers-passages{
-    # Whether it has only one link, or only stands between two strangers.
+    # Whether it has only one link, or only stands between two strangers and is poorer than both.
     if len(near[a]) == 2:
         b, c = near[a]
-        return b not in near[c]
+        return b not in near[c] and poverty(a) < min(poverty(b), poverty(c))
     return len(near[a]) == 1
     @}
+
+def poverty(a):
+    # The poorest have the lowest. Of two as poor luck decides.
+    return tokens[a], luck("die", a, 1)
 
 def groups(who):
     # Those of them who hang together over links stand in one group.
@@ -81,7 +85,12 @@ def let_die(dead):
     gaps = []
     for group in groups(dead):
         beside = {b for a in group for b in near[a]} - dead
-        gaps.append((min(group), sorted(beside, key=lambda b: luck("gap", min(group), b))))
+        @!gap-hands| gaps.append((min(group), sorted(beside, key=lambda b: luck("gap", min(group), b))))
+        @gap-hands{
+        # Those who are linked among themselves stand in one team, and the one with the fewest links joins for all.
+        teams = sorted(groups(beside), key=lambda team: min(luck("gap", min(group), b) for b in team))
+        gaps.append((min(group), [min(team, key=lambda b: (len(near[b]), b)) for team in teams]))
+        @}
     @gaps-scarce| gaps.sort(key=lambda gap: luck("gap", gap[0], 0))  # two gaps may want the same room
     for a in sorted(dead):
         bury(a)

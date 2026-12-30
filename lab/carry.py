@@ -18,6 +18,9 @@ link_steering link_search link_upkeep valence inactive_window link_cost minds hi
 living_minds random_decisions mutation_probability rival mistakes message_amount random_input_amount round founders ring_links ring_moved sink total_tokens seed allocation pool springs wear veins revolt_tokens wealth_guard""".split())
 
 
+# A fresh small mind said yes to a stranger one time in two. Now it is three times in four, so it is asked less often.
+RARE = {k: dict(seek_rate=0.67) for k in ("2", "3", "4")}
+
 def told(number):
     out = subprocess.run([OLD, "settings", number], capture_output=True, text=True, check=True).stdout
     return {k: (v[0], v[1], v[2]) for k, v in json.loads(out)["is"].items()}
@@ -46,12 +49,15 @@ def carry(number):
         w["contest"] = {"moves": "moves", "links": "links", "places": "places", "shares": "places"}[o["contested"]]
         w["game"] = o["game_of_moves"]
         # The old small rules staked evenly on those the mind liked most.
-        w["split"] = {"full": "either" if o["contested"] == "shares" else "best", "weakest_first": "poorest_first", "strongest_first": "richest_first"}[o["allocation"]]
+        w["split"] = {"full": "either" if o["contested"] == "shares" and brain else "best", "weakest_first": "poorest_first", "strongest_first": "richest_first"}[o["allocation"]]
         w["home_weight"], w["keep_home"] = o["incumbency"], o["keep_home"]
         w["winner"] = "lottery" if o["winner"] == "lottery" else "larger"
         if o["winner"] == "coalition": w["union"] = "heads" if o["wealth_guard"] == "heads" else "tokens"
         if o["pool"] != "off": w["side"] = "same_mind" if o["pool"] == "genotype" else "relatives"
         w["lost_to"] = "winner" if o["contested"] == "shares" else o["lost"]
+        # On links the loser paid one token to the winner where the stakes went back.
+        if o["contested"] == "moves" and o["lost"] == "back": w["lost_to"] = "winner"
+        if o["contested"] == "links" and o["lost"] == "back": w["lost_to"] = "winner"; lost.append("lost=back: the loser paid one token, now it loses its stake")
         w["moves_in"] = chance("catch_minds") if o["contested"] in ("moves", "links") else 1
         if o["wealth_guard"] == "limit": lost.append("wealth_guard=limit")
         if o["revolt_tokens"] == "separate" and o["winner"] == "coalition": lost.append("revolt_tokens=separate")
@@ -60,14 +66,20 @@ def carry(number):
     # Tokens that run.
     flow = o["passes"] in ("tokens", "both") or contest and o["wealth_guard"] == "level"
     if flow: w["flow"], w["flow_of"] = "poorest", "tokens"
+    # One token went over every link, from the richer to the poorer end.
+    if contest and o["wealth_guard"] == "level": w.update(flow="poorer", flow_amount="level")
     if o["contested"] == "food":
         flow = True
-        w.update(flow="poorest", flow_of="ground", tax="wear", wear=o["wear"], income_to="springs" if int(o["springs"]) else "ground", springs=max(1, int(o["springs"])), veins="yes" if on("veins") else "no")
+        w.update(flow="poorest", flow_of="ground", tax="wear", wear=o["wear"], tax_to="springs" if int(o["springs"]) else "ground", springs=max(1, int(o["springs"])), veins="yes" if on("veins") else "no")
 
     # Births.
     # The old large births asked only how much. Any amount meant a child.
-    if large: w.update(births="can", dowry="any")
-    else: w.update(births={"enough": "enough", "choice": "mind", "win": "won"}[o["births"]], dowry="gain" if o["births"] == "win" else "half")
+    # A small mind said nothing, the least or half.
+    if large and brain: w.update(births="can", dowry="any")
+    elif large or o["births"] == "choice": w.update(births="mind", dowry="either")
+    else: w.update(births={"enough": "enough", "win": "won"}[o["births"]], dowry="gain" if o["births"] == "win" else "half")
+    # The small rule let one after another have its child, in an order by chance.
+    if not large: w["turns"] = "chance"
     w["least_child"] = o["least_child"]
     w["parent_keeps"] = "yes" if on("parent_keeps") or not large else "no"
     if o["two_parents"] != "no": w["second_parent"] = o["two_parents"]
@@ -113,8 +125,8 @@ def carry(number):
             ends = True
             # Where only the largest piece lived on, cuts could break the network. Elsewhere the two ends had to share a neighbour.
             w.update(ends="unused", needs_shared=0 if kind in ("largest_piece", "estate") else 1)
-        if "step_on" in links: search.append(dict(seekers="losers", finds="walk", way=2, consent="nobody", instead="yes"))
-        if "buy" in links: search.append(dict(seekers="everybody", finds="walk", way=2, consent="seeker"))
+        if "step_on" in links: search.append(dict(seekers="losers" if contest else "everybody", finds="walk", way=2, consent="nobody", instead="yes"))
+        if "buy" in links: search.append(dict(seekers="everybody", finds="walk", way=2, consent="seeker", **RARE.get(o["minds"], {})))
         if len(search) == 2: lost.append("links are bought too: a world has one kind of search")
         search = search[:1]
     if trial == 10 or int(o["strangers_meet"]):
@@ -124,8 +136,8 @@ def carry(number):
     w["most_links"] = o["valence"]
     if o["link_cost"] == "room": w["room"] = "tokens"
     # The old engine never tore the network here, unless only the largest piece lived on.
-    if o["link_cost"] in ("room", "locked") and kind != "largest_piece": w["crowded"] = "hand"
-    if o["link_cost"] == "locked": w.update(room="bound" if contest and o["contested"] != "moves" else "tokens")
+    if o["link_cost"] in ("room", "locked") and kind != "largest_piece": w["crowded"] = "keep" if kind == "estate" else "hand"
+    if o["link_cost"] == "locked": w.update(room="bound" if contest and o["contested"] in ("links", "places") else "tokens")
     if o["link_cost"] == "held": w.update(price=1, price_to="held", birth_payer="child")
     if "buy" in links: w.update(price=1, price_to="other_end")
 
@@ -146,13 +158,12 @@ def carry(number):
 
     # New tokens, and tokens that leave.
     income = o["contested"] == "food" or int(o["tokens_created_per_phase"]) > 0 or o["sink"] == "agents"
-    if o["sink"] == "agents": w["tax"] = "each"
+    if o["sink"] == "agents": w["tax"], w["tax_to"] = "each", "reserve"
     if int(o["tokens_created_per_phase"]):
         phases = 2 if o["round"] == "births_first" else 1
         w["new_tokens"] = phases * int(o["tokens_created_per_phase"])
         w["income_to"] = "springs" if o["source"] == "node" else {"uniform": "anybody", "by_tokens": "by_wealth", "children": "parents", "local": "anybody"}.get(o["redistribution"], o["redistribution"])
         w["springs"] = 1
-    if o["sink"] == "agents": lost.append("the tax left the world, now it is dealt out")
 
     # The start, and the order of a step.
     w.update(founders=o["founders"], ring=o["ring_links"], moved=int(o["ring_moved"]) / 100, tokens=o["total_tokens"], seed=o["seed"])
@@ -161,7 +172,8 @@ def carry(number):
     if o["round"] == "births_only": order = "b" + middle + ("u" if ends else "") + "d"
     elif two: order = "b" + ("u" if ends and after in ("births", "both") else "") + "dc" + middle + ("u" if ends and after in ("contest", "both", "never") else "") + "d"
     else: order = ("c" if contest else "") + middle.replace("n", "") + "b" + ("n" if search else "") + ("u" if ends else "") + "d"
-    w["order"] = ("i" if income else "") + order
+    # New tokens came with those of the dead, at the end. Food rose first.
+    w["order"] = order if not income else "i" + order if o["contested"] == "food" else order[:-1] + "i" + order[-1]
     first = ["order"]
     return ";" + ",".join(f"{k}={w[k]}" for k in first + [k for k in w if k not in first]), lost
 

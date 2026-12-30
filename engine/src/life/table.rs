@@ -151,8 +151,9 @@ answers! {
         Can "can" "whenever it can" "Whoever has the tokens for a child has one.";
     }
     Dowry {
-        One "one" "one token" "";
-        Half "half" "half of its tokens" "";
+        Least "least" "as few as it needs" "";
+        Half "half" "half of its tokens" "Rounded down.";
+        Either "either" "as few as it needs, or half, as the mind says" "";
         Gain "gain" "half of what it won last" "Rounded up.";
         Any "any" "as many as the mind likes" "";
         Most "most" "all but one" "";
@@ -208,12 +209,13 @@ answers! {
     }
     Crowded {
         End "end" "they end" "Those unused for longest go first. The network may break.";
-        Hand "hand" "they end only if the network stays whole, else a neighbour takes them" "A link ends if its two ends share a neighbour. The others go to the neighbour with the most room. If it has none left, the agent keeps them. Links that close the gap of a dead one are made in any case.";
+        Hand "hand" "they end only if the network stays whole, else a neighbour takes them" "A link ends if its two ends share a neighbour. The others go to the neighbour with the most room. If it has none left, the agent keeps them.";
+        Keep "keep" "they stay, only no new ones come" "";
     }
     Gap {
         Open "open" "nothing: its links are gone" "";
-        Hands "hands" "its neighbours join hands, in a ring" "In an order drawn by chance. Each death leaves one more loop.";
-        Chain "chain" "its neighbours join hands, in a chain" "In an order drawn by chance. What hung together still does, and no new loop comes.";
+        Hands "hands" "those who would lose touch join hands, in a ring" "Neighbours that are linked among themselves count as one group, and the one with the fewest links joins for it.";
+        Chain "chain" "all its neighbours join hands, in a chain" "In an order drawn by chance, whether they are linked among themselves or not.";
         Heir "heir" "one of them takes over all its links" "The richest neighbour does.";
         Clean "clean" "one of them takes over, but only where it leaves no trace" "Nobody dies of age or by chance where the neighbours do not hang together without it. So surfaces and spaces stay whole.";
     }
@@ -225,7 +227,7 @@ answers! {
     Hang {
         Stay "stay" "nothing" "";
         Leaves "leaves" "who has only one link dies" "";
-        Passages "passages" "who has only one link dies, or only passes between two strangers" "";
+        Passages "passages" "who has only one link dies, or only passes between two strangers" "Between strangers only who is poorer than both of them dies.";
     }
     Kind {
         Fixed "fixed" "always the same move" "";
@@ -343,8 +345,9 @@ laws! {
 
     "I" tax: Tax = Tax::No, AtOnce, "What does living cost?", "Tokens that are taken in every step.", &[], ANY, |l| needs(l, Phase::Income);
     "Iw" wear: u32 = 5, AtOnce, "How fast do tokens wear off?", "Each token wears off with a chance of 1 in 2, multiplied by itself so many times. 5 means 1 in 32.", &["3", "4", "5", "6", "7", "8", "10"], (0.0, 30.0), |l| needs(l, Phase::Income).or(unless(l.tax == Tax::Wear, "tokens do not wear off"));
+    "It" tax_to: To = To::Springs, AtOnce, "Where does that go?", "What was taken for living.", NEW, ANY, |l| needs(l, Phase::Income).or(unless(l.tax != Tax::No, "living costs nothing"));
     "In" new_tokens: u32 = 0, AtOnce, "New tokens in each step", "They come from what has left the world, and if nothing has, they are made anew.", &["0", "1", "10", "100", "1000"], (0.0, 1e6), |l| needs(l, Phase::Income);
-    "Ig" income_to: To = To::Springs, AtOnce, "Who gets them?", "What was taken for living, and new tokens.", NEW, ANY, |l| needs(l, Phase::Income).or(unless(l.tax != Tax::No || l.new_tokens > 0, "no tokens are taken or made"));
+    "Ig" income_to: To = To::Springs, AtOnce, "Who gets the new tokens?", "", NEW, ANY, |l| needs(l, Phase::Income).or(unless(l.new_tokens > 0, "no new tokens come"));
     "Is" springs: u32 = 1, AtOnce, "How many springs?", "Places where tokens come up. They are drawn by chance at the start.", &["1", "2", "4", "8", "16", "64"], (1.0, 1e6), |l| unless(l.to_springs(), "nothing goes to springs");
     "Ir" regrow: f64 = 0.0, AtOnce, "How fast does a field grow again?", "Each token on the ground brings another one out of the reserve with this chance, at its place or next to it. A place that was eaten bare grows again only from its neighbours.", &["0", "0.01", "0.03", "0.1", "0.3"], (0.0, 1.0), |l| needs(l, Phase::Income).or(unless(l.to_ground(), "nothing ever lies on the ground"));
 
@@ -372,8 +375,8 @@ laws! {
     "Cm" moves_in: f64 = 1.0, AtOnce, "How often does the winner's mind move in?", "The loser goes on with a copy of the winner's mind.", CHANCES, (0.0, 1.0), |l| fights(l).or(unless(l.contest != Fight::Pot, "nobody wins a common pot"));
 
     "B" births: When = When::Enough, AsSet, "When is a child born?", "", &[], ANY, births;
-    "Ba" dowry: Dowry = Dowry::Half, AtOnce, "How many tokens does a child get?", "", &["one", "half", "gain", "any", "most"], ANY, births;
-    "Bc" least_child: u32 = 1, AtOnce, "How many tokens does a child need?", "With fewer there is no birth.", &["1", "2", "5", "10", "20", "50"], (1.0, 1e6), births;
+    "Ba" dowry: Dowry = Dowry::Half, AtOnce, "How many tokens does a child get?", "", &["least", "half", "either", "gain", "any", "most"], ANY, births;
+    "Bc" least_child: u32 = 1, AtOnce, "How many tokens does a child need?", "If half would be less, it gets so many. If the parent has not so many to give, or its mind wants to give less, there is no birth.", &["1", "2", "5", "10", "20", "50"], (1.0, 1e6), births;
     "Bk" parent_keeps: bool = true, AtOnce, "Does the parent keep at least one token?", "If not, it may give all and die.", &[], ANY, |l| births(l).or(unless(l.dowry == Dowry::Any, "it always keeps some"));
     "Bm" second_parent: Mate = Mate::No, AtOnce, "One parent or two?", "", &[], ANY, births;
     "Bp" mate_pays: bool = false, AtOnce, "Does the second parent pay too?", "It gives as much as the first one, if it has it.", &[], ANY, |l| births(l).or(unless(l.second_parent != Mate::No, "there is no second parent"));
@@ -399,7 +402,7 @@ laws! {
     "Ut" upkeep_to: To = To::OtherEnd, AtOnce, "Who gets what is paid to keep a link?", "", &["other_end", "ground", "neighbours", "poorest_neighbour", "poorest", "anybody", "springs", "reserve"], ANY, |l| ends(l).or(unless(matches!(l.ends, Ends::Unpaid | Ends::Both), "nobody pays to keep a link"));
 
     "K" room: Room = Room::Free, AtOnce, "How many links can an agent have?", "This holds for every link, however it was made.", &[], ANY, |_| None;
-    "Kc" crowded: Crowded = Crowded::End, InTurn, "What becomes of links that an agent has too few tokens for?", "Asked at the end of each step.", &[], ANY, |l| unless(l.room != Room::Free, "an agent may have any number of links");
+    "Kc" crowded: Crowded = Crowded::End, InTurn, "What becomes of links that an agent has too few tokens for?", "Asked at the end of each step. If they do not simply end, links that close the gap of a dead one are made in any case.", &[], ANY, |l| unless(l.room != Room::Free, "an agent may have any number of links");
     "Km" most_links: u32 = 0, AtOnce, "Never more than", "0: no such limit.", &["0", "4", "6", "8", "16", "32"], (0.0, 1e6), |_| None;
     "Kp" price: u32 = 0, AtOnce, "What does it cost to make a link?", "In tokens. Whoever wants the link pays it, and keeps at least one token. Who cannot pay gets no link.", &["0", "1", "2", "5"], (0.0, 1000.0), |l| unless(makes_links(l), "no link is ever made");
     "Kt" price_to: To = To::Held, AtOnce, "Where does the price go?", "", PRICE, ANY, |l| unless(makes_links(l), "no link is ever made").or(unless(l.price > 0, "a link costs nothing"));
@@ -417,7 +420,7 @@ laws! {
 
     "M" minds: Kind = Kind::Compares, AtOnce, "What kind of mind do agents have?", "A mind answers all questions of the other rules.", &[], ANY, thinks;
     "Mu" mistakes: f64 = 0.0625, AtOnce, "How often is a mind copied with a mistake?", "", CHANCES, (0.0, 1.0), thinks;
-    "Ml" living: f64 = 0.03, AtOnce, "How often does a living mind change?", "The chance each time the phase “minds change” comes.", CHANCES, (0.0, 1.0), |l| needs(l, Phase::Minds).or(thinks(l));
+    "Ml" living: f64 = 0.03, AtOnce, "How often does a living mind change?", "The chance each time the phase “Minds change” comes.", &["0.01", "0.03", "0.0625", "0.1", "0.2", "0.5", "1"], (0.0, 1.0), |l| needs(l, Phase::Minds).or(thinks(l));
     "Mr" at_random: bool = false, AtOnce, "Do minds answer by chance?", "This is a test: whatever still happens needs no mind.", &[], ANY, thinks;
     "Mh" layers: Layers = Layers(vec![16]), Still, "How large is a net?", "Its hidden layers.", &["8", "16", "32", "16.16", "50.45.40.35.30"], ANY, nets;
     "Mk" digits: Digits = Digits::Real, Still, "What is a brain made of?", "", &[], ANY, brains;
@@ -426,7 +429,7 @@ laws! {
     "Md" noise: f64 = 0.2, Still, "How large is a change in a brain?", "One weight in ten changes, by about this much of its usual size.", &["0.05", "0.1", "0.2", "0.4"], (0.0, 10.0), brains;
     "Mz" chance_inputs: u32 = 2, Still, "Does a brain hear a dice?", "So many inputs are drawn by chance at every look.", &["0", "1", "2", "5", "10"], (0.0, 64.0), brains;
 
-    "W" founders: Many = Many::OneIn(4), Still, "How many agents begin?", "A number, or one for every so many tokens.", &["2", "3", "32", "100", "1000", "1:100", "1:10", "1:4"], ANY, |_| None;
+    "W" founders: Many = Many::OneIn(4), Still, "How many agents begin?", "A number, or one for every so many tokens.", &["3", "32", "100", "1000", "1:100", "1:10", "1:4"], ANY, |_| None;
     "Wl" ring: u32 = 2, Still, "How many links has each at the start?", "They stand on a ring, and each is linked with the next ones on both sides.", &["2", "4", "6", "10", "20"], (2.0, 1000.0), |_| None;
     "Wm" moved: f64 = 0.0, Still, "Which share of these links leads anywhere?", "They are moved to agents drawn by chance.", &["0", "0.05", "0.2", "0.5", "1"], (0.0, 1.0), |_| None;
     "Wr" rival: Rival = Rival::No, Still, "Has every second founder another kind of mind?", "Then two kinds of minds compete.", &[], ANY, thinks;
@@ -441,7 +444,7 @@ impl Law {
     fn payees(&self) -> Vec<To> {
         let on = |name: &str, to: To| if (find(name).unwrap().idle)(self).is_none() { Some(to) } else { None };
         // `springs` and the ground ask for this, so no `idle` below may ask for them.
-        [on("income_to", self.income_to), on("lost_to", self.lost_to), on("upkeep_to", self.upkeep_to), on("price_to", self.price_to), if self.order.has(Phase::Deaths) { Some(self.dead_to) } else { None }].into_iter().flatten().collect()
+        [on("income_to", self.income_to), on("tax_to", self.tax_to), on("lost_to", self.lost_to), on("upkeep_to", self.upkeep_to), on("price_to", self.price_to), if self.order.has(Phase::Deaths) { Some(self.dead_to) } else { None }].into_iter().flatten().collect()
     }
     pub fn to_springs(&self) -> bool { self.payees().contains(&To::Springs) }
     pub fn to_ground(&self) -> bool { self.payees().contains(&To::Ground) }
@@ -460,7 +463,7 @@ impl Law {
     pub fn asks(&self) -> bool {
         let l = self;
         l.has(Phase::Contest)
-            || l.has(Phase::Births) && (l.births == When::Mind || l.dowry == Dowry::Any || l.offered == Offered::Mind || l.given == Given::Mind && l.offers() && l.offered != Offered::Border)
+            || l.has(Phase::Births) && (l.births == When::Mind || matches!(l.dowry, Dowry::Any | Dowry::Either) || l.offered == Offered::Mind || l.given == Given::Mind && l.offers() && l.offered != Offered::Border)
             || l.has(Phase::Search) && (l.seekers == Seeks::Mind || l.consent != Agree::Nobody || l.finds == Finds::Steer)
             || l.has(Phase::Ends) && (matches!(l.ends, Ends::Unpaid | Ends::Both) || l.minds_cut != Cuts::No)
             || l.has(Phase::Gifts) && l.gifts == Gives::Mind

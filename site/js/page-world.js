@@ -12,6 +12,7 @@ const SPEEDS = [1, 2, 4, 8, 16, 32, 64, 128, 256];
 const CHARTS = [['agents', 'Agents'], ['links', 'Links'], ['births', 'Births per agent and step'], ['gini', 'Inequality (Gini)'], ['strategies', 'Kinds of mind'], ['median_age', 'Median age'], ['step_ms', 'Milliseconds per step']];
 
 export function show(page, [given]) {
+  const route = location.hash.split('/')[1] || 'world';
   let address = given || BASELINE, playing = true, flat = false, frame = 0, history = {};
   const canvas = el('canvas', { 'aria-label': 'The network of the world' });
   const count = el('div', { class: 'count' }), told = el('div', { class: 'told', role: 'status' });
@@ -32,7 +33,7 @@ export function show(page, [given]) {
   const sparks = CHARTS.map(([key, label]) => { const b = el('b', {}, '–'), box = el('div'); return { key, b, box, all: el('div', { class: 'spark' }, el('span', {}, label), b, box) }; });
   let now = 0;
   const world = new LiveWorld(canvas, { on: {
-    opened: (a, now) => { trying = 0; address = a; field.value = a; wrong.textContent = ''; fits(now); fill(now); if (decodeURIComponent(location.hash) !== `#/world/${a}`) window.history.replaceState(null, '', `#/world/${a}`); },
+    opened: (a, now) => { trying = 0; address = a; field.value = a; wrong.textContent = ''; fits(now); fill(now); if (decodeURIComponent(location.hash) !== `#/${route}/${a}`) window.history.replaceState(null, '', `#/${route}/${a}`); },
     // A setting changed by chance may not fit the others. Then another one is tried.
     wrong: w => { if (trying-- > 0) anyChange(); else { told.textContent = ''; wrong.textContent = `These rules make no world: ${w}`; if (known) rules.fill(address, known); } },
     draw: d => {

@@ -71,9 +71,20 @@ if own[a]["breed"] <= 0:
 if gain[a] <= 0:
     continue
 @}
-@dowry-one| dowry = min(1, tokens[a] - 1)
-@dowry-half| dowry = tokens[a] // 2
-@dowry-gain| dowry = min((gain[a] + 1) // 2, tokens[a] - 1)
+@dowry-least| dowry = min($least_child, tokens[a] - 1)
+@dowry-half&one_is_enough| dowry = tokens[a] // 2
+@dowry-half&!one_is_enough| dowry = min(max(tokens[a] // 2, $least_child), tokens[a] - 1)
+@dowry-either{
+# As few as a child needs, or half.
+dowry = max(tokens[a] // 2, $least_child) if own[a]["give"] > own[a]["hold"] else $least_child
+dowry = min(dowry, tokens[a] - 1)
+@}
+@dowry-gain&!births-won{
+if gain[a] <= 0:
+    continue
+@}
+@dowry-gain&one_is_enough| dowry = min((gain[a] + 1) // 2, tokens[a] - 1)
+@dowry-gain&!one_is_enough| dowry = min(max((gain[a] + 1) // 2, $least_child), tokens[a] - 1)
 @dowry-any&parent_keeps| dowry = min(int(share(own[a]["give"], own[a]["hold"]) * tokens[a]), tokens[a] - 1)
 @dowry-any&!parent_keeps| dowry = int(share(own[a]["give"], own[a]["hold"]) * tokens[a])
 @dowry-most| dowry = tokens[a] - 1

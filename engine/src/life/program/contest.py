@@ -2,8 +2,8 @@
 def contest():
     @loses_something| # At each link both make a move of a small game. Who loses owes one token.
     @!loses_something| # At each link both make a move of a small game. Nobody pays for it.
-    @loses_something/+taken/+"did"| each = look_around()
-    @talk&!loses_something&!+taken&!+"did"| look_around()  # they only write to each other
+    @loss_counts| each = look_around()
+    @talk&!loss_counts| look_around()  # they only write to each other
     @+had| had = dict(tokens)
     @+taken| taken = {}  # who lost, and to whom
     @loss_counts{
@@ -26,7 +26,11 @@ def contest():
         @+"did"/+"idle"{
         for b in near[a]:
             @+"did"| near[a][b]["did"] = each[a, b]["move"] + 1
-            @+"idle"| near[a][b]["idle"] = 0
+            @+"idle"{
+            mine, its = each[a, b]["move"], each[b, a]["move"]
+            if (mine, its) in BEATS or (its, mine) in BEATS:
+                near[a][b]["idle"] = 0  # after a draw nothing went over it
+            @}
         @}
     @}
     <<aftermath>>
@@ -338,7 +342,7 @@ def minds_move_in(taken):
 
 @when contest-moves
 # Which move beats which one.
-BEATS = {$beats}
+BEATS = $beats
 
 @partial aftermath
 @+taker{

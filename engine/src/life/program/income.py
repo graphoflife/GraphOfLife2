@@ -21,18 +21,18 @@ def income():
     @regrow| regrow()
     @tax-each{
     for a in near:
-        @income_owed{
+        @tax_owed{
         n = min(tokens[a], 1)
         tokens[a] -= n
-        <<owe|income_to|n|a>>
+        <<owe|tax_to|n|a>>
         @}
-        @!income_owed| tokens[a] -= min(tokens[a], 1)
+        @!tax_owed| tokens[a] -= min(tokens[a], 1)
     @}
     @tax-wear{
     for a in near:
         n = some_of(tokens[a], 1 / $wear, luck("tax", a, 0))
         tokens[a] -= n
-        <<owe|income_to|n|a>>
+        <<owe|tax_to|n|a>>
     @}
     @new_tokens| new_tokens()
 

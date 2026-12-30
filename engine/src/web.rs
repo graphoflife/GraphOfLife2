@@ -1,13 +1,13 @@
 //! What the browser calls. The page writes an address into `inbox`, and reads
 //! numbers out of `outbox` and drawings out of the arrays below.
 
-use crate::{geo, layout::Layout, measure::{self, Tally}, rules::Rules, structure, world::World};
+use crate::{cousin::Cousin, geo, layout::Layout, measure::{self, Tally}, rules::Rules, structure, world::World};
 use std::ptr::addr_of_mut;
 
 struct Page { world: World, tally: Tally, layout: Layout }
 
 static mut PAGE: Option<Page> = None;
-const LONGEST: usize = 2048;
+const LONGEST: usize = 1 << 14;
 static mut INBOX: [u8; LONGEST] = [0; LONGEST];
 static mut TEXT: String = String::new();
 static mut SPOTS: Vec<f32> = Vec::new();
@@ -15,10 +15,19 @@ static mut LINKS: Vec<u32> = Vec::new();
 static mut WIDTHS: Vec<u8> = Vec::new();
 
 fn page() -> &'static mut Page { unsafe { (*addr_of_mut!(PAGE)).as_mut().expect("no world is open") } }
-fn text() -> &'static mut String { unsafe { &mut *addr_of_mut!(TEXT) } }
-fn spots() -> &'static mut Vec<f32> { unsafe { &mut *addr_of_mut!(SPOTS) } }
-fn widths() -> &'static mut Vec<u8> { unsafe { &mut *addr_of_mut!(WIDTHS) } }
-fn links() -> &'static mut Vec<u32> { unsafe { &mut *addr_of_mut!(LINKS) } }
+pub fn text() -> &'static mut String { unsafe { &mut *addr_of_mut!(TEXT) } }
+pub fn spots() -> &'static mut Vec<f32> { unsafe { &mut *addr_of_mut!(SPOTS) } }
+pub fn widths() -> &'static mut Vec<u8> { unsafe { &mut *addr_of_mut!(WIDTHS) } }
+pub fn links() -> &'static mut Vec<u32> { unsafe { &mut *addr_of_mut!(LINKS) } }
+
+/// What the page wrote into the inbox.
+pub fn given(length: usize) -> &'static str { std::str::from_utf8(unsafe { &(&*addr_of_mut!(INBOX))[..length.min(LONGEST)] }).unwrap_or("") }
+/// Writes a text and returns its length, below zero for a mistake.
+pub fn answer(said: Result<String, String>) -> i32 {
+    let good = if said.is_ok() { 1 } else { -1 };
+    *text() = said.unwrap_or_else(|why| why);
+    good * text().len() as i32
+}
 
 #[no_mangle]
 pub extern "C" fn inbox() -> *mut u8 { addr_of_mut!(INBOX) as *mut u8 }
@@ -30,9 +39,7 @@ pub extern "C" fn text_at() -> *const u8 { text().as_ptr() }
 /// below zero for a mistake.
 #[no_mangle]
 pub extern "C" fn open(length: usize, flat: bool) -> i32 {
-    let given = unsafe { &(&*addr_of_mut!(INBOX))[..length.min(LONGEST)] };
-    let given = std::str::from_utf8(given).unwrap_or("");
-    match Rules::fitted(given) {
+    match Rules::fitted(given(length)) {
         Ok(rules) => {
             let (name, world, mut layout) = (rules.text(), World::of(rules), Layout::new(flat));
             layout.follow(&world);
@@ -51,13 +58,7 @@ pub extern "C" fn open(length: usize, flat: bool) -> i32 {
 /// or what is wrong with it, like `open`. So a page can try many changes in a moment.
 #[no_mangle]
 pub extern "C" fn fit(length: usize) -> i32 {
-    let given = unsafe { &(&*addr_of_mut!(INBOX))[..length.min(LONGEST)] };
-    let (said, good) = match Rules::fitted(std::str::from_utf8(given).unwrap_or("")) {
-        Ok(rules) => (format!("{{\"address\":{:?},\"told\":{}}}", rules.text(), rules.told()), 1),
-        Err(why) => (why, -1),
-    };
-    *text() = said;
-    good * text().len() as i32
+    answer(Rules::fitted(given(length)).map(|rules| format!("{{\"address\":{:?},\"told\":{}}}", rules.text(), rules.told())))
 }
 
 #[no_mangle]
@@ -129,7 +130,8 @@ pub extern "C" fn links_at() -> *const u32 { links().as_ptr() }
 #[no_mangle]
 pub extern "C" fn links_count() -> u32 { links().len() as u32 / 2 }
 
-fn put(r: &structure::Reading) -> u32 {
+/// Readings as JSON.
+pub fn put(r: &structure::Reading) -> u32 {
     *text() = format!("{{{}}}", r.iter().map(|(k, v)| format!("\"{k}\":{v}")).collect::<Vec<_>>().join(","));
     text().len() as u32
 }
@@ -207,15 +209,8 @@ static mut LAID: Option<Layout> = None;
 fn grown() -> &'static mut Option<geo::Grown> { unsafe { &mut *addr_of_mut!(GROWN) } }
 fn laid() -> &'static mut Option<Layout> { unsafe { &mut *addr_of_mut!(LAID) } }
 fn recipe(length: usize) -> Result<geo::Recipe, String> {
-    geo::Recipe::parse(std::str::from_utf8(unsafe { &(&*addr_of_mut!(INBOX))[..length.min(LONGEST)] }).unwrap_or(""))
+    geo::Recipe::parse(given(length))
 }
-/// Writes a text and returns its length, below zero for a mistake.
-fn answer(said: Result<String, String>) -> i32 {
-    let good = if said.is_ok() { 1 } else { -1 };
-    *text() = said.unwrap_or_else(|why| why);
-    good * text().len() as i32
-}
-
 /// All settings of a graph, as JSON.
 #[no_mangle]
 pub extern "C" fn grow_table() -> i32 { answer(Ok(geo::table())) }
@@ -274,3 +269,49 @@ pub extern "C" fn grow_crowds() -> u32 { let Some(g) = grown() else { return 0 }
 /// Fills `spots_at` with the density on a flat cut through the box. Returns how many numbers that is: 0 where every place is as likely.
 #[no_mangle]
 pub extern "C" fn grow_slice(z: f64, side: usize) -> u32 { let Some(g) = grown() else { return 0 }; *spots() = g.slice(z, side).unwrap_or_default(); spots().len() as u32 }
+
+// ---- The cousin of a network: the settings of a grown graph that looks most like it (`cousin.rs`). It stands beside the open world and the open graph.
+//
+// A page asks for room for its links and writes them there, or says which open network it means. Then it calls `cousin_round` as long as it likes:
+// each call tries one set of rules, and the text says the best so far.
+
+static mut COUSIN: Option<Cousin> = None;
+fn cousin() -> &'static mut Option<Cousin> { unsafe { &mut *addr_of_mut!(COUSIN) } }
+
+/// Room for so many links, two numbers each. The page writes the names of the ends into it: 0, 1, 2 and so on.
+/// The memory may grow here, so the page must ask for `memory.buffer` after this call, not before.
+#[no_mangle]
+pub extern "C" fn cousin_links(count: usize) -> *mut u32 { let l = links(); l.clear(); l.resize(2 * count, 0); l.as_mut_ptr() }
+
+/// Begins a search. `whose` network: 0 the links written after `cousin_links`, with so many `nodes`, 1 the open world, 2 the open grown graph.
+/// The number in the inbox, if `length` is not 0, is the cousin of a similar network to start from. Writes the state as JSON, or what is wrong.
+#[no_mangle]
+pub extern "C" fn cousin_open(whose: u32, nodes: usize, seed: u32, length: usize) -> i32 {
+    *cousin() = None;
+    answer((|| {
+        let net = match whose {
+            0 => {
+                let pairs: Vec<(u32, u32)> = links().chunks_exact(2).map(|l| (l[0], l[1])).collect();
+                if pairs.iter().any(|&(a, b)| a.max(b) as usize >= nodes) { return Err("a link leads to a node that does not exist".into()); }
+                structure::Net::from_edges(nodes, &pairs)
+            }
+            1 => unsafe { (*addr_of_mut!(PAGE)).as_ref() }.ok_or("no world is open")?.world.net(),
+            _ => grown().as_ref().ok_or("no graph is open")?.net.clone(),
+        };
+        let start = if length > 0 { Some(recipe(length)?) } else { None };
+        let c = Cousin::new(net, seed as u64, start)?;
+        let said = c.told();
+        *cousin() = Some(c);
+        Ok(said)
+    })())
+}
+
+/// One more round. Writes the state as JSON: `distance` never grows from one call to the next.
+#[no_mangle]
+pub extern "C" fn cousin_round() -> i32 {
+    answer(cousin().as_mut().ok_or("no search was begun".to_string()).map(|c| { c.go(); c.told() }))
+}
+
+/// Forgets the search and gives its memory back.
+#[no_mangle]
+pub extern "C" fn cousin_close() { *cousin() = None; }

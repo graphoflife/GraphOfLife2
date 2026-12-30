@@ -1,6 +1,6 @@
 //! The lab's side of the engine. Every command prints plain JSON lines.
 
-use gol2::{geo, groups::{self, Follower, Look}, law::{self, Spec}, measure::{self, Tally}, mind::{self, Mind, Side}, rng::{below, mix2}, names::SETTINGS, rules::Rules, shape, structure::{self, known, Net, Reading}, world::{hand, Luck, World}};
+use gol2::{cousin::{self, Cousin}, geo, groups::{self, Follower, Look}, law::{self, Spec}, measure::{self, Tally}, mind::{self, Mind, Side}, rng::{below, mix2}, names::SETTINGS, rules::Rules, shape, structure::{self, known, Net, Reading}, world::{hand, Luck, World}};
 use std::io::{BufRead, Write};
 use std::time::Instant;
 
@@ -108,9 +108,12 @@ fn from_input() -> Net {
     let mut links = vec![];
     for line in std::io::stdin().lock().lines().map_while(Result::ok) {
         let mut ends = line.split_whitespace().map(|x| x.parse::<u64>());
-        if let (Some(Ok(a)), Some(Ok(b))) = (ends.next(), ends.next()) {
-            let mut slot = |x| { let n = name.len() as u32; *name.entry(x).or_insert(n) };
-            links.push((slot(a), slot(b)));
+        let mut slot = |x| { let n = name.len() as u32; *name.entry(x).or_insert(n) };
+        match (ends.next(), ends.next()) {
+            (Some(Ok(a)), Some(Ok(b))) => links.push((slot(a), slot(b))),
+            // One name alone: a node without links.
+            (Some(Ok(a)), None) => { slot(a); }
+            _ => {}
         }
     }
     Net::from_edges(name.len(), &links)
@@ -329,6 +332,8 @@ fn main() {
         }
         // The facts of many graphs, one for each line of the standard input.
         Some("grow-many") => for line in std::io::stdin().lock().lines().map_while(Result::ok) { say(geo::Recipe::parse(&line).map_or_else(|why| format!("no graph: {why}"), |r| geo::Grown::new(r).told())); },
+        // Rules by chance, as the dice of the page 3DWorldGen draw them, with as many points as this number.
+        Some("grow-any") => say(geo::Recipe::parse(args.get(1).map_or("", |s| s)).unwrap_or_else(|e| fail(e)).any(number(&args, 2, 1), false).text()),
         Some("grow-settings") => say(geo::table()),
         Some("grow-name") => say(geo::Recipe::parse(&args[1..].join(" ")).unwrap_or_else(|e| fail(e)).text()),
         Some("read") => {
@@ -350,6 +355,22 @@ fn main() {
             };
             say(shape::json(&shape::quick(&net, 1)));
         }
+        // The settings of a grown graph that looks most like the network from the standard input (`cousin.rs`). `60s` searches for a minute, `300` for
+        // 300 rounds, which gives the same every time. A line for each new best one, and one at the end. The third may be the cousin of a similar network, to start from.
+        Some("cousin") => {
+            let start = Instant::now();
+            let long = args.get(1).map_or("60s", |s| s);
+            let (seconds, rounds) = match long.strip_suffix('s') {
+                Some(s) => (s.parse().unwrap_or_else(|_| fail(format!("not a time: {long}"))), u64::MAX),
+                None => (f64::MAX, number(&args, 1, 0)),
+            };
+            let from = args.get(3).map(|s| geo::Recipe::parse(s).unwrap_or_else(|e| fail(e)));
+            let mut c = Cousin::new(from_input(), number(&args, 2, 1), from).unwrap_or_else(|e| fail(e));
+            while (c.round as u64) < rounds && start.elapsed().as_secs_f64() < seconds { if c.go() { say(c.told()); } }
+            say(format!("{},\"seconds\":{:.1}}}", c.told().strip_suffix('}').unwrap(), start.elapsed().as_secs_f64()));
+        }
+        // Lines for the library of graphs made beforehand: rules by chance, from this luck on, so many.
+        Some("cousin-library") => for luck in number(&args, 1, 0)..number(&args, 1, 0) + number(&args, 2, 10) { if let Some(line) = cousin::library::line(&cousin::library::draw(luck)) { say(line); } },
         Some("shape-names") => shape::names().into_iter().for_each(say),
         Some("known") => {
             let (net, seed) = (known_net(&args), number(&args, 3, 1));
@@ -372,6 +393,6 @@ fn main() {
                             1u32 << power, w.agents(), w.link_count, t / work.max(1) as f64, t / steps as f64 / (1u64 << power) as f64));
             }
         }
-        _ => fail("gol2 laws | run | watch | first | deal | leave | name | names | words | settings | all-settings | state | states | links | minds | mistakes | groups | pieces | grow | grow-many | grow-settings | grow-name | read | shape | shape-names | known | speed".into()),
+        _ => fail("gol2 laws | run | watch | first | deal | leave | name | names | words | settings | all-settings | state | states | links | minds | mistakes | groups | pieces | grow | grow-many | grow-any | grow-settings | grow-name | read | shape | cousin | cousin-library | shape-names | known | speed".into()),
     }
 }

@@ -83,7 +83,7 @@ impl Facts {
         Some(match (name, args) {
             // Tokens go on their way: which setting says where to, how many, who had them, and who else is meant.
             ("owe", _) => {
-                let to = match args[0] { "income_to" => l.income_to, "lost_to" => l.lost_to, "upkeep_to" => l.upkeep_to, "price_to" => l.price_to, "dead_to" => l.dead_to, x => panic!("{x} names no payee") };
+                let to = match args[0] { "income_to" => l.income_to, "tax_to" => l.tax_to, "lost_to" => l.lost_to, "upkeep_to" => l.upkeep_to, "price_to" => l.price_to, "dead_to" => l.dead_to, x => panic!("{x} names no payee") };
                 if to == To::OtherEnd { return self.call("owe_other", &[args[1], args[2], other]); }
                 if to == To::Reserve && !self.is("regrow") { return None; }
                 let (payee, pot) = payee(to);
@@ -93,7 +93,7 @@ impl Facts {
             }
             ("owe_ground", [n, giver]) => format!("owed.append((to_ground, {n}, {giver}))"),
             ("owe_other", [n, giver, other]) => if self.is("other_dies") { format!("owed.append((to_other_end, {n}, {giver}, {other}))") } else { format!("owed.append((to_other_end, {n}, {other}))") },
-            ("link", [payer, a, b, easy]) => format!("link({}{a}, {b}{})", if self.is("price") { format!("{payer}, ") } else { String::new() }, if self.is("hand") && !easy.is_empty() { format!(", {easy}") } else { String::new() }),
+            ("link", [payer, a, b, easy]) => format!("link({}{a}, {b}{})", if self.is("price") { format!("{payer}, ") } else { String::new() }, if self.is("easy") && !easy.is_empty() { format!(", {easy}") } else { String::new() }),
             ("instead", [payer, a, b, x, y]) => format!("link_instead({}{a}, {b}, {x}, {y})", if self.is("price") { format!("{payer}, ") } else { String::new() }),
             ("copy", [mind, luck]) => if l.mistakes > 0.0 { format!("copied({mind}, {luck})") } else { mind.to_string() },
             _ => panic!("no text is called {name} with {} parts", args.len()),
@@ -111,7 +111,7 @@ impl Facts {
     fn of(law: &Law) -> Facts {
         // Every setting stands here, so that a new one cannot be forgotten.
         let Law {
-            ref order, turns, tax, wear, new_tokens, income_to, springs, regrow, flow, flow_of, flow_amount, must, reach, toll, veins, bite, gifts, loan, contest, game, split, home_weight, keep_home, winner, union, side, lost_to, moves_in,
+            ref order, turns, tax, wear, tax_to, new_tokens, income_to, springs, regrow, flow, flow_of, flow_amount, must, reach, toll, veins, bite, gifts, loan, contest, game, split, home_weight, keep_home, winner, union, side, lost_to, moves_in,
             births, dowry, least_child, parent_keeps, second_parent, mate_pays, offered, by_chance_too, with_parent, given, birth_payer, seekers, seek_rate, finds, way, fare, consent, instead, ends, unused_for, needs_shared, minds_cut, upkeep_to,
             room, crowded, most_links, price, price_to, gap, by_chance, oldest, buys_life, dead_to, pieces, small, hangers, disaster, radius, minds, mistakes, living, at_random, layers: _, digits, message, memory: _, noise: _, chance_inputs: _,
             founders: _, ring, moved, rival, tokens, seed,
@@ -129,7 +129,7 @@ impl Facts {
             union: Union { No Tokens Heads }
             side: Side { Nobody SameMind Relatives }
             births: When { Enough Mind Won Can }
-            dowry: Dowry { One Half Gain Any Most }
+            dowry: Dowry { Least Half Either Gain Any Most }
             offered: Offered { Nobody Half Everybody Mind Border }
             given: Given { Copied Handed Mind }
             birth_payer: Pays { Child Parent }
@@ -149,7 +149,9 @@ impl Facts {
         let has = |p: Phase| order.has(p);
         let (pool, veins_on) = (match flow_of { Lies::Tokens => "tokens", Lies::Ground => "ground" }, veins);
         let (bound, room_counts) = match room { Room::Free => (false, false), Room::Tokens => (false, true), Room::Bound => (true, true) };
-        let hand = room_counts && match crowded { Crowded::End => false, Crowded::Hand => true };
+        // Whether some links are made also where an agent has too few tokens, and whether links that are too many are handed on.
+        let (easy, hand) = match crowded { Crowded::End => (false, false), Crowded::Hand => (room_counts, room_counts), Crowded::Keep => (room_counts, false) };
+        let trim_all = most_links > 0 || room_counts && !easy;
         let (mate, mate_word) = match second_parent { Mate::No => (false, ""), Mate::Any => (true, "any"), Mate::Richest => (true, "richest"), Mate::Parents => (true, "parents") };
         let real = match digits { Digits::Real => true, Digits::Signs => false };
         let kinds = kinds(law);
@@ -182,15 +184,15 @@ impl Facts {
         let half = ring / 2;
         let all_births_talk = |yes: bool| has(Phase::Births) && yes;
         let births_each = all_births_talk(offered == Offered::Mind || given == Given::Mind);
-        let births_own = all_births_talk(births == When::Mind || dowry == Dowry::Any);
+        let births_own = all_births_talk(births == When::Mind || matches!(dowry, Dowry::Any | Dowry::Either));
         for (name, yes) in [
             ("has-births", has(Phase::Births)), ("has-contest", has(Phase::Contest)), ("has-gifts", has(Phase::Gifts)), ("has-ends", has(Phase::Ends)), ("has-deaths", has(Phase::Deaths)),
             // Tokens and links.
             ("uneven", tokens % law.founders() != 0), ("ring-simple", half == 1 && moved == 0.0), ("moved", moved > 0.0), ("always_moved", moved >= 1.0),
-            ("room", room_counts), ("bound", bound), ("hand", hand), ("most_links", most_links > 0), ("limited", limited), ("simple_links", simple), ("price", priced), ("held", held), ("third_payer", third_payer),
-            ("trim_all", most_links > 0 || room_counts && !hand), ("to_ground", law.to_ground()), ("regrow", regrow > 0.0), ("graves", graves), ("other_dies", priced && mends && later_rounds && price_to == To::OtherEnd),
+            ("room", room_counts), ("bound", bound), ("easy", easy), ("hand", hand), ("most_links", most_links > 0), ("limited", limited), ("simple_links", simple), ("price", priced), ("held", held), ("third_payer", third_payer),
+            ("trim_all", trim_all), ("to_ground", law.to_ground()), ("regrow", regrow > 0.0), ("graves", graves), ("other_dies", priced && mends && later_rounds && price_to == To::OtherEnd),
             ("others", has(Phase::Ends) && pays && upkeep_to == To::Neighbours || priced && price_to == To::Neighbours), ("homeless", has(Phase::Deaths)), ("dead_parents", has(Phase::Deaths) && dead_tokens && dead_to == To::NotRelatives),
-            ("new_tokens", new), ("income_owed", income_to != To::Reserve || regrow > 0.0), ("after_deaths", after(Phase::Income) || after(Phase::Deaths)),
+            ("new_tokens", new), ("tax_owed", tax_to != To::Reserve || regrow > 0.0), ("after_deaths", after(Phase::Income) || after(Phase::Deaths)),
             // What runs.
             ("must", must), ("veins", veins_on), ("far", reach > 1), ("toll", toll > 0.0), ("flow-plain", flow_amount == Sent::One && !veins_on), ("gaps", veins_on || flow_amount == Sent::Level), ("loan", loan > 0),
             // The contest.
@@ -199,7 +201,7 @@ impl Facts {
             ("loses_something", lost_to != To::Back), ("lost_owed", lost_to != To::Back && lost_to != To::Winner && (lost_to != To::Reserve || regrow > 0.0)), ("moves_in", moves_in > 0.0), ("always_moves_in", moves_in >= 1.0),
             // Births.
             ("births-own", births_own), ("births-each", births_each), ("births-look", births_own || births_each), ("births-scarce", births_scarce), ("births-two_loops", limited || priced || mate_pays), ("mate", mate), ("second-any", mate_word == "any"), ("second-richest", mate_word == "richest"), ("mate-parents", mate_word == "parents"), ("mate_pays", mate && mate_pays),
-            ("parent_keeps", parent_keeps), ("dowry-sure", least_child == 1 && births == When::Enough && matches!(dowry, Dowry::One | Dowry::Half | Dowry::Most)), ("offers", limited_offers), ("offers-sorted", sorted), ("by_chance_too", by_chance_too > 0), ("few", limited_offers && offered == Offered::Nobody && !limited),
+            ("parent_keeps", parent_keeps), ("one_is_enough", least_child == 1), ("dowry-sure", least_child == 1 && births == When::Enough && matches!(dowry, Dowry::Least | Dowry::Half | Dowry::Either | Dowry::Most)), ("offers", limited_offers), ("offers-sorted", sorted), ("by_chance_too", by_chance_too > 0), ("few", limited_offers && offered == Offered::Nobody && !limited),
             ("hands", hands), ("hands_some", hands_some), ("hands_all", hands && !hands_some), ("with_parent", with_parent), ("retry", with_parent && limited && hands), ("room_check", with_parent && !simple),
             // New links and the end of links.
             ("meets_anybody", law.meets_anybody()), ("search-scarce", !simple || instead), ("seek_rate", seek_rate < 1.0), ("way-few", way > 0), ("instead", instead), ("path", instead || steps_paid),
@@ -263,15 +265,15 @@ impl Facts {
         let values: HashMap<&'static str, String> = [
             ("seed", seed.to_string()), ("tokens", tokens.to_string()), ("founders", law.founders().to_string()), ("ring_half", half.to_string()), ("ring_text", number_word(half, "one", "")), ("moved", moved.to_string()), ("springs", springs.to_string()),
             ("new_mind", founder(kinds[0])), ("new_rival", founder(*kinds.last().unwrap())), ("says", message.to_string()),
-            ("link_args", format!("{}a, b{}", if priced { "payer, " } else { "" }, if hand { ", easy=()" } else { "" })), ("instead_args", format!("{}a, b, x, y", if priced { "payer, " } else { "" })),
+            ("link_args", format!("{}a, b{}", if priced { "payer, " } else { "" }, if easy { ", easy=()" } else { "" })), ("instead_args", format!("{}a, b, x, y", if priced { "payer, " } else { "" })),
             ("link_if", match (limited, priced) { (false, false) => "there is none yet", (true, false) => "there is room at both ends", (false, true) => "the payer can pay and keeps a token", (true, true) => "there is room at both ends, and the payer can pay and keeps a token" }.into()),
             ("price", price.to_string()), ("most_links", most_links.to_string()), ("n_other", if facts["other_dies"] { "n, giver, other" } else { "n, other" }.into()), ("other_param", if facts["others"] { ", other" } else { "" }.into()), ("giver_other", if facts["others"] { "giver ^ other" } else { "giver" }.into()),
-            ("then_settle", String::new()), ("phases", steps(law, new, has(Phase::Deaths) && law.to_springs(), limited.then_some(if facts["trim_all"] { "trim" } else { "release" }))),
+            ("then_settle", String::new()), ("phases", steps(law, new, has(Phase::Deaths) && law.to_springs(), if trim_all { Some("trim") } else if hand { Some("release") } else { None })),
             // What comes and runs.
             ("wear", (1u64 << wear).to_string()), ("new_tokens", new_tokens.to_string()), ("regrow", regrow.to_string()), ("pool", pool.into()), ("by_two", if must { "" } else { ", if by two at least" }.into()), ("least_gap", if must { "1" } else { "2" }.into()),
             ("last_one", if must { "" } else { " - 1" }.into()), ("amount", format!("{one}{wide}")), ("here", here.into()), ("amount_all", every), ("reach", reach.to_string()), ("toll", toll.to_string()), ("less_toll", if toll > 0.0 { " - stay" } else { "" }.into()), ("loan", loan.to_string()),
             // The contest.
-            ("pays_nothing", if lost_to == To::Back { ", but nobody pays" } else { " them" }.into()), ("stake_args", if facts["contest-own"] { "own, each" } else { "each" }.into()), ("keep_home", keep_home.to_string()), ("home_weight", home_weight.to_string()), ("moves_in", moves_in.to_string()), ("beats", beats.join(", ")),
+            ("pays_nothing", if lost_to == To::Back { ", but nobody pays" } else { " them" }.into()), ("stake_args", if facts["contest-own"] { "own, each" } else { "each" }.into()), ("keep_home", keep_home.to_string()), ("home_weight", home_weight.to_string()), ("moves_in", moves_in.to_string()), ("beats", if beats.is_empty() { "set()  # nobody ever wins".into() } else { format!("{{{}}}", beats.join(", ")) }),
             // Births.
             ("plan", format!("a, dowry{}{}", if limited_offers { ", offers" } else { "" }, if hands_some { ", handed" } else { "" })), ("and_what", if limited_offers { ", *what" } else { "" }.into()), ("mate_args", if mate_word == "parents" { "a, having" } else { "a" }.into()), ("least_child", least_child.to_string()), ("by_chance_too", by_chance_too.to_string()),
             ("says_child", said("child")), ("says_hand", said("hand")), ("payer", payer.into()), ("about_ab", about("a", "b")), ("about_ba", about("b", "a")), ("room_args", format!("a{}{}", if room_counts || priced { ", dowry" } else { "" }, if !(hands && limited) { "" } else if hands_some { ", handed" } else { ", offers" })), ("room_params", format!("a{}{}", if room_counts || priced { ", dowry" } else { "" }, if hands && limited { ", handed" } else { "" })),

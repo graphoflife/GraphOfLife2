@@ -153,8 +153,8 @@ def link($link_args):
         @!price| has = tokens[x]
         @price&!price_to-other_end| has = tokens[x] - $price if x == payer else tokens[x]
         @price&price_to-other_end| has = tokens[x] - $price if x == payer else tokens[x] + $price
-        @hand| if len(near[x]) >= has and x not in easy:
-        @!hand| if len(near[x]) >= has:
+        @easy| if len(near[x]) >= has and x not in easy:
+        @!easy| if len(near[x]) >= has:
             @link_says| return False
             @!link_says| return
         @}
@@ -245,9 +245,9 @@ def trim():
     @trim_all{
     gone = set()
     for a in near:
-        @hand/!room| many = len(near[a]) - $most_links
-        @!hand&room&most_links| many = len(near[a]) - min($most_links, tokens[a])
-        @!hand&room&!most_links| many = len(near[a]) - tokens[a]
+        @easy/!room| many = len(near[a]) - $most_links
+        @!easy&room&most_links| many = len(near[a]) - min($most_links, tokens[a])
+        @!easy&room&!most_links| many = len(near[a]) - tokens[a]
         if many > 0:
             gone.update(pair(a, b) for b in least_used(a)[:many])
     for a, b in gone:

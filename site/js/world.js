@@ -30,6 +30,8 @@ export class LiveWorld {
     this.sizeBy = options.size ?? 1;
     this.wearing = 'page';
     this.focus = null;
+    /** Which program plays: the worker of the old engine, or life-worker.js. */
+    this.engine = options.engine || './engine-worker.js';
     this.retheme();
   }
 
@@ -49,10 +51,10 @@ export class LiveWorld {
     this.graph.turn = flat ? [0, 0] : this.graph.turn[0] || this.graph.turn[1] ? this.graph.turn : [0.5, 0.35];
     this.graph.slide = [0, 0];
     this.focus = null; this.last = null; this.drawn = undefined;
-    this.worker = new Worker(new URL('./engine-worker.js', import.meta.url), { type: 'module' });
+    this.worker = new Worker(new URL(this.engine, import.meta.url), { type: 'module' });
     this.worker.onmessage = ({ data }) => {
       if (data.draw) { this.last = data.draw; this.paint(); this.on.draw?.(data.draw); }
-      for (const name of ['opened', 'wrong', 'lives', 'readings', 'jumped', 'state']) if (name in data) this.on[name]?.(data[name], name === 'opened' ? data.settings : data.step);
+      for (const name of ['opened', 'wrong', 'lives', 'readings', 'jumped', 'state', 'heavy', 'program']) if (name in data) this.on[name]?.(data[name], name === 'opened' ? data.settings : data.step, data);
       if ('level' in data) this.on.level?.(data);
     };
     this.worker.onerror = e => this.on.wrong?.(e.message || 'The engine could not start.');
