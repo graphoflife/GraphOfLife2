@@ -154,7 +154,7 @@ impl Setting {
 }
 
 /// Everything that makes a graph: one value for each setting.
-#[derive(Clone, PartialEq, Debug)]
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
 pub struct Recipe { v: [i64; SETTINGS.len()] }
 
 impl Default for Recipe {
@@ -260,6 +260,25 @@ impl Recipe {
     /// Every setting with its value, whether it is unusual, how it stands in the number, and why it means nothing here if so, as JSON.
     pub fn told(&self) -> String {
         format!("{{{}}}", SETTINGS.iter().enumerate().map(|(k, s)| format!("\"{}\":[{:?},{},\"{}{}\",{:?}]", s.name, s.long(self.v[k]), self.v[k] != fixed(s.usual), s.at, s.short(self.v[k]), self.shut(s).unwrap_or(""))).collect::<Vec<_>>().join(","))
+    }
+
+    // For whoever searches among the settings: they go by their place in the table there.
+
+    pub fn value(&self, k: usize) -> f64 { self.v[k] as f64 / ONE as f64 }
+    /// Does this setting mean something beside the others?
+    pub fn matters(&self, k: usize) -> bool { self.shut(&SETTINGS[k]).is_none() }
+    pub fn unusual(&self, k: usize) -> bool { self.v[k] != fixed(SETTINGS[k].usual) }
+    /// The same with other values, brought to the nearest allowed ones: amounts to a tenth of a slider's step. None if that makes no graph.
+    pub fn with(&self, changes: &[(usize, f64)]) -> Option<Recipe> {
+        let mut r = self.clone();
+        for &(k, v) in changes {
+            let s = &SETTINGS[k];
+            let step = if s.whole() || !s.words.is_empty() { 1.0 } else { s.range[2] / 10.0 };
+            r.v[k] = fixed(((v / step).round() * step).clamp(s.range[0], s.range[1]));
+            r.give_way(k);
+        }
+        let r = r.plain();
+        if r.wrong().is_none() { Some(r) } else { None }
     }
 
     /// Other rules by chance, with as many points. `wide` takes any allowed value, else they stay near the usual ones and little is done afterwards.

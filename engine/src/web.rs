@@ -1,7 +1,7 @@
 //! What the browser calls. The page writes an address into `inbox`, and reads
 //! numbers out of `outbox` and drawings out of the arrays below.
 
-use crate::{geo, layout::Layout, measure::{self, Tally}, rules::Rules, structure, world::World};
+use crate::{cousin::Cousin, geo, layout::Layout, measure::{self, Tally}, rules::Rules, structure, world::World};
 use std::ptr::addr_of_mut;
 
 struct Page { world: World, tally: Tally, layout: Layout }
@@ -260,3 +260,49 @@ pub extern "C" fn grow_crowds() -> u32 { let Some(g) = grown() else { return 0 }
 /// Fills `spots_at` with the density on a flat cut through the box. Returns how many numbers that is: 0 where every place is as likely.
 #[no_mangle]
 pub extern "C" fn grow_slice(z: f64, side: usize) -> u32 { let Some(g) = grown() else { return 0 }; *spots() = g.slice(z, side).unwrap_or_default(); spots().len() as u32 }
+
+// ---- The cousin of a network: the settings of a grown graph that looks most like it (`cousin.rs`). It stands beside the open world and the open graph.
+//
+// A page asks for room for its links and writes them there, or says which open network it means. Then it calls `cousin_round` as long as it likes:
+// each call tries one set of rules, and the text says the best so far.
+
+static mut COUSIN: Option<Cousin> = None;
+fn cousin() -> &'static mut Option<Cousin> { unsafe { &mut *addr_of_mut!(COUSIN) } }
+
+/// Room for so many links, two numbers each. The page writes the names of the ends into it: 0, 1, 2 and so on.
+/// The memory may grow here, so the page must ask for `memory.buffer` after this call, not before.
+#[no_mangle]
+pub extern "C" fn cousin_links(count: usize) -> *mut u32 { let l = links(); l.clear(); l.resize(2 * count, 0); l.as_mut_ptr() }
+
+/// Begins a search. `whose` network: 0 the links written after `cousin_links`, with so many `nodes`, 1 the open world, 2 the open grown graph.
+/// The number in the inbox, if `length` is not 0, is the cousin of a similar network to start from. Writes the state as JSON, or what is wrong.
+#[no_mangle]
+pub extern "C" fn cousin_open(whose: u32, nodes: usize, seed: u32, length: usize) -> i32 {
+    *cousin() = None;
+    answer((|| {
+        let net = match whose {
+            0 => {
+                let pairs: Vec<(u32, u32)> = links().chunks_exact(2).map(|l| (l[0], l[1])).collect();
+                if pairs.iter().any(|&(a, b)| a.max(b) as usize >= nodes) { return Err("a link leads to a node that does not exist".into()); }
+                structure::Net::from_edges(nodes, &pairs)
+            }
+            1 => unsafe { (*addr_of_mut!(PAGE)).as_ref() }.ok_or("no world is open")?.world.net(),
+            _ => grown().as_ref().ok_or("no graph is open")?.net.clone(),
+        };
+        let start = if length > 0 { Some(recipe(length)?) } else { None };
+        let c = Cousin::new(net, seed as u64, start)?;
+        let said = c.told();
+        *cousin() = Some(c);
+        Ok(said)
+    })())
+}
+
+/// One more round. Writes the state as JSON: `distance` never grows from one call to the next.
+#[no_mangle]
+pub extern "C" fn cousin_round() -> i32 {
+    answer(cousin().as_mut().ok_or("no search was begun".to_string()).map(|c| { c.go(); c.told() }))
+}
+
+/// Forgets the search and gives its memory back.
+#[no_mangle]
+pub extern "C" fn cousin_close() { *cousin() = None; }
