@@ -55,6 +55,7 @@ impl Law {
         let mut on = [false; QUESTIONS];
         let has = |p| self.order.has(p);
         let (stakes, births, search, ends) = (has(Phase::Contest) && self.contest != Fight::Moves, has(Phase::Births), has(Phase::Search), has(Phase::Ends));
+        let gives = matches!(self.dowry, Dowry::Any | Dowry::Either);
         let gifts = has(Phase::Gifts) && self.gifts == Gives::Mind;
         for (q, yes) in [
             (To2::Move, has(Phase::Contest) && self.contest == Fight::Moves), (To2::Stake, stakes), (To2::Join, stakes && self.contest == Fight::Places && self.union != Union::No),
@@ -63,7 +64,7 @@ impl Law {
             (To2::Meet, search && (self.consent != Agree::Nobody || self.finds == Finds::Steer)),
         ] { on[q as usize] = yes; }
         for (q, yes) in [
-            (Own::Home, stakes), (Own::Breed, births && self.births == When::Mind), (Own::Give, births && self.dowry == Dowry::Any), (Own::Hold, births && self.dowry == Dowry::Any || gifts),
+            (Own::Home, stakes), (Own::Breed, births && self.births == When::Mind), (Own::Give, births && gives), (Own::Hold, births && gives || gifts),
             (Own::Gifts, gifts), (Own::Eat, self.bite == Bite::Mind && self.to_ground()), (Own::Seek, search && self.seekers == Seeks::Mind), (Own::Spread, stakes && self.split == Split::Either),
         ] { on[TOWARDS + q as usize] = yes; }
         on

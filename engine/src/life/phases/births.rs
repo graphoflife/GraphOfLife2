@@ -30,7 +30,7 @@ impl Said {
         let l = &w.law;
         let (chosen, given) = (l.offered == Offered::Mind, l.given == Given::Mind);
         let of_others = chosen || given;
-        let looks = (of_others || l.births == When::Mind || l.dowry == Dowry::Any).then(|| w.look());
+        let looks = (of_others || l.births == When::Mind || matches!(l.dowry, Dowry::Any | Dowry::Either)).then(|| w.look());
         let mut near = vec![];
         if let (true, Some(s)) = (of_others, &looks) {
             near.resize(w.id.len(), vec![]);
@@ -70,9 +70,10 @@ fn plan(w: &World, said: &Said, i: u32) -> Option<Plan> {
     let (l, has, gain) = (&w.law, w.tokens[i as usize], w.gain[i as usize]);
     let wants = match l.births { When::Can => true, When::Enough => has as u64 >= 2 * (w.degree(i) as u64 + 1), When::Mind => said.own(i, Own::Breed) > 0.0, When::Won => gain > 0 };
     let dowry = match l.dowry {
-        Dowry::One => 1,
-        Dowry::Half => has / 2,
-        Dowry::Gain => ((gain.max(0) + 1) / 2).min(has as i64) as u32,
+        Dowry::Least => l.least_child,
+        Dowry::Half => l.least_child.max(has / 2),
+        Dowry::Either => if said.own(i, Own::Give) > said.own(i, Own::Hold) { l.least_child.max(has / 2) } else { l.least_child },
+        Dowry::Gain => if gain > 0 { l.least_child.max((gain as u64).div_ceil(2) as u32) } else { 0 },
         Dowry::Any => (share(said.own(i, Own::Give), said.own(i, Own::Hold)) * has as f64) as u32,
         Dowry::Most => has,
     }.min(if l.parent_keeps { w.spare(i) } else { has });
@@ -284,17 +285,18 @@ pub(super) mod tests {
             assert_eq!(w.live.len(), 4);
             Some((w.tokens[0], w.tokens[3]))
         };
-        assert_eq!(born("dowry=one", 9, 0), Some((8, 1)));
+        assert_eq!(born("dowry=least", 9, 0), Some((8, 1)));
         assert_eq!(born("dowry=half", 9, 0), Some((5, 4)));
         assert_eq!(born("dowry=most", 9, 0), Some((1, 8)));
         assert_eq!(born("dowry=gain", 9, 5), Some((6, 3)));
         assert_eq!(born("dowry=gain", 9, 1), Some((8, 1)));
         assert_eq!(born("dowry=gain", 9, -5), None);
         assert_eq!(born("dowry=gain", 9, 100), Some((1, 8)));
-        assert_eq!(born("dowry=half,least_child=5", 9, 0), None);
+        assert_eq!(born("dowry=half,least_child=5", 9, 0), Some((4, 5)));
+        assert_eq!(born("dowry=half,least_child=5", 5, 0), None);
         assert_eq!(born("dowry=half,least_child=5", 10, 0), Some((5, 5)));
-        assert_eq!(born("dowry=one,births=won", 9, 0), None);
-        assert_eq!(born("dowry=one,births=won", 9, 1), Some((8, 1)));
+        assert_eq!(born("dowry=least,births=won", 9, 0), None);
+        assert_eq!(born("dowry=least,births=won", 9, 1), Some((8, 1)));
     }
 
     #[test]
@@ -337,7 +339,7 @@ pub(super) mod tests {
 
     #[test]
     fn a_second_parent_pays_if_it_can() {
-        let tokens = |words: &str, tokens: [u32; 3]| { let mut w = built(&format!("order=b,births=can,dowry=half,least_child=4,second_parent=richest,{words}"), &tokens, &[(0, 1), (0, 2)]); w.step(); assert_eq!(w.parents[3], [w.id[0], w.id[1]]); w.tokens };
+        let tokens = |words: &str, tokens: [u32; 3]| { let mut w = built(&format!("order=b,births=won,dowry=half,least_child=4,second_parent=richest,{words}"), &tokens, &[(0, 1), (0, 2)]); w.gain[0] = 1; w.step(); assert_eq!(w.parents[3], [w.id[0], w.id[1]]); w.tokens };
         assert_eq!(tokens("mate_pays=no", [8, 6, 3]), [4, 6, 3, 4]);
         assert_eq!(tokens("mate_pays=yes", [8, 6, 3]), [4, 2, 3, 8]);
         assert_eq!(tokens("mate_pays=yes", [8, 4, 3]), [4, 4, 3, 4]);
@@ -371,7 +373,7 @@ pub(super) mod tests {
             let mut law = drawn(k);
             let holds = k % 2 == 0;
             // What else could reach the reserve or the ground goes elsewhere.
-            for (name, value) in [("price", ["1", "2", "5"][k as usize / 2 % 3]), ("price_to", if holds { "held" } else { "reserve" }), ("income_to", "anybody"), ("lost_to", "winner"), ("upkeep_to", "other_end"), ("dead_to", "anybody")] { law.put(name, value).unwrap(); }
+            for (name, value) in [("price", ["1", "2", "5"][k as usize / 2 % 3]), ("price_to", if holds { "held" } else { "reserve" }), ("income_to", "anybody"), ("tax_to", "anybody"), ("lost_to", "winner"), ("upkeep_to", "other_end"), ("dead_to", "anybody")] { law.put(name, value).unwrap(); }
             if holds { law.put("birth_payer", "child").unwrap(); }
             let price = law.price;
             let mut w = World::new(law);

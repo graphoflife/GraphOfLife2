@@ -151,8 +151,9 @@ answers! {
         Can "can" "whenever it can" "Whoever has the tokens for a child has one.";
     }
     Dowry {
-        One "one" "one token" "";
-        Half "half" "half of its tokens" "";
+        Least "least" "as few as it needs" "";
+        Half "half" "half of its tokens" "Rounded down.";
+        Either "either" "as few as it needs, or half, as the mind says" "";
         Gain "gain" "half of what it won last" "Rounded up.";
         Any "any" "as many as the mind likes" "";
         Most "most" "all but one" "";
@@ -212,8 +213,8 @@ answers! {
     }
     Gap {
         Open "open" "nothing: its links are gone" "";
-        Hands "hands" "its neighbours join hands, in a ring" "In an order drawn by chance. Each death leaves one more loop.";
-        Chain "chain" "its neighbours join hands, in a chain" "In an order drawn by chance. What hung together still does, and no new loop comes.";
+        Hands "hands" "those who would lose touch join hands, in a ring" "Neighbours that are linked among themselves count as one group, and the one with the fewest links joins for it.";
+        Chain "chain" "all its neighbours join hands, in a chain" "In an order drawn by chance, whether they are linked among themselves or not.";
         Heir "heir" "one of them takes over all its links" "The richest neighbour does.";
         Clean "clean" "one of them takes over, but only where it leaves no trace" "Nobody dies of age or by chance where the neighbours do not hang together without it. So surfaces and spaces stay whole.";
     }
@@ -343,8 +344,9 @@ laws! {
 
     "I" tax: Tax = Tax::No, AtOnce, "What does living cost?", "Tokens that are taken in every step.", &[], ANY, |l| needs(l, Phase::Income);
     "Iw" wear: u32 = 5, AtOnce, "How fast do tokens wear off?", "Each token wears off with a chance of 1 in 2, multiplied by itself so many times. 5 means 1 in 32.", &["3", "4", "5", "6", "7", "8", "10"], (0.0, 30.0), |l| needs(l, Phase::Income).or(unless(l.tax == Tax::Wear, "tokens do not wear off"));
+    "It" tax_to: To = To::Springs, AtOnce, "Where does that go?", "What was taken for living.", NEW, ANY, |l| needs(l, Phase::Income).or(unless(l.tax != Tax::No, "living costs nothing"));
     "In" new_tokens: u32 = 0, AtOnce, "New tokens in each step", "They come from what has left the world, and if nothing has, they are made anew.", &["0", "1", "10", "100", "1000"], (0.0, 1e6), |l| needs(l, Phase::Income);
-    "Ig" income_to: To = To::Springs, AtOnce, "Who gets them?", "What was taken for living, and new tokens.", NEW, ANY, |l| needs(l, Phase::Income).or(unless(l.tax != Tax::No || l.new_tokens > 0, "no tokens are taken or made"));
+    "Ig" income_to: To = To::Springs, AtOnce, "Who gets the new tokens?", "", NEW, ANY, |l| needs(l, Phase::Income).or(unless(l.new_tokens > 0, "no new tokens come"));
     "Is" springs: u32 = 1, AtOnce, "How many springs?", "Places where tokens come up. They are drawn by chance at the start.", &["1", "2", "4", "8", "16", "64"], (1.0, 1e6), |l| unless(l.to_springs(), "nothing goes to springs");
     "Ir" regrow: f64 = 0.0, AtOnce, "How fast does a field grow again?", "Each token on the ground brings another one out of the reserve with this chance, at its place or next to it. A place that was eaten bare grows again only from its neighbours.", &["0", "0.01", "0.03", "0.1", "0.3"], (0.0, 1.0), |l| needs(l, Phase::Income).or(unless(l.to_ground(), "nothing ever lies on the ground"));
 
@@ -372,8 +374,8 @@ laws! {
     "Cm" moves_in: f64 = 1.0, AtOnce, "How often does the winner's mind move in?", "The loser goes on with a copy of the winner's mind.", CHANCES, (0.0, 1.0), |l| fights(l).or(unless(l.contest != Fight::Pot, "nobody wins a common pot"));
 
     "B" births: When = When::Enough, AsSet, "When is a child born?", "", &[], ANY, births;
-    "Ba" dowry: Dowry = Dowry::Half, AtOnce, "How many tokens does a child get?", "", &["one", "half", "gain", "any", "most"], ANY, births;
-    "Bc" least_child: u32 = 1, AtOnce, "How many tokens does a child need?", "With fewer there is no birth.", &["1", "2", "5", "10", "20", "50"], (1.0, 1e6), births;
+    "Ba" dowry: Dowry = Dowry::Half, AtOnce, "How many tokens does a child get?", "", &["least", "half", "either", "gain", "any", "most"], ANY, births;
+    "Bc" least_child: u32 = 1, AtOnce, "How many tokens does a child need?", "If half would be less, it gets so many. If the parent has not so many to give, or its mind wants to give less, there is no birth.", &["1", "2", "5", "10", "20", "50"], (1.0, 1e6), births;
     "Bk" parent_keeps: bool = true, AtOnce, "Does the parent keep at least one token?", "If not, it may give all and die.", &[], ANY, |l| births(l).or(unless(l.dowry == Dowry::Any, "it always keeps some"));
     "Bm" second_parent: Mate = Mate::No, AtOnce, "One parent or two?", "", &[], ANY, births;
     "Bp" mate_pays: bool = false, AtOnce, "Does the second parent pay too?", "It gives as much as the first one, if it has it.", &[], ANY, |l| births(l).or(unless(l.second_parent != Mate::No, "there is no second parent"));
@@ -441,7 +443,7 @@ impl Law {
     fn payees(&self) -> Vec<To> {
         let on = |name: &str, to: To| if (find(name).unwrap().idle)(self).is_none() { Some(to) } else { None };
         // `springs` and the ground ask for this, so no `idle` below may ask for them.
-        [on("income_to", self.income_to), on("lost_to", self.lost_to), on("upkeep_to", self.upkeep_to), on("price_to", self.price_to), if self.order.has(Phase::Deaths) { Some(self.dead_to) } else { None }].into_iter().flatten().collect()
+        [on("income_to", self.income_to), on("tax_to", self.tax_to), on("lost_to", self.lost_to), on("upkeep_to", self.upkeep_to), on("price_to", self.price_to), if self.order.has(Phase::Deaths) { Some(self.dead_to) } else { None }].into_iter().flatten().collect()
     }
     pub fn to_springs(&self) -> bool { self.payees().contains(&To::Springs) }
     pub fn to_ground(&self) -> bool { self.payees().contains(&To::Ground) }
@@ -460,7 +462,7 @@ impl Law {
     pub fn asks(&self) -> bool {
         let l = self;
         l.has(Phase::Contest)
-            || l.has(Phase::Births) && (l.births == When::Mind || l.dowry == Dowry::Any || l.offered == Offered::Mind || l.given == Given::Mind && l.offers() && l.offered != Offered::Border)
+            || l.has(Phase::Births) && (l.births == When::Mind || matches!(l.dowry, Dowry::Any | Dowry::Either) || l.offered == Offered::Mind || l.given == Given::Mind && l.offers() && l.offered != Offered::Border)
             || l.has(Phase::Search) && (l.seekers == Seeks::Mind || l.consent != Agree::Nobody || l.finds == Finds::Steer)
             || l.has(Phase::Ends) && (matches!(l.ends, Ends::Unpaid | Ends::Both) || l.minds_cut != Cuts::No)
             || l.has(Phase::Gifts) && l.gifts == Gives::Mind

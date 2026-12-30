@@ -8,7 +8,7 @@ use std::collections::HashMap;
 
 const KINDS: [&str; 8] = ["minds=fixed", "minds=compares", "minds=remembers", "minds=listens", "minds=rules", "minds=net", "minds=brain", "minds=brain,digits=signs"];
 /// Every question is asked here.
-const ALL: &str = "order=ifgcbnudm,income_to=ground;tax=wear,bite=mind,union=tokens,births=mind,dowry=any,offered=mind,given=mind,ends=unpaid,minds_cut=either,ring=6,moved=0.5";
+const ALL: &str = "order=ifgcbnudm,tax_to=ground;tax=wear,bite=mind,union=tokens,births=mind,dowry=any,offered=mind,given=mind,ends=unpaid,minds_cut=either,ring=6,moved=0.5";
 
 fn world(more: &str) -> World { World::new(Law::read(&format!("{ALL};{more}")).unwrap()) }
 
