@@ -12,6 +12,7 @@ import { el, number } from './dom.js';
 const FIRST = 'start', SPEEDS = [1, 2, 4, 8, 16, 32, 64, 128, 256];
 const CHARTS = [['agents', 'Agents'], ['links', 'Links'], ['births', 'Births per agent and step'], ['gini', 'Inequality (Gini)'], ['strategies', 'Kinds of mind'], ['median_age', 'Median age']];
 const KINDS = { COLOURS: { ...COLOURS, trades: 'Kind of mind' }, ENDS: { ...ENDS, trades: ['the first kind', 'the other kind'] }, MEANS: { ...MEANS, mind: 'The same colour means the same mind.', trades: 'Two kinds of minds began here. The colour says which kind an agent has.' } };
+const many = (n, word) => `${number(n)} ${word}${n === 1 ? '' : 's'}`;
 /** Numbers of the old engine always answer a question that the new one does not ask. Its worlds could also be told in words. */
 export const isOld = text => /^\s*(B1|B2|gol-1)\b/.test(text) || /^\s*\d{6}/.test(text) || /^[^O]*[PXLR][a-z]?\d/.test(text) && !text.includes('=') || /\b(contested|total_tokens|link_cost)=/.test(text);
 
@@ -76,7 +77,7 @@ export function show(page, [given]) {
       if (r.times) times?.add(step, r.times);
     },
   } });
-  world.graph.steer(i => { const a = world.pickAt(i); told.textContent = a ? `${number(a.tokens)} tokens, ${a.links} links, born ${number(a.age)} steps ago, this mind for ${number(a.mindAge)}${twoKinds() ? `, ${['the first', 'the other'][a.trade]} kind of mind` : ''}` : ''; });
+  world.graph.steer(i => { const a = world.pickAt(i); told.textContent = a ? `${many(a.tokens, 'token')}, ${many(a.links, 'link')}, born ${many(a.age, 'step')} ago, this mind for ${many(a.mindAge, 'step')}${twoKinds() ? `, ${['the first', 'the other'][a.trade]} kind of mind` : ''}` : ''; });
 
   const program = el('button', { type: 'button', hidden: true, title: 'The whole world as one Python program, to read, to run and to change', onclick: () => world.tell({ program: true }) }, 'Download as Python'), lines = el('span', { class: 'note', hidden: true });
   const keep = keeping(() => ({ number: address, step: now }));

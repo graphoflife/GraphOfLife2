@@ -14,6 +14,10 @@ This is the contract for everybody who writes a phase, a mind or a page. The tab
 8. Speed counts: worlds have up to a million tokens. Work must grow with agents and links. Avoid `w.anybody` and `w.fair` in loops: take `w.in_order()` once.
 9. Simple English in comments. Say why, not what. No dead settings, no special cases for old worlds.
 
+## What the page World knows
+
+Everything comes from the table. `menu.rs` says which settings stand together and how an amount reads (`6.25%`, `one for every 4 tokens`): a new setting needs nothing there, except a group if it has a new capital letter, and words if its 0 means "never" or "none". `draw.rs` draws worlds by chance: first the large questions, then the rest. A new phase needs a large question there. `web.rs` is what the browser calls. The page is `site/js/page-life.js`, and `tests/life_menus.mjs` tries every answer of every menu.
+
 ## The phases
 
 `step % every == first` says whether a phase comes. After each phase `settle` deals out what is owed. After the last one `trim` takes links from who has more than it may have.
