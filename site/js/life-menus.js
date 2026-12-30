@@ -36,7 +36,7 @@ function menu(s, state, change, limits) {
   const card = () => {
     const now = state.told[s.name], how = decided(s, state.told);
     return [el('b', {}, s.ask), s.about && el('p', {}, s.about), now.idle && el('p', { class: 'needs' }, `This is locked, because it changes nothing here: ${now.idle}.`),
-      how && el('p', { class: 'how' }, sign(how), `${TURNS[how][0]}. ${TURNS[how][1]}`),
+      how && el('p', { class: 'how' }, sign(how), `${TURNS[how][0]}. ${s.mark === 'AsSet' ? state.turns.answers[+state.told.turns.is].about : TURNS[how][1]}`),
       list && s.answers.some(a => a.about) && el('ul', {}, s.answers.map(a => el('li', { class: !now.idle && a.code === now.is ? 'now' : '' }, el('b', {}, large(a.text)), a.about && `. ${a.about}`))),
       !list && s.usual && el('p', { class: 'note' }, `Other values can be typed: ${hint}.`),
       el('p', { class: 'note' }, `In the number: ${letters(s, now)}`)].filter(Boolean);
@@ -73,8 +73,8 @@ function menu(s, state, change, limits) {
 
 /** All settings, each once: the order of a step, and the others in columns by phase. `change` gets a setting, its new value, and what it says. */
 export function menus(table, change, limits = null) {
-  const state = { told: null }, by = name => table.settings.find(s => s.name === name);
-  const order = by('order'), phases = ordering(table, (value, said) => change(order, value, null, said)), turns = menu(by('turns'), state, change, limits);
+  const by = name => table.settings.find(s => s.name === name), state = { told: null, turns: by('turns') };
+  const order = by('order'), phases = ordering(table, (value, said) => change(order, value, null, said)), turns = menu(state.turns, state, change, limits);
   const groups = table.groups.map((g, k) => {
     if (!g.column) return null;
     const phase = table.phases.find(p => p.letter === g.phase), mine = table.settings.filter(s => s.group === k).map(s => menu(s, state, change, limits));

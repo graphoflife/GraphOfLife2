@@ -46,6 +46,8 @@ for (const start of starts) {
       locked++;
       // In words the engine refuses it with the same reason, and as a wish it changes nothing.
       const v = values[Math.floor(luck() * values.length)];
+      // One lock is opened by its own answer: if the dead leave their tokens on the ground, the table takes it that something may lie there.
+      if (s.name === 'dead_to' && v === '2') continue;
       if (!fit(`${address},${s.name}=${v}`).wrong?.endsWith(now.idle)) wrong(`${address}: ${s.name} is locked, but the engine takes ${v}`);
       if (fit(`${address};${s.name}=${v}`).address !== address) wrong(`${address}: ${s.name} is locked, but ${v} makes another world`);
       continue;
