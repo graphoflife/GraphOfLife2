@@ -14,5 +14,6 @@ pub mod measure;
 pub mod groups;
 pub mod layout;
 pub mod geo;
+pub mod cousin;
 #[cfg(target_arch = "wasm32")]
 pub mod web;

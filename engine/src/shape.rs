@@ -750,6 +750,18 @@ pub fn apart(a: &Reading, b: &Reading) -> (f64, Vec<(String, f64)>) {
     (parts.iter().map(|p| p.1).sum(), parts)
 }
 
+/// A shape as a place: the sum of all differences between two places is how far `apart` two shapes are.
+/// A search compares places, which is quicker, and can take means and differences of them.
+/// First every number of the table that is compared, then what `spread` adds, mark by mark.
+pub fn place(r: &Reading) -> Vec<f64> {
+    let at = |name: &str| r.iter().find(|x| x.0 == name).map_or(0.0, |x| x.1);
+    let all: f64 = TABLE.iter().filter(|x| x.scale != Told).map(|x| x.weight).sum();
+    let spread = TABLE.iter().find(|x| x.name == "spread").unwrap();
+    let mut carried = 0.0;
+    TABLE.iter().filter(|x| x.scale != Told && x.name != "spread").map(|x| on_scale(x, at(x.name)) / x.unit * x.weight / all)
+        .chain((0..MARKS).map(|k| { carried += at(&format!("spread_{}", 1u32 << k)); carried / spread.unit * spread.weight / all })).collect()
+}
+
 fn on_scale(x: &Name, v: f64) -> f64 {
     match x.scale { Times(add) => ln((v + add).max(1e-9)), _ => v }
 }
@@ -1079,6 +1091,15 @@ mod tests {
         }
         println!("one kind at most {same:.3}, two kinds at least {:.3} ({} and {})", other.0, other.1, other.2);
         assert_eq!(apart(&all[0].1, &all[0].1).0, 0.0);
+    }
+
+    #[test]
+    fn places_lie_as_far_apart_as_shapes() {
+        let all: Vec<Reading> = kinds(1).iter().map(|(_, net)| quick(net, 1)).collect();
+        for a in &all { for b in &all {
+            let gap: f64 = place(a).iter().zip(place(b)).map(|(x, y)| (x - y).abs()).sum();
+            close(gap, apart(a, b).0, 1e-9, "a place");
+        } }
     }
 
     #[test]
