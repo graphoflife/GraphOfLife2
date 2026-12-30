@@ -431,7 +431,7 @@ impl World {
             // What the other end is paid for the link counts for its room.
             let keeps = if x == payer { tokens.saturating_sub(l.price) } else if l.price_to == To::OtherEnd { tokens + l.price } else { tokens };
             // Where the network must stay whole, a link too many is no reason to refuse one: it is handed on later. So is no link that only changes its other end.
-            let easy = l.crowded == Crowded::Hand && (gap || links < self.degree(x));
+            let easy = l.crowded != Crowded::End && (gap || links < self.degree(x));
             (l.most_links == 0 || links < l.most_links as usize) && (l.room == Room::Free || easy || links < keeps as usize)
         };
         i != j && !self.linked(i, j) && room(i) && room(j) && (l.price == 0 || then(payer).1 > l.price)
@@ -530,9 +530,9 @@ impl World {
 
     /// Nobody keeps more links than it may have.
     fn trim(&mut self) {
-        let hand = self.law.crowded == Crowded::Hand && self.law.room != Room::Free;
-        if hand { self.hand_on(); }
-        self.give_up(hand);
+        let stay = self.law.crowded != Crowded::End;
+        if self.law.crowded == Crowded::Hand && self.law.room != Room::Free { self.hand_on(); }
+        self.give_up(stay);
     }
 
     /// Who has more links than tokens lets go of those whose two ends share a neighbour. If that is not enough, the neighbour

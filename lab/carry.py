@@ -122,7 +122,7 @@ def carry(number):
             ends = True
             # Where only the largest piece lived on, cuts could break the network. Elsewhere the two ends had to share a neighbour.
             w.update(ends="unused", needs_shared=0 if kind in ("largest_piece", "estate") else 1)
-        if "step_on" in links: search.append(dict(seekers="losers", finds="walk", way=2, consent="nobody", instead="yes"))
+        if "step_on" in links: search.append(dict(seekers="losers" if contest else "everybody", finds="walk", way=2, consent="nobody", instead="yes"))
         if "buy" in links: search.append(dict(seekers="everybody", finds="walk", way=2, consent="seeker"))
         if len(search) == 2: lost.append("links are bought too: a world has one kind of search")
         search = search[:1]
@@ -133,7 +133,7 @@ def carry(number):
     w["most_links"] = o["valence"]
     if o["link_cost"] == "room": w["room"] = "tokens"
     # The old engine never tore the network here, unless only the largest piece lived on.
-    if o["link_cost"] in ("room", "locked") and kind != "largest_piece": w["crowded"] = "hand"
+    if o["link_cost"] in ("room", "locked") and kind != "largest_piece": w["crowded"] = "keep" if kind == "estate" else "hand"
     if o["link_cost"] == "locked": w.update(room="bound" if contest and o["contested"] in ("links", "places") else "tokens")
     if o["link_cost"] == "held": w.update(price=1, price_to="held", birth_payer="child")
     if "buy" in links: w.update(price=1, price_to="other_end")
@@ -169,7 +169,8 @@ def carry(number):
     if o["round"] == "births_only": order = "b" + middle + ("u" if ends else "") + "d"
     elif two: order = "b" + ("u" if ends and after in ("births", "both") else "") + "dc" + middle + ("u" if ends and after in ("contest", "both", "never") else "") + "d"
     else: order = ("c" if contest else "") + middle.replace("n", "") + "b" + ("n" if search else "") + ("u" if ends else "") + "d"
-    w["order"] = ("i" if income else "") + order
+    # New tokens came with those of the dead, at the end. Food rose first.
+    w["order"] = order if not income else "i" + order if o["contested"] == "food" else order[:-1] + "i" + order[-1]
     first = ["order"]
     return ";" + ",".join(f"{k}={w[k]}" for k in first + [k for k in w if k not in first]), lost
 

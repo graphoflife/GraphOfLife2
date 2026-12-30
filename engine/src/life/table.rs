@@ -209,7 +209,8 @@ answers! {
     }
     Crowded {
         End "end" "they end" "Those unused for longest go first. The network may break.";
-        Hand "hand" "they end only if the network stays whole, else a neighbour takes them" "A link ends if its two ends share a neighbour. The others go to the neighbour with the most room. If it has none left, the agent keeps them. Links that close the gap of a dead one are made in any case.";
+        Hand "hand" "they end only if the network stays whole, else a neighbour takes them" "A link ends if its two ends share a neighbour. The others go to the neighbour with the most room. If it has none left, the agent keeps them.";
+        Keep "keep" "they stay, only no new ones come" "";
     }
     Gap {
         Open "open" "nothing: its links are gone" "";
@@ -401,7 +402,7 @@ laws! {
     "Ut" upkeep_to: To = To::OtherEnd, AtOnce, "Who gets what is paid to keep a link?", "", &["other_end", "ground", "neighbours", "poorest_neighbour", "poorest", "anybody", "springs", "reserve"], ANY, |l| ends(l).or(unless(matches!(l.ends, Ends::Unpaid | Ends::Both), "nobody pays to keep a link"));
 
     "K" room: Room = Room::Free, AtOnce, "How many links can an agent have?", "This holds for every link, however it was made.", &[], ANY, |_| None;
-    "Kc" crowded: Crowded = Crowded::End, InTurn, "What becomes of links that an agent has too few tokens for?", "Asked at the end of each step.", &[], ANY, |l| unless(l.room != Room::Free, "an agent may have any number of links");
+    "Kc" crowded: Crowded = Crowded::End, InTurn, "What becomes of links that an agent has too few tokens for?", "Asked at the end of each step. If they do not simply end, links that close the gap of a dead one are made in any case.", &[], ANY, |l| unless(l.room != Room::Free, "an agent may have any number of links");
     "Km" most_links: u32 = 0, AtOnce, "Never more than", "0: no such limit.", &["0", "4", "6", "8", "16", "32"], (0.0, 1e6), |_| None;
     "Kp" price: u32 = 0, AtOnce, "What does it cost to make a link?", "In tokens. Whoever wants the link pays it, and keeps at least one token. Who cannot pay gets no link.", &["0", "1", "2", "5"], (0.0, 1000.0), |l| unless(makes_links(l), "no link is ever made");
     "Kt" price_to: To = To::Held, AtOnce, "Where does the price go?", "", PRICE, ANY, |l| unless(makes_links(l), "no link is ever made").or(unless(l.price > 0, "a link costs nothing"));
