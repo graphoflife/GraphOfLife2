@@ -44,8 +44,9 @@ fn nothing_hangs_on_places_in_memory() {
         while a.step < STEPS && !a.over() {
             b = b.shuffled(a.step + 1);
             b.check().map_err(|e| format!("shuffling is wrong: {e}"))?;
-            for (k, phase) in a.begin() {
-                b.begin();
+            let plan = a.begin();
+            b.begin();
+            for (k, phase) in plan {
                 a.play(k, phase);
                 b.play(k, phase);
                 if a.fingerprint() != b.fingerprint() { return Err(format!("step {}, phase {}: the same world came out otherwise after everybody moved in memory", a.step, phase.word())); }
