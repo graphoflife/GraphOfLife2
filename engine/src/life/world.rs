@@ -415,18 +415,35 @@ impl World {
 
     // ---------------------------- links
 
-    /// Whether an agent may have one link more, if it pays so much for it.
-    pub fn room(&self, i: u32, pays: u32) -> bool {
-        let (n, l) = (self.degree(i), &self.law);
-        (l.most_links == 0 || n < l.most_links as usize) && (l.room == Room::Free || n < self.tokens[i as usize].saturating_sub(pays) as usize)
+    /// The contract for every new link: whether there is room at both ends, and whether `payer` can pay and keep a token.
+    /// `old`, if there is one, is a link that would end first: an agent and the place in its list.
+    fn may(&self, payer: u32, i: u32, j: u32, old: Option<(u32, usize)>) -> bool {
+        let l = &self.law;
+        let ends = old.map(|(a, k)| { let x = self.links[a as usize][k]; [(a, x.held), (x.to, self.links[x.to as usize][x.rev as usize].held)] });
+        // Links and tokens of an agent once the old link is gone and what it held came back.
+        let then = |x: u32| match ends.iter().flatten().find(|e| e.0 == x) { Some(e) => (self.degree(x) - 1, self.tokens[x as usize] + e.1 as u32), None => (self.degree(x), self.tokens[x as usize]) };
+        let room = |x: u32| {
+            let (links, tokens) = then(x);
+            let keeps = if x == payer { tokens.saturating_sub(l.price) } else { tokens };
+            (l.most_links == 0 || links < l.most_links as usize) && (l.room == Room::Free || links < keeps as usize)
+        };
+        i != j && !self.linked(i, j) && room(i) && room(j) && (l.price == 0 || then(payer).1 > l.price)
+    }
+
+    /// As `link`, but in place of the link between the two agents `old`. Its room and the tokens it held come free for
+    /// the new one, and it only ends if the new one can be made. If it is gone already, this is `link`.
+    pub fn link_instead(&mut self, payer: u32, i: u32, j: u32, old: (u32, u32)) -> bool {
+        let Some(k) = self.between(old.0, old.1) else { return self.link(payer, i, j) };
+        if !self.may(payer, i, j, Some((old.0, k))) { return false; }
+        self.cut(old.0, k);
+        self.link(payer, i, j)
     }
 
     /// The only way in which a link is made while a world runs. `payer` wants it: it pays the price, and keeps at
     /// least one token. False if there is no room, no money, or a link already.
     pub fn link(&mut self, payer: u32, i: u32, j: u32) -> bool {
+        if !self.may(payer, i, j, None) { return false; }
         let price = self.law.price;
-        let cost = |k: u32| if k == payer { price } else { 0 };
-        if i == j || self.linked(i, j) || !self.room(i, cost(i)) || !self.room(j, cost(j)) || price > 0 && self.tokens[payer as usize] <= price { return false; }
         let paid = self.take(payer, price);
         if self.law.price_to == To::Held && (payer == i || payer == j) {
             let (a, b) = if payer == i { (paid, 0) } else { (0, paid) };
