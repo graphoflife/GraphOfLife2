@@ -63,7 +63,7 @@ async function hear(data) {
     const program = one.program();
     // Phases may come seldom. Only after two rounds in which nothing happened does a world stand still.
     calmFor = 2 * Math.max(32, ...[...told.order.is.matchAll(/[a-z](\d+)/g)].map(m => +m[1]));
-    postMessage({ opened: address, lines: program ? program.trimEnd().split('\n').length : 0, calmFor });
+    postMessage({ opened: address, lines: program.split('\n').filter(l => l.trim() && !l.trim().startsWith('#')).length, calmFor });
     one.gol.life_relax(data.settle ?? 60);
     spent.fill(0); taken = 0; calm = 0; owed = 0; goal = 0; warned = false;
     lives();

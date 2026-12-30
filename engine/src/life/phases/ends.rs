@@ -77,7 +77,13 @@ fn judge(w: &World, looks: Option<&Looks>) -> (Vec<(u32, u32)>, Vec<(u32, u32)>)
 /// went still does after it. This holds for each of them, so for all.
 fn may_go(w: &World, mut candidates: Vec<(u32, u32)>) -> Vec<(u32, u32)> {
     let needs = w.law.needs_shared as usize;
-    if needs == 0 || candidates.is_empty() { return candidates; }
+    if needs == 0 { return candidates; }
+    // A link whose ends share nobody cannot go, and no other link asks about it. Most links of a world like a tree are so.
+    candidates.retain(|&(i, j)| {
+        let (few, many) = if w.degree(i) <= w.degree(j) { (i, j) } else { (j, i) };
+        w.degree(few) > 1 && w.neighbours(few).any(|c| c != many && w.linked(many, c))
+    });
+    if candidates.is_empty() { return candidates; }
     let turns = w.law.turns;
     candidates.sort_by_cached_key(|&(i, j)| {
         let (a, b) = (w.tokens[i as usize], w.tokens[j as usize]);
