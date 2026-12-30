@@ -57,3 +57,9 @@ This is the contract for everybody who writes a phase, a mind or a page. The tab
 ## Shares
 
 `share(a, b)` in `mind.rs` is the part that the first of two answers gets: a / (a + b), where answers below 0 count as 0.
+
+## The program of a world
+
+`Law::program()` (folder `program/`, command `life program NUMBER`) writes a world as a Python program that needs nothing but Python and plays the same world, agent for agent. `Law::program_lines()` (`life lines NUMBER`) counts its lines of code, as a measure of how simple a law is. So the text holds only what this world uses.
+
+**A rule changed here must be changed there too.** The Python texts are the files `program/*.py`, a library of pieces. `program/mod.rs` explains their few signs and puts them together, `program/facts.rs` says what is true in a world. A new setting, or a new answer to one, does not compile before it stands in `facts.rs`. Then `python3.12 tests/life_program.py` plays 330 drawn worlds in both (half a minute) and names the first step after which two differ. `tests/life_program.py 3000 5000` plays 3,000 others.

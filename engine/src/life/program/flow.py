@@ -1,0 +1,213 @@
+def find_ways():
+    # Who has lost its way out takes one of its links by chance, if it can one whose tokens do not run to it.
+    lost = [a for a in near if way[a] not in near[a]]
+    for a in lost:
+        way[a] = None
+    for a in sorted(lost, key=lambda a: luck("way", a, 0)):
+        way[a] = min(near[a], key=lambda b: (way[b] == a, luck("way", a, b)), default=None)
+
+@when !flow-poorer
+def ways_from($way_args):
+    @flow-poorest&must| # To its neighbours, the poorest first.
+    @flow-poorest&!must| # To neighbours that are poorer by two at least, the poorest first.
+    @flow-richest| # To its neighbours, the richest first.
+    @flow-chance&must| # To its neighbours.
+    @flow-chance&!must| # To neighbours that are poorer by two at least.
+    @flow-river&must| # Its way out, if it has any link.
+    @flow-river&!must| # Its way out, if somebody lives there who is poorer by two at least.
+    @flow-richest/must| ways = near[a]
+    @!flow-richest&!must| ways = [b for b in near[a] if before[a] - before[b] >= 2]
+    @flow-poorest| return sorted(ways, key=lambda b: (before[b], luck("flow", a, b)))
+    @flow-richest| return sorted(ways, key=lambda b: (-before[b], luck("flow", a, b)))
+    @flow-chance| return sorted(ways)
+    @flow-river| return [b for b in ways if b == way[a]]
+
+@when flow-poorer
+def ways_from(a, before):
+    @veins| # To all poorer neighbours$by_two. Each weighs by how much poorer it is and how wide the link is.
+    @!veins| # To all poorer neighbours$by_two. Each weighs by how much poorer it is.
+    ways = {}
+    for b in sorted(near[a]):
+        if before[a] - before[b] >= $least_gap:
+            @veins| ways[b] = (before[a] - before[b]) * near[a][b]["width"]
+            @!veins| ways[b] = before[a] - before[b]
+    @must{
+    if len(ways) < 2:
+        # Without a choice among poorer ones it sends to the poorest there is. Nothing has a weight then.
+        order = sorted(near[a], key=lambda b: (before[b], luck("flow", a, b)))
+        return dict.fromkeys(order, 0)
+    @}
+    return ways
+
+@when flow-chance&far
+def next_way(a, ways, came, hop):
+    # One of them by chance, and back only where there is no other way.
+    others = [b for b in ways if b != came] or ways
+    dice = luck("flow", a, mix2(came, hop))
+    return others[-1 - (dice * len(others) >> 64)]
+
+@when flow-chance&!far
+def next_way(a, ways):
+    # One of them by chance.
+    dice = luck("flow", a, mix2(0, 0))
+    return ways[-1 - (dice * len(ways) >> 64)]
+
+@when !flow-chance&far
+def next_way(ways, came):
+    # The first one, and back only where there is no other way.
+    return next((b for b in ways if b != came), next(iter(ways)))
+
+@when far
+def shares(n, a, ways, came, hop):
+    # How many of n tokens go over each way. All weights stand side by side on a line, and tokens fall on it at even
+    # distances, the first one by chance. They go back only where there is no other way.
+    weights = {b: weight for b, weight in ways.items() if b != came} or ways
+    total = sum(weights.values())
+    @must{
+    if total == 0:
+        return {next(iter(weights)): n}
+    @}
+    shift = luck("flow", a, mix2(came, hop)) * total >> 64
+    parts, upto, done = {}, 0, 0
+    for b, weight in weights.items():
+        upto += weight
+        fallen = (n * upto + shift) // total
+        if fallen > done:
+            parts[b] = fallen - done
+        done = fallen
+    return parts
+
+@when !far
+def shares(n, a, ways):
+    # How many of n tokens go over each way. All weights stand side by side on a line, and tokens fall on it at even
+    # distances, the first one by chance.
+    total = sum(ways.values())
+    shift = luck("flow", a, mix2(0, 0)) * total >> 64
+    parts, upto, done = {}, 0, 0
+    for b, weight in ways.items():
+        upto += weight
+        fallen = (n * upto + shift) // total
+        if fallen > done:
+            parts[b] = fallen - done
+        done = fallen
+    return parts
+
+@when !far&!flow-poorer
+def flow():
+    # Tokens run along links. Everybody sends at once, by what was there before.
+    @flow-river| find_ways()
+    before = dict($pool)
+    @veins| crossed = set()
+    for a in near:
+        ways = ways_from($way_args)
+        @must| if ways and before[a] > 0:
+        @!must| if ways and before[a] > 1:
+            @flow-chance| b = next_way(a, ways)
+            @!flow-chance| b = ways[0]
+            @flow-plain{
+            $pool[a] -= 1
+            $pool[b] += 1
+            @}
+            @!flow-plain{
+            n = min($amount, before[a]$last_one)
+            $pool[a] -= n
+            $pool[b] += n
+            @}
+            @+"idle"| use(a, b)
+            @veins| crossed.add(pair(a, b))
+    @veins| fit_veins(crossed)
+
+@when !far&flow-poorer
+def flow():
+    # Tokens run along links. Everybody sends at once, by what was there before.
+    before = dict($pool)
+    @veins| crossed = set()
+    for a in near:
+        ways = ways_from(a, before)
+        @must| if not ways or before[a] == 0:
+        @!must| if not ways or before[a] < 2:
+            continue
+        @must{
+        if any(ways.values()):
+            @gaps| gaps = sum(before[a] - before[b] for b in $here)  # by how much they are poorer, together
+            most = $amount_all
+            parts = shares(min(most, before[a]), a, ways)
+        else:
+            b = next(iter(ways))
+            parts = {b: min($amount, before[a])}
+        @}
+        @!must{
+        @gaps| gaps = sum(before[a] - before[b] for b in $here)  # by how much they are poorer, together
+        most = $amount_all
+        parts = shares(min(most, before[a] - 1), a, ways)
+        @}
+        for b, n in parts.items():
+            $pool[a] -= n
+            $pool[b] += n
+            @+"idle"| use(a, b)
+            @veins| crossed.add(pair(a, b))
+    @veins| fit_veins(crossed)
+
+@when far
+def flow():
+    # Tokens run along links, up to $reach of them. Everybody sends at once, and all go by what was there before.
+    @flow-river| find_ways()
+    before = dict($pool)
+    @veins| crossed = set()
+    ways = {a: ways_from($way_args) for a in near}
+    runs = Counter()  # how many run over each link, from the first agent to the second
+    for a in near:
+        @must| if ways[a] and before[a] > 0:
+        @!must| if ways[a] and before[a] > 1:
+            @!flow-poorer{
+            b = next_way($first_way)
+            @flow-plain| runs[a, b] = 1
+            @!flow-plain| runs[a, b] = min($amount, before[a]$last_one)
+            @}
+            @flow-poorer&must{
+            if any(ways[a].values()):
+                @gaps| gaps = sum(before[a] - before[b] for b in $here)  # by how much they are poorer, together
+                most = $amount_all
+                parts = shares(min(most, before[a]), a, ways[a], 0, 0)
+            else:
+                b = next_way($first_way)
+                parts = {b: min($amount, before[a])}
+            for b, n in parts.items():
+                runs[a, b] = n
+            @}
+            @flow-poorer&!must{
+            @gaps| gaps = sum(before[a] - before[b] for b in $here)  # by how much they are poorer, together
+            most = $amount_all
+            for b, n in shares(min(most, before[a] - 1), a, ways[a], 0, 0).items():
+                runs[a, b] = n
+            @}
+    for (a, b), n in runs.items():
+        $pool[a] -= n
+    for hop in range(1, $reach + 1):
+        onward = Counter()
+        for (a, b), n in runs.items():
+            @+"idle"| use(a, b)
+            @veins| crossed.add(pair(a, b))
+            if hop == $reach or not ways[b]:
+                $pool[b] += n
+                continue
+            @toll{
+            stay = some_of(n, $toll, luck("toll", b, mix2(a, hop)))  # as a toll
+            $pool[b] += stay
+            if n == stay:
+                continue
+            @}
+            @!flow-poorer| onward[b, next_way($onward_way)] += n$less_toll
+            @flow-poorer{
+            for c, part in shares(n$less_toll, b, ways[b], a, hop).items():
+                onward[b, c] += part
+            @}
+        runs = onward
+    @veins| fit_veins(crossed)
+
+def fit_veins(crossed):
+    # Links over which something ran widen by one, all others narrow by one.
+    for a in near:
+        for b in near[a]:
+            wide = near[a][b]["width"]
+            near[a][b]["width"] = min(wide + 1, 255) if pair(a, b) in crossed else max(wide - 1, 1)

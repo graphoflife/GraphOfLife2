@@ -19,7 +19,8 @@ use super::order::Phase;
 use super::table::*;
 use super::world::*;
 use crate::rng::{below, mix2};
-use net::{Between, Desk, Net, Shape, FACE, LOUD};
+use net::{Between, Desk, Net, FACE, LOUD};
+pub(in crate::life) use net::Shape;
 use rules::Rules;
 use small::Table;
 use std::cmp::Ordering;
@@ -39,8 +40,8 @@ pub enum Own { /** How much to stake at home. */ Home, /** Whether to have a chi
 pub const OWN: usize = 8;
 
 /// Inside this module all questions have one number: those about others, those about itself, and at last which sign to show.
-const SIGN: usize = TOWARDS + OWN;
-const QUESTIONS: usize = SIGN + 1;
+pub(in crate::life) const SIGN: usize = TOWARDS + OWN;
+pub(in crate::life) const QUESTIONS: usize = SIGN + 1;
 /// How many different signs there are.
 const SIGNS: usize = 3;
 
@@ -51,7 +52,7 @@ impl Law {
 
     /// The questions that some rule of this world asks. Mistakes only touch answers to these, so that they are as frequent as the law says.
     /// A new rule that asks a mind must be named here. If it is not, the tests break down where it asks.
-    fn asked(&self) -> [bool; QUESTIONS] {
+    pub(in crate::life) fn asked(&self) -> [bool; QUESTIONS] {
         let mut on = [false; QUESTIONS];
         let has = |p| self.order.has(p);
         let (stakes, births, search, ends) = (has(Phase::Contest) && self.contest != Fight::Moves, has(Phase::Births), has(Phase::Search), has(Phase::Ends));
@@ -74,24 +75,24 @@ impl Rival { pub fn kind(self) -> Option<Kind> { [None, Some(Kind::Fixed), Some(
 
 /// What there is to see and to answer in a world.
 #[derive(Clone, Copy)]
-struct Sight {
+pub(in crate::life) struct Sight {
     /// How many different things another one can have done last: nothing, or one of its moves; or nothing, no stake, some, the most.
-    deeds: usize,
+    pub(in crate::life) deeds: usize,
     /// How many different results of the last contest there are: less, as much, more.
-    lucks: usize,
-    moves: usize,
+    pub(in crate::life) lucks: usize,
+    pub(in crate::life) moves: usize,
 }
 
 impl Sight {
-    fn of(law: &Law) -> Sight {
+    pub(in crate::life) fn of(law: &Law) -> Sight {
         let contest = law.order.has(Phase::Contest);
         let moves = if law.contest == Fight::Moves { crate::games::all()[law.game as usize].moves as usize } else { 4 };
         Sight { deeds: if !contest { 1 } else if law.contest == Fight::Moves { moves + 1 } else { 4 }, lucks: if contest { 3 } else { 1 }, moves }
     }
     /// How many different answers a small mind or a rule has to a question. The answers are 0, 1, 2 and so on: 0 is no.
-    fn answers(&self, q: usize) -> u32 { [self.moves as u32, 4, 2, 2, 2, 4, 4, 2, 4, 4, 2, 4, 4, 4, 2, 2, 2, SIGNS as u32][q] }
+    pub(in crate::life) fn answers(&self, q: usize) -> u32 { [self.moves as u32, 4, 2, 2, 2, 4, 4, 2, 4, 4, 2, 4, 4, 4, 2, 2, 2, SIGNS as u32][q] }
     /// How many different things can have happened last, for a question about another one or about itself.
-    fn lasts(&self, q: usize) -> u32 { if q < TOWARDS { self.deeds as u32 } else { self.lucks as u32 } }
+    pub(in crate::life) fn lasts(&self, q: usize) -> u32 { if q < TOWARDS { self.deeds as u32 } else { self.lucks as u32 } }
 }
 
 /// Another one of `of` answers, each as likely.
