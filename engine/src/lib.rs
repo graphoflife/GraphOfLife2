@@ -11,5 +11,6 @@ pub mod structure;
 pub mod measure;
 pub mod groups;
 pub mod layout;
+pub mod geo;
 #[cfg(target_arch = "wasm32")]
 pub mod web;
