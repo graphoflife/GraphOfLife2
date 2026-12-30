@@ -1,0 +1,73 @@
+//! The program for the new engine. It takes the place of `gol2` when all pages use it.
+
+use gol2::life::{measure::{self, Tally}, number, order::Phase, table::Law, world::World};
+use gol2::structure::Reading;
+use std::io::{BufRead, Write};
+use std::time::Instant;
+
+fn json(r: &Reading) -> String { format!("{{{}}}", r.iter().map(|(k, v)| format!("\"{k}\":{}", (v * 1e6).round() / 1e6)).collect::<Vec<_>>().join(",")) }
+
+fn say(line: String) {
+    let mut out = std::io::stdout().lock();
+    if writeln!(out, "{line}").and_then(|_| out.flush()).is_err() { std::process::exit(0); }
+}
+fn fail(why: String) -> ! { eprintln!("{why}"); std::process::exit(2) }
+fn amount(args: &[String], at: usize, or: u64) -> u64 { args.get(at).map_or(or, |v| v.parse().unwrap_or_else(|_| fail(format!("not a number: {v}")))) }
+
+/// Plays a world and reads it at every doubling of its age, until it is dead, still, or as old as asked.
+/// The random twin takes time, so it is read at the last look only, or at every look from step `twins` on.
+fn run(law: Law, steps: u64, twins: u64, lives: bool) {
+    let start = Instant::now();
+    let (name, tokens, mut w, mut tally, mut look) = (law.number(), law.tokens as usize, World::new(law), Tally::default(), 1);
+    let end = loop {
+        let c = w.step();
+        tally.add(&c, w.live.len());
+        let end = if w.over() { Some("dead") } else if w.link_count > 4 * tokens { Some("too many links") } else if tally.still >= 64 { Some("still") } else if w.step >= steps { Some("asked") } else { None };
+        if w.step == look || end.is_some() {
+            let counts = if lives { format!(",\"lives\":{:?}", measure::life_counts(&w)) } else { String::new() };
+            say(format!("{{\"step\":{},\"readings\":{}{counts}}}", w.step, json(&measure::all(&w, &tally, end.is_some() || w.step >= twins))));
+            tally.restart();
+            look *= 2;
+        }
+        if let Some(why) = end { break why; }
+    };
+    say(format!("{{\"end\":\"{end}\",\"step\":{},\"seconds\":{:.3},\"state\":\"{:016x}\",\"address\":\"{name}\"}}", w.step, start.elapsed().as_secs_f64(), w.fingerprint()));
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let law = |at: usize| Law::read(args.get(at).map_or("start", |s| s)).unwrap_or_else(|e| fail(e));
+    let played = |steps: u64| { let mut w = World::new(law(1)); while w.step < steps && !w.over() { w.step(); } w };
+    match args.first().map(String::as_str) {
+        Some("run") => run(law(1), amount(&args, 2, 1024), amount(&args, 3, u64::MAX), args.get(4).is_some_and(|x| x == "lives")),
+        Some("name") => say(law(1).number()),
+        Some("words") => say(law(1).words()),
+        Some("settings") => say(law(1).told()),
+        Some("all-settings") => say(number::table()),
+        Some("examples") => for e in number::EXAMPLES { say(format!("{}\t{}\t{}", e.0, e.1, e.2)); },
+        // The numbers of many worlds, one for each line of the standard input.
+        Some("names") => for line in std::io::stdin().lock().lines().map_while(Result::ok) { say(Law::read(&line).map_or_else(|why| format!("no world: {why}"), |l| l.number())); },
+        Some("state") => say(format!("{:016x}", played(amount(&args, 2, 100)).fingerprint())),
+        Some("links") => for (a, b) in played(amount(&args, 2, 1024)).net().edges() { say(format!("{a} {b}")); },
+        // Tokens, links and age of every agent.
+        Some("agents") => for f in measure::facts(&played(amount(&args, 2, 1024))) { say(format!("{} {} {}", f[0], f[1], f[2])); },
+        // Milliseconds of each phase, for one step on average, after a world has run in.
+        Some("speed") => {
+            let steps = amount(&args, 2, 50).max(1);
+            let mut w = played(steps);
+            let (mut spent, mut done) = ([0.0f64; 10], 0);
+            while done < steps && !w.over() {
+                let plan = w.begin();
+                for (k, phase) in plan { let t = Instant::now(); w.play(k, phase); spent[phase as usize] += t.elapsed().as_secs_f64(); }
+                let t = Instant::now();
+                w.finish();
+                spent[9] += t.elapsed().as_secs_f64();
+                done += 1;
+            }
+            let names = Phase::ALL.iter().map(|p| p.word()).chain(["end"]);
+            let parts: Vec<String> = names.zip(spent).filter(|x| x.1 > 0.0).map(|(name, s)| format!("\"{name}\":{:.3}", 1e3 * s / done.max(1) as f64)).collect();
+            say(format!("{{\"agents\":{},\"links\":{},\"ms\":{:.3},{}}}", w.live.len(), w.link_count, 1e3 * spent.iter().sum::<f64>() / done.max(1) as f64, parts.join(",")));
+        }
+        _ => fail("life run | name | names | words | settings | all-settings | examples | state | links | agents | speed".into()),
+    }
+}
