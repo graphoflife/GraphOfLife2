@@ -23,17 +23,15 @@ struct Plan {
 }
 
 /// What minds said when the phase began. It holds for the whole phase, however links move meanwhile.
-struct Said {
+pub struct Said {
     looks: Option<Looks>,
     /// For each agent, by the place of the neighbour, the answers about it.
     near: Vec<Vec<(u32, [f32; TOWARDS])>>,
 }
 
 impl Said {
-    fn now(w: &World) -> Said {
-        let l = &w.law;
-        let of_others = l.offered == Offered::Mind || l.given == Given::Mind || l.second_parent == Mate::Mind || l.mate_pays == If::Mind;
-        let looks = (of_others || l.births == When::Mind || matches!(l.dowry, Dowry::Any | Dowry::Either) || l.birth_payer == Pays::Mind || l.with_parent == If::Mind).then(|| w.look());
+    /// `of_others`: whether answers about neighbours are wanted.
+    pub fn new(w: &World, looks: Option<Looks>, of_others: bool) -> Said {
         let mut near = vec![];
         if let (true, Some(s)) = (of_others, &looks) {
             near.resize(w.id.len(), vec![]);
@@ -44,9 +42,16 @@ impl Said {
         }
         Said { looks, near }
     }
-    fn own(&self, i: u32, q: Own) -> f64 { self.looks.as_ref().map_or(0.0, |s| s.own(i, q)) }
+    fn now(w: &World) -> Said {
+        let l = &w.law;
+        let of_others = l.offered == Offered::Mind || l.given == Given::Mind || l.second_parent == Mate::Mind || l.mate_pays == If::Mind;
+        let looks = (of_others || l.births == When::Mind || matches!(l.dowry, Dowry::Any | Dowry::Either) || l.birth_payer == Pays::Mind || l.with_parent == If::Mind).then(|| w.look());
+        Said::new(w, looks, of_others)
+    }
+    pub fn looks(&self) -> Option<&Looks> { self.looks.as_ref() }
+    pub fn own(&self, i: u32, q: Own) -> f64 { self.looks.as_ref().map_or(0.0, |s| s.own(i, q)) }
     /// Who became a neighbour since then is looked at now.
-    fn about(&self, w: &World, i: u32, j: u32, q: To2) -> f64 {
+    pub fn about(&self, w: &World, i: u32, j: u32, q: To2) -> f64 {
         // Newborns may stand beyond the end of the list, and nobody looked at them yet.
         let known = self.near.get(i as usize).and_then(|near| near.binary_search_by_key(&j, |s| s.0).ok().map(|k| near[k].1));
         known.unwrap_or_else(|| w.meet(i, j))[q as usize] as f64
@@ -56,10 +61,10 @@ impl Said {
 pub fn play(w: &mut World) {
     let said = Said::now(w);
     if let Some(looks) = &said.looks { w.heard(looks); }
-    let who = in_turn(w, w.live.clone(), w.law.turns);
+    let who = in_turn(w, w.live.clone(), w.law.birth_turns);
     // Who has a child in this phase, by place.
     let mut has_child = vec![false; w.id.len()];
-    if w.law.turns == Turns::Together {
+    if w.law.birth_turns == Turns::Together {
         let plans: Vec<Plan> = who.iter().filter_map(|&i| plan(w, &said, i)).collect();
         round(w, &said, &plans, &mut has_child);
         w.scene(Scene::Bind);
@@ -141,7 +146,7 @@ fn round(w: &mut World, said: &Said, plans: &[Plan], has_child: &mut [bool]) {
         if let Some(m) = mate.filter(|_| gets > p.dowry) { let from = w.name(m); w.tell(Event::Tokens { from, to, n: gets - p.dowry }); }
         child
     }).collect();
-    if w.law.turns == Turns::Together { w.scene(Scene::Born); }
+    if w.law.birth_turns == Turns::Together { w.scene(Scene::Born); }
     // Room and money may be scarce. The plans stand in the order of their turns, or of their tickets.
     for (p, child) in plans.iter().zip(children) {
         let payer = if p.payer == Pays::Parent { p.parent } else { child };
@@ -282,7 +287,7 @@ pub(super) mod tests {
     #[test]
     fn a_surface_grows_and_stays_whole_along_borders() {
         for seed in 0..20 {
-            let mut w = built(&format!("order=b,births=can,offered=border,dowry=half,turns={},seed={seed}", ["chance", "richest", "poorest"][seed % 3]), &[100; 6], &OCTAHEDRON);
+            let mut w = built(&format!("order=b,births=can,offered=border,dowry=half,birth_turns={},seed={seed}", ["chance", "richest", "poorest"][seed % 3]), &[100; 6], &OCTAHEDRON);
             assert!(sphere(&w));
             for _ in 0..8 { w.step(); assert!(sphere(&w), "{} agents", w.live.len()); }
             assert!(w.live.len() > 300);
@@ -368,7 +373,7 @@ pub(super) mod tests {
     fn who_comes_first_gets_the_free_place() {
         // The agents 0 and 1 both have a child. Their neighbour 2 has room for one link more.
         let first = |turns: &str, seed: u32| {
-            let mut w = built(&format!("order=b,births=can,dowry=half,least_child=3,offered=everybody,most_links=3,turns={turns},seed={seed}"), &[8, 20, 1], &[(0, 2), (1, 2)]);
+            let mut w = built(&format!("order=b,births=can,dowry=half,least_child=3,offered=everybody,most_links=3,birth_turns={turns},seed={seed}"), &[8, 20, 1], &[(0, 2), (1, 2)]);
             w.step();
             assert_eq!(w.degree(2), 3);
             let child = w.neighbours(2).find(|&j| j > 2).unwrap();

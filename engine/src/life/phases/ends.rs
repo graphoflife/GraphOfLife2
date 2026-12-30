@@ -1,9 +1,13 @@
 //! Which links end. First every link says whether it is a candidate: because it
 //! was unused, because nobody pays for it, or because minds want to cut it.
 //! Then of the candidates those go whose ends share enough neighbours.
+//!
+//! Where agents act one after another, nobody pays for a link that a neighbour
+//! already paid for, and links are asked in turn whether they may go.
 
+use super::in_turn;
 use crate::life::mind::{Looks, To2};
-use crate::life::story::Scene;
+use crate::life::story::{Event, Scene};
 use crate::life::table::*;
 use crate::life::world::{pair, Link, Why, World};
 
@@ -16,16 +20,19 @@ pub fn play(w: &mut World) {
     let looks = asked.then(|| w.look());
     let (candidates, payments) = judge(w, looks.as_ref());
     if let Some(l) = &looks { w.heard(l); }
+    let turns = w.law.upkeep_turns != Turns::Together;
+    let mut last = u32::MAX;
     for (payer, other) in payments {
+        if turns && payer != last { w.tell(Event::Turn); last = payer; }
         let paid = w.take(payer, 1);
         w.owe(paid, w.name(payer), w.law.upkeep_to, w.name(other));
     }
     w.scene(Scene::Upkeep);
-    for (i, j) in may_go(w, candidates) { w.cut_between(i, j); }
+    for (i, j) in may_go(w, candidates) { if w.law.end_turns != Turns::Together { w.tell(Event::Turn); } w.cut_between(i, j); }
     w.scene(Scene::Cut);
 }
 
-/// The links that may end, and who pays for a link (and with whom it is linked). All judge at once.
+/// The links that may end, and who pays for a link (and with whom it is linked). Payments stand in the order of turns.
 fn judge(w: &World, looks: Option<&Looks>) -> (Vec<(u32, u32)>, Vec<(u32, u32)>) {
     let l = &w.law;
     let says = |i: u32, k: usize, q: To2| looks.map_or(0.0, |s| s.each(i, k, q));
@@ -38,17 +45,20 @@ fn judge(w: &World, looks: Option<&Looks>) -> (Vec<(u32, u32)>, Vec<(u32, u32)>)
     let costs = |i: u32, k: usize, x: &Link| (l.ends == Ends::Unpaid || l.ends == Ends::Both && unused(x)) && !cut(i, k, x);
     // For which of its links each would pay: the most wanted ones, as far as its tokens reach.
     let mut offers: Vec<Vec<u32>> = vec![];
+    let (mut candidates, mut payments) = (vec![], vec![]);
+    let turns = l.upkeep_turns != Turns::Together;
     if matches!(l.ends, Ends::Unpaid | Ends::Both) {
         offers.resize(w.id.len(), vec![]);
-        for &i in &w.live {
-            let mut some: Vec<(f64, u64, u32)> = w.links[i as usize].iter().enumerate().filter(|(k, x)| says(i, *k, To2::Keep) > 0.0 && costs(i, *k, x)).map(|(k, x)| (says(i, k, To2::Keep), w.luck(Why::End, w.name(i), w.name(x.to)), k as u32)).collect();
+        for i in if turns { in_turn(w, w.live.clone(), l.upkeep_turns) } else { w.live.clone() } {
+            let paid = |x: &Link| turns && offers[x.to as usize].binary_search(&x.rev).is_ok();
+            let mut some: Vec<(f64, u64, u32)> = w.links[i as usize].iter().enumerate().filter(|(k, x)| says(i, *k, To2::Keep) > 0.0 && costs(i, *k, x) && !paid(x)).map(|(k, x)| (says(i, k, To2::Keep), w.luck(Why::End, w.name(i), w.name(x.to)), k as u32)).collect();
             some.sort_unstable_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
             offers[i as usize] = some.iter().take(w.spare(i) as usize).map(|o| o.2).collect();
+            if turns { payments.extend(offers[i as usize].iter().map(|&k| (i, w.links[i as usize][k as usize].to))); }
             offers[i as usize].sort_unstable();
         }
     }
     let pays = |i: u32, k: u32| offers[i as usize].binary_search(&k).is_ok();
-    let (mut candidates, mut payments) = (vec![], vec![]);
     for &i in &w.live {
         for (k, x) in w.links[i as usize].iter().enumerate() {
             let j = x.to;
@@ -56,6 +66,7 @@ fn judge(w: &World, looks: Option<&Looks>) -> (Vec<(u32, u32)>, Vec<(u32, u32)>)
             if costs(i, k, x) {
                 match (pays(i, k as u32), pays(j, x.rev)) {
                     (false, false) => candidates.push((i, j)),
+                    _ if turns => {}
                     // If both would pay, one of them by luck does.
                     (true, true) => payments.push(if pair(w, Why::End, i, j) & 1 == 0 { (i, j) } else { (j, i) }),
                     (true, false) => payments.push((i, j)),
@@ -87,7 +98,7 @@ fn may_go(w: &World, mut candidates: Vec<(u32, u32)>) -> Vec<(u32, u32)> {
         w.degree(few) > 1 && w.neighbours(few).any(|c| c != many && w.linked(many, c))
     });
     if candidates.is_empty() { return candidates; }
-    let turns = w.law.turns;
+    let turns = w.law.end_turns;
     candidates.sort_by_cached_key(|&(i, j)| {
         let (a, b) = (w.tokens[i as usize], w.tokens[j as usize]);
         let first = match turns { Turns::Together | Turns::Chance => 0, Turns::Richest => u32::MAX - a.max(b), Turns::Poorest => a.min(b) };
@@ -159,7 +170,7 @@ mod tests {
             let turns = seed as usize % 4;
             let word = ["together", "chance", "richest", "poorest"][turns];
             let needs = 1 + seed % 3;
-            let law = Law::read(&format!("order=u,ends=unused,needs_shared={needs},turns={word},tokens=400,founders={},ring={},moved={},seed={seed}", 20 + seed % 80, 4 + 2 * (seed % 5), ["0", "0.05", "0.2", "1"][seed as usize / 4 % 4])).unwrap();
+            let law = Law::read(&format!("order=u,ends=unused,needs_shared={needs},end_turns={word},tokens=400,founders={},ring={},moved={},seed={seed}", 20 + seed % 80, 4 + 2 * (seed % 5), ["0", "0.05", "0.2", "1"][seed as usize / 4 % 4])).unwrap();
             let mut w = World::new(law);
             let before = pieces(&w);
             for step in 0..6 {
@@ -182,7 +193,7 @@ mod tests {
     #[test]
     fn of_an_idle_triangle_one_link_goes_and_without_need_all_go() {
         for turns in ["together", "chance", "richest", "poorest"] {
-            let mut w = built(&format!("order=u,turns={turns}"), &[1, 2, 3], &[(0, 1), (1, 2), (0, 2)]);
+            let mut w = built(&format!("order=u,end_turns={turns}"), &[1, 2, 3], &[(0, 1), (1, 2), (0, 2)]);
             assert_eq!(w.step().cut, 0);
             assert_eq!(w.step().cut, 1);
             if turns == "richest" { assert!(w.linked(0, 1)); }
@@ -196,7 +207,7 @@ mod tests {
         assert!(w.linked(0, 1));
         // Two shared neighbours are needed: four who all know each other may lose two links, and are a square then.
         let four = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)];
-        let mut w = built("order=u,needs_shared=2,turns=chance", &[1; 4], &four);
+        let mut w = built("order=u,needs_shared=2,end_turns=chance", &[1; 4], &four);
         for _ in 0..5 { w.step(); }
         assert_eq!(w.link_count, 4);
         let mut w = built("order=u,needs_shared=3", &[1; 4], &four);

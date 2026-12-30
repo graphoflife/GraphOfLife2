@@ -270,10 +270,8 @@ answers! {
 pub enum Mark {
     /// Everybody acts on what was there before. The order cannot matter.
     AtOnce,
-    /// As the setting `turns` says.
+    /// As the setting of its group says that asks for the order.
     AsSet,
-    /// One after another by its nature.
-    InTurn,
     /// It is no rule of a step.
     Still,
 }
@@ -351,6 +349,11 @@ answers! {
     }
 }
 
+impl Split {
+    /// Whether the stakes are put down one after another by themselves.
+    pub fn in_turn(self) -> bool { matches!(self, Split::PoorestFirst | Split::RichestFirst) }
+}
+
 impl Crowded {
     /// Whether links that are too many simply end.
     pub fn ends(self) -> bool { matches!(self, Crowded::End | Crowded::Mind) }
@@ -365,7 +368,6 @@ const CHANCES: &[&str] = &["0", "0.01", "0.03", "0.0625", "0.1", "0.2", "0.5", "
 
 laws! {
     "O" order: Order = Order::usual(), Still, "What happens in a step, and in which order?", "A step is a list of phases. A phase may come twice, or only in every second step, or not at all.", &[], ANY, |_| None;
-    "Ot" turns: Turns = Turns::Together, Still, "In which order are agents asked?", "This matters where one can take something from another: a free place, a link that may only go if others stay. Elsewhere everybody acts at once.", &[], ANY, |l| unless(l.order.has(Phase::Births) || l.order.has(Phase::Search) || l.order.has(Phase::Ends) && l.needs_shared > 0, "nothing in this world depends on the order");
 
     "I" tax: Tax = Tax::No, AtOnce, "What does living cost?", "Tokens that are taken in every step.", &[], ANY, |l| needs(l, Phase::Income);
     "Iw" wear: u32 = 5, AtOnce, "How fast do tokens wear off?", "Each token wears off with a chance of 1 in 2, multiplied by itself so many times. 5 means 1 in 32.", &["3", "4", "5", "6", "7", "8", "10"], (0.0, 30.0), |l| needs(l, Phase::Income).or(unless(l.tax == Tax::Wear, "tokens do not wear off"));
@@ -375,77 +377,87 @@ laws! {
     "Is" springs: u32 = 1, AtOnce, "How many springs?", "Places where tokens come up. They are drawn by chance at the start.", &["1", "2", "4", "8", "16", "64"], (1.0, 1e6), |l| unless(l.to_springs(), "nothing goes to springs");
     "Ir" regrow: f64 = 0.0, AtOnce, "How fast does a field grow again?", "Each token on the ground brings another one out of the reserve with this chance, at its place or next to it. A place that was eaten bare grows again only from its neighbours.", &["0", "0.01", "0.03", "0.1", "0.3"], (0.0, 1.0), |l| needs(l, Phase::Income).or(unless(l.to_ground(), "nothing ever lies on the ground"));
 
-    "F" flow: Runs = Runs::Poorest, AtOnce, "Where do tokens run?", "They run along links. They do so by themselves, unless the mind steers them.", &[], ANY, |l| needs(l, Phase::Flow);
-    "Fw" flow_of: Lies = Lies::Tokens, AtOnce, "What runs?", "", &[], ANY, |l| needs(l, Phase::Flow).or(unless(l.to_ground(), "nothing ever lies on the ground"));
-    "Fa" flow_amount: Sent = Sent::One, AtOnce, "How much runs?", "", &[], ANY, |l| needs(l, Phase::Flow);
-    "Fm" must: bool = false, AtOnce, "Must everybody send?", "If not, tokens only run where the other one is poorer by at least two, and nobody sends its last one. Uphill and as the mind likes they run without this difference. If yes, they run in any case.", &[], ANY, |l| needs(l, Phase::Flow).or(unless(!matches!(l.flow, Runs::River | Runs::Chance) || l.flow_of == Lies::Tokens, "what lies on the ground runs in any case"));
-    "Fr" reach: u32 = 1, AtOnce, "How far do they run in one step?", "In links.", &["1", "2", "3", "5", "10"], (1.0, 64.0), |l| needs(l, Phase::Flow);
-    "Ft" toll: f64 = 0.0, AtOnce, "Toll on the way", "The chance that an agent on the way keeps a token that passes by.", &["0", "0.1", "0.3", "0.5"], (0.0, 1.0), |l| needs(l, Phase::Flow).or(unless(l.reach > 1, "tokens only run to the next one"));
+    "F" flow: Runs = Runs::Poorest, AsSet, "Where do tokens run?", "They run along links. They do so by themselves, unless the mind steers them.", &[], ANY, |l| needs(l, Phase::Flow);
+    "Fq" flow_turns: Turns = Turns::Together, AsSet, "Do tokens run all at once, or one agent after another?", "One after another: each sends by what it and its neighbours have when its turn comes, also what just came to it.", &[], ANY, |l| needs(l, Phase::Flow);
+    "Fw" flow_of: Lies = Lies::Tokens, AsSet, "What runs?", "", &[], ANY, |l| needs(l, Phase::Flow).or(unless(l.to_ground(), "nothing ever lies on the ground"));
+    "Fa" flow_amount: Sent = Sent::One, AsSet, "How much runs?", "", &[], ANY, |l| needs(l, Phase::Flow);
+    "Fm" must: bool = false, AsSet, "Must everybody send?", "If not, tokens only run where the other one is poorer by at least two, and nobody sends its last one. Uphill and as the mind likes they run without this difference. If yes, they run in any case.", &[], ANY, |l| needs(l, Phase::Flow).or(unless(!matches!(l.flow, Runs::River | Runs::Chance) || l.flow_of == Lies::Tokens, "what lies on the ground runs in any case"));
+    "Fr" reach: u32 = 1, AsSet, "How far do they run in one step?", "In links.", &["1", "2", "3", "5", "10"], (1.0, 64.0), |l| needs(l, Phase::Flow);
+    "Ft" toll: f64 = 0.0, AsSet, "Toll on the way", "The chance that an agent on the way keeps a token that passes by.", &["0", "0.1", "0.3", "0.5"], (0.0, 1.0), |l| needs(l, Phase::Flow).or(unless(l.reach > 1, "tokens only run to the next one"));
     "Fv" veins: bool = false, AtOnce, "Do links widen with use?", "A link over which more ran takes more next time. Unused ones narrow again.", &[], ANY, |l| needs(l, Phase::Flow);
     "Fe" bite: Bite = Bite::One, AtOnce, "How much does an agent pick up from the ground?", "", &[], ANY, |l| unless(l.to_ground(), "nothing ever lies on the ground");
 
-    "G" gifts: Gives = Gives::Mind, AtOnce, "Whom do agents give tokens?", "", &[], ANY, |l| needs(l, Phase::Gifts);
-    "Gl" loan: u32 = 0, AtOnce, "After how many steps must a gift be paid back?", "0: never. Who cannot pay gives what it has.", &["0", "1", "4", "16", "64"], (0.0, 65000.0), |l| needs(l, Phase::Gifts);
+    "G" gifts: Gives = Gives::Mind, AsSet, "Whom do agents give tokens?", "", &[], ANY, |l| needs(l, Phase::Gifts);
+    "Gq" gift_turns: Turns = Turns::Together, AsSet, "Does everybody give at once, or one after another?", "One after another: each gives by what it has when its turn comes, also what it just got.", &[], ANY, |l| needs(l, Phase::Gifts);
+    "Gl" loan: u32 = 0, AsSet, "After how many steps must a gift be paid back?", "0: never. Who cannot pay gives what it has.", &["0", "1", "4", "16", "64"], (0.0, 65000.0), |l| needs(l, Phase::Gifts);
 
-    "C" contest: Fight = Fight::Places, AtOnce, "What is contested?", "", &[], ANY, fights;
-    "Cg" game: u32 = 8, AtOnce, "Which game?", "All games with two, three or four moves. 8 is rock, paper, scissors.", &["0", "1", "2", "5", "8", "20", "50"], (0.0, 50.0), |l| fights(l).or(unless(l.contest == Fight::Moves, "nobody makes a move"));
-    "Cs" split: Split = Split::Any, AtOnce, "How are tokens staked?", "", &[], ANY, stakes;
-    "Ci" home_weight: f64 = 1.0, AtOnce, "How much does a token at home count?", "1.5: one and a half times.", &["0.5", "1", "1.5", "2", "4"], (0.01, 1000.0), |l| stakes(l).or(places(l));
-    "Ck" keep_home: f64 = 0.0, AtOnce, "Which share must stay at home?", "", &["0", "0.1", "0.3", "0.5"], (0.0, 1.0), |l| stakes(l).or(places(l));
-    "Cw" winner: Winner = Winner::Larger, AtOnce, "Who wins?", "", &[], ANY, |l| stakes(l).or(unless(l.contest != Fight::Pot, "nobody wins a common pot"));
-    "Cu" union: Union = Union::No, AtOnce, "Can the smaller ones join against the largest?", "", &[], ANY, |l| places(l).or(unless(l.winner == Winner::Larger, "chance picks the winner"));
-    "Cp" side: Side = Side::Nobody, AtOnce, "Who plays on one side?", "", &[], ANY, places;
-    "Cl" lost_to: To = To::Winner, AtOnce, "Where do lost tokens go?", "", LOST, ANY, |l| fights(l).or(unless(l.contest != Fight::Pot, "nobody loses in a common pot"));
-    "Cm" moves_in: f64 = 1.0, AtOnce, "How often does the winner's mind move in?", "The loser goes on with a copy of the winner's mind.", CHANCES, (0.0, 1.0), |l| fights(l).or(unless(l.contest != Fight::Pot, "nobody wins a common pot"));
+    "C" contest: Fight = Fight::Places, AsSet, "What is contested?", "", &[], ANY, fights;
+    "Cq" contest_turns: Turns = Turns::Together, AsSet, "Is everything decided at once, or one after another?", "One after another: a place or a link is decided before the next one, and the winner’s mind moves in at once. Whoever stakes there does it with what it has then, also with what it just won, and keeps a part for those that are still to come.", &[], ANY, |l| fights(l).or(unless(l.contest == Fight::Moves || !l.split.in_turn(), "the stakes are put down one after another already"));
+    "Cg" game: u32 = 8, AsSet, "Which game?", "All games with two, three or four moves. 8 is rock, paper, scissors.", &["0", "1", "2", "5", "8", "20", "50"], (0.0, 50.0), |l| fights(l).or(unless(l.contest == Fight::Moves, "nobody makes a move"));
+    "Cs" split: Split = Split::Any, AsSet, "How are tokens staked?", "", &[], ANY, stakes;
+    "Ci" home_weight: f64 = 1.0, AsSet, "How much does a token at home count?", "1.5: one and a half times.", &["0.5", "1", "1.5", "2", "4"], (0.01, 1000.0), |l| stakes(l).or(places(l));
+    "Ck" keep_home: f64 = 0.0, AsSet, "Which share must stay at home?", "", &["0", "0.1", "0.3", "0.5"], (0.0, 1.0), |l| stakes(l).or(places(l));
+    "Cw" winner: Winner = Winner::Larger, AsSet, "Who wins?", "", &[], ANY, |l| stakes(l).or(unless(l.contest != Fight::Pot, "nobody wins a common pot"));
+    "Cu" union: Union = Union::No, AsSet, "Can the smaller ones join against the largest?", "", &[], ANY, |l| places(l).or(unless(l.winner == Winner::Larger, "chance picks the winner"));
+    "Cp" side: Side = Side::Nobody, AsSet, "Who plays on one side?", "", &[], ANY, places;
+    "Cl" lost_to: To = To::Winner, AsSet, "Where do lost tokens go?", "", LOST, ANY, |l| fights(l).or(unless(l.contest != Fight::Pot, "nobody loses in a common pot"));
+    "Cm" moves_in: f64 = 1.0, AsSet, "How often does the winner's mind move in?", "The loser goes on with a copy of the winner's mind.", CHANCES, (0.0, 1.0), |l| fights(l).or(unless(l.contest != Fight::Pot, "nobody wins a common pot"));
 
     "B" births: When = When::Enough, AsSet, "When is a child born?", "", &[], ANY, births;
-    "Ba" dowry: Dowry = Dowry::Half, AtOnce, "How many tokens does a child get?", "", &["least", "half", "either", "gain", "any", "most"], ANY, births;
-    "Bc" least_child: u32 = 1, AtOnce, "How many tokens does a child need?", "If half would be less, it gets so many. If the parent has not so many to give, or its mind wants to give less, there is no birth.", &["1", "2", "5", "10", "20", "50"], (1.0, 1e6), births;
-    "Bk" parent_keeps: bool = true, AtOnce, "Does the parent keep at least one token?", "If not, it may give all and die.", &[], ANY, |l| births(l).or(unless(l.dowry == Dowry::Any, "it always keeps some"));
-    "Bm" second_parent: Mate = Mate::No, AtOnce, "One parent or two?", "", &[], ANY, births;
-    "Bp" mate_pays: If = If::No, AtOnce, "Does the second parent pay too?", "It gives as much as the first one, if it has it. Its own mind is asked.", &[], ANY, |l| births(l).or(unless(l.second_parent != Mate::No, "there is no second parent"));
+    "Bq" birth_turns: Turns = Turns::Together, AsSet, "Are children born all at once, or one after another?", "All at once: everybody looks at the same network, then all children appear together. One after another: a child is born and linked before the next parent looks.", &[], ANY, births;
+    "Ba" dowry: Dowry = Dowry::Half, AsSet, "How many tokens does a child get?", "", &["least", "half", "either", "gain", "any", "most"], ANY, births;
+    "Bc" least_child: u32 = 1, AsSet, "How many tokens does a child need?", "If half would be less, it gets so many. If the parent has not so many to give, or its mind wants to give less, there is no birth.", &["1", "2", "5", "10", "20", "50"], (1.0, 1e6), births;
+    "Bk" parent_keeps: bool = true, AsSet, "Does the parent keep at least one token?", "If not, it may give all and die.", &[], ANY, |l| births(l).or(unless(l.dowry == Dowry::Any, "it always keeps some"));
+    "Bm" second_parent: Mate = Mate::No, AsSet, "One parent or two?", "", &[], ANY, births;
+    "Bp" mate_pays: If = If::No, AsSet, "Does the second parent pay too?", "It gives as much as the first one, if it has it. Its own mind is asked.", &[], ANY, |l| births(l).or(unless(l.second_parent != Mate::No, "there is no second parent"));
 
     "H" offered: Offered = Offered::Nobody, AsSet, "To which neighbours of its parent is a child linked?", "What a link costs, who may have how many, and when it ends is the same for all links. See “Links”.", &[], ANY, births;
-    "Hn" by_chance_too: u32 = 0, AtOnce, "And to how many of them by chance?", "In any case, whatever the parent's mind says. Chance picks among those that have room for a link.", &["0", "1", "2", "3", "5"], (0.0, 1e6), |l| births(l).or(unless(matches!(l.offered, Offered::Nobody | Offered::Mind), "the number follows by itself"));
-    "Ho" with_parent: If = If::Yes, AtOnce, "And to the parent itself?", "Then no child is born where there is no room or no token for this link.", &[], ANY, |l| births(l).or(unless(l.offers(), "else it would have no link at all"));
-    "Hg" given: Given = Given::Copied, AtOnce, "And what about the parent's own link there?", "", &[], ANY, |l| births(l).or(unless(l.offers() && l.offered != Offered::Border, "no such link is offered"));
-    "Hw" birth_payer: Pays = Pays::Child, AtOnce, "Who pays for the links of a child?", "", &[], ANY, |l| births(l).or(unless(l.price > 0, "a link costs nothing"));
+    "Hn" by_chance_too: u32 = 0, AsSet, "And to how many of them by chance?", "In any case, whatever the parent's mind says. Chance picks among those that have room for a link.", &["0", "1", "2", "3", "5"], (0.0, 1e6), |l| births(l).or(unless(matches!(l.offered, Offered::Nobody | Offered::Mind), "the number follows by itself"));
+    "Ho" with_parent: If = If::Yes, AsSet, "And to the parent itself?", "Then no child is born where there is no room or no token for this link.", &[], ANY, |l| births(l).or(unless(l.offers(), "else it would have no link at all"));
+    "Hg" given: Given = Given::Copied, AsSet, "And what about the parent's own link there?", "", &[], ANY, |l| births(l).or(unless(l.offers() && l.offered != Offered::Border, "no such link is offered"));
+    "Hw" birth_payer: Pays = Pays::Child, AsSet, "Who pays for the links of a child?", "", &[], ANY, |l| births(l).or(unless(l.price > 0, "a link costs nothing"));
 
     "N" seekers: Seeks = Seeks::Mind, AsSet, "Who looks for a new neighbour?", "", &[], ANY, seeks;
-    "Nr" seek_rate: f64 = 1.0, AtOnce, "How often?", "The chance in each step.", &["1", "0.5", "0.1", "0.03", "0.01", "0.001"], (0.0, 1.0), seeks;
+    "Nq" search_turns: Turns = Turns::Together, AsSet, "Does everybody search at once, or one after another?", "All at once: all go their ways on the network as it was. One after another: each is linked with whom it found before the next one sets out.", &[], ANY, seeks;
+    "Nr" seek_rate: f64 = 1.0, AsSet, "How often?", "The chance in each step.", &["1", "0.5", "0.1", "0.03", "0.01", "0.001"], (0.0, 1.0), seeks;
     "Nf" finds: Finds = Finds::Walk, AsSet, "How does it find somebody?", "", &[], ANY, |l| seeks(l).or(unless(l.seekers != Seeks::Lonely, "who has no link cannot walk and can only meet anybody"));
-    "Ns" way: u32 = 2, AtOnce, "How many steps does it go at most?", "2 steps lead to a neighbour's neighbour. 0: as many as it has tokens.", &["0", "2", "3", "5", "10"], (0.0, 1e6), |l| seeks(l).or(unless(!l.meets_anybody(), "it does not walk"));
-    "Np" fare: Fare = Fare::Free, AtOnce, "What does a step cost?", "", &[], ANY, |l| seeks(l).or(unless(!l.meets_anybody(), "it does not walk"));
-    "Nc" consent: Agree = Agree::Both, AtOnce, "Who must agree to the link?", "", &[], ANY, seeks;
-    "Nm" instead: If = If::No, AtOnce, "Does it give up the link it went over?", "Then it steps on, and its number of links stays the same.", &[], ANY, |l| seeks(l).or(unless(!l.meets_anybody(), "it went over no link of its own"));
+    "Ns" way: u32 = 2, AsSet, "How many steps does it go at most?", "2 steps lead to a neighbour's neighbour. 0: as many as it has tokens.", &["0", "2", "3", "5", "10"], (0.0, 1e6), |l| seeks(l).or(unless(!l.meets_anybody(), "it does not walk"));
+    "Np" fare: Fare = Fare::Free, AsSet, "What does a step cost?", "", &[], ANY, |l| seeks(l).or(unless(!l.meets_anybody(), "it does not walk"));
+    "Nc" consent: Agree = Agree::Both, AsSet, "Who must agree to the link?", "", &[], ANY, seeks;
+    "Nm" instead: If = If::No, AsSet, "Does it give up the link it went over?", "Then it steps on, and its number of links stays the same.", &[], ANY, |l| seeks(l).or(unless(!l.meets_anybody(), "it went over no link of its own"));
 
     "U" ends: Ends = Ends::Unused, AsSet, "When does a link end?", "Tokens that are staked, sent, given or lost along a link use it. A new link counts as used.", &[], ANY, ends;
-    "Uw" unused_for: u32 = 1, AtOnce, "How many times in a row must it be unused?", "Counted each time this phase comes.", &["1", "2", "4", "8", "16", "64"], (1.0, 200.0), |l| ends(l).or(unless(matches!(l.ends, Ends::Unused | Ends::Both), "unused links stay"));
+    "Uq" end_turns: Turns = Turns::Together, AsSet, "Do links end all at once, or one after another?", "Who may go hangs on the way round it. All at once: a link counts only on neighbours that will stay for certain. One after another: on those that are still there when its turn comes.", &[], ANY, |l| ends(l).or(unless(l.needs_shared > 0 && (l.ends != Ends::Never || l.minds_cut != Cuts::No), "no link here hangs on what becomes of another one"));
+    "Uw" unused_for: u32 = 1, AsSet, "How many times in a row must it be unused?", "Counted each time this phase comes.", &["1", "2", "4", "8", "16", "64"], (1.0, 200.0), |l| ends(l).or(unless(matches!(l.ends, Ends::Unused | Ends::Both), "unused links stay"));
     "Un" needs_shared: u32 = 1, AsSet, "How many neighbours must both ends share, so that it may go?", "With 1 a cut can never break the network: a way round stays. With 0 every such link goes.", &["0", "1", "2", "3"], (0.0, 64.0), |l| ends(l).or(unless(l.ends != Ends::Never || l.minds_cut != Cuts::No, "no link ends here"));
-    "Uc" minds_cut: Cuts = Cuts::No, AtOnce, "May minds cut a link?", "", &[], ANY, ends;
-    "Ut" upkeep_to: To = To::OtherEnd, AtOnce, "Who gets what is paid to keep a link?", "", &["other_end", "ground", "neighbours", "poorest_neighbour", "liked", "poorest", "anybody", "springs", "reserve"], ANY, |l| ends(l).or(unless(matches!(l.ends, Ends::Unpaid | Ends::Both), "nobody pays to keep a link"));
+    "Uc" minds_cut: Cuts = Cuts::No, AsSet, "May minds cut a link?", "", &[], ANY, ends;
+    "Ut" upkeep_to: To = To::OtherEnd, AsSet, "Who gets what is paid to keep a link?", "", &["other_end", "ground", "neighbours", "poorest_neighbour", "liked", "poorest", "anybody", "springs", "reserve"], ANY, |l| ends(l).or(unless(matches!(l.ends, Ends::Unpaid | Ends::Both), "nobody pays to keep a link"));
+    "Uo" upkeep_turns: Turns = Turns::Together, AsSet, "Do they pay all at once, or one after another?", "One after another: nobody pays for a link that its neighbour has paid for already.", &[], ANY, |l| ends(l).or(unless(matches!(l.ends, Ends::Unpaid | Ends::Both), "nobody pays to keep a link"));
 
-    "K" room: Room = Room::Free, AtOnce, "How many links can an agent have?", "This holds for every link, however it was made.", &[], ANY, |_| None;
-    "Kc" crowded: Crowded = Crowded::End, InTurn, "What becomes of links that an agent has too few tokens for?", "Asked at the end of each step. If they do not simply end, links that close the gap of a dead one are made in any case.", &[], ANY, |l| unless(l.room != Room::Free, "an agent may have any number of links");
-    "Km" most_links: u32 = 0, AtOnce, "Never more than", "0: no such limit.", &["0", "4", "6", "8", "16", "32"], (0.0, 1e6), |_| None;
-    "Kp" price: u32 = 0, AtOnce, "What does it cost to make a link?", "In tokens. Whoever wants the link pays it, and keeps at least one token. Who cannot pay gets no link.", &["0", "1", "2", "5"], (0.0, 1000.0), |l| unless(makes_links(l), "no link is ever made");
-    "Kt" price_to: To = To::Held, AtOnce, "Where does the price go?", "", PRICE, ANY, |l| unless(makes_links(l), "no link is ever made").or(unless(l.price > 0, "a link costs nothing"));
+    "K" room: Room = Room::Free, Still, "How many links can an agent have?", "This holds for every link, however it was made.", &[], ANY, |_| None;
+    "Kc" crowded: Crowded = Crowded::End, AsSet, "What becomes of links that an agent has too few tokens for?", "Asked at the end of each step. If they do not simply end, links that close the gap of a dead one are made in any case.", &[], ANY, |l| unless(l.room != Room::Free, "an agent may have any number of links");
+    "Kq" trim_turns: Turns = Turns::Together, AsSet, "Do links that are too many go at once, or one after another?", "One after another: who comes later sees which links are gone already, so fewer end.", &[], ANY, |l| unless(l.most_links > 0 || l.room != Room::Free && l.crowded.ends(), if l.room == Room::Free { "an agent may have any number of links" } else { "links can only be handed over one after another" });
+    "Km" most_links: u32 = 0, AsSet, "Never more than", "0: no such limit.", &["0", "4", "6", "8", "16", "32"], (0.0, 1e6), |_| None;
+    "Kp" price: u32 = 0, Still, "What does it cost to make a link?", "In tokens. Whoever wants the link pays it, and keeps at least one token. Who cannot pay gets no link.", &["0", "1", "2", "5"], (0.0, 1000.0), |l| unless(makes_links(l), "no link is ever made");
+    "Kt" price_to: To = To::Held, Still, "Where does the price go?", "", PRICE, ANY, |l| unless(makes_links(l), "no link is ever made").or(unless(l.price > 0, "a link costs nothing"));
 
-    "D" gap: Gap = Gap::Open, AtOnce, "What closes the gap when an agent dies?", "Who has no tokens left dies.", &[], ANY, dies;
-    "Da" by_chance: f64 = 0.0, AtOnce, "Can an agent die by chance?", "The chance in each step.", &["0", "0.001", "0.004", "0.01", "0.03", "0.1"], (0.0, 1.0), dies;
-    "Do" oldest: u32 = 0, AtOnce, "How old can an agent get?", "In steps. 0: as old as it likes.", &["0", "10", "50", "100", "300", "1000"], (0.0, 4e9), dies;
-    "Db" buys_life: If = If::No, AtOnce, "Can it pay to live on?", "One token for each step beyond that age.", &[], ANY, |l| dies(l).or(unless(l.oldest > 0, "nobody dies of age"));
-    "Dt" dead_to: To = To::Neighbours, AtOnce, "Where do the tokens of the dead go?", "", DEAD, ANY, |l| dies(l).or(unless(l.leaves_tokens(), "who dies has nothing left"));
+    "D" gap: Gap = Gap::Open, AsSet, "What closes the gap when an agent dies?", "Who has no tokens left dies.", &[], ANY, dies;
+    "Dq" death_turns: Turns = Turns::Together, AsSet, "Do agents die all at once, or one after another?", "One after another: a gap closes before the next one is asked whether it dies. Pieces that break off always go all at once.", &[], ANY, dies;
+    "Da" by_chance: f64 = 0.0, AsSet, "Can an agent die by chance?", "The chance in each step.", &["0", "0.001", "0.004", "0.01", "0.03", "0.1"], (0.0, 1.0), dies;
+    "Do" oldest: u32 = 0, AsSet, "How old can an agent get?", "In steps. 0: as old as it likes.", &["0", "10", "50", "100", "300", "1000"], (0.0, 4e9), dies;
+    "Db" buys_life: If = If::No, AsSet, "Can it pay to live on?", "One token for each step beyond that age.", &[], ANY, |l| dies(l).or(unless(l.oldest > 0, "nobody dies of age"));
+    "Dt" dead_to: To = To::Neighbours, AsSet, "Where do the tokens of the dead go?", "", DEAD, ANY, |l| dies(l).or(unless(l.leaves_tokens(), "who dies has nothing left"));
     "Dp" pieces: Pieces = Pieces::Live, AtOnce, "What happens to pieces that break off?", "", &[], ANY, dies;
     "Dk" small: u32 = 8, AtOnce, "How small is small?", "Pieces with at most so many agents die.", &["1", "2", "4", "8", "16", "64"], (1.0, 1e6), |l| dies(l).or(unless(l.pieces == Pieces::Small, "small pieces are not asked for"));
-    "Dh" hangers: Hang = Hang::Stay, AtOnce, "What happens to those who only hang on?", "What they had goes where the tokens of the dead go.", &[], ANY, dies;
+    "Dh" hangers: Hang = Hang::Stay, AsSet, "What happens to those who only hang on?", "What they had goes where the tokens of the dead go.", &[], ANY, dies;
     "Dd" disaster: f64 = 0.0, AtOnce, "Do disasters happen?", "The chance in each step. A disaster strikes a place, and everybody within a few links dies.", &["0", "0.01", "0.03", "0.1", "0.3"], (0.0, 1.0), dies;
     "Dr" radius: u32 = 2, AtOnce, "How far does a disaster reach?", "In links.", &["1", "2", "3", "5"], (0.0, 64.0), |l| dies(l).or(unless(l.disaster > 0.0, "there are no disasters"));
 
     "M" minds: Kind = Kind::Compares, AtOnce, "What kind of mind do agents have?", "A mind answers all questions of the other rules.", &[], ANY, thinks;
-    "Mu" mistakes: f64 = 0.0625, AtOnce, "How often is a mind copied with a mistake?", "", CHANCES, (0.0, 1.0), thinks;
-    "Ml" living: f64 = 0.03, AtOnce, "How often does a living mind change?", "The chance each time the phase “Minds change” comes.", &["0.01", "0.03", "0.0625", "0.1", "0.2", "0.5", "1"], (0.0, 1.0), |l| needs(l, Phase::Minds).or(thinks(l));
-    "Mc" change: Change = Change::Mistake, AtOnce, "How does a living mind change?", "", &[], ANY, |l| needs(l, Phase::Minds).or(thinks(l)).or(unless(l.living > 0.0, "living minds do not change"));
+    "Mu" mistakes: f64 = 0.0625, Still, "How often is a mind copied with a mistake?", "", CHANCES, (0.0, 1.0), thinks;
+    "Ml" living: f64 = 0.03, AsSet, "How often does a living mind change?", "The chance each time the phase “Minds change” comes.", &["0.01", "0.03", "0.0625", "0.1", "0.2", "0.5", "1"], (0.0, 1.0), |l| needs(l, Phase::Minds).or(thinks(l));
+    "Mc" change: Change = Change::Mistake, AsSet, "How does a living mind change?", "", &[], ANY, |l| needs(l, Phase::Minds).or(thinks(l)).or(unless(l.living > 0.0, "living minds do not change"));
+    "Mq" mind_turns: Turns = Turns::Together, AsSet, "Do minds change all at once, or one after another?", "One after another: who copies a neighbour gets the mind that this one has by then, perhaps a new one.", &[], ANY, |l| needs(l, Phase::Minds).or(thinks(l)).or(unless(l.living > 0.0 && l.change != Change::Mistake, "nobody looks at others for this"));
     "Mr" at_random: bool = false, AtOnce, "Do minds answer by chance?", "This is a test: whatever still happens needs no mind.", &[], ANY, thinks;
     "Mh" layers: Layers = Layers(vec![16]), Still, "How large is a net?", "Its hidden layers.", &["8", "16", "32", "16.16", "50.45.40.35.30"], ANY, nets;
     "Mk" digits: Digits = Digits::Real, Still, "What is a brain made of?", "", &[], ANY, brains;
@@ -477,6 +489,28 @@ impl Law {
     /// Whether somebody says whom its tokens go to.
     pub fn to_liked(&self) -> bool { [self.tax_to, self.lost_to, self.upkeep_to, self.price_to, self.dead_to].contains(&To::Liked) && self.payees().contains(&To::Liked) }
     pub fn has(&self, p: Phase) -> bool { self.order.has(p) }
+
+    /// The order in which agents are asked, for the settings and the phase of this letter.
+    pub fn turns(&self, letter: char) -> Turns {
+        match letter.to_ascii_uppercase() {
+            'F' => self.flow_turns,
+            'G' => self.gift_turns,
+            'C' => self.contest_turns,
+            'B' | 'H' => self.birth_turns,
+            'N' => self.search_turns,
+            'U' => self.end_turns,
+            'D' => self.death_turns,
+            'M' => self.mind_turns,
+            'K' => self.trim_turns,
+            // Everybody pays only for itself, and what comes in arrives when all have paid.
+            _ => Turns::Together,
+        }
+    }
+    /// Whether agents act one after another where this rule is played.
+    pub fn in_turn(&self, s: &Setting) -> bool {
+        if matches!(s.name, "upkeep_to" | "upkeep_turns") { return self.upkeep_turns != Turns::Together; }
+        s.mark == AsSet && (self.turns(s.at.chars().next().unwrap()) != Turns::Together || s.name == "split" && self.split.in_turn() || s.name == "crowded" && self.crowded == Crowded::Hand)
+    }
 
     /// Whether anybody can die who still holds tokens.
     fn leaves_tokens(&self) -> bool { self.by_chance > 0.0 || self.oldest > 0 || self.pieces != Pieces::Live || self.hangers != Hang::Stay || self.disaster > 0.0 || self.price > 0 && self.price_to == To::Held || self.to_ground() }

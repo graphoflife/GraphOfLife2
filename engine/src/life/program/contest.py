@@ -1,4 +1,4 @@
-@when contest-moves
+@when contest-moves&contest_turns-together
 def contest():
     @loses_something| # At each link both make a move of a small game. Who loses owes one token.
     @!loses_something| # At each link both make a move of a small game. Nobody pays for it.
@@ -35,7 +35,7 @@ def contest():
     @}
     <<aftermath>>
 
-@when contest-links
+@when contest-links&contest_turns-together
 def contest():
     # At each link both stake tokens. Who stakes less loses$pays_nothing.
     @loss_counts{
@@ -76,7 +76,7 @@ def loses(a, b, put):
     first_wins = unit(luck("win", first, second)) * (put[a][b] + put[b][a]) < put[first][second]
     return first_wins != (a == first)
 
-@when contest-places
+@when contest-places&contest_turns-together
 def contest():
     # Everybody stakes tokens at home and at its neighbours. Who wins a place gets what was staked there.
     @contest-own| own = look_inside()
@@ -89,50 +89,11 @@ def contest():
         if not claims:
             continue  # nobody else wants it
         claims[place] = put[place][place]
-        @winner_counts{
-        @decides| winner, winners = decide($decide_args)
-        @!decides&home_weight{
-        worth = {**claims, place: claims[place] * $home_weight}
-        winner = max(claims, key=lambda a: (worth[a], -luck("win", place, a)))
-        @}
-        @!decides&!home_weight| winner = max(claims, key=lambda a: (claims[a], -luck("win", place, a)))
-        @}
-        @+taken{
-        if winner != place:
-            taken[place] = winner
-        @}
-        @lost_to-winner{
-        for a, n in claims.items():
-            tokens[a] -= n
-            tokens[place] += n
-        @}
-        @!lost_to-winner&!decides&!loses_something{
-        if winner != place:
-            tokens[winner] -= claims[winner]
-            tokens[place] += claims[winner]
-        @}
-        @decides&!lost_to-winner&!loses_something{
-        for a in winners:
-            tokens[a] -= claims[a]
-            tokens[place] += claims[a]
-        @}
-        @loses_something&!lost_to-winner{
-        @lost_owed| lost = 0
-        for a, n in claims.items():
-            tokens[a] -= n
-            @decides| if a in winners:
-            @!decides| if a == winner:
-                tokens[place] += n
-            @lost_owed{
-            else:
-                lost += n
-            @}
-        <<owe|lost_to|lost|place|0>>
-        @}
+        <<settle_place>>
     @+"staked"/+"did"/+"idle"| remember(put)
     <<aftermath>>
 
-@when contest-pot
+@when contest-pot&contest_turns-together
 def contest():
     # Each staked token lifts one from the ground. All around a place share the pot evenly, whoever staked.
     @contest-own| own = look_inside()
@@ -140,27 +101,267 @@ def contest():
     @+had| had = dict(tokens)
     put = stakes($stake_args)
     for place in near:
-        beside = [place, *near[place]]
-        pot = sum(put[a][place] for a in beside)
-        for a in beside:
-            tokens[a] -= put[a][place]
-        @to_ground{
-        lifted = min(pot, ground[place])
-        ground[place] -= lifted
-        for a, n in evenly(pot + lifted, beside, lambda a: luck("settle", place, a)).items():
-            tokens[a] += n
-        @}
-        @!to_ground{
-        for a, n in evenly(pot, beside, lambda a: luck("settle", place, a)).items():
-            tokens[a] += n
-        @}
+        <<share_pot>>
     @+"staked"/+"did"/+"idle"| remember(put)
     @+gain{
     for a in near:
         gain[a] = tokens[a] - had[a]
     @}
 
-@when single_stakes
+@partial settle_place
+@winner_counts{
+@decides| winner, winners = decide($decide_args)
+@!decides&home_weight{
+worth = {**claims, place: claims[place] * $home_weight}
+winner = max(claims, key=lambda a: (worth[a], -luck("win", place, a)))
+@}
+@!decides&!home_weight| winner = max(claims, key=lambda a: (claims[a], -luck("win", place, a)))
+@}
+@+taken{
+if winner != place:
+    taken[place] = winner
+@}
+@lost_to-winner{
+for a, n in claims.items():
+    tokens[a] -= n
+    tokens[place] += n
+@}
+@!lost_to-winner&!decides&!loses_something{
+if winner != place:
+    tokens[winner] -= claims[winner]
+    tokens[place] += claims[winner]
+@}
+@decides&!lost_to-winner&!loses_something{
+for a in winners:
+    tokens[a] -= claims[a]
+    tokens[place] += claims[a]
+@}
+@loses_something&!lost_to-winner{
+@lost_owed| lost = 0
+for a, n in claims.items():
+    tokens[a] -= n
+    @decides| if a in winners:
+    @!decides| if a == winner:
+        tokens[place] += n
+    @lost_owed{
+    else:
+        lost += n
+    @}
+<<owe|lost_to|lost|place|0>>
+@}
+
+@partial share_pot
+beside = [place, *near[place]]
+pot = sum(put[a][place] for a in beside)
+for a in beside:
+    tokens[a] -= put[a][place]
+@to_ground{
+lifted = min(pot, ground[place])
+ground[place] -= lifted
+for a, n in evenly(pot + lifted, beside, lambda a: luck("settle", place, a)).items():
+    tokens[a] += n
+@}
+@!to_ground{
+for a, n in evenly(pot, beside, lambda a: luck("settle", place, a)).items():
+    tokens[a] += n
+@}
+
+@partial likings
+likes = {b: each[a, b]["stake"] for b in near[a]}
+@stake-home| likes[a] = own[a]["home"]
+@split-any/split-either{
+likes = {b: weight for b, weight in likes.items() if weight > 0}
+if not likes:
+    likes = dict.fromkeys([a, *near[a]], 1)  # who likes nothing likes all alike
+@}
+@split-even| best = [b for b, weight in likes.items() if weight > 0]
+@split-best| best = [b for b, weight in likes.items() if weight == max(likes.values()) > 0]
+@split-either{
+if own[a]["spread"] <= 0:
+    # All on the one it likes most.
+    likes = {max(likes, key=lambda b: (likes[b], -luck("stake", a, b))): 1}
+@}
+
+@when contest-moves&!contest_turns-together
+def contest():
+    # At each link both make a move of a small game, one link after another.
+    @loss_counts| each = look_around()
+    @talk&!loss_counts| look_around()  # they only write to each other
+    @+had| had = dict(tokens)
+    @+taker| taker.update({a: a for a in near})
+    @loss_counts{
+    for a, b in duels():
+        mine, its = each[a, b]["move"], each[b, a]["move"]
+        @+"did"| near[a][b]["did"], near[b][a]["did"] = mine + 1, its + 1
+        if (mine, its) in BEATS:
+            winner, loser = a, b
+        elif (its, mine) in BEATS:
+            winner, loser = b, a
+        else:
+            continue  # after a draw nothing goes over the link
+        @+"idle"| use(a, b)
+        @losing_counts{
+        n = 1
+        if tokens[loser] > 0:
+            <<lose>>
+        @}
+    @}
+    <<gains>>
+
+@when contest-links&!contest_turns-together
+def contest():
+    # At each link both stake tokens, one link after another. Who stakes less loses$pays_nothing.
+    @loss_counts{
+    @contest-own| own = look_inside()
+    each = look_around()
+    @}
+    @!loss_counts&talk| look_around()  # they only write to each other
+    @+had| had = dict(tokens)
+    @+taker| taker.update({a: a for a in near})
+    @loss_counts{
+    open_ways = wishes($stake_args)
+    @keep_home| kept = {a: min(ceil($keep_home * free(a)), free(a)) for a in near}  # this much stays at home in any case
+    @!contest-pot| laid = Counter()  # tokens that were staked and are still with their agent
+    put = {a: dict.fromkeys([a, *near[a]], 0) for a in near}
+    for a, b in duels():
+        put[a][b], put[b][a] = stake(a, b$stake_with), stake(b, a$stake_with)
+        laid[a] += put[a][b]
+        laid[b] += put[b][a]
+        @winner-larger{
+        if 0 < put[a][b] < put[b][a]:
+            winner, loser = b, a
+        elif 0 < put[b][a] < put[a][b]:
+            winner, loser = a, b
+        @}
+        @winner-lottery{
+        if put[a][b] > 0 and loses(a, b, put):
+            winner, loser = b, a
+        elif put[b][a] > 0 and loses(b, a, put):
+            winner, loser = a, b
+        @}
+        else:
+            continue
+        n = put[loser][winner]
+        @loses_something| laid[loser] -= n
+        <<lose>>
+    @+"staked"/+"did"/+"idle"| remember(put)
+    @}
+    <<gains>>
+
+@when contest-places&!contest_turns-together
+def contest():
+    # One place after another is decided. All around stake there, by what they have then. The place keeps what won.
+    @contest-own| own = look_inside()
+    each = look_around()
+    @+had| had = dict(tokens)
+    @+taker| taker.update({a: a for a in near})
+    open_ways = wishes($stake_args)
+    @keep_home| kept = {a: min(ceil($keep_home * free(a)), free(a)) for a in near}  # this much stays at home in any case
+    @!contest-pot| laid = Counter()  # tokens that were staked and are still with their agent
+    put = {a: dict.fromkeys([a, *near[a]], 0) for a in near}
+    for place in <<turns|contest_turns>>:
+        <<stake_here>>
+        claims = {a: put[a][place] for a in near[place] if put[a][place] > 0}
+        if not claims:
+            continue  # nobody else wants it
+        claims[place] = put[place][place]
+        @+taken| taken = {}
+        had_here = {a: tokens[a] for a in near[place]}
+        <<settle_place>>
+        for a, n in had_here.items():
+            laid[a] -= n - tokens[a]  # these went to somebody else
+        @loses_something&!lost_to-winner{
+        @decides| if place not in winners:
+        @!decides| if place != winner:
+            laid[place] -= claims[place]
+        @}
+        <<conquer>>
+    @+"staked"/+"did"/+"idle"| remember(put)
+    <<gains>>
+
+@when contest-pot&!contest_turns-together
+def contest():
+    # One pot after another. Each staked token lifts one from the ground. All around a place share the pot evenly.
+    @contest-own| own = look_inside()
+    each = look_around()
+    @+had| had = dict(tokens)
+    @+taker| taker.update({a: a for a in near})
+    open_ways = wishes($stake_args)
+    @keep_home| kept = {a: min(ceil($keep_home * free(a)), free(a)) for a in near}  # this much stays at home in any case
+    @!contest-pot| laid = Counter()  # tokens that were staked and are still with their agent
+    put = {a: dict.fromkeys([a, *near[a]], 0) for a in near}
+    for place in <<turns|contest_turns>>:
+        <<stake_here>>
+        <<share_pot>>
+    @+"staked"/+"did"/+"idle"| remember(put)
+    <<gains>>
+
+def duels():
+    # All links in the order in which they are decided: when the first of the two ends has its turn, and there by luck.
+    seen, links = set(), []
+    for a in <<turns|contest_turns>>:
+        seen.add(a)
+        links += [(a, b) for b in sorted(near[a], key=lambda b: luck("win", a, b)) if b not in seen]
+    return links
+
+@partial lose
+@loses_something| tokens[loser] -= n
+@lost_to-winner| tokens[winner] += n
+@!lost_to-winner&!lost_to-back| <<owe|lost_to|n|loser|0>>
+@+taken| taken = {loser: winner}
+<<conquer>>
+
+@partial conquer
+@+taker| taker.update(taken)
+@+mind&moves_in| minds_move_in(taken)
+
+@partial gains
+@+gain{
+for a in near:
+    gain[a] = tokens[a] - had[a]
+@}
+
+@partial stake_here
+put[place][place] = stake(place, place$stake_with)
+@keep_home&!contest-pot| put[place][place] += min(kept[place], free(place) - laid[place])
+@keep_home&contest-pot| put[place][place] += min(kept[place], free(place))
+@contest-places{
+if not open_ways[place]:
+    put[place][place] = free(place) - laid[place]  # all that will not be staked elsewhere counts at home
+@}
+@keep_home| kept[place] = 0
+@!contest-pot| laid[place] += put[place][place]
+for a in near[place]:
+    put[a][place] = stake(a, place$stake_with)
+    @!contest-pot| laid[a] += put[a][place]
+
+def wishes($stake_args):
+    # How gladly everybody stakes where, as whole numbers. Its own name stands for its home.
+    open_ways = {}
+    for a in near:
+        <<likings>>
+        @split-any/split-either| open_ways[a] = {b: max(int(min(weight, 1e6) * 65536), 1) for b, weight in likes.items()}
+        @split-even/split-best| open_ways[a] = dict.fromkeys(best, 65536)
+    return open_ways
+
+def free(a):
+    # What it may stake.
+    @bound| return max(tokens[a] - len(near[a]), 0)  # one token for each link cannot be staked
+    @!bound| return tokens[a]
+
+def stake(a, b$stake_with):
+    # What it stakes there now, of all that it has not staked yet: the part of this one among those still open.
+    total = sum(open_ways[a].values())
+    weight = open_ways[a].pop(b, 0)
+    if weight == 0:
+        return 0
+    @keep_home&!contest-pot| loose = max(free(a) - laid[a] - kept[a], 0)
+    @keep_home&contest-pot| loose = max(free(a) - kept[a], 0)
+    @!keep_home&!contest-pot| loose = max(free(a) - laid[a], 0)
+    @!keep_home&contest-pot| loose = free(a)
+    return (loose * weight + (luck("stake", a, b) * total >> 64)) // total
+
+@when single_stakes&contest_turns-together
 def stakes($stake_args):
     # Who stakes how much where. Its own name stands for its home.
     put = {}
@@ -168,20 +369,7 @@ def stakes($stake_args):
         @bound| free = max(tokens[a] - len(near[a]), 0)  # one token for each link cannot be staked
         @!bound| free = tokens[a]
         put[a] = dict.fromkeys([a, *near[a]], 0)
-        likes = {b: each[a, b]["stake"] for b in near[a]}
-        @stake-home| likes[a] = own[a]["home"]
-        @split-any/split-either{
-        likes = {b: weight for b, weight in likes.items() if weight > 0}
-        if not likes:
-            likes = dict.fromkeys(put[a], 1)  # who likes nothing likes all alike
-        @}
-        @split-even| best = [b for b, weight in likes.items() if weight > 0]
-        @split-best| best = [b for b, weight in likes.items() if weight == max(likes.values()) > 0]
-        @split-either{
-        if own[a]["spread"] <= 0:
-            # All on the one it likes most.
-            likes = {max(likes, key=lambda b: (likes[b], -luck("stake", a, b))): 1}
-        @}
+        <<likings>>
         @keep_home{
         loose = free - min(ceil($keep_home * free), free)  # the rest stays at home in any case
         @split-any/split-either| put[a].update(portions(loose, likes, lambda b: luck("stake", a, b)))
@@ -335,11 +523,13 @@ def sides(place, claims, each):
 
 def minds_move_in(taken):
     @always_moves_in{
-    # Who lost goes on with a copy of the winner's mind, as it was before.
+    @contest_turns-together| # Who lost goes on with a copy of the winner's mind, as it was before.
+    @!contest_turns-together| # Who lost goes on with a copy of the winner's mind.
     mind.update({a: <<copy|mind[b]|luck("copy", a, b)>> for a, b in taken.items()})
     @}
     @!always_moves_in{
-    # Who lost may go on with a copy of the winner's mind, as it was before.
+    @contest_turns-together| # Who lost may go on with a copy of the winner's mind, as it was before.
+    @!contest_turns-together| # Who lost may go on with a copy of the winner's mind.
     moves = {a: b for a, b in taken.items() if unit(luck("moves_in", a, b)) < $moves_in}
     mind.update({a: <<copy|mind[b]|luck("copy", a, b)>> for a, b in moves.items()})
     @}
@@ -354,10 +544,7 @@ for a in near:
     taker[a] = taken.get(a, a)
 @}
 @+mind&moves_in| minds_move_in(taken)
-@+gain{
-for a in near:
-    gain[a] = tokens[a] - had[a]
-@}
+<<gains>>
 
 @partial strongest
 @sides&!side-mind| side = sides(claims)

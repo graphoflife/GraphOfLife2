@@ -5,43 +5,89 @@
 //! at its start. Then all of them go, and then the gaps close, before the next
 //! round looks. Nobody dies in a gap that closes, and nobody loses its last
 //! token there. So no round leaves behind somebody who should have died in it.
+//!
+//! Where they die one after another, the first two rounds ask one at a time,
+//! and each gap closes before the next one is asked.
 
-use super::births::{among, hub};
-use crate::life::mind::Own;
-use crate::life::story::Scene;
+use super::births::{among, hub, Said};
+use super::in_turn;
+use crate::life::mind::{Looks, Own};
+use crate::life::story::{Event, Scene};
 use crate::life::table::*;
 use crate::life::world::{Why, World, NOBODY};
 
 pub fn play(w: &mut World) {
-    let who = first_round(w);
-    go(w, who, Scene::Die);
-    if w.law.hangers != Hang::Stay { let who = hangers(w); go(w, who, Scene::Hang); }
+    if w.law.death_turns == Turns::Together {
+        let who = first_round(w);
+        go(w, who, Scene::Die);
+        if w.law.hangers != Hang::Stay { let who = hangers(w); go(w, who, Scene::Hang); }
+    } else { one_by_one(w); }
     if w.law.pieces != Pieces::Live { let who = pieces(w); go(w, who, Scene::Break); }
 }
 
-/// Who has nothing, who is struck by a disaster, and who dies of age or by chance.
-fn first_round(w: &mut World) -> Vec<u32> {
-    let l = w.law.clone();
-    let looks = (l.oldest > 0 && l.buys_life == If::Mind).then(|| w.look());
-    if let Some(l) = &looks { w.heard(l); }
-    let pays = |i: u32| match l.buys_life { If::No => false, If::Yes => true, If::Mind => looks.as_ref().is_some_and(|l| l.own(i, Own::Live) > 0.0) };
+fn asks_to_live(w: &World) -> bool { w.law.oldest > 0 && w.law.buys_life == If::Mind }
+fn unlucky(w: &World, i: u32) -> bool { w.chance(Why::Die, w.name(i), 0) < w.law.by_chance }
+fn too_old(w: &World, i: u32) -> bool { w.law.oldest > 0 && w.step as u32 - w.born[i as usize] > w.law.oldest }
+
+/// Another step costs a token, if it wants that. Nobody pays with its last one.
+fn buys_life(w: &mut World, looks: Option<&Looks>, i: u32) -> bool {
+    let wants = match w.law.buys_life { If::No => false, If::Yes => true, If::Mind => looks.is_some_and(|l| l.own(i, Own::Live) > 0.0) };
+    if !wants || w.spare(i) == 0 { return false; }
+    let paid = w.take(i, 1);
+    w.owe(paid, w.name(i), w.law.dead_to, NOBODY);
+    true
+}
+
+/// Who has nothing, and who is struck by a disaster. By place.
+fn certain(w: &World) -> Vec<bool> {
+    let l = &w.law;
     let mut dies: Vec<bool> = (0..w.id.len()).map(|u| w.id[u] != NOBODY && w.tokens[u] == 0 && w.ground[u] == 0).collect();
     if l.disaster > 0.0 && !w.live.is_empty() && w.chance(Why::Disaster, 0, 0) < l.disaster {
         for i in within(w, w.anybody(w.luck(Why::Disaster, 0, 1)), l.radius) { dies[i as usize] = true; }
     }
+    dies
+}
+
+/// Who has nothing, who is struck by a disaster, and who dies of age or by chance.
+fn first_round(w: &mut World) -> Vec<u32> {
+    let looks = asks_to_live(w).then(|| w.look());
+    if let Some(l) = &looks { w.heard(l); }
+    let mut dies = certain(w);
+    let l = w.law.clone();
     if l.by_chance == 0.0 && l.oldest == 0 { return living(w, |i| dies[i as usize]); }
     let mut asked = vec![];
     for i in living(w, |i| !dies[i as usize]) {
-        let old = l.oldest > 0 && w.step as u32 - w.born[i as usize] > l.oldest;
-        if w.chance(Why::Die, w.name(i), 0) < l.by_chance { asked.push(i); }
-        else if old {
-            // Another step costs a token, and nobody pays with its last one.
-            if pays(i) && w.spare(i) > 0 { let paid = w.take(i, 1); w.owe(paid, w.name(i), l.dead_to, NOBODY); } else { asked.push(i); }
-        }
+        if unlucky(w, i) || too_old(w, i) && !buys_life(w, looks.as_ref(), i) { asked.push(i); }
     }
     if l.gap == Gap::Clean { asked = without_trace(w, &dies, asked); }
     for i in asked { dies[i as usize] = true; }
     living(w, |i| dies[i as usize])
+}
+
+/// Those who may die are asked one after another, and then those who hang on. Minds speak once, before the first one goes.
+fn one_by_one(w: &mut World) {
+    let will = w.law.gap == Gap::Mind || w.law.to_liked();
+    let looks = (asks_to_live(w) || will).then(|| w.look());
+    if let Some(l) = looks.as_ref().filter(|_| asks_to_live(w)) { w.heard(l); }
+    let said = Said::new(w, looks, will);
+    let certain = certain(w);
+    for i in in_turn(w, living(w, |i| certain[i as usize] || unlucky(w, i) || too_old(w, i)), w.law.death_turns) {
+        let lives = !certain[i as usize] && (!unlucky(w, i) && buys_life(w, said.looks(), i) || w.law.gap == Gap::Clean && !clean(w, i));
+        if !lives { leave(w, &said, i); }
+    }
+    w.scene(Scene::DieInTurn);
+    if w.law.hangers == Hang::Stay { return; }
+    for i in in_turn(w, w.live.clone(), w.law.death_turns) { if hangs(w, i) { leave(w, &said, i); } }
+    w.scene(Scene::HangInTurn);
+}
+
+/// One agent dies, and its gap closes.
+fn leave(w: &mut World, said: &Said, i: u32) {
+    w.tell(Event::Turn);
+    w.last_word(i, said);
+    let near = if w.law.gap == Gap::Open { vec![] } else { around(w, &[i], w.neighbours(i).collect()) };
+    w.bury(i);
+    if near.len() > 1 { let heir = heir(w, &near); close(w, &near, heir); }
 }
 
 fn living(w: &World, fits: impl Fn(u32) -> bool) -> Vec<u32> { w.live.iter().copied().filter(|&i| fits(i)).collect() }
@@ -59,6 +105,12 @@ fn within(w: &World, center: u32, radius: u32) -> Vec<u32> {
     all
 }
 
+/// Whether the gap of this one can close without a trace.
+fn clean(w: &World, i: u32) -> bool {
+    let gap = Around::new(w, w.neighbours(i).collect(), Some(i));
+    gap.who.is_empty() || gap.hangs_together() && gap.silent(w).contains(&true)
+}
+
 /// Of those who would die of age or by chance, those whose gap closes without a trace: the neighbours hang together
 /// without it, and one of them can take over and bring no strangers together.
 ///
@@ -66,10 +118,7 @@ fn within(w: &World, center: u32, radius: u32) -> Vec<u32> {
 /// ticket dies, and nobody where somebody dies for certain. Then no two of the dead share a neighbour.
 /// The others are asked again when the phase comes next.
 fn without_trace(w: &World, certain: &[bool], asked: Vec<u32>) -> Vec<u32> {
-    let mut asked: Vec<u32> = asked.into_iter().filter(|&i| {
-        let gap = Around::new(w, w.neighbours(i).collect(), Some(i));
-        gap.who.is_empty() || gap.hangs_together() && gap.silent(w).contains(&true)
-    }).collect();
+    let mut asked: Vec<u32> = asked.into_iter().filter(|&i| clean(w, i)).collect();
     let mut ticket = vec![u64::MAX; w.id.len()];
     for &i in &w.live { if certain[i as usize] { ticket[i as usize] = 0; } }
     for &i in &asked { ticket[i as usize] = w.luck(Why::Die, w.name(i), 2); }
@@ -80,17 +129,20 @@ fn without_trace(w: &World, certain: &[bool], asked: Vec<u32>) -> Vec<u32> {
     asked
 }
 
-/// Who has only one link, or only stands between two strangers and is poorer than both. Of two who hang on each other
-/// only the poorer one goes, else a pair would vanish as a whole, and so would a ring.
-fn hangers(w: &World) -> Vec<u32> {
-    let rank = |i: u32| (w.tokens[i as usize], w.luck(Why::Die, w.name(i), 1), w.name(i));
-    let hangs = |i: u32| match w.links[i as usize][..] {
+/// The poorer one goes first.
+fn rank(w: &World, i: u32) -> (u32, u64, u64) { (w.tokens[i as usize], w.luck(Why::Die, w.name(i), 1), w.name(i)) }
+
+/// Whether it has only one link, or only stands between two strangers and is poorer than both.
+fn hangs(w: &World, i: u32) -> bool {
+    match w.links[i as usize][..] {
         [_] => true,
-        [a, b] => w.law.hangers == Hang::Passages && rank(i) < rank(a.to).min(rank(b.to)) && !w.linked(a.to, b.to),
+        [a, b] => w.law.hangers == Hang::Passages && rank(w, i) < rank(w, a.to).min(rank(w, b.to)) && !w.linked(a.to, b.to),
         _ => false,
-    };
-    living(w, |i| hangs(i) && !w.neighbours(i).any(|j| hangs(j) && rank(j) < rank(i)))
+    }
 }
+
+/// Who only hangs on. Of two who hang on each other only the poorer one goes, else a pair would vanish as a whole, and so would a ring.
+fn hangers(w: &World) -> Vec<u32> { living(w, |i| hangs(w, i) && !w.neighbours(i).any(|j| hangs(w, j) && rank(w, j) < rank(w, i))) }
 
 /// Everybody in a piece that is too small, or not the largest.
 fn pieces(w: &World) -> Vec<u32> {
@@ -127,18 +179,8 @@ fn go(w: &mut World, mut who: Vec<u32>, scene: Scene) {
         let mut dies = vec![false; w.id.len()];
         for &i in &who { dies[i as usize] = true; }
         for dead in groups(w, who.clone(), |j| dies[j as usize]) {
-            let mut near: Vec<u32> = dead.iter().flat_map(|&i| w.neighbours(i)).filter(|&j| !dies[j as usize]).collect();
-            near.sort_unstable();
-            near.dedup();
-            let name = first_name(w, &dead);
-            near.sort_by_cached_key(|&j| w.luck(Why::Gap, name, w.name(j)));
-            // Those whom any of the dead liked more come first.
-            if w.law.gap == Gap::Mind {
-                let most = |j: u32| dead.iter().map(|&i| w.liked(w.name(i), j)).fold(f64::NEG_INFINITY, f64::max);
-                near.sort_by(|&a, &b| most(b).total_cmp(&most(a)));
-            }
-            if w.law.gap == Gap::Hands { near = one_of_each(w, near); }
-            if near.len() > 1 { gaps.push((w.luck(Why::Gap, name, NOBODY), near)); }
+            let near = around(w, &dead, dead.iter().flat_map(|&i| w.neighbours(i)).filter(|&j| !dies[j as usize]).collect());
+            if near.len() > 1 { gaps.push((w.luck(Why::Gap, first_name(w, &dead), NOBODY), near)); }
         }
         // Two gaps may want the same room.
         gaps.sort_unstable();
@@ -146,30 +188,48 @@ fn go(w: &mut World, mut who: Vec<u32>, scene: Scene) {
     who.sort_unstable_by_key(|&i| w.name(i));
     for i in who { w.bury(i); }
     w.scene(scene);
-    // All heirs are found before the first link is made. The other neighbours stand in an order by luck.
-    let heirs: Vec<Option<u32>> = gaps.iter().map(|(_, near)| match w.law.gap {
+    // All heirs are found before the first link is made.
+    let heirs: Vec<Option<u32>> = gaps.iter().map(|(_, near)| heir(w, near)).collect();
+    for ((_, near), heir) in gaps.iter().zip(heirs) { close(w, near, heir); }
+    w.scene(Scene::Close);
+}
+
+/// Who closes the gap that some dead leave together, in an order by luck or as they liked them. `near`: their neighbours who live.
+fn around(w: &World, dead: &[u32], mut near: Vec<u32>) -> Vec<u32> {
+    near.sort_unstable();
+    near.dedup();
+    let name = first_name(w, dead);
+    near.sort_by_cached_key(|&j| w.luck(Why::Gap, name, w.name(j)));
+    // Those whom any of the dead liked more come first.
+    if w.law.gap == Gap::Mind {
+        let most = |j: u32| dead.iter().map(|&i| w.liked(w.name(i), j)).fold(f64::NEG_INFINITY, f64::max);
+        near.sort_by(|&a, &b| most(b).total_cmp(&most(a)));
+    }
+    if w.law.gap == Gap::Hands { one_of_each(w, near) } else { near }
+}
+
+/// Who of them takes over all links, if one does.
+fn heir(w: &World, near: &[u32]) -> Option<u32> {
+    match w.law.gap {
         Gap::Open | Gap::Hands | Gap::Chain => None,
         Gap::Mind => near.first().copied(),
         // Of two as good, the first one by luck.
         Gap::Heir => near.iter().rev().copied().max_by_key(|&j| w.tokens[j as usize]),
         Gap::Clean => {
-            let gap = Around::new(w, near.clone(), None);
+            let gap = Around::new(w, near.to_vec(), None);
             let silent = gap.silent(w);
             (0..near.len()).min_by_key(|&k| (!silent[k], near.len() - gap.links[k].len(), k)).map(|k| near[k])
         }
-    }).collect();
-    for ((_, near), heir) in gaps.iter().zip(heirs) {
-        if let Some(heir) = heir {
-            for &j in near { w.mend(heir, heir, j); }
-        } else {
-            // Each is linked with the next one and pays for that. If it cannot, the next one may. The last link makes a ring of the chain.
-            for (k, &a) in near.iter().enumerate().take(near.len() - (w.law.gap == Gap::Chain) as usize) {
-                let b = near[(k + 1) % near.len()];
-                if !w.mend(a, a, b) { w.mend(b, a, b); }
-            }
-        }
     }
-    w.scene(Scene::Close);
+}
+
+fn close(w: &mut World, near: &[u32], heir: Option<u32>) {
+    if let Some(heir) = heir { for &j in near { w.mend(heir, heir, j); } return; }
+    // Each is linked with the next one and pays for that. If it cannot, the next one may. The last link makes a ring of the chain.
+    for (k, &a) in near.iter().enumerate().take(near.len() - (w.law.gap == Gap::Chain) as usize) {
+        let b = near[(k + 1) % near.len()];
+        if !w.mend(a, a, b) { w.mend(b, a, b); }
+    }
 }
 
 /// Of each group that hangs together around a gap the one with the fewest links. The order stays.
@@ -270,7 +330,7 @@ mod tests {
     fn a_surface_stays_whole_while_agents_die_without_a_trace() {
         let mut dead = 0;
         for seed in 0..12 {
-            let mut w = built(&format!("order=bd,births=can,offered=border,dowry=half,turns=chance,gap=clean,by_chance={},oldest={},seed={seed}", ["0.1", "0.03", "0"][seed % 3], ["0", "50", "6"][seed % 3]), &[100; 6], &OCTAHEDRON);
+            let mut w = built(&format!("order=bd,births=can,offered=border,dowry=half,birth_turns=chance,gap=clean,by_chance={},oldest={},seed={seed}", ["0.1", "0.03", "0"][seed % 3], ["0", "50", "6"][seed % 3]), &[100; 6], &OCTAHEDRON);
             for _ in 0..40 { dead += w.step().deaths; assert!(sphere(&w), "{} agents at step {}", w.live.len(), w.step); }
         }
         assert!(dead > 5000, "{dead}");

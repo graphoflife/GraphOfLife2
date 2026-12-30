@@ -48,7 +48,8 @@ const LIBRARY: &[(&str, &str)] = &[
 /// The others say what only counts if somebody reads it.
 const RULES: &[(&str, &str)] = &[
     ("fields", "+\"held\"/+\"did\"/+\"staked\"/+\"gave\"/+\"idle\"/+\"width\"/+\"heard\""),
-    ("loss_counts", "loses_something/+taken/+\"did\"/+\"idle\"/+\"staked\""),
+    ("loss_counts", "loses_something/+taken/+taker/+mind&moves_in/+\"did\"/+\"idle\"/+\"staked\""),
+    ("losing_counts", "loses_something/+taken/+taker/+mind&moves_in"),
     ("contest_counts", "contest-places/contest-pot/loss_counts/+taker/+mind&moves_in/+gain/talk"),
     ("winner_counts", "+taken/!lost_to-winner"),
     ("mate_counts", "mate_pays/mate&+mind/mate&+parents"),

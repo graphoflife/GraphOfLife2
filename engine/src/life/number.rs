@@ -8,8 +8,8 @@ use crate::rng::{below, mix2};
 
 /// Worlds that show what can be done. They are worlds like any other.
 pub const EXAMPLES: &[(&str, &str, &str)] = &[
-    ("grown", "Grown from three founders", "Ocfmbnuidt1-I0n10g11-F0-C2s2i4k0.5l3-B1a2c20-H1g1-N0r0.67c1-U0n0-K2c2p1t6-D0o50t11p2-M2u0.046875l0.005859375-W3r6-T16384-S3569"),
-    ("chain", "A ring of thick places", "Ocfbdt1-F1a1-C2s2i4k0.5w1-B1a2c5-H2-K1c1-D3h1-M2u0.046875-W1:100l4r2-T16384-S763"),
+    ("grown", "Grown from three founders", "Ocfmbnuid-I0n10g11-F0-C2s2i4k0.5l3-B1q1a2c20-H1g1-N0q1r0.67c1-U0n0-K2c2p1t6-D0o50t11p2-M2u0.046875l0.005859375-W3r6-T16384-S3569"),
+    ("chain", "A ring of thick places", "Ocfbd-F1a1-C2s2i4k0.5w1-B1q1a2c5-H2-K1c1-D3h1-M2u0.046875-W1:100l4r2-T16384-S763"),
     ("arms", "Rich ones in the middle, with arms", "Obmuid-I0n100g9-B1a2c5m1p1-H3n3-U0n2-K0m32p1-D1o300b1t9p2-M5u0.125l0.00390625-W1:100l20m0.05-T16384-S6541"),
     ("start", "Places", "Ocbud-C2-B0-H0n1-U0-K0-D0-M1-W1:4-T4096-S1"),
     ("river", "A river", "Ofb2n2.1d-F2m1-B0-H0-N0c0-K0p1-D0-W32-T4096-S1"),
@@ -22,6 +22,8 @@ impl Setting {
 }
 
 /// Cuts `C2w1.5` into `C`=`2` and `Cw`=`1.5`. The order of a step is written in small letters itself.
+///
+/// Once there was one order for births, new links and the end of links. It stood as `t` behind the order of a step, and is still read.
 fn pieces(text: &str) -> Result<Vec<(&'static Setting, String)>, String> {
     let mut out = vec![];
     let mut capital = ' ';
@@ -40,6 +42,7 @@ fn pieces(text: &str) -> Result<Vec<(&'static Setting, String)>, String> {
         while k < all.len() && (all[k].is_ascii_digit() || all[k] == '.' || all[k] == ':' || wide && all[k].is_ascii_lowercase() && all[k] != 't') { k += 1; }
         wide = false;
         let _ = wide;
+        if at == "Ot" && k > from { for name in ["birth_turns", "search_turns", "end_turns"] { out.push((find(name).unwrap(), all[from..k].iter().collect())); } continue; }
         let setting = TABLE.iter().find(|s| s.at == at).ok_or_else(|| format!("no setting is called {at}"))?;
         if from == k { return Err(format!("{at} needs a value")); }
         out.push((setting, all[from..k].iter().collect()));
@@ -100,7 +103,7 @@ impl Law {
     /// Every setting of this world for a page: its value, and why it means nothing, if so.
     pub fn told(&self) -> String {
         let usual = Law::usual();
-        let all: Vec<String> = TABLE.iter().map(|s| format!("\"{}\":{{\"is\":{:?},\"word\":{:?},\"says\":{:?},\"usual\":{},\"idle\":{}}}", s.name, self.code(s.name), self.word(s.name), s.says(&self.code(s.name)), self.code(s.name) == usual.code(s.name), (s.idle)(self).map_or("null".into(), |w| format!("{w:?}")))).collect();
+        let all: Vec<String> = TABLE.iter().map(|s| format!("\"{}\":{{\"is\":{:?},\"word\":{:?},\"says\":{:?},\"usual\":{},\"turn\":{},\"idle\":{}}}", s.name, self.code(s.name), self.word(s.name), s.says(&self.code(s.name)), self.code(s.name) == usual.code(s.name), self.in_turn(s), (s.idle)(self).map_or("null".into(), |w| format!("{w:?}")))).collect();
         format!("{{{}}}", all.join(","))
     }
 }

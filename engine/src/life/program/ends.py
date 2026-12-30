@@ -21,9 +21,12 @@ def ends():
     @}
     @pays{
     # Everybody offers a token for each link it wants to keep, the most wanted first, as far as it can spare tokens.
+    @!upkeep_turns-together| # One after another does, and not for a link that is paid for already.
     offers = {}
-    for a in near:
+    @upkeep_turns-together| for a in near:
+    @!upkeep_turns-together| for a in <<turns|upkeep_turns>>:
         wants = [b for b in near[a] if each[a, b]["keep"] > 0$costs]
+        @!upkeep_turns-together| wants = [b for b in wants if a not in offers.get(b, ())]
         wants.sort(key=lambda b: (-each[a, b]["keep"], luck("end", a, b)))
         offers[a] = wants[:max(tokens[a] - 1, 0)]
     asked = []
@@ -38,8 +41,11 @@ def ends():
         @}
         payers = [x for x, y in ((a, b), (b, a)) if y in offers[x]]
         if payers:
+            @upkeep_turns-together{
             # If both would pay, one of them by luck does.
             payer = payers[-1] if luck("end", a, b) & 1 else payers[0]
+            @}
+            @!upkeep_turns-together| payer = payers[0]
             tokens[payer] -= 1
             <<owe|upkeep_to|1|payer|a if payer == b else b>>
         else:
@@ -49,13 +55,13 @@ def ends():
     for a, b in asked:
         cut(a, b)
     @}
-    @needs_shared&!turns-together{
+    @needs_shared&!end_turns-together{
     # One after another. It goes if its ends still share $shared_text.
     for a, b in sorted(asked, key=lambda two: $cut_order):
         if sum(c in near[b] for c in near[a]) >= $needs_shared:
             cut(a, b)
     @}
-    @needs_shared&turns-together{
+    @needs_shared&end_turns-together{
     # All at once, so nobody knows which of the others go. Each has a ticket, and may only count on links that are not asked
     # or have a later ticket. It goes if its ends share $shared_text over such links. So a way round always stays.
     unsure, gone = set(), []

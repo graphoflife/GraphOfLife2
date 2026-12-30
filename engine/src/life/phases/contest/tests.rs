@@ -1,7 +1,10 @@
 //! Small worlds with stakes and answers set by hand: each rule does what its text in the table says.
 
 use super::decide::{Claim, Judge};
-use super::stakes::{put, Stakes};
+use super::stakes::{Stakes, Wishes};
+
+/// What `Wishes` make of these three.
+fn put(w: &World, home: impl Fn(u32) -> f64, away: impl Fn(u32, usize) -> f64, spreads: impl Fn(u32) -> bool) -> Stakes { Wishes { home, away, spreads }.put(w) }
 use super::*;
 use crate::rng::mix2;
 

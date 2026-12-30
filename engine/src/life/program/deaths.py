@@ -1,19 +1,9 @@
+@when death_turns-together
 def deaths():
     # Who has nothing left dies$also_dies.
     @buys_life-mind| own = look_inside()
     @buys_life-mind&talk| look_around()  # they only write to each other
-    @!to_ground| dead = {a for a in near if tokens[a] == 0}
-    @to_ground| dead = {a for a in near if tokens[a] == 0 and ground[a] == 0}
-    @disaster{
-    @after_deaths| if near and unit(luck("disaster", 0, 0)) < $disaster:
-    @!after_deaths| if unit(luck("disaster", 0, 0)) < $disaster:
-        # A disaster strikes a place, and all who are near.
-        dice = luck("disaster", 0, 1)
-        struck = {min(near, key=lambda a: mix2(dice, a))}
-        for k in range($radius):
-            struck |= {b for a in struck for b in near[a]}
-        dead |= struck
-    @}
+    <<certain>>
     @asked{
     @gap-clean&by_chance| asked = {a for a in near if unit(luck("die", a, 0)) < $by_chance}
     @gap-clean&!by_chance| asked = set()
@@ -39,15 +29,74 @@ def deaths():
     hanging = {a for a in near if hangs_on(a)}
     let_die({a for a in hanging if not any(poverty(b) < poverty(a) for b in near[a] if b in hanging)})
     @}
-    @pieces-small{
-    # Small pieces die.
-    let_die({a for piece in groups(near) if len(piece) <= $small for a in piece})
+    <<pieces>>
+
+@partial pieces
+@pieces-small{
+# Small pieces die.
+dead = {a for piece in groups(near) if len(piece) <= $small for a in piece}
+@!death_turns-together| <<last_words>>
+let_die(dead)
+@}
+@pieces-largest{
+# Only the largest piece lives.
+largest = max(groups(near), key=lambda piece: (len(piece), luck("die", min(piece), 3)), default=set())
+dead = set(near) - largest
+@!death_turns-together| <<last_words>>
+let_die(dead)
+@}
+
+@when !death_turns-together
+def deaths():
+    # Who has nothing left dies$also_dies.
+    # They go one after another: a gap closes before the next one is asked.
+    @buys_life-mind| own = look_inside()
+    @wills&!talk/wills&buys_life-mind| each = look_around()
+    @wills&talk&!buys_life-mind| each = {(a, b): $about_ab for a in near for b in near[a]}
+    @!wills&buys_life-mind&talk| look_around()  # they only write to each other
+    <<certain>>
+    asked = set(dead)
+    @by_chance| asked |= {a for a in near if unit(luck("die", a, 0)) < $by_chance}
+    @oldest| asked |= {a for a in near if step - born[a] > $oldest}
+    for a in <<turns|death_turns|asked>>:
+        @buys_life{
+        @!buys_life-mind&!by_chance| if a not in dead and tokens[a] > 1:
+        @!buys_life-mind&by_chance| if a not in dead and tokens[a] > 1 and unit(luck("die", a, 0)) >= $by_chance:
+        @buys_life-mind&!by_chance| if a not in dead and tokens[a] > 1 and own[a]["live"] > 0:
+        @buys_life-mind&by_chance| if a not in dead and tokens[a] > 1 and own[a]["live"] > 0 and unit(luck("die", a, 0)) >= $by_chance:
+            # Another step costs a token, and nobody pays with its last one.
+            tokens[a] -= 1
+            <<owe|dead_to|1|a|0>>
+            continue
+        @}
+        @gap-clean&asked{
+        if a not in dead and not traceless(a):
+            continue
+        @}
+        @wills| graves[a] = {b: said(a, b, each)["gift"] for b in near[a]}  # how much it likes those who stay behind
+        let_die({a})
+    @hangers{
+    # One after another is asked whether it only hangs on.
+    for a in <<turns|death_turns>>:
+        if hangs_on(a):
+            @wills| graves[a] = {b: said(a, b, each)["gift"] for b in near[a]}
+            let_die({a})
     @}
-    @pieces-largest{
-    # Only the largest piece lives.
-    largest = max(groups(near), key=lambda piece: (len(piece), luck("die", min(piece), 3)), default=set())
-    let_die(set(near) - largest)
-    @}
+    <<pieces>>
+
+@partial certain
+@!to_ground| dead = {a for a in near if tokens[a] == 0}
+@to_ground| dead = {a for a in near if tokens[a] == 0 and ground[a] == 0}
+@disaster{
+@after_deaths| if near and unit(luck("disaster", 0, 0)) < $disaster:
+@!after_deaths| if unit(luck("disaster", 0, 0)) < $disaster:
+    # A disaster strikes a place, and all who are near.
+    dice = luck("disaster", 0, 1)
+    struck = {min(near, key=lambda a: mix2(dice, a))}
+    for k in range($radius):
+        struck |= {b for a in struck for b in near[a]}
+    dead |= struck
+@}
 
 def hangs_on(a):
     @hangers-leaves| # Whether it has only one link.
@@ -79,14 +128,15 @@ def groups(who):
 @when gap-open
 def let_die(dead):
     # Their links end with them.
-    <<last_words>>
+    @death_turns-together| <<last_words>>
     for a in sorted(dead):
         bury(a)
 
 @when !gap-open
 def let_die(dead):
-    # All go at once. Those who were linked leave one gap together, and then the gaps close.
-    <<last_words>>
+    @death_turns-together| # All go at once. Those who were linked leave one gap together, and then the gaps close.
+    @!death_turns-together| # These go. Those who were linked leave one gap together, and then the gaps close.
+    @death_turns-together| <<last_words>>
     gaps = []
     for group in groups(dead):
         beside = {b for a in group for b in near[a]} - dead
@@ -148,13 +198,13 @@ def quiet(a, beside, gone=None):
     friends = [x for x in near[a] if x != gone and x not in beside]
     return all(b == a or b in near[a] for x in friends for b in beside if b in near[x])
 
+def traceless(a):
+    # Whether its gap can close without a trace: its neighbours hang together without it, and one can take over.
+    return not near[a] or len(groups(near[a])) == 1 and any(quiet(b, near[a], a) for b in near[a])
+
 def without_trace(dead, asked):
-    # Of those who would die of age or by chance, those who leave no trace: the neighbours hang together without them, and
-    # one of the neighbours can take over quietly.
-    asked = {
-        a for a in asked if not near[a]
-        or len(groups(near[a])) == 1 and any(quiet(b, near[a], a) for b in near[a])
-    }
+    # Of those who would die of age or by chance, those who leave no trace.
+    asked = {a for a in asked if traceless(a)}
     # Two gaps side by side could spoil each other. So of all within two links of each other only one dies, by luck.
     ticket = {**dict.fromkeys(dead, 0), **{a: luck("die", a, 2) for a in asked}}
     lowest = {a: min(ticket.get(b, ALL) for b in [a, *near[a]]) for a in near}
@@ -181,8 +231,9 @@ def minds_change():
     @change-richest| # Now and then somebody takes over a copy of the mind of its richest neighbour.
     @change-mind| # Now and then somebody takes over a copy of the mind of the neighbour it likes most, if it likes any.
     @change-mind| each = look_around()
-    new = {}
-    for a in near:
+    @mind_turns-together| new = {}
+    @mind_turns-together| for a in near:
+    @!mind_turns-together| for a in <<turns|mind_turns>>:
         @!always_change{
         if unit(luck("living", a, 0)) >= $living:
             continue
@@ -193,8 +244,9 @@ def minds_change():
         b = max(liked, key=lambda b: (each[a, b]["learn"], luck("living", a, b)), default=None)
         @}
         if b:
-            new[a] = <<copy|mind[b]|luck("copy", a, b)>>
-    mind.update(new)
+            @mind_turns-together| new[a] = <<copy|mind[b]|luck("copy", a, b)>>
+            @!mind_turns-together| mind[a] = <<copy|mind[b]|luck("copy", a, b)>>
+    @mind_turns-together| mind.update(new)
 
 @when change-mistake
 def minds_change():

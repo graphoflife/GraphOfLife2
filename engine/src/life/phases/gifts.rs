@@ -1,7 +1,11 @@
 //! Agents give tokens to neighbours. A gift may be a loan, which comes back later.
+//!
+//! All at once: everybody gives of what it had when the phase began. One after
+//! another: each gives of what it has when its turn comes.
 
-use crate::life::mind::{share, Own, To2};
-use crate::life::story::Scene;
+use super::in_turn;
+use crate::life::mind::{share, Looks, Own, To2};
+use crate::life::story::{Event, Scene};
 use crate::life::table::*;
 use crate::life::world::{apportion, Debt, Why, World};
 
@@ -11,18 +15,34 @@ type Gift = (u32, usize, u32);
 pub fn play(w: &mut World) {
     pay_back(w);
     w.scene(Scene::Repay);
-    let gifts = match w.law.gifts {
-        Gives::Mind => {
-            let looks = w.look();
-            let all = as_minds_like(w, |i| share(looks.own(i, Own::Gifts), looks.own(i, Own::Hold)), |i, k| looks.each(i, k, To2::Gift));
-            w.heard(&looks);
-            all
+    let looks = (w.law.gifts == Gives::Mind).then(|| w.look());
+    if let Some(l) = &looks { w.heard(l); }
+    if w.law.gift_turns == Turns::Together {
+        let gifts = gifts(w, &w.live, looks.as_ref());
+        // What was given last time has been read now.
+        for l in w.links.iter_mut().flatten() { l.gave = 0; }
+        give(w, gifts);
+    } else {
+        for i in in_turn(w, w.live.clone(), w.law.gift_turns) {
+            let gifts = gifts(w, &[i], looks.as_ref());
+            // Its neighbours read what it gave last time until now.
+            for l in &mut w.links[i as usize] { l.gave = 0; }
+            if !gifts.is_empty() { w.tell(Event::Turn); give(w, gifts); }
         }
-        Gives::Kin => one_each(w, |i, k| { let j = w.links[i as usize][k].to; w.tokens[j as usize] < w.tokens[i as usize] && w.relatives(i, j) }),
-        Gives::Givers => one_each(w, |i, k| { let l = &w.links[i as usize][k]; w.links[l.to as usize][l.rev as usize].gave > 0 }),
-    };
-    // What was given last time has been read now.
-    for l in w.links.iter_mut().flatten() { l.gave = 0; }
+    }
+    w.scene(Scene::Give);
+}
+
+/// What some agents give, as the world stands.
+fn gifts(w: &World, who: &[u32], looks: Option<&Looks>) -> Vec<Gift> {
+    match w.law.gifts {
+        Gives::Mind => { let l = looks.unwrap(); as_minds_like(w, who, |i| share(l.own(i, Own::Gifts), l.own(i, Own::Hold)), |i, k| l.each(i, k, To2::Gift)) }
+        Gives::Kin => one_each(w, who, |i, k| { let j = w.links[i as usize][k].to; w.tokens[j as usize] < w.tokens[i as usize] && w.relatives(i, j) }),
+        Gives::Givers => one_each(w, who, |i, k| { let l = &w.links[i as usize][k]; w.links[l.to as usize][l.rev as usize].gave > 0 }),
+    }
+}
+
+fn give(w: &mut World, gifts: Vec<Gift>) {
     let due = w.step + w.law.loan as u64;
     for (i, k, n) in gifts {
         let to = w.links[i as usize][k].to;
@@ -32,13 +52,12 @@ pub fn play(w: &mut World) {
         w.use_link(i, k);
         if w.law.loan > 0 { w.debts.push(Debt { by: w.name(to), to: w.name(i), n, due }); }
     }
-    w.scene(Scene::Give);
 }
 
-/// Everybody deals a part of what it can spare to the neighbours it likes.
-fn as_minds_like(w: &World, part: impl Fn(u32) -> f64, likes: impl Fn(u32, usize) -> f64) -> Vec<Gift> {
+/// Each deals a part of what it can spare to the neighbours it likes.
+fn as_minds_like(w: &World, givers: &[u32], part: impl Fn(u32) -> f64, likes: impl Fn(u32, usize) -> f64) -> Vec<Gift> {
     let (mut all, mut out): (Vec<Gift>, Vec<u32>) = (vec![], vec![]);
-    for &i in &w.live {
+    for &i in givers {
         let n = (part(i) * w.spare(i) as f64).floor() as u32;
         if n == 0 { continue; }
         let (who, weights): (Vec<usize>, Vec<f64>) = (0..w.degree(i)).map(|k| (k, likes(i, k))).filter(|x| x.1 > 0.0).unzip();
@@ -49,9 +68,9 @@ fn as_minds_like(w: &World, part: impl Fn(u32) -> f64, likes: impl Fn(u32, usize
 }
 
 /// One token over each link that fits. Who cannot spare so many gives to some of them by chance.
-fn one_each(w: &World, fits: impl Fn(u32, usize) -> bool) -> Vec<Gift> {
+fn one_each(w: &World, givers: &[u32], fits: impl Fn(u32, usize) -> bool) -> Vec<Gift> {
     let mut all = vec![];
-    for &i in &w.live {
+    for &i in givers {
         let spare = w.spare(i) as usize;
         if spare == 0 { continue; }
         let mut who: Vec<usize> = (0..w.degree(i)).filter(|&k| fits(i, k)).collect();
@@ -70,7 +89,18 @@ fn pay_back(w: &mut World) {
     let (mut due, later): (Vec<Debt>, Vec<Debt>) = std::mem::take(&mut w.debts).into_iter().partition(|d| d.due <= w.step);
     w.debts = later;
     due.sort_unstable_by_key(|d| (d.by, w.luck(Why::Gift, d.by, d.to), d.to, d.due, d.n));
-    // All pay before anybody is paid, so nobody can pay with what comes back only now.
+    if w.law.gift_turns == Turns::Together { return settle(w, &due); }
+    let mut who: Vec<u32> = due.iter().filter_map(|d| w.find(d.by)).collect();
+    who.dedup();
+    for i in in_turn(w, who, w.law.gift_turns) {
+        let id = w.name(i);
+        w.tell(Event::Turn);
+        settle(w, &due[due.partition_point(|d| d.by < id)..due.partition_point(|d| d.by <= id)]);
+    }
+}
+
+/// All of these pay before anybody is paid, so nobody can pay with what comes back only now.
+fn settle(w: &mut World, due: &[Debt]) {
     let mut paid: Vec<(u32, u32, u32)> = vec![];
     for d in due {
         let (Some(by), Some(to)) = (w.find(d.by), w.find(d.to)) else { continue };

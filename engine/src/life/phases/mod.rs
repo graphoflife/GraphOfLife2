@@ -11,6 +11,8 @@ mod income;
 mod living;
 mod search;
 
+pub use births::Said;
+
 use super::order::Phase;
 use super::table::Turns;
 use super::world::{Why, World};
@@ -32,7 +34,7 @@ pub fn play(w: &mut World, phase: Phase) {
 /// Where a step begins agents pick up what lies at their place. In a step with the phase Income that phase does it.
 pub fn eat(w: &mut World) { income::eat(w) }
 
-/// The order in which agents are asked one after another. With `Together` it is the order of their tickets.
+/// The order in which agents are asked one after another. Each phase has its own setting for it. With `Together` it is the order of their tickets.
 pub fn in_turn(w: &World, mut who: Vec<u32>, turns: Turns) -> Vec<u32> {
     let ticket = |i: u32| w.luck(Why::Order, w.name(i), 0);
     match turns {

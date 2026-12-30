@@ -79,7 +79,7 @@ def carry(number):
     elif large or o["births"] == "choice": w.update(births="mind", dowry="either")
     else: w.update(births={"enough": "enough", "win": "won"}[o["births"]], dowry="gain" if o["births"] == "win" else "half")
     # The small rule let one after another have its child, in an order by chance.
-    if not large: w["turns"] = "chance"
+    if not large: w.update(birth_turns="chance", search_turns="chance", end_turns="chance")
     w["least_child"] = o["least_child"]
     w["parent_keeps"] = "yes" if on("parent_keeps") or not large else "no"
     if o["two_parents"] != "no": w["second_parent"] = o["two_parents"]

@@ -10,6 +10,7 @@
 
 use super::mind::{Looks, Mind, To2};
 use super::order::Phase;
+use super::phases::{in_turn, Said};
 use super::story::{Event, Scene, State, BEGIN, END};
 use super::table::*;
 use crate::rng::{below, mix2, race};
@@ -542,7 +543,7 @@ impl World {
         if self.law.crowded == Crowded::Hand && self.law.room != Room::Free { self.hand_on(); }
         let looks = (self.law.crowded == Crowded::Mind).then(|| self.look());
         if let Some(l) = &looks { self.heard(l); }
-        self.give_up(!self.law.crowded.ends(), looks);
+        self.give_up(looks);
     }
 
     /// Who has more links than tokens lets go of those whose two ends share a neighbour. If that is not enough, the neighbour
@@ -571,21 +572,34 @@ impl World {
         }
     }
 
-    /// Links that are too many end, the least liked first where minds say so, then the longest unused, else by chance. All at once.
-    fn give_up(&mut self, any: bool, looks: Option<Looks>) {
-        let mut gone: Vec<(u64, u64)> = vec![];
-        for &i in &self.live {
-            let l = &self.law;
-            let most = if any || l.room == Room::Free { usize::MAX } else { self.tokens[i as usize] as usize }.min(if l.most_links == 0 { usize::MAX } else { l.most_links as usize });
-            if self.degree(i) <= most { continue; }
-            let likes = |k: usize| looks.as_ref().map_or(0.0, |l| l.each(i, k, To2::Keep));
-            let mut all: Vec<(f64, (u8, u64, u64))> = self.links[i as usize].iter().enumerate().map(|(k, l)| (likes(k), (255 - l.idle, pair(self, Why::Trim, i, l.to), self.name(l.to)))).collect();
+    /// So many links an agent has too many, where such links end.
+    fn too_many(&self, i: u32) -> usize {
+        let l = &self.law;
+        let most = if !l.crowded.ends() || l.room == Room::Free { usize::MAX } else { self.tokens[i as usize] as usize }.min(if l.most_links == 0 { usize::MAX } else { l.most_links as usize });
+        self.degree(i).saturating_sub(most)
+    }
+    /// Links that are too many end, the least liked first where minds say so, then the longest unused, else by chance.
+    fn give_up(&mut self, looks: Option<Looks>) {
+        let who: Vec<u32> = self.live.iter().copied().filter(|&i| self.too_many(i) > 0).collect();
+        let said = Said::new(self, looks, self.law.crowded == Crowded::Mind);
+        let worst = |w: &World, i: u32| -> Vec<(u64, u64)> {
+            let likes = |j: u32| if w.law.crowded == Crowded::Mind { said.about(w, i, j, To2::Keep) } else { 0.0 };
+            let mut all: Vec<(f64, (u8, u64, u64))> = w.links[i as usize].iter().map(|l| (likes(l.to), (255 - l.idle, pair(w, Why::Trim, i, l.to), w.name(l.to)))).collect();
             all.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
-            gone.extend(all[..self.degree(i) - most].iter().map(|x| (self.name(i).min(x.1 .2), self.name(i).max(x.1 .2))));
+            all[..w.too_many(i)].iter().map(|x| (w.name(i).min(x.1 .2), w.name(i).max(x.1 .2))).collect()
+        };
+        let cut = |w: &mut World, gone: Vec<(u64, u64)>| for (a, b) in gone { let (i, j) = (w.at[&a], w.at[&b]); w.cut_between(i, j); };
+        if self.law.trim_turns == Turns::Together {
+            let mut gone: Vec<(u64, u64)> = who.into_iter().flat_map(|i| worst(self, i)).collect();
+            gone.sort_unstable();
+            gone.dedup();
+            cut(self, gone);
+        } else {
+            for i in in_turn(self, who, self.law.trim_turns) {
+                let gone = worst(self, i);
+                if !gone.is_empty() { self.tell(Event::Turn); cut(self, gone); }
+            }
         }
-        gone.sort_unstable();
-        gone.dedup();
-        for (a, b) in gone { let (i, j) = (self.at[&a], self.at[&b]); self.cut_between(i, j); }
     }
 
     // ---------------------------- agents
@@ -626,6 +640,12 @@ impl World {
             let (near, will) = self.neighbours(i).enumerate().map(|(k, j)| (self.name(j), looks.each(i, k, To2::Gift))).unzip();
             self.graves.insert(self.name(i), Grave { near, parents: self.parents[i as usize], will });
         }
+    }
+    /// The same for one who dies alone. `said` was asked before others died.
+    pub fn last_word(&mut self, i: u32, said: &Said) {
+        if self.law.gap != Gap::Mind && !self.law.to_liked() { return; }
+        let (near, will) = self.neighbours(i).map(|j| (self.name(j), said.about(self, i, j, To2::Gift))).unzip();
+        self.graves.insert(self.name(i), Grave { near, parents: self.parents[i as usize], will });
     }
     /// How much a dead one liked somebody who was its neighbour.
     pub fn liked(&self, dead: u64, j: u32) -> f64 { self.graves.get(&dead).and_then(|g| g.near.iter().position(|&n| n == self.name(j)).map(|k| g.will[k])).unwrap_or(f64::NEG_INFINITY) }

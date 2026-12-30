@@ -1,12 +1,18 @@
-//! Tokens run along links by themselves. Everybody sends at once, by what was
-//! there when the phase began, and tokens that run several links go by that too.
+//! Tokens run along links by themselves.
+//!
+//! All at once: everybody sends by what was there when the phase began, and
+//! tokens that run several links go by that too. One after another: each sends
+//! by what is there when its turn comes, and its tokens run to their end before
+//! the next one sends.
 
+use super::in_turn;
 use super::income::some_of;
 use crate::life::mind::{share, Looks, Own, To2};
 use crate::life::story::{Event, Scene};
 use crate::life::table::*;
 use crate::life::world::{Why, World, NOBODY};
 use crate::rng::mix2;
+use std::borrow::Cow;
 
 /// Tokens that run over link `k` of the agent `from`.
 struct Run { from: u32, k: u32, n: u32 }
@@ -14,41 +20,57 @@ struct Run { from: u32, k: u32, n: u32 }
 pub fn play(w: &mut World) {
     let ground = w.law.flow_of == Lies::Ground;
     if w.law.flow == Runs::River { find_ways(w); }
-    let has = if ground { w.ground.clone() } else { w.tokens.clone() };
     let must = w.law.must || ground && matches!(w.law.flow, Runs::River | Runs::Chance);
     let looks = (w.law.flow == Runs::Mind || w.law.flow_amount == Sent::Mind).then(|| w.look());
     if let Some(l) = &looks { w.heard(l); }
-    let before = Before { has: &has, must, looks: looks.as_ref() };
-    let ways = Ways::new(w, &before);
+    let (mut runs, mut crossed) = (vec![], vec![]);
+    if w.law.flow_turns == Turns::Together {
+        let has = if ground { w.ground.clone() } else { w.tokens.clone() };
+        let before = Before { has: &has, must, looks: looks.as_ref() };
+        let ways = Ways::new(w, &before);
+        for &i in &w.live { ways.of(i).start(w, &before, i, &mut runs); }
+        run(w, ground, runs, &mut crossed, |_, i| ways.of(i));
+    } else {
+        fn now<'a>(w: &'a World, ground: bool, must: bool, looks: Option<&'a Looks>) -> Before<'a> { Before { has: if ground { &w.ground } else { &w.tokens }, must, looks } }
+        // Some ways stay the same however many tokens there are.
+        let same = (w.law.flow == Runs::Mind || must && matches!(w.law.flow, Runs::River | Runs::Chance)).then(|| Ways::new(w, &now(w, ground, must, looks.as_ref())));
+        let way = |w: &World, i: u32| match &same { Some(ways) => ways.of(i), None => Way::of(w, &now(w, ground, must, looks.as_ref()), i) };
+        for i in in_turn(w, w.live.clone(), w.law.flow_turns) {
+            way(w, i).start(w, &now(w, ground, must, looks.as_ref()), i, &mut runs);
+            run(w, ground, std::mem::take(&mut runs), &mut crossed, way);
+        }
+    }
+    if w.law.veins { fit_veins(w, crossed); }
+    w.scene(Scene::Flow);
+}
 
-    let mut runs: Vec<Run> = vec![];
-    for &i in &w.live { ways.start(w, &before, i, &mut runs); }
+/// These tokens set out together and run to their end. `way` says where they may run from a place.
+fn run<'a>(w: &mut World, ground: bool, mut runs: Vec<Run>, crossed: &mut Vec<(u32, u32)>, way: impl Fn(&World, u32) -> Way<'a>) {
     for r in &runs { if ground { w.ground[r.from as usize] -= r.n; } else { w.take(r.from, r.n); } }
-
-    let mut crossed: Vec<(u32, u32)> = vec![];
     for hop in 1..=w.law.reach {
-        if !runs.is_empty() { w.tell(Event::Turn); }
+        if runs.is_empty() { return; }
+        w.tell(Event::Turn);
+        // All look before the first one arrives.
+        let ways: Vec<Way> = if hop == w.law.reach { vec![] } else { runs.iter().map(|r| way(w, w.links[r.from as usize][r.k as usize].to)).collect() };
         let mut on: Vec<Run> = vec![];
-        for r in &runs {
+        for (at, r) in runs.iter().enumerate() {
             let l = w.links[r.from as usize][r.k as usize];
             let (from, to) = (w.name(r.from), w.name(l.to));
             w.use_link(r.from, r.k as usize);
             if w.law.veins { crossed.push(if r.from < l.to { (r.from, r.k) } else { (l.to, l.rev) }); }
             // They end here if this was the last link, if there is no way on, or if they are kept as toll.
-            let ends = hop == w.law.reach || ways.of(l.to).is_empty();
+            let ends = hop == w.law.reach || ways[at].k.is_empty();
             let stay = if ends { r.n } else { some_of(r.n, w.law.toll, w.luck(Why::Toll, to, mix2(from, hop as u64))) };
             if ground { w.lay(l.to, stay); w.tell(Event::Ground { from, to, n: r.n }); } else { w.give(l.to, stay, from); }
             if stay == r.n { continue; }
             if !ground { w.tell(Event::Tokens { from, to, n: r.n - stay }); }
-            ways.send(w, l.to, Some(l.rev), r.n - stay, hop, &mut on);
+            ways[at].send(w, l.to, Some(l.rev), r.n - stay, hop, &mut on);
         }
         // What runs over the same link goes on together.
         on.sort_unstable_by_key(|r| (r.from, r.k));
         on.dedup_by(|b, a| { let same = (a.from, a.k) == (b.from, b.k); if same { a.n += b.n; } same });
         runs = on;
     }
-    if w.law.veins { fit_veins(w, crossed); }
-    w.scene(Scene::Flow);
 }
 
 /// Every agent without a way out takes one of its links by chance, and keeps it as long as the link lasts. They do so
@@ -64,80 +86,101 @@ fn find_ways(w: &mut World) {
     }
 }
 
-/// All that was there when the phase began, and what minds said then.
+/// What was there when the phase began, or what is there now, and what minds said at the beginning.
 struct Before<'a> { has: &'a [u32], /** Whether everybody sends, also uphill and its last one. */ must: bool, looks: Option<&'a Looks> }
 
 /// How gladly a mind sends something over a link, as a whole number, because these can be added up in any order.
-fn weight(likes: f64) -> u64 { if likes > 0.0 { ((likes.min(1e6) * 65536.0) as u64).max(1) } else { 0 } }
+pub fn weight(likes: f64) -> u64 { if likes > 0.0 { ((likes.min(1e6) * 65536.0) as u64).max(1) } else { 0 } }
 
-/// Where tokens may run from each place, in one long list.
-/// With weights they may run over all these links. Without (then `upto` is 0) they run over the first one, and the
+/// Over which of its links tokens may run from one place.
+/// With weights they may run over all of these. Without (then `upto` is 0) they run over the first one, and the
 /// second one is for those that came over the first.
+struct Way<'a> {
+    k: Cow<'a, [u32]>,
+    /// The sum of the weights up to here.
+    upto: Cow<'a, [u64]>,
+}
+
+/// The ways from all places, in one long list.
 struct Ways {
     /// Where the list of each agent begins.
     from: Vec<u32>,
     k: Vec<u32>,
-    /// The sum of the weights up to here, for each agent by itself.
     upto: Vec<u64>,
 }
 
 impl Ways {
     fn new(w: &World, before: &Before) -> Ways {
-        let &Before { has, must, looks } = before;
-        let mut ways = Ways { from: vec![0], k: vec![], upto: vec![] };
-        // The key decides the order. What stands third is the weight.
-        let mut some: Vec<(u64, u64, u64, u32)> = vec![];
-        for (i, links) in w.links.iter().enumerate() {
-            let (id, mine) = (w.id[i], has[i]);
-            let less = |j: u32| mine.saturating_sub(has[j as usize]);
-            let runs = |j: u32| must || matches!(w.law.flow, Runs::Richest | Runs::Mind) || less(j) >= 2;
-            let near = || links.iter().enumerate().filter(|(_, l)| runs(l.to)).map(|(k, l)| (k as u32, l));
-            let first = |wealth: &dyn Fn(u32) -> u32, some: &mut Vec<(u64, u64, u64, u32)>| {
-                some.clear();
-                some.extend(near().map(|(k, l)| (wealth(has[l.to as usize]) as u64, w.luck(Why::Flow, id, w.name(l.to)), 0, k)));
-                some.sort_unstable();
-                some.truncate(2);
-            };
-            some.clear();
-            match w.law.flow {
-                Runs::Poorest => first(&|n| n, &mut some),
-                Runs::Richest => first(&|n| u32::MAX - n, &mut some),
-                Runs::River => some.extend(near().filter(|(_, l)| w.name(l.to) == w.way[i]).map(|(k, _)| (0, 0, 0, k))),
-                Runs::Chance => some.extend(near().map(|(k, l)| (w.name(l.to), 0, 1, k))),
-                Runs::Poorer => {
-                    some.extend(near().filter(|(_, l)| less(l.to) > 0).map(|(k, l)| (w.name(l.to), 0, less(l.to) as u64 * l.width as u64, k)));
-                    // Who must send and has no choice among poorer ones sends to the poorest there is.
-                    if must && some.len() < 2 { first(&|n| n, &mut some); }
-                }
-                Runs::Mind => {
-                    let likes = |k: u32| looks.map_or(0.0, |s| s.each(i as u32, k as usize, To2::Run));
-                    some.extend(near().map(|(k, l)| (w.name(l.to), 0, weight(likes(k)) * l.width as u64, k)).filter(|x| x.2 > 0));
-                    // Who must send and likes nobody sends to the one it dislikes least.
-                    if must && some.is_empty() {
-                        let mut all: Vec<(f64, u64, u32)> = near().map(|(k, l)| (likes(k), w.luck(Why::Flow, id, w.name(l.to)), k)).collect();
-                        all.sort_unstable_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
-                        some.extend(all.iter().take(2).enumerate().map(|(at, x)| (at as u64, 0, 0, x.2)));
-                    }
-                }
-            }
-            some.sort_unstable();
-            let mut sum = 0;
-            for x in &some { sum += x.2; ways.k.push(x.3); ways.upto.push(sum); }
+        let (mut ways, mut some) = (Ways { from: vec![0], k: vec![], upto: vec![] }, vec![]);
+        for i in 0..w.links.len() {
+            find(w, before, i, &mut some, &mut ways.k, &mut ways.upto);
             ways.from.push(ways.k.len() as u32);
         }
         ways
     }
+    fn of(&self, i: u32) -> Way<'_> {
+        let at = self.from[i as usize] as usize..self.from[i as usize + 1] as usize;
+        Way { k: Cow::Borrowed(&self.k[at.clone()]), upto: Cow::Borrowed(&self.upto[at]) }
+    }
+}
 
-    fn at(&self, i: u32) -> std::ops::Range<usize> { self.from[i as usize] as usize..self.from[i as usize + 1] as usize }
-    fn of(&self, i: u32) -> &[u32] { &self.k[self.at(i)] }
+/// Finds the ways from one place and puts them at the end of the lists. `some` is only room to work in: the key, which
+/// decides the order, the weight, and the link.
+fn find(w: &World, before: &Before, i: usize, some: &mut Vec<(u64, u64, u64, u32)>, k: &mut Vec<u32>, upto: &mut Vec<u64>) {
+    let &Before { has, must, looks } = before;
+    let links = &w.links[i];
+    let (id, mine) = (w.id[i], has[i]);
+    let less = |j: u32| mine.saturating_sub(has[j as usize]);
+    let runs = |j: u32| must || matches!(w.law.flow, Runs::Richest | Runs::Mind) || less(j) >= 2;
+    let near = || links.iter().enumerate().filter(|(_, l)| runs(l.to)).map(|(k, l)| (k as u32, l));
+    let first = |wealth: &dyn Fn(u32) -> u32, some: &mut Vec<(u64, u64, u64, u32)>| {
+        some.clear();
+        some.extend(near().map(|(k, l)| (wealth(has[l.to as usize]) as u64, w.luck(Why::Flow, id, w.name(l.to)), 0, k)));
+        some.sort_unstable();
+        some.truncate(2);
+    };
+    some.clear();
+    match w.law.flow {
+        Runs::Poorest => first(&|n| n, some),
+        Runs::Richest => first(&|n| u32::MAX - n, some),
+        Runs::River => some.extend(near().filter(|(_, l)| w.name(l.to) == w.way[i]).map(|(k, _)| (0, 0, 0, k))),
+        Runs::Chance => some.extend(near().map(|(k, l)| (w.name(l.to), 0, 1, k))),
+        Runs::Poorer => {
+            some.extend(near().filter(|(_, l)| less(l.to) > 0).map(|(k, l)| (w.name(l.to), 0, less(l.to) as u64 * l.width as u64, k)));
+            // Who must send and has no choice among poorer ones sends to the poorest there is.
+            if must && some.len() < 2 { first(&|n| n, some); }
+        }
+        Runs::Mind => {
+            let likes = |k: u32| looks.map_or(0.0, |s| s.each(i as u32, k as usize, To2::Run));
+            some.extend(near().map(|(k, l)| (w.name(l.to), 0, weight(likes(k)) * l.width as u64, k)).filter(|x| x.2 > 0));
+            // Who must send and likes nobody sends to the one it dislikes least.
+            if must && some.is_empty() {
+                let mut all: Vec<(f64, u64, u32)> = near().map(|(k, l)| (likes(k), w.luck(Why::Flow, id, w.name(l.to)), k)).collect();
+                all.sort_unstable_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+                some.extend(all.iter().take(2).enumerate().map(|(at, x)| (at as u64, 0, 0, x.2)));
+            }
+        }
+    }
+    some.sort_unstable();
+    let mut sum = 0;
+    for x in some.iter() { sum += x.2; k.push(x.3); upto.push(sum); }
+}
+
+impl Way<'_> {
+    /// The ways from one place as things stand now.
+    fn of<'a>(w: &World, before: &Before, i: u32) -> Way<'a> {
+        let (mut k, mut upto) = (vec![], vec![]);
+        find(w, before, i as usize, &mut vec![], &mut k, &mut upto);
+        Way { k: Cow::Owned(k), upto: Cow::Owned(upto) }
+    }
 
     /// What an agent sends off at the start.
     fn start(&self, w: &World, before: &Before, i: u32, out: &mut Vec<Run>) {
         // Who need not send keeps its last one.
         let most = before.has[i as usize].saturating_sub(!before.must as u32);
-        if most == 0 || self.of(i).is_empty() { return; }
-        if matches!(w.law.flow, Runs::Poorer | Runs::Mind) && self.upto[self.at(i).end - 1] > 0 {
-            let n = amount(w, before, i, self.of(i)).min(most as u64) as u32;
+        if most == 0 || self.k.is_empty() { return; }
+        if matches!(w.law.flow, Runs::Poorer | Runs::Mind) && *self.upto.last().unwrap() > 0 {
+            let n = amount(w, before, i, &self.k).min(most as u64) as u32;
             if n > 0 { self.send(w, i, None, n, 0, out); }
         } else {
             self.send(w, i, None, 1, 0, out);
@@ -149,7 +192,7 @@ impl Ways {
 
     /// Sends tokens on from `i`. They came over its link `came`, and go straight back only where there is no other way.
     fn send(&self, w: &World, i: u32, came: Option<u32>, n: u32, hop: u32, out: &mut Vec<Run>) {
-        let (list, upto) = (self.of(i), &self.upto[self.at(i)]);
+        let (list, upto) = (&self.k, &self.upto);
         let last = list.len() - 1;
         let name = |k: u32| w.name(w.links[i as usize][k as usize].to);
         if upto[last] == 0 {

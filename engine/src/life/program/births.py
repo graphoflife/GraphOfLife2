@@ -1,11 +1,11 @@
-@when turns-together
+@when birth_turns-together
 def births():
     # Everybody plans first, by what is there. Then all children are born.
     @births-own| own = look_inside()
     @births-each| each = look_around()
     @births-look&talk&!births-each| look_around()  # they only write to each other
     plans = []
-    @births-scarce| for a in in_turn():
+    @births-scarce| for a in <<turns|birth_turns>>:
     @!births-scarce| for a in near:
         <<plan>>
         plans.append(($plan))
@@ -31,14 +31,14 @@ def births():
         @mate_pays| dowry += extra[a]
         <<birth>>
 
-@when !turns-together
+@when !birth_turns-together
 def births():
     # One after another, and each sees what those before it did.
     @births-own| own = look_inside()
     @births-each| each = look_around()
     @births-look&talk&!births-each| look_around()  # they only write to each other
     @mate-parents&mate_counts| having = set()  # who has a child now
-    for a in in_turn():
+    for a in <<turns|birth_turns>>:
         <<plan>>
         @mate-parents&mate_counts| having.add(a)
         @mate_counts| mate = second_parent($mate_args)

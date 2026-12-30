@@ -1,4 +1,4 @@
-// What may come in a random world of the new engine: a dice beside each menu, and a list of all limits. They are kept on this computer.
+// What may come in a random world of the new engine: a dice beside each menu, and a list of all limits. They are kept in this browser, and as one line of text they can be saved and used anywhere.
 // All answers come from the table of the engine. `not` holds the answers that must not come, and `must` says that the setting has to mean something.
 import { el } from './dom.js';
 import { tip } from './rules.js';
@@ -31,10 +31,49 @@ export function clean(table, given) {
 /** The limits as the engine reads them (engine/src/life/draw.rs). */
 export const written = (table, limits) => table.settings.filter(s => limits[s.name]).map(s => `${s.name}=${choices(table, s).map(c => c.code).filter(c => !limits[s.name].not.includes(c)).join('|')}${limits[s.name].must ? '!' : ''}`).join(';');
 
+/** Stands for no limit at all, so that this can be saved too. */
+const ANY = 'anything';
+export const text = (table, limits) => written(table, limits) || ANY;
+/** Limits from a text somebody saved, on one line or on many. `odd` says what this site does not know, and the rest is used. */
+export function read(table, saved) {
+  const given = {}, odd = [], parts = saved.split('\n').filter(l => !l.trim().startsWith('#')).join(';').split(';').map(p => p.trim()).filter(Boolean);
+  if (!parts.length) throw new Error('There is no text yet.');
+  let known = 0;
+  for (const part of parts) {
+    if (part === ANY) { known++; continue; }
+    const [, name, may, must] = /^(\w+)\s*=\s*(.*?)\s*(!?)$/.exec(part) || [], s = table.settings.find(s => s.name === name && name !== 'seed');
+    if (!s) { odd.push(`“${part.slice(0, 40)}”`); continue; }
+    const codes = choices(table, s).map(c => c.code), stay = may.split('|').map(c => c.trim()), strange = stay.filter(c => !codes.includes(c));
+    if (strange.length) odd.push(`${strange.map(c => `“${c.slice(0, 20)}”`).join(', ')} for “${label(s)}”`);
+    if (strange.length === stay.length) continue;
+    known++;
+    given[name] = { not: codes.filter(c => !stay.includes(c)), must: !!must };
+  }
+  if (!known) throw new Error('This text holds no limits. They look like this: births=1|2;winner=1!');
+  return { limits: clean(table, given), odd };
+}
+
 export function limiting(table) {
   const stored = () => { try { const s = localStorage.getItem(KEY); return clean(table, s ? JSON.parse(s) : start(table)); } catch { return clean(table, start(table)); } };
   let limits = stored();
   const list = el('div', { class: 'limits' }), marks = new Map();
+  const field = el('textarea', { rows: '3', spellcheck: 'false', autocomplete: 'off', 'aria-label': 'All limits as one line of text', oninput: () => { said.textContent = ''; use.disabled = field.value.trim() === text(table, limits); } }), said = el('p', { class: 'note', role: 'status' });
+  const use = el('button', { type: 'button', disabled: true, onclick: () => take(field.value) }, 'Use this text');
+  const file = el('input', { type: 'file', accept: '.txt,text/plain', hidden: true, 'aria-label': 'A text file with limits', onchange: async () => { const f = file.files[0]; file.value = ''; if (f) take(await f.text()); } });
+  function take(saved) {
+    try {
+      const { limits: next, odd } = read(table, saved), n = Object.keys(next).length;
+      keep(next);
+      said.textContent = `${n ? `${n} ${n === 1 ? 'limit is' : 'limits are'} set.` : 'Anything may come now.'}${odd.length ? ` Left out, because this site does not know it: ${odd.join('; ')}.` : ''}`;
+    } catch (e) { field.value = saved; said.textContent = e.message; }
+  }
+  async function copy() {
+    try { await navigator.clipboard.writeText(text(table, limits)); said.textContent = 'Copied.'; } catch { field.value = text(table, limits); field.focus(); field.select(); said.textContent = 'The browser did not allow it. The text is marked now, so you can copy it with the keyboard.'; }
+  }
+  const save = () => { const a = el('a', { href: URL.createObjectURL(new Blob([`${text(table, limits)}\n`], { type: 'text/plain' })), download: 'graph-of-life-limits.txt' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); said.textContent = 'Saved as graph-of-life-limits.txt.'; };
+  const box = el('details', { class: 'saved' }, el('summary', {}, 'Save or load all limits as text'),
+    el('p', { class: 'note' }, 'This line holds all limits you set with ⚄. Keep it, and bring it back at any time: paste it here, or open the file. This browser also remembers your last limits by itself. If this site gets new answers later, a menu that has a limit does not use them until you tick them.'),
+    field, el('div', { class: 'row' }, use, el('button', { type: 'button', onclick: copy }, 'Copy'), el('button', { type: 'button', onclick: save }, 'Save as a file'), el('button', { type: 'button', onclick: () => file.click() }, 'Open a file'), file), said);
   /** A few words on what a limit says. */
   const words = s => {
     const all = choices(table, s), gone = all.filter(c => limits[s.name].not.includes(c.code)), stay = all.filter(c => !gone.includes(c));
@@ -49,6 +88,7 @@ export function limiting(table) {
   }
   const set = (s, limit) => { const next = { ...limits }; if (limit) next[s.name] = limit; else delete next[s.name]; keep(next); };
   function show() {
+    field.value = text(table, limits); use.disabled = true; said.textContent = '';
     for (const [s, mark] of marks) {
       const on = !!limits[s.name];
       mark.classList.toggle('on', on);
@@ -80,5 +120,5 @@ export function limiting(table) {
     fill();
     return [el('b', {}, 'In a random world'), el('p', {}, `“${label(s)}” – what may come?`, size && ' The size stays as the menu says, until you change something here.'), box];
   }
-  return { list, now: () => written(table, limits), show, dice: s => { const b = tip('', () => card(s), { sign: '⚄', name: 'dice' }); marks.set(s, b); return b; } };
+  return { list, box, now: () => written(table, limits), show, dice: s => { const b = tip('', () => card(s), { sign: '⚄', name: 'dice' }); marks.set(s, b); return b; } };
 }

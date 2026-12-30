@@ -57,30 +57,34 @@ scenes! {
     Tax "tax" "Living costs" "Tokens are taken from the agents. They wait beside them until all have paid." ["tax" "wear" "tax_to"];
     New "new" "New tokens" "New tokens come into the world." ["new_tokens" "income_to"];
     Deal "deal" "Tokens arrive" "What was on its way is dealt out, to all at the same moment." ["tax_to" "income_to" "lost_to" "price_to" "upkeep_to" "dead_to" "fare" "springs"];
-    Flow "flow" "Tokens run" "Tokens run along links." ["flow" "flow_of" "flow_amount" "must" "reach" "toll" "veins"];
-    Repay "repay" "Loans come back" "Whoever got a gift some time ago pays it back." ["loan"];
-    Give "give" "Gifts" "Agents give tokens to neighbours." ["gifts"];
+    Flow "flow" "Tokens run" "Tokens run along links." ["flow" "flow_of" "flow_amount" "must" "reach" "toll" "veins" "flow_turns"];
+    Repay "repay" "Loans come back" "Whoever got a gift some time ago pays it back." ["loan" "gift_turns"];
+    Give "give" "Gifts" "Agents give tokens to neighbours." ["gifts" "gift_turns"];
     Choose "choose" "Everybody chooses" "Each agent chooses a move for each of its neighbours. The small numbers are the moves." ["game"];
     Stake "stake" "Tokens are put down" "Agents put tokens down as stakes. Nothing is decided yet." ["split" "keep_home"];
     Decide "decide" "Who wins" "It is decided who wins, everywhere at the same moment. Stakes that are not lost go back or stay with who won." ["contest" "winner" "home_weight" "union" "side" "lost_to"];
     MoveIn "move_in" "Minds move in" "The loser goes on with a copy of the winner's mind." ["moves_in" "mistakes"];
     Pot "pot" "Into the pot" "At each place all stakes go into one pot. Each brings one token from the ground with it, as long as some lie there." ["contest"];
     Share "share" "The pot is shared" "Everybody around a pot gets the same share of it." ["contest"];
+    DecideInTurn "decide_in_turn" "One after another it is decided" "A place or a link has its turn. All stake there by what they have then, it is decided who wins, and the winner's mind moves in. Then the next one has its turn." ["contest" "split" "keep_home" "winner" "home_weight" "union" "side" "lost_to" "moves_in" "mistakes" "contest_turns"];
+    PotInTurn "pot_in_turn" "One pot after another" "At a place all stakes go into one pot. Each brings one token from the ground with it, as long as some lie there. All around the pot get the same share, before the next one is filled." ["contest" "split" "keep_home" "contest_turns"];
     Born "born" "Children are born" "Each child gets tokens and a copy of a mind." ["births" "dowry" "least_child" "parent_keeps" "second_parent" "mate_pays" "mistakes"];
     Bind "bind" "Children are linked" "The children get their links." ["with_parent" "offered" "by_chance_too" "given" "birth_payer" "price" "price_to" "room" "most_links"];
-    BornInTurn "born_in_turn" "Children are born" "One after another, agents have a child. It gets tokens, a copy of a mind and its links, before the next one is born." ["births" "dowry" "least_child" "parent_keeps" "second_parent" "mate_pays" "mistakes" "with_parent" "offered" "by_chance_too" "given" "birth_payer" "price" "price_to" "room" "most_links" "turns"];
+    BornInTurn "born_in_turn" "Children are born" "One after another, agents have a child. It gets tokens, a copy of a mind and its links, before the next one is born." ["births" "dowry" "least_child" "parent_keeps" "second_parent" "mate_pays" "mistakes" "with_parent" "offered" "by_chance_too" "given" "birth_payer" "price" "price_to" "room" "most_links" "birth_turns"];
     Walk "walk" "Looking around" "Agents look for somebody new. The rings show how far they go." ["seekers" "seek_rate" "finds" "way" "fare"];
     Meet "meet" "New links" "Whoever found somebody is linked with it now." ["consent" "instead" "price" "price_to" "room" "most_links"];
-    MeetInTurn "meet_in_turn" "New links" "One after another, agents look for somebody new and are linked with whom they found." ["seekers" "seek_rate" "finds" "way" "fare" "consent" "instead" "price" "price_to" "room" "most_links" "turns"];
-    Upkeep "upkeep" "Links are paid for" "Agents pay for the links they want to keep." ["ends" "upkeep_to"];
-    Cut "cut" "Links end" "Some links go." ["ends" "unused_for" "needs_shared" "minds_cut"];
+    MeetInTurn "meet_in_turn" "New links" "One after another, agents look for somebody new and are linked with whom they found." ["seekers" "seek_rate" "finds" "way" "fare" "consent" "instead" "price" "price_to" "room" "most_links" "search_turns"];
+    Upkeep "upkeep" "Links are paid for" "Agents pay for the links they want to keep." ["ends" "upkeep_to" "upkeep_turns"];
+    Cut "cut" "Links end" "Some links go." ["ends" "unused_for" "needs_shared" "minds_cut" "end_turns"];
     Die "die" "Agents die" "Who has nothing left dies. If the rules say so, age, chance or a disaster takes others. Their links go with them." ["by_chance" "oldest" "buys_life" "disaster" "radius" "dead_to"];
     Hang "hang" "Those who only hang on die" "Then it is asked who hardly belongs to the network." ["hangers" "dead_to"];
+    DieInTurn "die_in_turn" "One after another they die" "Who has nothing left, is too old or has bad luck dies, and its gap closes before the next one is asked." ["by_chance" "oldest" "buys_life" "disaster" "radius" "dead_to" "gap" "price" "price_to" "room" "most_links" "death_turns"];
+    HangInTurn "hang_in_turn" "Those who only hang on die" "Then one after another is asked whether it hardly belongs to the network. Its gap closes before the next one is asked." ["hangers" "dead_to" "gap" "price" "price_to" "room" "most_links" "death_turns"];
     Break "break" "Pieces die" "Then it is asked which pieces are not linked with the rest." ["pieces" "small" "dead_to"];
     Close "close" "Gaps close" "The neighbours of the dead make new links." ["gap" "price" "price_to" "room" "most_links"];
-    Change "change" "Minds change" "Some living minds change." ["living" "change"];
+    Change "change" "Minds change" "Some living minds change." ["living" "change" "mind_turns"];
     Nothing "nothing" "Nothing happens" "There is nothing to do here in this step." [];
-    Trim "trim" "Too many links" "Who has more links than it may have must let go of some." ["room" "crowded" "most_links"];
+    Trim "trim" "Too many links" "Who has more links than it may have must let go of some." ["room" "crowded" "most_links" "trim_turns"];
 }
 
 /// How a world stands at one moment. Every token is in exactly one place of it.
@@ -346,8 +350,7 @@ impl Law {
         let mut out = vec![];
         // In a step with the phase Income agents pick up in that phase.
         if self.to_ground() && !self.order.0.iter().any(|b| b.phase == Phase::Income && b.every == 1) { out.push(part(BEGIN, "", "The step begins", 1, 0, false, rules("", &["bite"]))); }
-        let in_turn = self.turns != Turns::Together;
-        let links: &[&str] = &["turns", "price", "price_to", "room", "most_links"];
+        let links: &[&str] = &["price", "price_to", "room", "most_links"];
         for (k, b) in self.order.0.iter().enumerate() {
             let own = GROUPS.iter().find(|g| g.phase == Some(b.phase)).map_or("", |g| g.letters);
             let more: Vec<&str> = match b.phase {
@@ -356,19 +359,14 @@ impl Law {
                 Phase::Contest => if self.room == Room::Bound { vec!["mistakes", "room"] } else { vec!["mistakes"] },
                 Phase::Births => [&["mistakes"], links].concat(),
                 Phase::Search => links.to_vec(),
-                Phase::Ends => vec!["turns"],
-                Phase::Deaths => if self.gap == Gap::Open { vec![] } else { links[1..].to_vec() },
-                Phase::Minds => if self.change == Change::Mistake { vec!["living", "change"] } else { vec!["living", "change", "mistakes"] },
+                Phase::Ends => vec![],
+                Phase::Deaths => if self.gap == Gap::Open { vec![] } else { links.to_vec() },
+                Phase::Minds => if self.change == Change::Mistake { vec!["living", "change", "mind_turns"] } else { vec!["living", "change", "mind_turns", "mistakes"] },
             };
-            let turn = match b.phase {
-                Phase::Births | Phase::Search => in_turn,
-                Phase::Ends => in_turn && self.needs_shared > 0,
-                Phase::Contest => self.contest != Fight::Moves && matches!(self.split, Split::PoorestFirst | Split::RichestFirst),
-                _ => false,
-            };
+            let turn = self.turns(b.phase.letter()) != Turns::Together || b.phase == Phase::Ends && self.upkeep_turns != Turns::Together || b.phase == Phase::Contest && self.contest != Fight::Moves && self.split.in_turn();
             out.push(part(k, &b.phase.letter().to_string(), b.phase.title(), b.every, b.first, turn, rules(own, &more)));
         }
-        if self.room != Room::Free || self.most_links > 0 { out.push(part(END, "", "The step ends", 1, 0, self.crowded == Crowded::Hand && self.room != Room::Free, rules("", &["room", "crowded", "most_links"]))); }
+        if self.room != Room::Free || self.most_links > 0 { out.push(part(END, "", "The step ends", 1, 0, self.crowded == Crowded::Hand && self.room != Room::Free || self.trim_turns != Turns::Together, rules("", &["room", "crowded", "trim_turns", "most_links"]))); }
         list(out)
     }
 
@@ -379,9 +377,12 @@ impl Law {
             let says = match *word {
                 "choose" => format!("{says}{}", self.beats()),
                 "decide" if self.contest == Fight::Moves => "The two moves on each link meet, everywhere at the same moment. Who loses pays a token, if it has one.".into(),
+                "decide_in_turn" if self.contest == Fight::Moves => "The two moves on a link meet. Who loses pays a token, if it has one, and the winner's mind moves in. Then the next link has its turn.".into(),
                 _ => says.to_string(),
             };
-            let open = list(rules.iter().filter(|r| (find(r).unwrap().idle)(self).is_none()).map(|r| format!("{r:?}")));
+            // Who leaves an open gap makes no links.
+            let links = !(self.gap == Gap::Open && matches!(*word, "die_in_turn" | "hang_in_turn"));
+            let open = list(rules.iter().filter(|r| links || !["price", "price_to", "room", "most_links"].contains(r)).filter(|r| (find(r).unwrap().idle)(self).is_none()).map(|r| format!("{r:?}")));
             format!("\"{word}\":{{\"title\":{title:?},\"says\":{:?},\"rules\":{open}}}", says)
         }).collect::<Vec<_>>().join(","))
     }

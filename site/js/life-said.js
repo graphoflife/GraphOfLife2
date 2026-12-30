@@ -19,6 +19,7 @@ export function happened(was, now, links = false) {
   say(walkers, `${many(walkers, 'agent looks', 'agents look')} around.`);
   say(now.won.length, links ? `${many(now.won.length, 'agent loses', 'agents lose')} to a neighbour.` : `${many(now.won.length, 'place is', 'places are')} won by somebody else.`);
   const back = sum((a, b, x, y) => a === LAID && b === AGENT && x === y); say(back, `${many(back, 'staked token goes', 'staked tokens go')} back.`);
+  const stay = sum((a, b, x, y) => a === AGENT && b === AGENT && x === y); say(stay, `${many(stay, 'staked token stays', 'staked tokens stay')} with who staked ${stay === 1 ? 'it' : 'them'}.`);
   const child = new Set(now.born.map(b => b[0]));
   const gift = sum((a, b, x, y) => b === AGENT && child.has(y)); say(gift, `The newborn get ${many(gift, 'token')}.`);
   const paid = sum((a, b, x, y) => (a === AGENT || a === LAID) && b === AGENT && x !== y && !child.has(y)); say(paid, `${many(paid, 'token goes', 'tokens go')} to somebody else.`);

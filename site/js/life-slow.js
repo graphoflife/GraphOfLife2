@@ -226,7 +226,7 @@ export class LifeSlow {
     for (const w of walkers) { ink.strokeStyle = w.colour; ink.lineWidth = 3; ink.beginPath(); ink.arc(w.x, w.y, w.r, 0, 7); ink.stroke(); }
 
     // ---- the moves that agents chose, each at its own end of the link
-    const choices = now.choices?.length ? now.choices : now.scene === 'decide' && was.choices || [], shown = now.choices?.length ? ease(part(t, 0.1, 0.8)) : 1 - 0.5 * t;
+    const choices = now.choices?.length ? now.choices : ['decide', 'decide_in_turn'].includes(now.scene) && was.choices || [], shown = now.choices?.length ? ease(part(t, 0.1, 0.8)) : 1 - 0.5 * t;
     for (const [a, b, move] of choices) {
       const p = at(a), q = at(b);
       if (!p || !q) continue;

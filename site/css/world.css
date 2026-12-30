@@ -39,6 +39,9 @@
 .page-life .before { margin-bottom: 14px; }
 .page-life .chance { flex: 1 1 340px; }
 .page-life .chance .limits { margin-bottom: 6px; }
+.page-life .chance .saved { margin-bottom: 8px; }
+.page-life .chance .saved textarea { width: 100%; box-sizing: border-box; font: 12px/1.45 ui-monospace, monospace; overflow-wrap: anywhere; resize: vertical; }
+.page-life .chance .saved .row { margin-top: 6px; }
 .page-life .chance > .note { max-width: 120ch; margin: 0; font-size: 11.5px; color: var(--muted-2); }
 .page-life .settings .step { margin-bottom: 10px; padding: 11px 13px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); }
 .step h3 { margin: 0; }

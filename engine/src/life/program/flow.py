@@ -116,12 +116,15 @@ def shares(n, a, ways):
 
 @when !far&!flow-shares
 def flow():
-    # Tokens run along links. Everybody sends at once, by what was there before.
+    @flow_turns-together| # Tokens run along links. Everybody sends at once, by what was there before.
+    @!flow_turns-together| # Tokens run along links. One after another sends, by what is there when its turn comes.
     @flow-river| find_ways()
     <<minds_steer>>
-    before = dict($pool)
+    @flow_turns-together| before = dict($pool)
+    @!flow_turns-together| before = $pool
     @veins| crossed = set()
-    for a in near:
+    @flow_turns-together| for a in near:
+    @!flow_turns-together| for a in <<turns|flow_turns>>:
         ways = ways_from($way_args)
         @sends| send = share(own[a]["send"], own[a]["hold"])  # which part of its tokens it lets go
         @must| if ways and before[a] > 0:
@@ -147,11 +150,14 @@ def flow():
 
 @when !far&flow-shares
 def flow():
-    # Tokens run along links. Everybody sends at once, by what was there before.
+    @flow_turns-together| # Tokens run along links. Everybody sends at once, by what was there before.
+    @!flow_turns-together| # Tokens run along links. One after another sends, by what is there when its turn comes.
     <<minds_steer>>
-    before = dict($pool)
+    @flow_turns-together| before = dict($pool)
+    @!flow_turns-together| before = $pool
     @veins| crossed = set()
-    for a in near:
+    @flow_turns-together| for a in near:
+    @!flow_turns-together| for a in <<turns|flow_turns>>:
         ways = ways_from($way_args)
         @sends| send = share(own[a]["send"], own[a]["hold"])  # which part of its tokens it lets go
         @must| if not ways or before[a] == 0:
@@ -180,7 +186,7 @@ def flow():
             @veins| crossed.add(pair(a, b))
     @veins| fit_veins(crossed)
 
-@when far
+@when far&flow_turns-together
 def flow():
     # Tokens run along links, up to $reach of them. Everybody sends at once, and all go by what was there before.
     @flow-river| find_ways()
@@ -190,61 +196,82 @@ def flow():
     ways = {a: ways_from($way_args) for a in near}
     runs = Counter()  # how many run over each link, from the first agent to the second
     for a in near:
-        @sends| send = share(own[a]["send"], own[a]["hold"])  # which part of its tokens it lets go
-        @must| if ways[a] and before[a] > 0:
-        @!must| if ways[a] and before[a] > 1:
-            @!flow-shares{
-            b = next_way($first_way)
-            @flow-plain| runs[a, b] = 1
-            @!flow-plain&!may_keep| runs[a, b] = min($amount, before[a]$last_one)
-            @may_keep{
-            n = min($amount, before[a]$last_one)
-            if n > 0:
-                runs[a, b] = n
-            @}
-            @}
-            @flow-shares&must{
-            if any(ways[a].values()):
-                @gaps| gaps = sum($gap for b in $here)  # $gaps_are
-                @plain_weights| plain = sum(n // near[a][b]["width"] for b, n in $here.items())  # without how wide the links are
-                most = $amount_all
-                parts = shares(min(most, before[a]), a, ways[a], 0, 0)
-            else:
-                b = next_way($first_way)
-                parts = {b: min($amount, before[a])}
-            for b, n in parts.items():
-                runs[a, b] = n
-            @}
-            @flow-shares&!must{
-            @gaps| gaps = sum($gap for b in $here)  # $gaps_are
-            @plain_weights| plain = sum(n // near[a][b]["width"] for b, n in $here.items())  # without how wide the links are
-            most = $amount_all
-            for b, n in shares(min(most, before[a] - 1), a, ways[a], 0, 0).items():
-                runs[a, b] = n
-            @}
-    for (a, b), n in runs.items():
-        $pool[a] -= n
-    for hop in range(1, $reach + 1):
-        onward = Counter()
-        for (a, b), n in runs.items():
-            @+"idle"| use(a, b)
-            @veins| crossed.add(pair(a, b))
-            if hop == $reach or not ways[b]:
-                $pool[b] += n
-                continue
-            @toll{
-            stay = some_of(n, $toll, luck("toll", b, mix2(a, hop)))  # as a toll
-            $pool[b] += stay
-            if n == stay:
-                continue
-            @}
-            @!flow-shares| onward[b, next_way($onward_way)] += n$less_toll
-            @flow-shares{
-            for c, part in shares(n$less_toll, b, ways[b], a, hop).items():
-                onward[b, c] += part
-            @}
-        runs = onward
+        <<set_out>>
+    <<run_on>>
     @veins| fit_veins(crossed)
+
+@when far&!flow_turns-together
+def flow():
+    # Tokens run along links, up to $reach of them. One after another sends, and they run on by what is there at that moment.
+    @flow-river| find_ways()
+    <<minds_steer>>
+    before = $pool
+    @veins| crossed = set()
+    for a in <<turns|flow_turns>>:
+        ways = {a: ways_from($way_args)}
+        runs = Counter()  # how many run over each link, from the first agent to the second
+        <<set_out>>
+        <<run_on>>
+    @veins| fit_veins(crossed)
+
+@partial set_out
+@sends| send = share(own[a]["send"], own[a]["hold"])  # which part of its tokens it lets go
+@must| if ways[a] and before[a] > 0:
+@!must| if ways[a] and before[a] > 1:
+    @!flow-shares{
+    b = next_way($first_way)
+    @flow-plain| runs[a, b] = 1
+    @!flow-plain&!may_keep| runs[a, b] = min($amount, before[a]$last_one)
+    @may_keep{
+    n = min($amount, before[a]$last_one)
+    if n > 0:
+        runs[a, b] = n
+    @}
+    @}
+    @flow-shares&must{
+    if any(ways[a].values()):
+        @gaps| gaps = sum($gap for b in $here)  # $gaps_are
+        @plain_weights| plain = sum(n // near[a][b]["width"] for b, n in $here.items())  # without how wide the links are
+        most = $amount_all
+        parts = shares(min(most, before[a]), a, ways[a], 0, 0)
+    else:
+        b = next_way($first_way)
+        parts = {b: min($amount, before[a])}
+    for b, n in parts.items():
+        runs[a, b] = n
+    @}
+    @flow-shares&!must{
+    @gaps| gaps = sum($gap for b in $here)  # $gaps_are
+    @plain_weights| plain = sum(n // near[a][b]["width"] for b, n in $here.items())  # without how wide the links are
+    most = $amount_all
+    for b, n in shares(min(most, before[a] - 1), a, ways[a], 0, 0).items():
+        runs[a, b] = n
+    @}
+
+@partial run_on
+for (a, b), n in runs.items():
+    $pool[a] -= n
+for hop in range(1, $reach + 1):
+    onward = Counter()
+    @!flow_turns-together| ways = {a: ways_from($way_args) for a in {b for a, b in runs}}
+    for (a, b), n in runs.items():
+        @+"idle"| use(a, b)
+        @veins| crossed.add(pair(a, b))
+        if hop == $reach or not ways[b]:
+            $pool[b] += n
+            continue
+        @toll{
+        stay = some_of(n, $toll, luck("toll", b, mix2(a, hop)))  # as a toll
+        $pool[b] += stay
+        if n == stay:
+            continue
+        @}
+        @!flow-shares| onward[b, next_way($onward_way)] += n$less_toll
+        @flow-shares{
+        for c, part in shares(n$less_toll, b, ways[b], a, hop).items():
+            onward[b, c] += part
+        @}
+    runs = onward
 
 def fit_veins(crossed):
     # Links over which something ran widen by one, all others narrow by one.

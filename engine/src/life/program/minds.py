@@ -1,6 +1,6 @@
 ABOUT_ITSELF = $own_real  # what an agent is asked about itself
 
-ABOUT_OTHERS = $other_questions  # what it is asked about each of its neighbours
+ABOUT_OTHERS = $other_questions  # what it is asked about neighbours
 
 def look_inside():
     # What everybody answers about itself.

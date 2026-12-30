@@ -201,19 +201,15 @@ def has_room(a):
     @most_links&!room| return len(near[a]) < $most_links
     @!most_links| return len(near[a]) < tokens[a]
 
-def in_turn():
-    @turns-together/turns-chance{
-    # Everybody, in an order by chance.
-    return sorted(near, key=lambda a: luck("order", a, 0))
-    @}
-    @turns-richest{
-    # Everybody, the richest first.
-    return sorted(near, key=lambda a: (-tokens[a], luck("order", a, 0)))
-    @}
-    @turns-poorest{
-    # Everybody, the poorest first.
-    return sorted(near, key=lambda a: (tokens[a], luck("order", a, 0)))
-    @}
+def shuffled(who):
+    # These agents in an order by chance.
+    return sorted(who, key=lambda a: luck("order", a, 0))
+
+def richest_first(who):
+    return sorted(who, key=lambda a: (-tokens[a], luck("order", a, 0)))
+
+def poorest_first(who):
+    return sorted(who, key=lambda a: (tokens[a], luck("order", a, 0)))
 
 def release():
     # Who has more links than tokens lets go of those whose two ends share a neighbour. If that is not enough, the
@@ -251,14 +247,22 @@ def trim():
     @hand| release()
     @trim_all{
     @crowded-mind| each = look_around()
-    gone = set()
-    for a in near:
+    @trim_turns-together| gone = set()
+    @trim_turns-together| for a in near:
+    @!trim_turns-together| for a in <<turns|trim_turns>>:
         @easy/!room| many = len(near[a]) - $most_links
         @!easy&room&most_links| many = len(near[a]) - min($most_links, tokens[a])
         @!easy&room&!most_links| many = len(near[a]) - tokens[a]
         if many > 0:
-            @!crowded-mind| gone.update(pair(a, b) for b in least_used(a)[:many])
-            @crowded-mind| gone.update(pair(a, b) for b in least_liked(a, each)[:many])
+            @trim_turns-together&!crowded-mind| gone.update(pair(a, b) for b in least_used(a)[:many])
+            @trim_turns-together&crowded-mind| gone.update(pair(a, b) for b in least_liked(a, each)[:many])
+            @!trim_turns-together{
+            @!crowded-mind| for b in least_used(a)[:many]:
+            @crowded-mind| for b in least_liked(a, each)[:many]:
+                cut(a, b)
+            @}
+    @trim_turns-together{
     for a, b in gone:
         cut(a, b)
+    @}
     @}

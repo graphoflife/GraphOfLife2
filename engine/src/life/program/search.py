@@ -3,28 +3,28 @@ def search():
     # Agents walk along links and look for a new neighbour.
     @seekers-mind| own = look_inside()
     @seekers-mind&talk| look_around()  # they only write to each other
-    @turns-together| trips = []
-    @!turns-together/search-scarce| for a in in_turn():
-    @turns-together&!search-scarce| for a in near:
+    @search_turns-together| trips = []
+    @!search_turns-together/search-scarce| for a in <<turns|search_turns>>:
+    @search_turns-together&!search-scarce| for a in near:
         <<seeks>>
-        @turns-together&path&!instead-mind| trips.append((a, *walk(a)))
-        @turns-together&instead-mind{
+        @search_turns-together&path&!instead-mind| trips.append((a, *walk(a)))
+        @search_turns-together&instead-mind{
         path, met = walk(a)
         trips.append((a, path, met, met and $about_first["cut"] > 0))
         @}
-        @turns-together&!path| trips.append((a, walk(a)))
-        @!turns-together{
+        @search_turns-together&!path| trips.append((a, walk(a)))
+        @!search_turns-together{
         @path| path, met = walk(a)
         @instead-mind| leaves = met and $about_first["cut"] > 0
         @!path| met = walk(a)
         <<fares>>
         <<arrive>>
         @}
-    @turns-together&fare-paid{
+    @search_turns-together&fare-paid{
     for $trip in trips:
         <<fares>>
     @}
-    @turns-together{
+    @search_turns-together{
     @path| for $trip in trips:
     @!path| for a, met in trips:
         <<arrive>>
@@ -36,15 +36,15 @@ def search():
     @seekers-mind| own = look_inside()
     @seekers-mind&talk| look_around()  # they only write to each other
     names = sorted(near)
-    @turns-together| pairs = []
-    @!turns-together/search-scarce| for a in in_turn():
-    @turns-together&!search-scarce| for a in near:
+    @search_turns-together| pairs = []
+    @!search_turns-together/search-scarce| for a in <<turns|search_turns>>:
+    @search_turns-together&!search-scarce| for a in near:
         <<seeks>>
         met = pick(names, luck("walk", a, 0))
         if welcome(a, met):
-            @turns-together| pairs.append((a, met))
-            @!turns-together| <<new_link>>
-    @turns-together{
+            @search_turns-together| pairs.append((a, met))
+            @!search_turns-together| <<new_link>>
+    @search_turns-together{
     for a, met in pairs:
         @simple_links{
         if met not in near[a]:

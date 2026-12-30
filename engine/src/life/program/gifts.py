@@ -1,54 +1,70 @@
 def gifts():
     @loan| pay_back()
     @gifts-mind{
-    # Everybody gives a part of what it can spare to the neighbours it likes.
+    # Agents give a part of what they can spare to the neighbours they like.
     own = look_inside()
     each = look_around()
+    @}
+    @gifts-kin| # Agents give a token to each poorer relative beside them. If they cannot spare so many, chance decides.
+    @gifts-givers| # Agents give a token to each neighbour that gave to them last time. If they cannot spare so many, chance decides.
+    @gift_turns-together{
     given = {}
     for a in near:
-        n = int(share(own[a]["gifts"], own[a]["hold"]) * (tokens[a] - 1))
-        likes = {b: each[a, b]["gift"] for b in near[a] if each[a, b]["gift"] > 0}
-        if n > 0 and likes:
-            given[a] = portions(n, likes, lambda b: luck("gift", a, b))
-    @}
-    @gifts-kin{
-    # Everybody gives a token to each poorer relative beside it. If it cannot spare so many, chance decides.
-    given = {}
-    for a in near:
-        who = [b for b in near[a] if tokens[b] < tokens[a] and relatives(a, b)]
-        some = sorted(who, key=lambda b: luck("gift", a, b))[:max(tokens[a] - 1, 0)]
-        given[a] = dict.fromkeys(some, 1)
-    @}
-    @gifts-givers{
-    # Everybody gives a token to each neighbour that gave to it last time. If it cannot spare so many, chance decides.
-    given = {}
-    for a in near:
-        who = [b for b in near[a] if near[b][a]["gave"] > 0]
-        some = sorted(who, key=lambda b: luck("gift", a, b))[:max(tokens[a] - 1, 0)]
-        given[a] = dict.fromkeys(some, 1)
-    @}
+        <<gift>>
+        given[a] = parts
     @+"gave"{
     for a in near:
         for b in near[a]:
             near[a][b]["gave"] = 0
     @}
     for a, parts in given.items():
-        for b, n in parts.items():
-            @gifts-mind{
-            if n == 0:
-                continue
-            @}
-            tokens[a] -= n
-            tokens[b] += n
-            @+"gave"| near[a][b]["gave"] = n
-            @+"idle"| use(a, b)
-            @loan| debts.append((b, a, n, step + $loan))
+        <<hand_over>>
+    @}
+    @!gift_turns-together{
+    for a in <<turns|gift_turns>>:
+        <<gift>>
+        @+"gave"{
+        for b in near[a]:
+            near[a][b]["gave"] = 0
+        @}
+        <<hand_over>>
+    @}
+
+@partial gift
+@gifts-mind{
+n = int(share(own[a]["gifts"], own[a]["hold"]) * (tokens[a] - 1))
+likes = {b: each[a, b]["gift"] for b in near[a] if each[a, b]["gift"] > 0}
+parts = portions(n, likes, lambda b: luck("gift", a, b)) if n > 0 and likes else {}
+@}
+@gifts-kin| who = [b for b in near[a] if tokens[b] < tokens[a] and relatives(a, b)]
+@gifts-givers| who = [b for b in near[a] if near[b][a]["gave"] > 0]
+@!gifts-mind| parts = dict.fromkeys(sorted(who, key=lambda b: luck("gift", a, b))[:max(tokens[a] - 1, 0)], 1)
+
+@partial hand_over
+for b, n in parts.items():
+    @gifts-mind{
+    if n == 0:
+        continue
+    @}
+    tokens[a] -= n
+    tokens[b] += n
+    @+"gave"| near[a][b]["gave"] = n
+    @+"idle"| use(a, b)
+    @loan| debts.append((b, a, n, step + $loan))
 
 def pay_back():
     # Loans that are due come back, as far as the debtor has tokens. Debts of the dead and to the dead are forgotten.
     alive = [debt for debt in debts if debt[0] in near and debt[1] in near]
     due = sorted((a, luck("gift", a, b), b, when, n) for a, b, n, when in alive if when <= step)
     debts[:] = [debt for debt in alive if debt[3] > step]
+    @gift_turns-together| settle_debts(due)
+    @!gift_turns-together{
+    for debtor in <<turns|gift_turns|{debt[0] for debt in due}>>:
+        settle_debts([debt for debt in due if debt[0] == debtor])
+    @}
+
+def settle_debts(due):
+    # All of these pay, and then all get what is theirs.
     paid = []
     for a, ticket, b, when, n in due:
         n = min(n, tokens[a])

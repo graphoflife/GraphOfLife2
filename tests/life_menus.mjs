@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { fire } from './page.mjs';
 const { engine } = await import('../site/js/life-engine.js');
 const { menus, another, besides, decided } = await import('../site/js/life-menus.js');
-const { choices, clean, written, limiting, NONE } = await import('../site/js/life-limits.js');
+const { choices, clean, written, limiting, NONE, text, read } = await import('../site/js/life-limits.js');
 const { isOld } = await import('../site/js/page-life.js');
 const root = new URL('..', import.meta.url).pathname, life = process.env.LIFE || `${root}engine/target/release/life`;
 const one = await engine(new Uint8Array(readFileSync(`${root}site/gol2.wasm`))), table = one.table(), from = performance.now();
@@ -73,7 +73,7 @@ for (const start of starts) {
     const { s, value } = another(table, told, luck), next = fit(`${address};${s.name}=${value}`);
     if (next.wrong ? !FEW.has(s.name) : next.told[s.name].is !== value) wrong(`${address}: ${s.name}=${value} by chance: ${next.wrong || next.address}`);
   }
-  if (!['once', 'turn'].includes(decided(by.births, told)) || (decided(by.births, told) === 'turn') !== (told.turns.is !== '0')) wrong(`${address}: the sign for births is wrong`);
+  if (!['once', 'turn'].includes(decided(by.births, told)) || (decided(by.births, told) === 'turn') !== (told.birth_turns.is !== '0')) wrong(`${address}: the sign for births is wrong`);
 }
 
 // ---- the button "Random world"
@@ -107,10 +107,24 @@ for (const s of table.settings) for (const { code, text } of choices(table, s)) 
 for (let k = 0; k < 100; k++) {
   // Many limits at once, as many as fit into the inbox: some answers of all menus are excluded.
   const limits = clean(table, Object.fromEntries(table.settings.map(s => { const all = choices(table, s), stay = all[Math.floor(luck() * all.length)]; return [s.name, { not: all.filter(c => c !== stay && luck() < 0.3).map(c => c.code) }]; })));
+  // Saved as text and loaded again they are the same, also if somebody put each on a line of its own.
+  const again = [read(table, text(table, limits)), read(table, `# my limits\n${text(table, limits).replaceAll(';', '\r\n')}\r\n`)];
+  if (again.some(r => r.odd.length || JSON.stringify(r.limits) !== JSON.stringify(limits))) wrong(`limits change when they are saved: ${text(table, limits)}`);
   const { told, wrong: why } = fit(one.any('start', written(table, limits), k));
   if (why) { wrong(`many limits: ${why}`); continue; }
   for (const s of table.settings) if (s.kind !== 'order' && !told[s.name].idle && limits[s.name]?.not.includes(told[s.name].is)) wrong(`${s.name}=${told[s.name].is} came, but it was excluded`);
 }
+
+// Nothing at all can be saved too. What is not known is told, and the rest is used.
+const none = read(table, text(table, {})), some = read(table, 'births=1|77;nonsense=3;winner=1!');
+if (Object.keys(none.limits).length || none.odd.length) wrong('no limits cannot be saved');
+if (some.odd.length !== 2 || !some.limits.winner.must || some.limits.births.not.includes('1') || !some.limits.births.not.includes('2')) wrong(`a text that is partly unknown gives ${JSON.stringify(some)}`);
+for (const nonsense of ['', '  \n', 'hello', '# only a remark', 'nonsense=3']) { let refused = false; try { read(table, nonsense); } catch { refused = true; } if (!refused) wrong(`“${nonsense}” is taken for limits`); }
+// The box on the page: a pasted text sets the limits, and a change by a dice stands in the text.
+const mine = limiting(table), area = mine.box.querySelector('textarea'), button = mine.box.querySelectorAll('button')[0];
+mine.show();
+area.value = 'births=1;winner=1!'; fire(area, 'input'); fire(button, 'click');
+if (mine.now().split(';').sort().join(';') !== 'births=1;winner=1!' || area.value !== mine.now()) wrong(`a pasted text gives ${mine.now()}`);
 
 // ---- the browser plays like the laptop
 let same = 0;

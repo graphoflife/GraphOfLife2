@@ -96,6 +96,11 @@ impl Facts {
             ("owe_other", [n, giver, other]) => if self.is("other_dies") { format!("owed.append((to_other_end, {n}, {giver}, {other}))") } else { format!("owed.append((to_other_end, {n}, {other}))") },
             ("link", [payer, a, b, easy]) => format!("link({}{a}, {b}{})", if self.is("price") { format!("{payer}, ") } else { String::new() }, if self.is("easy") && !easy.is_empty() { format!(", {easy}") } else { String::new() }),
             ("instead", [payer, a, b, x, y]) => format!("link_instead({}{a}, {b}, {x}, {y})", if self.is("price") { format!("{payer}, ") } else { String::new() }),
+            // Some agents, or else all, in the order of a setting.
+            ("turns", _) => {
+                let turns = match args[0] { "flow_turns" => l.flow_turns, "gift_turns" => l.gift_turns, "contest_turns" => l.contest_turns, "birth_turns" => l.birth_turns, "search_turns" => l.search_turns, "end_turns" => l.end_turns, "upkeep_turns" => l.upkeep_turns, "trim_turns" => l.trim_turns, "death_turns" => l.death_turns, "mind_turns" => l.mind_turns, x => panic!("{x} names no order") };
+                format!("{}({})", match turns { Turns::Together | Turns::Chance => "shuffled", Turns::Richest => "richest_first", Turns::Poorest => "poorest_first" }, args.get(1).unwrap_or(&"near"))
+            }
             ("copy", [mind, luck]) => if l.mistakes > 0.0 { format!("copied({mind}, {luck})") } else { mind.to_string() },
             _ => panic!("no text is called {name} with {} parts", args.len()),
         })
@@ -112,14 +117,23 @@ impl Facts {
     fn of(law: &Law) -> Facts {
         // Every setting stands here, so that a new one cannot be forgotten.
         let Law {
-            ref order, turns, tax, wear, tax_to, new_tokens, income_to, springs, regrow, flow, flow_of, flow_amount, must, reach, toll, veins, bite, gifts, loan, contest, game, split, home_weight, keep_home, winner, union, side, lost_to, moves_in,
+            ref order, flow_turns, gift_turns, contest_turns, birth_turns, search_turns, end_turns, upkeep_turns, trim_turns, death_turns, mind_turns, tax, wear, tax_to, new_tokens, income_to, springs, regrow, flow, flow_of, flow_amount, must, reach, toll, veins, bite, gifts, loan, contest, game, split, home_weight, keep_home, winner, union, side, lost_to, moves_in,
             births, dowry, least_child, parent_keeps, second_parent, mate_pays, offered, by_chance_too, with_parent, given, birth_payer, seekers, seek_rate, finds, way, fare, consent, instead, ends, unused_for, needs_shared, minds_cut, upkeep_to,
             room, crowded, most_links, price, price_to, gap, by_chance, oldest, buys_life, dead_to, pieces, small, hangers, disaster, radius, minds, mistakes, living, change, at_random, layers: _, digits, passes, message, memory: _, noise: _, chance_inputs: _,
             founders: _, ring, moved, rival, tokens, seed,
         } = *law;
         let mut facts: HashMap<String, bool> = HashMap::new();
         answers! { facts,
-            turns: Turns { Together Chance Richest Poorest }
+            flow_turns: Turns { Together Chance Richest Poorest }
+            gift_turns: Turns { Together Chance Richest Poorest }
+            contest_turns: Turns { Together Chance Richest Poorest }
+            birth_turns: Turns { Together Chance Richest Poorest }
+            search_turns: Turns { Together Chance Richest Poorest }
+            upkeep_turns: Turns { Together Chance Richest Poorest }
+            end_turns: Turns { Together Chance Richest Poorest }
+            trim_turns: Turns { Together Chance Richest Poorest }
+            death_turns: Turns { Together Chance Richest Poorest }
+            mind_turns: Turns { Together Chance Richest Poorest }
             tax: Tax { No Each Wear Mind }
             flow: Runs { Poorest Poorer River Chance Richest Mind }
             bite: Bite { One All Mind }
@@ -268,7 +282,7 @@ impl Facts {
         for (name, yes) in [("table-rich", tables.first() != Some(&Kind::Fixed)), ("table-deeds", sight.deeds > 1 && matches!(tables.first(), Some(Kind::Remembers | Kind::Listens))), ("table-luck", sight.lucks > 1 && matches!(tables.first(), Some(Kind::Remembers | Kind::Listens))), ("table-signs", tables.first() == Some(&Kind::Listens))] { facts.insert(name.into(), yes); }
 
         let payer = match birth_payer { Pays::Child => "child", Pays::Parent => "a", Pays::Mind => "payer" };
-        let said_of = |pair: &str, question: &str| if turns == Turns::Together { format!("each[{pair}][\"{question}\"]") } else { format!("said({pair}, each)[\"{question}\"]") };
+        let said_of = |pair: &str, question: &str| if birth_turns == Turns::Together { format!("each[{pair}][\"{question}\"]") } else { format!("said({pair}, each)[\"{question}\"]") };
         let said = |question: &str| said_of("a, b", question);
         let most = |of: &str| match (room_counts, most_links > 0) { (true, true) => format!("min({of}, {most_links})"), (true, false) => of.into(), _ => most_links.to_string() };
         let wide = if veins_on { " * near[a][b][\"width\"]" } else { "" };
@@ -292,7 +306,7 @@ impl Facts {
             ("and_width", if veins_on { ", and by how wide the link is" } else { "" }.into()), ("gap", if flow == Runs::Mind { "abs(before[a] - before[b])" } else { "before[a] - before[b]" }.into()), ("gaps_are", if flow == Runs::Mind { "how far they are from it, together" } else { "by how much they are poorer, together" }.into()),
             ("last_one", if must { "" } else { " - 1" }.into()), ("amount", format!("{one}{wide}")), ("here", here.into()), ("amount_all", every), ("reach", reach.to_string()), ("toll", toll.to_string()), ("less_toll", if toll > 0.0 { " - stay" } else { "" }.into()), ("loan", loan.to_string()),
             // The contest.
-            ("pays_nothing", if lost_to == To::Back { ", but nobody pays" } else { " them" }.into()), ("stake_args", if facts["contest-own"] { "own, each" } else { "each" }.into()), ("keep_home", keep_home.to_string()), ("home_weight", home_weight.to_string()), ("moves_in", moves_in.to_string()), ("beats", if beats.is_empty() { "set()  # nobody ever wins".into() } else { format!("{{{}}}", beats.join(", ")) }),
+            ("pays_nothing", if lost_to == To::Back { ", but nobody pays" } else { " them" }.into()), ("stake_args", if facts["contest-own"] { "own, each" } else { "each" }.into()), ("stake_with", format!(", open_ways{}{}", if contest == Fight::Pot { "" } else { ", laid" }, if keep_home > 0.0 { ", kept" } else { "" })), ("keep_home", keep_home.to_string()), ("home_weight", home_weight.to_string()), ("moves_in", moves_in.to_string()), ("beats", if beats.is_empty() { "set()  # nobody ever wins".into() } else { format!("{{{}}}", beats.join(", ")) }),
             // Births.
             ("plan", format!("a, dowry{}{}", if limited_offers { ", offers" } else { "" }, if hands_some { ", handed" } else { "" })), ("and_what", if limited_offers { ", *what" } else { "" }.into()), ("mate_args", match mate_word { "parents" => "a, having", "mind" => "a, each", _ => "a" }.into()), ("says_mate", said("mate")), ("says_gift", said_of("mate, a", "gift")), ("and_likes", if law.mate_pays == If::Mind { ", and if it likes to" } else { "" }.into()), ("about_giver", about("giver", "b")), ("about_first", about("a", "path[0]")), ("trip", if law.instead == If::Mind { "a, path, met, leaves" } else { "a, path, met" }.into()),
             ("decide_args", if union != Union::No || side == Side::Mind { "place, claims, each" } else { "place, claims" }.into()), ("least_child", least_child.to_string()), ("by_chance_too", by_chance_too.to_string()),
@@ -300,7 +314,7 @@ impl Facts {
             ("way_args", if flow == Runs::Mind { "a, each" } else if must && matches!(flow, Runs::River | Runs::Chance) { "a" } else { "a, before" }.into()), ("first_way", if flow == Runs::Chance { "a, ways[a], 0, 0" } else { "ways[a], 0" }.into()), ("onward_way", if flow == Runs::Chance { "b, ways[b], a, hop" } else { "ways[b], a" }.into()), ("costs_args", if cuts { "a, b, each" } else { "a, b" }.into()), ("child_most", most("child")), ("parent_most", most("parent")),
             // New links and the end of links.
             ("seek_rate", seek_rate.to_string()), ("way", way.to_string()), ("unused_for", unused_for.to_string()), ("needs_shared", needs_shared.to_string()), ("shared_text", number_word(needs_shared, "a neighbour", "neighbours")), ("costs", if facts["costs"] { if cuts { " and costs(a, b, each)" } else { " and costs(a, b)" } } else { "" }.into()),
-            ("cut_order", match turns {
+            ("cut_order", match end_turns {
                 Turns::Together | Turns::Chance => "luck(\"cut\", *two)",
                 Turns::Richest => "(-max(tokens[a] for a in two), luck(\"cut\", *two))",
                 Turns::Poorest => "(min(tokens[a] for a in two), luck(\"cut\", *two))",

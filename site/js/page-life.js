@@ -130,7 +130,7 @@ export function show(page, [given]) {
     timesBox.append(times.box);
     const questions = tip('The large questions', () => [el('b', {}, 'The large questions'), el('p', {}, 'Whether a phase is not played at all is one of the answers.'), el('ul', {}, table.large.map(n => table.settings.find(s => s.name === n)).map(s => el('li', {}, el('span', {}, table.groups[s.group].title), s.ask)))]);
     settings.append(el('h2', {}, 'The rules'),
-      el('div', { class: 'before' }, rules.first, el('div', { class: 'chance' }, limits.list, el('p', { class: 'note' }, `In a random world the ${table.large.length} large questions `, questions, ' are answered first, and every combination of their answers comes equally often. Then every answer of all other menus comes equally often. If every number came equally often instead, nearly all worlds would have brains, because brains have the most settings.'))),
+      el('div', { class: 'before' }, rules.first, el('div', { class: 'chance' }, limits.list, limits.box, el('p', { class: 'note' }, `In a random world the ${table.large.length} large questions `, questions, ' are answered first, and every combination of their answers comes equally often. Then every answer of all other menus comes equally often. If every number came equally often instead, nearly all worlds would have brains, because brains have the most settings.'))),
       rules.order, rules.columns);
     limits.show();
     any.disabled = false;
