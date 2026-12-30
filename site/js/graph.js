@@ -470,7 +470,7 @@ export class Graph {
       down.set(e.pointerId, [e.clientX, e.clientY]);
       if (down.size === 2) {
         const [p, q] = [...down.values()], gap = Math.hypot(p[0] - q[0], p[1] - q[1]);
-        if (apart) this.zoom = Math.min(60, Math.max(0.2, this.zoom * gap / apart));
+        if (apart) this.zoom = Math.min(60, Math.max(0.45, this.zoom * gap / apart));
         apart = gap;
         this.slide[0] += dx * unit / this.zoom / 2; this.slide[1] -= dy * unit / this.zoom / 2;
       } else if (e.shiftKey || this.flat) {
@@ -487,7 +487,7 @@ export class Graph {
     const up = e => { const was = down.delete(e.pointerId); this.held = down.size; if (performance.now() - when > 80) this.whirl = [0, 0]; if (was && !down.size && moved < 5 && e.type === 'pointerup') onPick?.(this.pick(e.clientX, e.clientY)); };
     c.addEventListener('pointerup', up);
     c.addEventListener('pointercancel', up);
-    c.addEventListener('wheel', e => { e.preventDefault(); this.zoom = Math.min(60, Math.max(0.2, this.zoom * Math.exp(-e.deltaY * 0.0012))); }, { passive: false });
+    c.addEventListener('wheel', e => { e.preventDefault(); this.zoom = Math.min(60, Math.max(0.45, this.zoom * Math.exp(-e.deltaY * 0.0012))); }, { passive: false });
   }
 
   home() { this.zoom = 1; this.slide = [0, 0]; this.whirl = [0, 0]; this.sharp = 1; }

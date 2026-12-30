@@ -7,6 +7,9 @@ use super::table::{find, Law, Setting, TABLE};
 
 /// Worlds that show what can be done. They are worlds like any other.
 pub const EXAMPLES: &[(&str, &str, &str)] = &[
+    ("grown", "Grown from three founders", "Ocfmbnuidt1-I0n10g11-F0-C2s2i4k0.5l3-B1a2c20-H1g1-N0r0.67c1-U0n0-K2c2p1t6-D0o50t11p2-M2u0.046875l0.005859375-W3r6-T16384-S3569"),
+    ("chain", "A ring of thick places", "Ocfbdt1-F1a1-C2s2i4k0.5w1-B1a2c5-H2-K1c1-D3h1-M2u0.046875-W1:100l4r2-T16384-S763"),
+    ("arms", "Rich ones in the middle, with arms", "Obmuid-I0n100g9-B1a2c5m1p1-H3n3-U0n2-K0m32p1-D1o300b1t9p2-M5u0.125l0.00390625-W1:100l20m0.05-T16384-S6541"),
     ("start", "Places", "Ocbud-C2-B0-H0n1-U0-K0-D0-M1-W1:4-T4096-S1"),
     ("river", "A river", "Ofb2n2.1d-F2m1-B0-H0-N0c0-K0p1-D0-W32-T4096-S1"),
     ("circle", "Three kinds in a circle", "Ocbud-C0-B0-H0n1-U0-K0-D0-M0-W1:4-T4096-S1"),

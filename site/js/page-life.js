@@ -9,7 +9,7 @@ import { afloat } from './afloat.js';
 import { tip } from './rules.js';
 import { el, number } from './dom.js';
 
-const FIRST = 'start', SPEEDS = [1, 2, 4, 8, 16, 32, 64, 128, 256];
+const FIRST = 'grown', SPEEDS = [1, 2, 4, 8, 16, 32, 64, 128, 256];
 const CHARTS = [['agents', 'Agents'], ['links', 'Links'], ['births', 'Births per agent and step'], ['gini', 'Inequality (Gini)'], ['strategies', 'Kinds of mind'], ['median_age', 'Median age']];
 const KINDS = { COLOURS: { ...COLOURS, trades: 'Kind of mind' }, ENDS: { ...ENDS, trades: ['the first kind', 'the other kind'] }, MEANS: { ...MEANS, mind: 'The same colour means the same mind.', trades: 'Two kinds of minds began here. The colour says which kind an agent has.' } };
 const many = (n, word) => `${number(n)} ${word}${n === 1 ? '' : 's'}`;
