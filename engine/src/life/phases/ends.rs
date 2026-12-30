@@ -202,19 +202,23 @@ mod tests {
             for both in [false, true] {
                 let mut w = built(&format!("order=u,ends={},needs_shared=0,upkeep_to=reserve,seed={seed}", if both { "unused_and_unpaid" } else { "unpaid" }), &[3, 1, 1, 1, 1, 1, 1], &star);
                 // The hub can pay for two links and wants some of them. The others have nothing to spare.
-                let looks = w.look();
-                let mut wants: Vec<(f64, u32)> = (0..6).map(|k| (looks.each(0, k, To2::Keep), w.links[0][k].to)).filter(|x| x.0 > 0.0).collect();
-                wants.sort_unstable_by(|a, b| b.0.total_cmp(&a.0));
-                wants.truncate(2);
                 if both { // A new link counts as used, so nobody has to pay yet.
                     let mut young = w.clone();
                     young.step();
                     assert_eq!((young.link_count, young.reserve), (6, 0));
                     for l in 0..6 { w.links[0][l].idle = 1; let (to, rev) = (w.links[0][l].to, w.links[0][l].rev); w.links[to as usize][rev as usize].idle = 1; }
                 }
+                let looks = w.look();
+                let says: Vec<(u32, f64)> = (0..6).map(|k| (w.links[0][k].to, looks.each(0, k, To2::Keep))).collect();
+                let mut wants: Vec<f64> = says.iter().map(|x| x.1).filter(|&x| x > 0.0).collect();
+                wants.sort_unstable_by(|a, b| b.total_cmp(a));
+                wants.truncate(2);
                 w.step();
                 assert_eq!((w.link_count, w.reserve, w.tokens[0]), (wants.len(), wants.len() as u64, 3 - wants.len() as u32));
-                assert!(wants.iter().all(|x| w.linked(0, x.1)));
+                // Several links may be worth the same to it. Then luck decides between them.
+                let mut kept: Vec<f64> = says.iter().filter(|x| w.linked(0, x.0)).map(|x| x.1).collect();
+                kept.sort_unstable_by(|a, b| b.total_cmp(a));
+                assert_eq!(kept, wants);
             }
         }
     }

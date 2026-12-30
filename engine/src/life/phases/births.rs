@@ -28,13 +28,14 @@ struct Said {
 impl Said {
     fn now(w: &World) -> Said {
         let l = &w.law;
-        let of_others = l.offered == Offered::Mind || l.given == Given::Mind;
+        let (chosen, given) = (l.offered == Offered::Mind, l.given == Given::Mind);
+        let of_others = chosen || given;
         let looks = (of_others || l.births == When::Mind || l.dowry == Dowry::Any).then(|| w.look());
         let mut near = vec![];
         if let (true, Some(s)) = (of_others, &looks) {
             near.resize(w.id.len(), vec![]);
             for &i in &w.live {
-                near[i as usize] = w.neighbours(i).enumerate().map(|(k, j)| (j, s.each(i, k, To2::Child) > 0.0, s.each(i, k, To2::Hand) > 0.0)).collect();
+                near[i as usize] = w.neighbours(i).enumerate().map(|(k, j)| (j, chosen && s.each(i, k, To2::Child) > 0.0, given && s.each(i, k, To2::Hand) > 0.0)).collect();
                 near[i as usize].sort_unstable();
             }
         }
