@@ -10,9 +10,9 @@ closest: M1
 - **Asked:** Which worlds does the author find beautiful, and can simple rules make them?
 - **Found:** A hint from 82 choices: the author liked worlds that are nearly trees with a few loops. Later the author asked for more loops and no centre. A search through 1,568 laws found five that pass our tests for that in new worlds. All five have springs and veins.
 - **Open:** Whether the author likes those five. The second round of choices was not played.
-- **Stands:** Set aside by the author. Searched our own laws only: tree U asks again.
+- **Stands:** Open again. O4 is running: it holds 17 worlds marked by the author against random ones.
 
-*Covers all up to O3. Updated on 27 December 2026.*
+*Covers all up to O4. Updated on 1 January 2027.*
 
 ## Question
 Which laws make worlds that look alive and beautiful, with rules as simple as possible?
@@ -102,6 +102,30 @@ The numbers beside the pictures say little: the preferred world had more kinds o
 **Why so few pass twice** (`lab/organic.py watch`, looked at afterwards, not predicted). The tests look at one moment, and these worlds do not keep still. Read every 256 steps from step 1,024 on, each of the five laws passes at 31 to 42 of 65 moments. Many worlds swing: one world of C4F2P3-B0H4-X1-L1K0 falls to 57 agents and comes back to 1,389. The two laws of R3 with hubs like stars, C4F2P0-B0H3-X0-L2K0 and C4F2P2-B0H4-X0-L0K0, never pass, and their size changes by a tenth at most. So here steady worlds have hubs, and worlds without hubs rise and fall. That is seven laws, and no test of a cause. *(A hint.)*
 
 **What the tests miss:** in some of these worlds most agents sit in one dense crowd with a few arms (C4F2P1-B0H4-X0-L1K0, C4F2P3-B0H4-X1-L3K0). Nobody is a hub there, and still it is a centre. None of the five tests sees that. Whether these worlds look organic is for the author to say.
+
+## O4. What do the marked worlds have that random ones do not?
+**Asked for by the author**, in the plan of 30 December 2026: numbers for beauty, found from worlds that the author marked. There are 17 of them in `lab/interesting.json`, each with a few words like "very 3D" or "very organic and still decentralized". All were found with the button "Random world" of the old engine.
+
+**Closest earlier experiment:** O1. There the author compared pairs of our own small laws. New here: worlds from all settings, numbers of movement beside those of shape, and random worlds to hold them against.
+
+**How** (`lab/liked.py`):
+- *To compare with:* 340 random worlds, drawn by the code of the same button, 20 for each marked world and as large in tokens. We do not know which limits the author had set for the button. We use those it begins with.
+- *When:* every 8 steps from step 64 to step 120, on the old engine, because the author saw them there. Later is not possible: one marked world has too many links at step 130, another dies at step 122.
+- *Who counts:* worlds whose largest piece has at least 50 agents at each of these moments.
+- *Twelve numbers,* chosen before the run. Shape: links for each agent, share in loops, linked neighbours, largest hub, two kinds of dimension, how hard it is to cut in two, how well it falls into groups. Movement: births, links made and cut, how much the number of agents changes, how much the shape changes.
+- *What counts:* for each number the two heaps are held against each other. We look for the limit that parts them best, so a heap in the middle is seen too. With twelve numbers chance has twelve tries. So a number counts only if chance alone does as well in fewer than 1 of 240 cases.
+- *All twelve together:* each number has three fields, with a third of the random worlds in each. A world gets points for lying where marked worlds often lie. It is always judged without having been used for the points itself.
+
+**Seen before the prediction:** how the marked worlds look at step 1,024, in the record of the old engine. Nothing was held against random worlds. One marked world, C3i4k0.5D0F3P1-B1c20H1-X4c1h4n10o50-L6K1-M2l6r4u3-R0f3-T16384-S3569, dies in its first step in every copy of the old engine. Its number is probably not the one the author looked at, so at most 16 count.
+
+**Prediction, written on 1 January 2027 before these worlds were played.**
+- **O4a.** At least 3 of the 12 numbers part the marked worlds from the random ones.
+- **O4b.** At least 11 of the marked worlds have a smaller hub than the middle random world.
+- **O4c.** All twelve together tell the marked world from the random one in at least 70% of the pairs, and chance does as well in fewer than 1 of 20 cases.
+- **O4d.** Beauty belongs to the law, not to the seed: with other seeds at least 12 of the laws still lie above the middle of the random worlds.
+- **O4e.** All three worlds marked "3D" are wide in every direction (a random walker finds at least 1.8 dimensions, and the network is hard to cut in two: 0.25 or more). At most 3 in 10 random worlds are.
+
+**What this cannot say:** 16 worlds are few. A number that passes here is a candidate. It counts for good only if it also finds worlds that the author marks later.
 
 ## Next
 If it holds, the lab can look for such worlds by itself among the laws nobody has played. If it does not, the second round says what the first one missed.

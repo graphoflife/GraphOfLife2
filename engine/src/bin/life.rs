@@ -42,12 +42,26 @@ fn run(law: Law, steps: u64, twins: u64, lives: bool) {
     say(format!("{{\"end\":\"{end}\",\"step\":{},\"settled\":{settled},\"lines\":{lines},\"ms\":{:.4},\"seconds\":{:.3},\"state\":\"{:016x}\",\"address\":\"{name}\"}}", w.step, 1e3 * playing / w.step.max(1) as f64, start.elapsed().as_secs_f64(), w.fingerprint()));
 }
 
+/// Plays a world and reads it at moments close to each other: what happened in between, its shape, and how much that changed.
+fn moments(law: Law, from: u64, until: u64, every: u64) {
+    let (mut w, mut tally, mut before) = (World::new(law), Tally::default(), None);
+    while w.step < until && !w.over() {
+        let c = w.step();
+        tally.add(&c, w.live.len());
+        if w.step < from || (w.step - from) % every.max(1) != 0 { continue; }
+        say(format!("{{\"step\":{},\"lives\":{},{}}}", w.step, json(&measure::lives(&w, &tally)), shape::moment(&w.net(), &mut before)));
+        tally.restart();
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let law = |at: usize| Law::read(args.get(at).map_or("start", |s| s)).unwrap_or_else(|e| fail(e));
     let played = |steps: u64| { let mut w = World::new(law(1)); while w.step < steps && !w.over() { w.step(); } w };
     match args.first().map(String::as_str) {
         Some("run") => run(law(1), amount(&args, 2, 1024), amount(&args, 3, u64::MAX), args.get(4).is_some_and(|x| x == "lives")),
+        // life moments NUMBER FROM UNTIL EVERY
+        Some("moments") => moments(law(1), amount(&args, 2, 64), amount(&args, 3, 120), amount(&args, 4, 8)),
         Some("name") => say(law(1).number()),
         Some("words") => say(law(1).words()),
         Some("settings") => say(law(1).told()),
@@ -108,6 +122,6 @@ fn main() {
             let parts: Vec<String> = names.zip(spent).filter(|x| x.1 > 0.0).map(|(name, s)| format!("\"{name}\":{:.3}", 1e3 * s / done.max(1) as f64)).collect();
             say(format!("{{\"agents\":{},\"links\":{},\"ms\":{:.3},{}}}", w.live.len(), w.link_count, 1e3 * spent.iter().sum::<f64>() / done.max(1) as f64, parts.join(",")));
         }
-        _ => fail("life run | name | names | facts | words | settings | all-settings | page | any | examples | state | whole | links | cousin | agents | speed | program | lines | draw | learn | film".into()),
+        _ => fail("life run | moments | name | names | facts | words | settings | all-settings | page | any | examples | state | whole | links | cousin | agents | speed | program | lines | draw | learn | film".into()),
     }
 }

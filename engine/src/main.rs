@@ -67,6 +67,18 @@ fn watch(rules: Rules, steps: u64, every: u64) {
     }
 }
 
+/// The same as `moments` of the new engine, so that numbers found in worlds of this engine can be used there.
+fn moments(rules: Rules, from: u64, until: u64, every: u64) {
+    let (mut w, mut tally, mut before) = (World::of(rules), Tally::default(), None);
+    while w.step < until && !w.over() {
+        let e = w.step();
+        tally.add(&e, w.agents());
+        if w.step < from || (w.step - from) % every.max(1) != 0 { continue; }
+        say(format!("{{\"step\":{},\"lives\":{},{}}}", w.step, json(&measure::lives(&w, &tally)), shape::moment(&w.net(), &mut before)));
+        tally.restart();
+    }
+}
+
 /// Plays a world and follows its dense groups from one step to another. First a
 /// line for each group whose members were all replaced, then all readings.
 fn follow(rules: Rules, from: u64, until: u64, every: u64, strong: u32) {
@@ -198,6 +210,7 @@ fn main() {
         Some("laws") => law::all_laws().iter().for_each(|l| say(l.text())),
         Some("run") => run(rules(1), number(&args, 2, 4096), number(&args, 3, u64::MAX), args.get(4).is_some_and(|x| x == "lives")),
         Some("watch") => watch(rules(1), number(&args, 2, 4096), number(&args, 3, 256)),
+        Some("moments") => moments(rules(1), number(&args, 2, 64), number(&args, 3, 120), number(&args, 4, 8)),
         // Plays a world, deals its links out again by chance (or leaves them), and plays on as long: does the structure come back?
         Some(how @ ("deal" | "leave")) => {
             let steps = number(&args, 2, 4096);
@@ -393,6 +406,6 @@ fn main() {
                             1u32 << power, w.agents(), w.link_count, t / work.max(1) as f64, t / steps as f64 / (1u64 << power) as f64));
             }
         }
-        _ => fail("gol2 laws | run | watch | first | deal | leave | name | names | words | settings | all-settings | state | states | links | minds | mistakes | groups | pieces | grow | grow-many | grow-any | grow-settings | grow-name | read | shape | cousin | cousin-library | shape-names | known | speed".into()),
+        _ => fail("gol2 laws | run | watch | moments | first | deal | leave | name | names | words | settings | all-settings | state | states | links | minds | mistakes | groups | pieces | grow | grow-many | grow-any | grow-settings | grow-name | read | shape | cousin | cousin-library | shape-names | known | speed".into()),
     }
 }

@@ -750,6 +750,16 @@ pub fn apart(a: &Reading, b: &Reading) -> (f64, Vec<(String, f64)>) {
     (parts.iter().map(|p| p.1).sum(), parts)
 }
 
+/// One moment of a network that lives: its shape, and how far that is from the moment before. The number of nodes is left out of the
+/// distance, so that it says how much a shape changes and not how much a world grows. As the inside of a JSON object, for `moments` in both programs.
+pub fn moment(net: &Net, before: &mut Option<Reading>) -> String {
+    let now = quick(net, 1);
+    let changed = before.as_ref().map_or("null".into(), |b| round(apart(b, &now).1.iter().filter(|p| p.0 != "nodes").map(|p| p.1).sum()).to_string());
+    let out = format!("\"changed\":{changed},\"shape\":{}", json(&now));
+    *before = Some(now);
+    out
+}
+
 /// A shape as a place: the sum of all differences between two places is how far `apart` two shapes are.
 /// A search compares places, which is quicker, and can take means and differences of them.
 /// First every number of the table that is compared, then what `spread` adds, mark by mark.
