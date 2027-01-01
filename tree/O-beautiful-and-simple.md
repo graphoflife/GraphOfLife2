@@ -10,9 +10,9 @@ closest: M1
 - **Asked:** Which worlds does the author find beautiful, and can simple rules make them?
 - **Found:** A hint from 82 choices: the author liked worlds that are nearly trees with a few loops. Later the author asked for more loops and no centre. A search through 1,568 laws found five that pass our tests for that in new worlds. All five have springs and veins.
 - **Open:** Whether the author likes those five. The second round of choices was not played.
-- **Stands:** Open again. O4 is running: it holds 17 worlds marked by the author against random ones.
+- **Stands:** Open again. O4 is running: it holds 17 worlds marked by the author against random ones. O5 asks why one looks so 3D and why one collapses.
 
-*Covers all up to O4. Updated on 1 January 2027.*
+*Covers all up to O5. Updated on 1 January 2027.*
 
 ## Question
 Which laws make worlds that look alive and beautiful, with rules as simple as possible?
@@ -126,6 +126,21 @@ The numbers beside the pictures say little: the preferred world had more kinds o
 - **O4e.** All three worlds marked "3D" are wide in every direction (a random walker finds at least 1.8 dimensions, and the network is hard to cut in two: 0.25 or more). At most 3 in 10 random worlds are.
 
 **What this cannot say:** 16 worlds are few. A number that passes here is a candidate. It counts for good only if it also finds worlds that the author marks later.
+
+## O5. Why does one look so 3D, and why does one collapse?
+**Two remarks of the author** beside the marked worlds: "very 3D: why?" and "starts very nicely, then collapses: why?". `lab/marked.py`, on the old engine.
+
+**Closest earlier experiments:** T (its measure of a space is used here) and the record of these worlds.
+
+**Seen before the prediction:** in the world that collapses, births fall from one for two agents in each step to one for a hundred within 50 steps, and its size falls after that. Carried over to the new engine it does not collapse in six seeds. Of the 3D worlds the dimension by room at step 1,024 is known: 2.4, 2.8 and 3.1. And one world without a contest (seed 50005) was played to try the program: it died before step 450, which speaks against the idea below.
+
+**The idea about the collapse:** whoever wins a place copies its mind there. A mind that gives nothing to children keeps more tokens, so it wins more places. So minds without children spread, although this ruins the world. We change one rule at a time, six seeds each, 1,000 steps. A world runs down if it ends with less than half of the most agents it ever had.
+
+**Prediction, written on 1 January 2027 before these worlds were played.**
+- **O5a.** The world as it is runs down in at least 4 of 6 seeds.
+- **O5b.** If nothing is contested, no mind is copied to a loser, and it runs down in at most 2 of 6.
+- **O5c.** If minds are copied without mistakes, it still runs down in at least 4 of 6: the founders differ enough.
+- **O5d.** The world marked "very 3D" is no space of three dimensions by our measure of branch T. Both dimensions lie between 2 and 2.5, and it falls apart when 3 of 10 links are cut, because agents have only 2.4 links.
 
 ## Next
 If it holds, the lab can look for such worlds by itself among the laws nobody has played. If it does not, the second round says what the first one missed.
