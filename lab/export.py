@@ -93,6 +93,32 @@ def notebook():
     return {"notes": notes}
 
 
+def simpler():
+    """The marked worlds beside what is left of them (lab/simpler.py): what went, and what could not go."""
+    import simpler as search
+    page = json.loads("".join(lives.life("page")))
+    title = {p["letter"]: p["title"] for p in page["phases"]}
+    by = {s["name"]: s for s in page["settings"]}
+    told = lambda world: json.loads("".join(lives.life("settings", world)))
+    out = []
+    for r in sorted((r for r in search.rows() if "simple" in r), key=lambda r: r["law"]):
+        was, now = told(r["world"]), told(r["simple"])
+        orders = was["order"]["word"], now["order"]["word"]
+        phases = [title[p] for p in dict.fromkeys(orders[0]) if orders[0].count(p) > orders[1].count(p)]
+        # What a phase needs goes with it, and is not told again.
+        changed = [[by[k]["ask"], was[k]["says"], now[k]["says"]] for k in was if k not in search.KEEP and was[k]["is"] != now[k]["is"] and not was[k]["idle"] and not now[k]["idle"]]
+        needed = []
+        for s in {s["what"]: s for s in r["steps"]}.values():
+            if s["stays"]: continue
+            if s["what"].startswith("without"): needed.append([s["far"], title[s["what"][-1]], "", ""])
+            else:
+                name, answers = s["what"].split(": ", 1)
+                if not now[name]["idle"]: needed.append([s["far"], by[name]["ask"], now[name]["says"], told(f"{r['simple']};{name}={answers.split(' -> ')[1]}")[name]["says"]])
+        out.append({"said": r["said"], "world": r["world"], "simple": r["simple"], "lines": [r["lines"], r["simple_lines"]], "far": r["fresh_far"], "lives": r["fresh_lives"],
+                    "phases": phases, "changed": changed, "needed": sorted(needed, key=lambda n: -n[0])})
+    return {"worlds": out}
+
+
 VERDICT = r"(half right|half wrong|right|wrong|held|refuted|failed|just missed)\b"
 
 
@@ -152,7 +178,7 @@ def shorter(value):
 if __name__ == "__main__":
     os.makedirs(DATA, exist_ok=True)
     db = lives.connect()
-    for name, what in (("worlds", worlds(db)), ("atlas", old_worlds(atlas.connect())), ("tree", grown := tree(db)), ("meta", meta(grown["branches"])), ("notebook", notebook()), ("lab", lab(db)), ("compare", compare(db))):
+    for name, what in (("worlds", worlds(db)), ("atlas", old_worlds(atlas.connect())), ("tree", grown := tree(db)), ("meta", meta(grown["branches"])), ("notebook", notebook()), ("lab", lab(db)), ("compare", compare(db)), ("simpler", simpler())):
         with open(f"{DATA}/{name}.json", "w") as f:
             json.dump(what, f, separators=(",", ":"))
         print(name, os.path.getsize(f"{DATA}/{name}.json"), "bytes")

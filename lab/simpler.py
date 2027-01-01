@@ -128,6 +128,8 @@ def read():
     print(f"\nO7a. Lines taken away: {min(gone):.0%} to {max(gone):.0%}, middle {np.median(gone):.0%}")
     print(f"O7b. Worlds with a brain or a net: {len(brains)}. In {sum(r['mind'][1] not in ('brain', 'net') for r in brains)} a simpler mind does")
     print(f"O7c. With fresh seeds {sum(r['fresh_far'] is not None and r['fresh_far'] <= 1 for r in some)} of {len(some)} still look the same")
+    title, orders = {p["letter"]: p["title"] for p in json.loads("".join(worlds.life("page")))["phases"]}, [[r[k].split("-")[0][1:] for k in ("world", "simple")] for r in some]
+    print("   phases that went, of the worlds that had them:", ", ".join(f"{t} {sum(p in a and p not in b for a, b in orders)} of {sum(p in a for a, _ in orders)}" for p, t in title.items()))
     long = [r for r in some if r["late"] >= 3]
     print(f"O7d. {len(long)} live at step 1,024 in 3 of {LATE} seeds or more. Of their simple forms {sum(r['simple_late'] >= 3 for r in long)} do")
 

@@ -8,11 +8,11 @@ closest: M1
 ---
 ## Summary
 - **Asked:** Which worlds does the author find beautiful, and can simple rules make them?
-- **Found:** 82 choices hinted at near trees with a few loops (O1). Later the author asked for more loops and no centre, and five laws of 1,568 pass our tests for that (O3). Of 17 worlds marked by the author, no single number of twelve sets them apart. Together they do, weakly. A hint: the marked worlds avoid all extremes (O4). One looks 3D because nearly everybody has two or three links. One collapses because births stop (O5).
-- **Open:** Do these numbers find worlds that the author marks later?
-- **Stands:** Running: O6 (extremes, new engine) and O7 (how simple can they be?).
+- **Found:** 82 choices hinted at near trees with a few loops (O1). Later the author asked for more loops and no centre, and five laws of 1,568 pass our tests for that (O3). In 17 worlds marked by the author no number tells what is liked (O4), and a hint about extremes did not hold (O6). But they can be simpler: 29% of the lines can go in the middle case. Half of the simple worlds passed a second test (O7).
+- **Open:** Do the simple worlds look the same to the author?
+- **Stands:** Waits for the author's eye on the page Simpler worlds.
 
-*Covers all up to O7. Updated on 1 January 2027.*
+*Covers all up to O7. Updated on 2 January 2027.*
 
 ## Question
 Which laws make worlds that look alive and beautiful, with rules as simple as possible?
@@ -132,7 +132,7 @@ The numbers beside the pictures say little: the preferred world had more kinds o
 - **O4d. Right.** With other seeds 14 of 16 laws still lie above the middle of the random worlds. So what the numbers see belongs to the law.
 - **O4e. Half right.** All three "3D" worlds are wide. But so are 92 of 165 random worlds, where at most 3 in 10 were foreseen. So this measure does not say what the author saw.
 
-**Seen afterwards, not foreseen:** in nearly every number the marked worlds lie *inside* the random ones. They are never the most linked, the busiest or the loosest. Counted over all twelve numbers, the marked world lies closer to the middle of the random ones in 77% of the pairs, and chance gets there in fewer than 1 of 1,000 cases. That one plain count does better than the twelve points. So the author's worlds may be those *without extremes*. *(A hint, because we looked after the run.)* This can be tested on worlds the author marks later.
+**Seen afterwards, not foreseen:** in nearly every number the marked worlds lie *inside* the random ones. They are never the most linked, the busiest or the loosest. Counted over all twelve numbers, the marked world lies closer to the middle of the random ones in 77% of the pairs, and chance gets there in fewer than 1 of 1,000 cases. That one plain count does better than the twelve points. So the author's worlds may be those *without extremes*. *(A hint, because we looked after the run. O6 did not find it again.)*
 
 **What this cannot say:** 16 worlds are few. A number that passes here is a candidate. It counts for good only if it also finds worlds that the author marks later.
 
@@ -183,6 +183,11 @@ The world marked "3D, stable, quiet" is a little different. A walker finds 2.5 d
 **Prediction, written on 1 January 2027 before these worlds were played:**
 - **O6a.** The marked world lies closer to the middle than a drawn one in at least 65% of the pairs, and chance gets there in fewer than 1 of 20 cases.
 
+**Result, 2 January 2027** (1,098 worlds, `lab/middle.py`). 229 of the 996 drawn worlds live at these steps, and 14 of the 17 marked laws.
+- **O6a. Wrong.** The marked world lies closer to the middle in 55% of the pairs, and chance gets there in more than 1 of 4 cases. Three marked worlds are very near the middle, three are far out.
+
+**What it means.** The hint of O4 did not hold. Either it was luck, which is likely when one looks after a run, or the worlds lost it on the way: they are only roughly the same in the new engine, and all have 4,096 tokens here. So we have no number that finds what the author likes.
+
 **What this cannot say:** the laws are the same as in O4, so this is a second look at the same taste and not a new one. Only worlds that the author marks later can show that the number finds what the author likes.
 
 ## O7. How simple can the marked worlds be?
@@ -204,7 +209,37 @@ The world marked "3D, stable, quiet" is a little different. A walker finds 2.5 d
 - **O7c.** With fresh seeds at least 8 in 10 of the simple worlds still lie within the limit.
 - **O7d.** Of the marked worlds that live at step 1,024 in three of four seeds or more, at least 8 in 10 still do so when made simple.
 
+**Result, 2 January 2027** (`lab/simpler.py`). 14 of the 17 marked worlds live with enough seeds. See each beside what is left of it on the page [Simpler worlds](#/simpler).
+
+| The author said | Lines | Distance with fresh seeds | Phases that went |
+|---|---|---|---|
+| very 3D: why? | 353 → 202 | 0.89 | Minds change, New links |
+| also 3D and stable, but not much happens | 350 → 256 | 0.83 | Deaths |
+| very organic and still decentralized | 426 → 291 | 1.24 | Minds change |
+| kind of 3D, more structure, but very inactive | 379 → 331 | 0.32 | Minds change, New links |
+| kind of organic | 477 → 236 | 0.65 | Tokens run, Minds change, Tokens come and go |
+| starts very nicely, then collapses: why? | 456 → 302 | 0.63 | Links end |
+| kind of organic, but not loose enough | 376 → 298 | 0.89 | Minds change |
+| kind of stable, slow, decentralized, but a few nodes have many links | 454 → 381 | 1.15 | Minds change |
+| also kind of organic | 370 → 354 | 0.66 | Deaths |
+| looks alien | 459 → 304 | 1.003 | Minds change, Deaths |
+| looks really dynamic | 368 → 244 | 1.01 | Deaths, Tokens run |
+| also dynamic | 422 → 382 | 1.64 | Gifts |
+| several rich ones lead to trails of births | 322 → 235 | 1.11 | Minds change, Deaths |
+| decentralized, but not much is happening | 398 → 238 | 2.71 | Tokens run, Tokens come and go |
+
+A distance up to 1 counts as the same look.
+
+- **O7a. Right.** Between 4% and 51% of the lines went, 29% in the middle.
+- **O7b. Right.** Of 11 worlds with a brain or a net, 7 do with a simpler mind. In 6 of these it is the simplest of all, which always makes the same move.
+- **O7c. Wrong.** With fresh seeds only 7 of 14 still lie within the limit. Four more miss it by less than a sixth. Three miss it clearly, and one of them looks quite different. The search tried many things with the same three seeds, so some passed by luck.
+- **O7d. Right.** All 13 that live at step 1,024 still do when made simple.
+
+**What is needed and what is not.** No world could do without births, and none of the eight with a contest could do without it. That minds change could go in 8 of 12 worlds. So for the look in the first 120 steps, who fights and who is born counts, and learning hardly does. That fits what other branches say about minds (F, U1).
+
+**How sure:** the 7 that passed twice are good candidates for the same look. The others need a search with more seeds. And one world can look quite unlike itself with another seed, so the two should be compared with a few.
+
 **What this cannot say:** whether the author sees the two as the same. Twelve numbers at steps 64 to 120 are not a look. So the simple worlds are shown beside the marked ones, and the author judges.
 
 ## Next
-Show the simple worlds beside the marked ones. And test the numbers on worlds that the author marks later.
+The author looks at the simple worlds. Then the search is repeated with more seeds for those that fell short. New marked worlds would show whether any number finds them.

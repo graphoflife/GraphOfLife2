@@ -1,6 +1,6 @@
 # Meta-analysis
 
-What all {branches} research branches say together, on at most three pages. {worlds} worlds were played for them. A branch gets more room if it is more telling, not if it is newer. The letters name the branches of the [Tree](#/tree). Last weighed on 1 January 2027. Nearly all results come from the old engine, which was replaced on 30 December 2026. The branches start again on the new one.
+What all {branches} research branches say together, on at most three pages. {worlds} worlds were played for them. A branch gets more room if it is more telling, not if it is newer. The letters name the branches of the [Tree](#/tree). Last weighed on 2 January 2027. Nearly all results come from the old engine, which was replaced on 30 December 2026. The branches start again on the new one.
 
 **In short:** simple rules can build a network, repair it and keep it awake. A larger world holds hardly more kinds of lives. Twenty drawn worlds did in one step of size, but none of them in two. So nothing open-ended has been shown.
 
@@ -39,7 +39,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **F. Larger minds:** no difference that counts, and no winner. *(not shown)*
 - **G. Groups:** they fall apart before their members are replaced, also in drawn worlds. *(shown)*
 - **L. Seen from afar:** five laws of 14 look the same at every level, and 15 of 41 drawn networks. *(shown)*
-- **O. Beautiful worlds:** no single number tells the worlds the author marked. They seem to avoid all extremes. *(a hint)*
+- **O. Beautiful worlds:** no number tells what the author likes. Some marked worlds measure the same with fewer laws. *(in part)*
 - **Q. Minds that grow:** rules pile up, but agents can pay for only a few. *(not shown)*
 
 ## What turned out wrong

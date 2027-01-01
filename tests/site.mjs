@@ -17,7 +17,7 @@ for (const f of ['index.html', 'css/style.css', 'css/fonts.css', 'css/home.css',
     else if (!existsSync(site + base + to)) say(`${f}: no ${to}`);
   }
 }
-for (const f of ['worlds', 'atlas', 'tree', 'notebook', 'lab', 'compare', 'meta']) JSON.parse(readFileSync(`${site}data/${f}.json`));
+for (const f of ['worlds', 'atlas', 'tree', 'notebook', 'lab', 'compare', 'meta', 'simpler']) JSON.parse(readFileSync(`${site}data/${f}.json`));
 
 // The meta-analysis: at most three A4 pages. Every branch stands in one of three groups by its weight, and none can take over the page.
 const meta = JSON.parse(readFileSync(`${site}data/meta.json`)).text, words = t => t.split(/\s+/).filter(w => /\w/.test(w)).length;

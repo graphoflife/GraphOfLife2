@@ -77,3 +77,9 @@
 }
 /* The marks “?” reach a little beyond their lines. That is no reason for a second bar to scroll with. */
 .page-cousin .numbers .scroll { overflow-y: hidden; }
+
+/* The page Simpler: a marked world and what is left of it, in the same frame. */
+.page-simpler .top select { min-width: 0; max-width: 100%; }
+.page-simpler .side .panel + .panel { margin-top: 12px; }
+.page-simpler .verdict code { font-size: 11.5px; overflow-wrap: anywhere; }
+.page-simpler .said s { color: var(--muted-2); }
