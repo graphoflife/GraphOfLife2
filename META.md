@@ -1,6 +1,6 @@
 # Meta-analysis
 
-What all {branches} research branches say together, on at most three pages. {worlds} worlds were played for them. A branch gets more room if it is more telling, not if it is newer. The letters name the branches of the [Tree](#/tree). Last weighed on 30 December 2026. Nearly all results come from the old engine, which was replaced on that day. The branches start again on the new one.
+What all {branches} research branches say together, on at most three pages. {worlds} worlds were played for them. A branch gets more room if it is more telling, not if it is newer. The letters name the branches of the [Tree](#/tree). Last weighed on 1 January 2027. Nearly all results come from the old engine, which was replaced on 30 December 2026. The branches start again on the new one.
 
 **In short:** simple rules can build a network, repair it and keep it awake. A larger world holds hardly more kinds of lives. Twenty drawn worlds did in one step of size, but none of them in two. So nothing open-ended has been shown.
 
@@ -28,7 +28,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **S. Question everything.** Of 14 growing laws 13 also grow from the start of the first project. In that project's program, changing brains make worlds alike. Its algorithm now plays here too, link for link the same. *(in part)*
 - **H. Two trades.** Agents that need each other's waste live side by side, though nobody can see a trade. But there is room for fewer agents. *(in part)*
 - **N. The first project again.** In its own algorithm all eight findings we asked about came back: larger worlds live longer, a raffle is safer, memory does not win. In our law most did not. *(shown)*
-- **U. From scratch.** All questions, in worlds drawn by chance. If only unused links go that the network can spare, twice as many live. In the new engine 18 of 100 live, fewest where deaths leave gaps. *(shown)*
+- **U. From scratch.** All questions, in worlds drawn by chance. If only unused links go that the network can spare, twice as many live. In the new engine about one in six lives, and no single rule decides it. *(shown)*
 - **E. Forecast.** The rules alone tell for 71 of 100 new worlds whether they live. Another seed of the same world tells 90. So fate lies mostly in the rules. Which laws grow could not be told. *(shown)*
 
 ## In one line
@@ -39,7 +39,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **F. Larger minds:** no difference that counts, and no winner. *(not shown)*
 - **G. Groups:** they fall apart before their members are replaced, also in drawn worlds. *(shown)*
 - **L. Seen from afar:** five laws of 14 look the same at every level, and 15 of 41 drawn networks. *(shown)*
-- **O. Beautiful worlds:** the author liked nearly trees with a few loops. *(a hint)*
+- **O. Beautiful worlds:** no single number tells the worlds the author marked. They seem to avoid all extremes. *(a hint)*
 - **Q. Minds that grow:** rules pile up, but agents can pay for only a few. *(not shown)*
 
 ## What turned out wrong
@@ -52,7 +52,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 ## Where we may be blind
 
 - Most branches searched only a small part of all settings. The new engine mixes far more, and nearly all mixtures are unknown. (U)
-- In the old engine everybody acted at the same moment. The new one can also let agents take turns, but no such world has been studied yet.
+- In the old engine everybody acted at the same moment. In the new one they can also take turns. That does not decide whether a world lives. What else it changes is unknown.
 - Tokens are always scarce, mostly three to nine for each agent.
 - "Structure" mostly means one measure. Others agree only in part. (S)
 

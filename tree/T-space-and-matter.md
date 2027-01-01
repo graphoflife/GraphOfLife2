@@ -41,7 +41,7 @@ Our searches do just that. They ask after some thousand steps for structure and 
 
 **A space of three dimensions:** room and walk both lie between 2.5 and 3.5. **It holds** if torn is at least 0.9.
 
-Checked on networks whose answer is known (`lab/space.py known`): grids of 1, 2, 3 and 4 dimensions, points scattered in three, a random network. The best test is a tree grown by chance. By room it has 3.8 dimensions. But the walker sees 1.6, its waist is 14 links, and 7 of 100 agents are left in one piece. So both numbers are needed.
+Checked on networks whose answer is known (`lab/space.py known`): grids of 1, 2, 3 and 4 dimensions, points scattered in three, a random network. The best test is a tree grown by chance. By room it has 3.8 dimensions. But the walker sees 1.6, its waist is 14 links, and 7 of 100 agents are left in one piece. So both numbers are needed. *(Added on 1 January 2027: a thin network made by chance, with two or three links for each agent and about 5,000 agents, can show near three dimensions by both numbers. It falls apart when links are cut, so that test is needed too. See O5.)*
 
 ## The rule
 An agent divides like a cell in a tissue:

@@ -48,6 +48,21 @@ def by_answer(rows, name, yes):
     return dict(sorted(groups.items(), key=lambda g: -statistics.mean(g[1])))
 
 
+def questions(rows, names):
+    luck, found = random.Random(16), []
+    for name in names:
+        groups = by_answer(rows, name, lives)
+        flat, sizes, chance = [x for g in groups.values() for x in g], [len(g) for g in groups.values()], []
+        for _ in range(500):
+            luck.shuffle(flat)
+            at, parts = 0, []
+            for n in sizes: parts.append(flat[at:at + n]); at += n
+            chance.append(told(parts))
+        found.append((told(list(groups.values())), sorted(chance)[494], LARGE[name], groups))
+    for tells, chance, ask, groups in sorted(found, key=lambda f: -f[0]):
+        print(f"  {1000 * tells:5.0f} ({1000 * chance:2.0f})  {ask}  " + ", ".join(f"{a} {sum(g)}/{len(g)}" for a, g in groups.items()))
+
+
 def turns(drawn):
     """Whether as many live where a mechanic is played all at once as where one after another acts. Only worlds in which this makes a difference."""
     print("\nU17e. Of the worlds in which a mechanic is played all at once, or one after another, so many live (and how often chance alone parts them as far):")
@@ -76,18 +91,9 @@ def main():
     print(f"U17a. {len(alive)} live.")
 
     print("\nU17b. How much each large question tells about whether a world lives, in thousandths of a bit (and what chance gives in 1 of 100 cases):")
-    luck, found = random.Random(16), []
-    for name, ask in LARGE.items():
-        groups = by_answer(drawn, name, lives)
-        flat, sizes, chance = [x for g in groups.values() for x in g], [len(g) for g in groups.values()], []
-        for _ in range(500):
-            luck.shuffle(flat)
-            at, parts = 0, []
-            for n in sizes: parts.append(flat[at:at + n]); at += n
-            chance.append(told(parts))
-        found.append((told(list(groups.values())), sorted(chance)[494], ask, groups))
-    for tells, chance, ask, groups in sorted(found, key=lambda f: -f[0]):
-        print(f"  {1000 * tells:5.0f} ({1000 * chance:2.0f})  {ask}  " + ", ".join(f"{a} {sum(g)}/{len(g)}" for a, g in groups.items()))
+    questions(drawn, LARGE)
+    print("  Seen afterwards: the same, without the worlds in which nobody ever dies, or nobody is ever born")
+    for name in ("gap", "births"): questions([r for r in drawn if r["answers"][name] != "(never)"], [name])
 
     settled = [r for r in alive if r["settled"] is not None]
     print(f"\nU17c. {len(settled)} of {len(alive)} living ones have settled ({len(settled) / len(alive):.0%}), at the ages {dict(sorted(collections.Counter(r['settled'] for r in settled).items()))}")

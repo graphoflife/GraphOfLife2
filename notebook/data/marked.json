@@ -1,0 +1,4514 @@
+{
+"falls": [
+{
+"way": "as it is",
+"seed": 0,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S201",
+"moments": [
+{
+"step": 50,
+"agents": 252,
+"births": 0.337602,
+"deaths": 0.330285
+},
+{
+"step": 100,
+"agents": 308,
+"births": 0.019275,
+"deaths": 0.015123
+},
+{
+"step": 150,
+"agents": 425,
+"births": 0.028822,
+"deaths": 0.022337
+},
+{
+"step": 200,
+"agents": 468,
+"births": 0.023253,
+"deaths": 0.021348
+},
+{
+"step": 250,
+"agents": 529,
+"births": 0.019063,
+"deaths": 0.01664
+},
+{
+"step": 300,
+"agents": 533,
+"births": 0.018209,
+"deaths": 0.018059
+},
+{
+"step": 350,
+"agents": 565,
+"births": 0.014289,
+"deaths": 0.013129
+},
+{
+"step": 400,
+"agents": 555,
+"births": 0.009898,
+"deaths": 0.010253
+},
+{
+"step": 450,
+"agents": 534,
+"births": 0.0083,
+"deaths": 0.009075
+},
+{
+"step": 500,
+"agents": 476,
+"births": 0.006111,
+"deaths": 0.008397
+},
+{
+"step": 550,
+"agents": 416,
+"births": 0.00244,
+"deaths": 0.00515
+},
+{
+"step": 600,
+"agents": 370,
+"births": 0.003228,
+"deaths": 0.005547
+},
+{
+"step": 650,
+"agents": 344,
+"births": 0.00859,
+"deaths": 0.01006
+},
+{
+"step": 700,
+"agents": 384,
+"births": 0.023962,
+"deaths": 0.021804
+},
+{
+"step": 750,
+"agents": 368,
+"births": 0.009295,
+"deaths": 0.01014
+},
+{
+"step": 800,
+"agents": 327,
+"births": 0.001031,
+"deaths": 0.003381
+},
+{
+"step": 850,
+"agents": 282,
+"births": 0,
+"deaths": 0.002951
+},
+{
+"step": 900,
+"agents": 243,
+"births": 0,
+"deaths": 0.003007
+},
+{
+"step": 950,
+"agents": 218,
+"births": 0,
+"deaths": 0.002179
+},
+{
+"step": 1000,
+"agents": 196,
+"births": 0,
+"deaths": 0.00216
+}
+]
+},
+{
+"way": "as it is",
+"seed": 1,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50001",
+"moments": [
+{
+"step": 50,
+"agents": 164,
+"births": 0.316753,
+"deaths": 0.313069
+},
+{
+"step": 100,
+"agents": 133,
+"births": 0.017719,
+"deaths": 0.02201
+},
+{
+"step": 150,
+"agents": 89,
+"births": 0.016729,
+"deaths": 0.025389
+},
+{
+"step": 200,
+"agents": 80,
+"births": 0.000711,
+"deaths": 0.002846
+},
+{
+"step": 250,
+"agents": 67,
+"births": 0.002712,
+"deaths": 0.006238
+},
+{
+"step": 300,
+"agents": 62,
+"births": 0.011498,
+"deaths": 0.013052
+},
+{
+"step": 350,
+"agents": 53,
+"births": 0.019677,
+"deaths": 0.022839
+},
+{
+"step": 400,
+"agents": 51,
+"births": 0.02424,
+"deaths": 0.02501
+},
+{
+"step": 450,
+"agents": 45,
+"births": 0.026154,
+"deaths": 0.028606
+},
+{
+"step": 500,
+"agents": 42,
+"births": 0.03058,
+"deaths": 0.031949
+},
+{
+"step": 550,
+"agents": 58,
+"births": 0.077714,
+"deaths": 0.071135
+},
+{
+"step": 600,
+"agents": 63,
+"births": 0.047987,
+"deaths": 0.046377
+},
+{
+"step": 650,
+"agents": 64,
+"births": 0.046154,
+"deaths": 0.04584
+},
+{
+"step": 700,
+"agents": 63,
+"births": 0.035909,
+"deaths": 0.03623
+},
+{
+"step": 750,
+"agents": 65,
+"births": 0.04051,
+"deaths": 0.039872
+},
+{
+"step": 800,
+"agents": 63,
+"births": 0.060199,
+"deaths": 0.060839
+},
+{
+"step": 850,
+"agents": 67,
+"births": 0.049624,
+"deaths": 0.048421
+},
+{
+"step": 900,
+"agents": 66,
+"births": 0.034411,
+"deaths": 0.034708
+},
+{
+"step": 950,
+"agents": 67,
+"births": 0.044023,
+"deaths": 0.043732
+},
+{
+"step": 1000,
+"agents": 75,
+"births": 0.066322,
+"deaths": 0.064025
+}
+]
+},
+{
+"way": "as it is",
+"seed": 2,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50002",
+"moments": [
+{
+"step": 50,
+"agents": 1588,
+"births": 0.197662,
+"deaths": 0.175504
+},
+{
+"step": 100,
+"agents": 1481,
+"births": 0.059398,
+"deaths": 0.060818
+},
+{
+"step": 150,
+"agents": 1403,
+"births": 0.055299,
+"deaths": 0.056383
+},
+{
+"step": 200,
+"agents": 1343,
+"births": 0.050637,
+"deaths": 0.051518
+},
+{
+"step": 250,
+"agents": 1240,
+"births": 0.054074,
+"deaths": 0.055679
+},
+{
+"step": 300,
+"agents": 1165,
+"births": 0.056326,
+"deaths": 0.057573
+},
+{
+"step": 350,
+"agents": 1159,
+"births": 0.061166,
+"deaths": 0.061269
+},
+{
+"step": 400,
+"agents": 999,
+"births": 0.049643,
+"deaths": 0.052602
+},
+{
+"step": 450,
+"agents": 882,
+"births": 0.036403,
+"deaths": 0.038894
+},
+{
+"step": 500,
+"agents": 853,
+"births": 0.018853,
+"deaths": 0.019529
+},
+{
+"step": 550,
+"agents": 965,
+"births": 0.040867,
+"deaths": 0.038354
+},
+{
+"step": 600,
+"agents": 943,
+"births": 0.033523,
+"deaths": 0.03398
+},
+{
+"step": 650,
+"agents": 840,
+"births": 0.011085,
+"deaths": 0.013425
+},
+{
+"step": 700,
+"agents": 802,
+"births": 0.012544,
+"deaths": 0.013475
+},
+{
+"step": 750,
+"agents": 722,
+"births": 0.017445,
+"deaths": 0.019579
+},
+{
+"step": 800,
+"agents": 704,
+"births": 0.014052,
+"deaths": 0.014559
+},
+{
+"step": 850,
+"agents": 673,
+"births": 0.02478,
+"deaths": 0.025675
+},
+{
+"step": 900,
+"agents": 689,
+"births": 0.031425,
+"deaths": 0.030949
+},
+{
+"step": 950,
+"agents": 693,
+"births": 0.035356,
+"deaths": 0.035241
+},
+{
+"step": 1000,
+"agents": 666,
+"births": 0.025136,
+"deaths": 0.02593
+}
+]
+},
+{
+"way": "as it is",
+"seed": 3,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50003",
+"moments": [
+{
+"step": 50,
+"agents": 360,
+"births": 0.276254,
+"deaths": 0.262492
+},
+{
+"step": 100,
+"agents": 364,
+"births": 0.009666,
+"deaths": 0.009443
+},
+{
+"step": 150,
+"agents": 325,
+"births": 0,
+"deaths": 0.00226
+},
+{
+"step": 200,
+"agents": 279,
+"births": 0,
+"deaths": 0.003044
+},
+{
+"step": 250,
+"agents": 242,
+"births": 0,
+"deaths": 0.002868
+},
+{
+"step": 300,
+"agents": 215,
+"births": 0,
+"deaths": 0.002384
+},
+{
+"step": 350,
+"agents": 187,
+"births": 0,
+"deaths": 0.002776
+},
+{
+"step": 400,
+"agents": 169,
+"births": 0,
+"deaths": 0.002009
+},
+{
+"step": 450,
+"agents": 137,
+"births": 0,
+"deaths": 0.004218
+},
+{
+"step": 500,
+"agents": 120,
+"births": 0,
+"deaths": 0.002687
+},
+{
+"step": 550,
+"agents": 103,
+"births": 0,
+"deaths": 0.003001
+},
+{
+"step": 600,
+"agents": 91,
+"births": 0,
+"deaths": 0.002476
+},
+{
+"step": 650,
+"agents": 84,
+"births": 0,
+"deaths": 0.001583
+},
+{
+"step": 700,
+"agents": 75,
+"births": 0,
+"deaths": 0.002272
+},
+{
+"step": 750,
+"agents": 67,
+"births": 0,
+"deaths": 0.002255
+},
+{
+"step": 800,
+"agents": 62,
+"births": 0,
+"deaths": 0.001564
+},
+{
+"step": 850,
+"agents": 53,
+"births": 0,
+"deaths": 0.003202
+},
+{
+"step": 900,
+"agents": 42,
+"births": 0,
+"deaths": 0.00449
+},
+{
+"step": 950,
+"agents": 40,
+"births": 0,
+"deaths": 0.000973
+},
+{
+"step": 1000,
+"agents": 32,
+"births": 0,
+"deaths": 0.004556
+}
+]
+},
+{
+"way": "as it is",
+"seed": 4,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50004",
+"moments": [
+{
+"step": 50,
+"agents": 454,
+"births": 0.284613,
+"deaths": 0.275603
+},
+{
+"step": 100,
+"agents": 365,
+"births": 0.029504,
+"deaths": 0.033888
+},
+{
+"step": 150,
+"agents": 305,
+"births": 0.000544,
+"deaths": 0.004169
+},
+{
+"step": 200,
+"agents": 279,
+"births": 0,
+"deaths": 0.001787
+},
+{
+"step": 250,
+"agents": 237,
+"births": 0.000155,
+"deaths": 0.003405
+},
+{
+"step": 300,
+"agents": 210,
+"births": 8.9e-05,
+"deaths": 0.002494
+},
+{
+"step": 350,
+"agents": 192,
+"births": 0,
+"deaths": 0.001791
+},
+{
+"step": 400,
+"agents": 172,
+"births": 0.00011,
+"deaths": 0.002308
+},
+{
+"step": 450,
+"agents": 158,
+"births": 0,
+"deaths": 0.001687
+},
+{
+"step": 500,
+"agents": 136,
+"births": 0.000405,
+"deaths": 0.003378
+},
+{
+"step": 550,
+"agents": 119,
+"births": 0.000469,
+"deaths": 0.003126
+},
+{
+"step": 600,
+"agents": 106,
+"births": 0.001235,
+"deaths": 0.003529
+},
+{
+"step": 650,
+"agents": 89,
+"births": 0.001387,
+"deaths": 0.004756
+},
+{
+"step": 700,
+"agents": 53,
+"births": 0.009644,
+"deaths": 0.020494
+},
+{
+"step": 750,
+"agents": 11,
+"births": 0.042975,
+"deaths": 0.077686
+}
+]
+},
+{
+"way": "as it is",
+"seed": 5,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50005",
+"moments": [
+{
+"step": 50,
+"agents": 266,
+"births": 0.407376,
+"deaths": 0.400403
+},
+{
+"step": 100,
+"agents": 199,
+"births": 0.013838,
+"deaths": 0.019669
+},
+{
+"step": 150,
+"agents": 164,
+"births": 0.001671,
+"deaths": 0.005569
+},
+{
+"step": 200,
+"agents": 146,
+"births": 0,
+"deaths": 0.002317
+},
+{
+"step": 250,
+"agents": 118,
+"births": 0,
+"deaths": 0.004311
+},
+{
+"step": 300,
+"agents": 104,
+"births": 0,
+"deaths": 0.002513
+},
+{
+"step": 350,
+"agents": 95,
+"births": 0,
+"deaths": 0.001819
+},
+{
+"step": 400,
+"agents": 78,
+"births": 0,
+"deaths": 0.003976
+},
+{
+"step": 450,
+"agents": 69,
+"births": 0,
+"deaths": 0.002427
+},
+{
+"step": 500,
+"agents": 51,
+"births": 0,
+"deaths": 0.005956
+},
+{
+"step": 550,
+"agents": 45,
+"births": 0,
+"deaths": 0.00255
+},
+{
+"step": 600,
+"agents": 38,
+"births": 0,
+"deaths": 0.003359
+},
+{
+"step": 650,
+"agents": 29,
+"births": 0,
+"deaths": 0.005722
+},
+{
+"step": 700,
+"agents": 16,
+"births": 0,
+"deaths": 0.010309
+},
+{
+"step": 750,
+"agents": 8,
+"births": 0,
+"deaths": 0.014925
+}
+]
+},
+{
+"way": "nothing is contested, so no mind is copied to a loser",
+"seed": 0,
+"world": "C0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S201",
+"moments": [
+{
+"step": 50,
+"agents": 108,
+"births": 0.44072,
+"deaths": 0.439677
+},
+{
+"step": 100,
+"agents": 160,
+"births": 0.219575,
+"deaths": 0.212113
+},
+{
+"step": 150,
+"agents": 165,
+"births": 0.232752,
+"deaths": 0.232166
+},
+{
+"step": 200,
+"agents": 162,
+"births": 0.216616,
+"deaths": 0.216966
+},
+{
+"step": 250,
+"agents": 155,
+"births": 0.216361,
+"deaths": 0.217253
+},
+{
+"step": 300,
+"agents": 182,
+"births": 0.223403,
+"deaths": 0.220179
+},
+{
+"step": 350,
+"agents": 202,
+"births": 0.237251,
+"deaths": 0.235165
+},
+{
+"step": 400,
+"agents": 249,
+"births": 0.254563,
+"deaths": 0.250458
+},
+{
+"step": 450,
+"agents": 256,
+"births": 0.238298,
+"deaths": 0.237746
+},
+{
+"step": 500,
+"agents": 242,
+"births": 0.244758,
+"deaths": 0.245862
+},
+{
+"step": 550,
+"agents": 235,
+"births": 0.272299,
+"deaths": 0.272831
+},
+{
+"step": 600,
+"agents": 243,
+"births": 0.214423,
+"deaths": 0.213754
+},
+{
+"step": 650,
+"agents": 258,
+"births": 0.22155,
+"deaths": 0.220371
+},
+{
+"step": 700,
+"agents": 347,
+"births": 0.228809,
+"deaths": 0.222979
+},
+{
+"step": 750,
+"agents": 333,
+"births": 0.206814,
+"deaths": 0.20763
+},
+{
+"step": 800,
+"agents": 276,
+"births": 0.210136,
+"deaths": 0.213811
+},
+{
+"step": 850,
+"agents": 232,
+"births": 0.210858,
+"deaths": 0.214461
+},
+{
+"step": 900,
+"agents": 204,
+"births": 0.179116,
+"deaths": 0.181701
+},
+{
+"step": 950,
+"agents": 173,
+"births": 0.18241,
+"deaths": 0.185663
+},
+{
+"step": 1000,
+"agents": 154,
+"births": 0.173944,
+"deaths": 0.176217
+}
+]
+},
+{
+"way": "nothing is contested, so no mind is copied to a loser",
+"seed": 1,
+"world": "C0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50001",
+"moments": [
+{
+"step": 50,
+"agents": 96,
+"births": 0.447264,
+"deaths": 0.447793
+},
+{
+"step": 100,
+"agents": 105,
+"births": 0.166008,
+"deaths": 0.164136
+},
+{
+"step": 150,
+"agents": 116,
+"births": 0.166636,
+"deaths": 0.164588
+},
+{
+"step": 200,
+"agents": 115,
+"births": 0.170793,
+"deaths": 0.170962
+},
+{
+"step": 250,
+"agents": 167,
+"births": 0.215071,
+"deaths": 0.20755
+},
+{
+"step": 300,
+"agents": 177,
+"births": 0.210748,
+"deaths": 0.209579
+},
+{
+"step": 350,
+"agents": 132,
+"births": 0.17632,
+"deaths": 0.182086
+},
+{
+"step": 400,
+"agents": 123,
+"births": 0.141911,
+"deaths": 0.143401
+},
+{
+"step": 450,
+"agents": 116,
+"births": 0.138303,
+"deaths": 0.139484
+},
+{
+"step": 500,
+"agents": 104,
+"births": 0.186294,
+"deaths": 0.188499
+},
+{
+"step": 550,
+"agents": 70,
+"births": 0.183224,
+"deaths": 0.192136
+},
+{
+"step": 600,
+"agents": 45,
+"births": 0.168327,
+"deaths": 0.177224
+},
+{
+"step": 650,
+"agents": 42,
+"births": 0.192064,
+"deaths": 0.193331
+},
+{
+"step": 700,
+"agents": 41,
+"births": 0.195928,
+"deaths": 0.19638
+},
+{
+"step": 750,
+"agents": 35,
+"births": 0.181185,
+"deaths": 0.184171
+},
+{
+"step": 800,
+"agents": 148,
+"births": 0.264253,
+"deaths": 0.238688
+},
+{
+"step": 850,
+"agents": 140,
+"births": 0.250633,
+"deaths": 0.251758
+},
+{
+"step": 900,
+"agents": 383,
+"births": 0.268187,
+"deaths": 0.249773
+},
+{
+"step": 950,
+"agents": 424,
+"births": 0.261408,
+"deaths": 0.259345
+},
+{
+"step": 1000,
+"agents": 466,
+"births": 0.236283,
+"deaths": 0.234364
+}
+]
+},
+{
+"way": "nothing is contested, so no mind is copied to a loser",
+"seed": 2,
+"world": "C0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50002",
+"moments": [
+{
+"step": 50,
+"agents": 158,
+"births": 0.39313,
+"deaths": 0.386704
+},
+{
+"step": 100,
+"agents": 187,
+"births": 0.19931,
+"deaths": 0.195972
+},
+{
+"step": 150,
+"agents": 195,
+"births": 0.174728,
+"deaths": 0.173913
+},
+{
+"step": 200,
+"agents": 180,
+"births": 0.175371,
+"deaths": 0.176973
+},
+{
+"step": 250,
+"agents": 202,
+"births": 0.196274,
+"deaths": 0.19401
+},
+{
+"step": 300,
+"agents": 232,
+"births": 0.199735,
+"deaths": 0.196894
+},
+{
+"step": 350,
+"agents": 210,
+"births": 0.197859,
+"deaths": 0.199838
+},
+{
+"step": 400,
+"agents": 188,
+"births": 0.200553,
+"deaths": 0.202724
+},
+{
+"step": 450,
+"agents": 198,
+"births": 0.202247,
+"deaths": 0.201226
+},
+{
+"step": 500,
+"agents": 200,
+"births": 0.224138,
+"deaths": 0.223929
+},
+{
+"step": 550,
+"agents": 258,
+"births": 0.226128,
+"deaths": 0.22072
+},
+{
+"step": 600,
+"agents": 241,
+"births": 0.221126,
+"deaths": 0.222447
+},
+{
+"step": 650,
+"agents": 236,
+"births": 0.24823,
+"deaths": 0.248646
+},
+{
+"step": 700,
+"agents": 269,
+"births": 0.263585,
+"deaths": 0.261009
+},
+{
+"step": 750,
+"agents": 308,
+"births": 0.261293,
+"deaths": 0.258579
+},
+{
+"step": 800,
+"agents": 299,
+"births": 0.27826,
+"deaths": 0.278884
+},
+{
+"step": 850,
+"agents": 331,
+"births": 0.284045,
+"deaths": 0.281819
+},
+{
+"step": 900,
+"agents": 336,
+"births": 0.301766,
+"deaths": 0.301433
+},
+{
+"step": 950,
+"agents": 287,
+"births": 0.315381,
+"deaths": 0.318579
+},
+{
+"step": 1000,
+"agents": 261,
+"births": 0.311306,
+"deaths": 0.313239
+}
+]
+},
+{
+"way": "nothing is contested, so no mind is copied to a loser",
+"seed": 3,
+"world": "C0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50003",
+"moments": [
+{
+"step": 50,
+"agents": 88,
+"births": 0.468746,
+"deaths": 0.470431
+},
+{
+"step": 100,
+"agents": 103,
+"births": 0.214128,
+"deaths": 0.210806
+},
+{
+"step": 150,
+"agents": 115,
+"births": 0.214972,
+"deaths": 0.212797
+},
+{
+"step": 200,
+"agents": 78,
+"births": 0.202892,
+"deaths": 0.211252
+},
+{
+"step": 250,
+"agents": 87,
+"births": 0.268017,
+"deaths": 0.265897
+},
+{
+"step": 300,
+"agents": 81,
+"births": 0.378799,
+"deaths": 0.380212
+},
+{
+"step": 350,
+"agents": 99,
+"births": 0.463324,
+"deaths": 0.459383
+},
+{
+"step": 400,
+"agents": 100,
+"births": 0.477753,
+"deaths": 0.477552
+},
+{
+"step": 450,
+"agents": 101,
+"births": 0.466806,
+"deaths": 0.466597
+},
+{
+"step": 500,
+"agents": 82,
+"births": 0.513937,
+"deaths": 0.518075
+},
+{
+"step": 550,
+"agents": 83,
+"births": 0.587399,
+"deaths": 0.587154
+},
+{
+"step": 600,
+"agents": 80,
+"births": 0.604857,
+"deaths": 0.605538
+},
+{
+"step": 650,
+"agents": 108,
+"births": 0.60477,
+"deaths": 0.599672
+},
+{
+"step": 700,
+"agents": 107,
+"births": 0.579634,
+"deaths": 0.57981
+},
+{
+"step": 750,
+"agents": 108,
+"births": 0.58935,
+"deaths": 0.589161
+},
+{
+"step": 800,
+"agents": 116,
+"births": 0.578992,
+"deaths": 0.577626
+},
+{
+"step": 850,
+"agents": 113,
+"births": 0.581461,
+"deaths": 0.581992
+},
+{
+"step": 900,
+"agents": 125,
+"births": 0.603855,
+"deaths": 0.60179
+},
+{
+"step": 950,
+"agents": 364,
+"births": 0.6242,
+"deaths": 0.597349
+},
+{
+"step": 1000,
+"agents": 476,
+"births": 0.671076,
+"deaths": 0.665527
+}
+]
+},
+{
+"way": "nothing is contested, so no mind is copied to a loser",
+"seed": 4,
+"world": "C0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50004",
+"moments": [
+{
+"step": 50,
+"agents": 130,
+"births": 0.426351,
+"deaths": 0.422819
+},
+{
+"step": 100,
+"agents": 136,
+"births": 0.220505,
+"deaths": 0.21963
+},
+{
+"step": 150,
+"agents": 96,
+"births": 0.220658,
+"deaths": 0.227971
+},
+{
+"step": 200,
+"agents": 106,
+"births": 0.233166,
+"deaths": 0.231156
+},
+{
+"step": 250,
+"agents": 129,
+"births": 0.247159,
+"deaths": 0.243075
+},
+{
+"step": 300,
+"agents": 130,
+"births": 0.251353,
+"deaths": 0.251207
+},
+{
+"step": 350,
+"agents": 101,
+"births": 0.195976,
+"deaths": 0.201186
+},
+{
+"step": 400,
+"agents": 110,
+"births": 0.165154,
+"deaths": 0.163521
+},
+{
+"step": 450,
+"agents": 120,
+"births": 0.163745,
+"deaths": 0.162043
+},
+{
+"step": 500,
+"agents": 120,
+"births": 0.165099,
+"deaths": 0.165099
+},
+{
+"step": 550,
+"agents": 118,
+"births": 0.181557,
+"deaths": 0.181876
+},
+{
+"step": 600,
+"agents": 102,
+"births": 0.156466,
+"deaths": 0.159461
+},
+{
+"step": 650,
+"agents": 88,
+"births": 0.133755,
+"deaths": 0.13681
+},
+{
+"step": 700,
+"agents": 55,
+"births": 0.139172,
+"deaths": 0.14907
+},
+{
+"step": 750,
+"agents": 49,
+"births": 0.119694,
+"deaths": 0.122241
+},
+{
+"step": 800,
+"agents": 52,
+"births": 0.151589,
+"deaths": 0.150367
+},
+{
+"step": 850,
+"agents": 45,
+"births": 0.206342,
+"deaths": 0.209383
+},
+{
+"step": 900,
+"agents": 43,
+"births": 0.22049,
+"deaths": 0.221381
+},
+{
+"step": 950,
+"agents": 52,
+"births": 0.22496,
+"deaths": 0.221325
+},
+{
+"step": 1000,
+"agents": 51,
+"births": 0.213527,
+"deaths": 0.213921
+}
+]
+},
+{
+"way": "nothing is contested, so no mind is copied to a loser",
+"seed": 5,
+"world": "C0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50005",
+"moments": [
+{
+"step": 50,
+"agents": 105,
+"births": 0.434447,
+"deaths": 0.433844
+},
+{
+"step": 100,
+"agents": 93,
+"births": 0.152524,
+"deaths": 0.154742
+},
+{
+"step": 150,
+"agents": 84,
+"births": 0.136554,
+"deaths": 0.13854
+},
+{
+"step": 200,
+"agents": 51,
+"births": 0.0852,
+"deaths": 0.094929
+},
+{
+"step": 250,
+"agents": 40,
+"births": 0.075472,
+"deaths": 0.080298
+},
+{
+"step": 300,
+"agents": 24,
+"births": 0.046773,
+"deaths": 0.056246
+},
+{
+"step": 350,
+"agents": 12,
+"births": 0.336316,
+"deaths": 0.342632
+},
+{
+"step": 400,
+"agents": 8,
+"births": 0,
+"deaths": 0.009479
+}
+]
+},
+{
+"way": "minds are copied without mistakes",
+"seed": 0,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0r2z1-R0f100l20p100-T4096-S201",
+"moments": [
+{
+"step": 50,
+"agents": 281,
+"births": 0.294121,
+"deaths": 0.283948
+},
+{
+"step": 100,
+"agents": 255,
+"births": 0.012327,
+"deaths": 0.014293
+},
+{
+"step": 150,
+"agents": 237,
+"births": 0.000974,
+"deaths": 0.002436
+},
+{
+"step": 200,
+"agents": 248,
+"births": 0.008257,
+"deaths": 0.007349
+},
+{
+"step": 250,
+"agents": 257,
+"births": 0.005265,
+"deaths": 0.004547
+},
+{
+"step": 300,
+"agents": 264,
+"births": 0.003507,
+"deaths": 0.002973
+},
+{
+"step": 350,
+"agents": 251,
+"births": 0.0029,
+"deaths": 0.003918
+},
+{
+"step": 400,
+"agents": 239,
+"births": 0.001291,
+"deaths": 0.002259
+},
+{
+"step": 450,
+"agents": 226,
+"births": 0.002699,
+"deaths": 0.003831
+},
+{
+"step": 500,
+"agents": 233,
+"births": 0.006785,
+"deaths": 0.006168
+},
+{
+"step": 550,
+"agents": 236,
+"births": 0.008799,
+"deaths": 0.008545
+},
+{
+"step": 600,
+"agents": 188,
+"births": 0.000912,
+"deaths": 0.005289
+},
+{
+"step": 650,
+"agents": 174,
+"births": 0.000654,
+"deaths": 0.002179
+},
+{
+"step": 700,
+"agents": 157,
+"births": 0,
+"deaths": 0.002025
+},
+{
+"step": 750,
+"agents": 128,
+"births": 0,
+"deaths": 0.004111
+},
+{
+"step": 800,
+"agents": 114,
+"births": 0,
+"deaths": 0.002355
+},
+{
+"step": 850,
+"agents": 102,
+"births": 0,
+"deaths": 0.002205
+},
+{
+"step": 900,
+"agents": 86,
+"births": 0,
+"deaths": 0.003459
+},
+{
+"step": 950,
+"agents": 72,
+"births": 0,
+"deaths": 0.003659
+},
+{
+"step": 1000,
+"agents": 61,
+"births": 0,
+"deaths": 0.003294
+}
+]
+},
+{
+"way": "minds are copied without mistakes",
+"seed": 1,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0r2z1-R0f100l20p100-T4096-S50001",
+"moments": [
+{
+"step": 50,
+"agents": 267,
+"births": 0.273826,
+"deaths": 0.263885
+},
+{
+"step": 100,
+"agents": 221,
+"births": 0.014257,
+"deaths": 0.018048
+},
+{
+"step": 150,
+"agents": 196,
+"births": 0,
+"deaths": 0.002398
+},
+{
+"step": 200,
+"agents": 162,
+"births": 0,
+"deaths": 0.003858
+},
+{
+"step": 250,
+"agents": 151,
+"births": 0,
+"deaths": 0.001407
+},
+{
+"step": 300,
+"agents": 139,
+"births": 0,
+"deaths": 0.00166
+},
+{
+"step": 350,
+"agents": 105,
+"births": 0.001024,
+"deaths": 0.006828
+},
+{
+"step": 400,
+"agents": 98,
+"births": 0.000397,
+"deaths": 0.001786
+},
+{
+"step": 450,
+"agents": 89,
+"births": 0.001712,
+"deaths": 0.003638
+},
+{
+"step": 500,
+"agents": 83,
+"births": 0.008776,
+"deaths": 0.010162
+},
+{
+"step": 550,
+"agents": 79,
+"births": 0.014369,
+"deaths": 0.015377
+},
+{
+"step": 600,
+"agents": 67,
+"births": 0.030867,
+"deaths": 0.034061
+},
+{
+"step": 650,
+"agents": 71,
+"births": 0.050239,
+"deaths": 0.049116
+},
+{
+"step": 700,
+"agents": 67,
+"births": 0.039143,
+"deaths": 0.040286
+},
+{
+"step": 750,
+"agents": 68,
+"births": 0.043273,
+"deaths": 0.042979
+},
+{
+"step": 800,
+"agents": 60,
+"births": 0.047073,
+"deaths": 0.049551
+},
+{
+"step": 850,
+"agents": 65,
+"births": 0.075205,
+"deaths": 0.073563
+},
+{
+"step": 900,
+"agents": 71,
+"births": 0.049321,
+"deaths": 0.047549
+},
+{
+"step": 950,
+"agents": 71,
+"births": 0.052913,
+"deaths": 0.052913
+},
+{
+"step": 1000,
+"agents": 66,
+"births": 0.052021,
+"deaths": 0.053508
+}
+]
+},
+{
+"way": "minds are copied without mistakes",
+"seed": 2,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0r2z1-R0f100l20p100-T4096-S50002",
+"moments": [
+{
+"step": 50,
+"agents": 322,
+"births": 0.216431,
+"deaths": 0.205882
+},
+{
+"step": 100,
+"agents": 284,
+"births": 0.006898,
+"deaths": 0.009443
+},
+{
+"step": 150,
+"agents": 252,
+"births": 0.000906,
+"deaths": 0.003324
+},
+{
+"step": 200,
+"agents": 226,
+"births": 0.000934,
+"deaths": 0.003141
+},
+{
+"step": 250,
+"agents": 212,
+"births": 0.014636,
+"deaths": 0.015917
+},
+{
+"step": 300,
+"agents": 192,
+"births": 0.002362,
+"deaths": 0.00433
+},
+{
+"step": 350,
+"agents": 170,
+"births": 0.000448,
+"deaths": 0.002913
+},
+{
+"step": 400,
+"agents": 160,
+"births": 0,
+"deaths": 0.00122
+},
+{
+"step": 450,
+"agents": 145,
+"births": 0,
+"deaths": 0.001939
+},
+{
+"step": 500,
+"agents": 126,
+"births": 0,
+"deaths": 0.002822
+},
+{
+"step": 550,
+"agents": 112,
+"births": 0,
+"deaths": 0.002338
+},
+{
+"step": 600,
+"agents": 93,
+"births": 0,
+"deaths": 0.003638
+},
+{
+"step": 650,
+"agents": 84,
+"births": 0,
+"deaths": 0.002062
+},
+{
+"step": 700,
+"agents": 72,
+"births": 0,
+"deaths": 0.00311
+},
+{
+"step": 750,
+"agents": 62,
+"births": 0,
+"deaths": 0.003021
+},
+{
+"step": 800,
+"agents": 52,
+"births": 0,
+"deaths": 0.003488
+},
+{
+"step": 850,
+"agents": 45,
+"births": 0,
+"deaths": 0.002954
+},
+{
+"step": 900,
+"agents": 34,
+"births": 0.002957,
+"deaths": 0.008379
+},
+{
+"step": 950,
+"agents": 23,
+"births": 0.065889,
+"deaths": 0.073439
+},
+{
+"step": 1000,
+"agents": 48,
+"births": 0.201507,
+"deaths": 0.189736
+}
+]
+},
+{
+"way": "minds are copied without mistakes",
+"seed": 3,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0r2z1-R0f100l20p100-T4096-S50003",
+"moments": [
+{
+"step": 50,
+"agents": 302,
+"births": 0.278981,
+"deaths": 0.268074
+},
+{
+"step": 100,
+"agents": 267,
+"births": 0.002263,
+"deaths": 0.004739
+},
+{
+"step": 150,
+"agents": 237,
+"births": 0.000317,
+"deaths": 0.002699
+},
+{
+"step": 200,
+"agents": 213,
+"births": 0.000805,
+"deaths": 0.002952
+},
+{
+"step": 250,
+"agents": 192,
+"births": 0,
+"deaths": 0.002057
+},
+{
+"step": 300,
+"agents": 175,
+"births": 0,
+"deaths": 0.001857
+},
+{
+"step": 350,
+"agents": 158,
+"births": 0,
+"deaths": 0.002067
+},
+{
+"step": 400,
+"agents": 142,
+"births": 0,
+"deaths": 0.002152
+},
+{
+"step": 450,
+"agents": 100,
+"births": 0,
+"deaths": 0.007484
+},
+{
+"step": 500,
+"agents": 81,
+"births": 0,
+"deaths": 0.004282
+},
+{
+"step": 550,
+"agents": 73,
+"births": 0,
+"deaths": 0.002119
+},
+{
+"step": 600,
+"agents": 63,
+"births": 0,
+"deaths": 0.002942
+},
+{
+"step": 650,
+"agents": 55,
+"births": 0,
+"deaths": 0.002696
+},
+{
+"step": 700,
+"agents": 51,
+"births": 0,
+"deaths": 0.001524
+},
+{
+"step": 750,
+"agents": 40,
+"births": 0,
+"deaths": 0.004861
+},
+{
+"step": 800,
+"agents": 37,
+"births": 0,
+"deaths": 0.001537
+},
+{
+"step": 850,
+"agents": 25,
+"births": 0,
+"deaths": 0.00789
+},
+{
+"step": 900,
+"agents": 18,
+"births": 0,
+"deaths": 0.006124
+},
+{
+"step": 950,
+"agents": 18,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 1000,
+"agents": 14,
+"births": 0,
+"deaths": 0.00545
+}
+]
+},
+{
+"way": "minds are copied without mistakes",
+"seed": 4,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0r2z1-R0f100l20p100-T4096-S50004",
+"moments": [
+{
+"step": 50,
+"agents": 395,
+"births": 0.218732,
+"deaths": 0.204563
+},
+{
+"step": 100,
+"agents": 445,
+"births": 0.059225,
+"deaths": 0.056821
+},
+{
+"step": 150,
+"agents": 473,
+"births": 0.043274,
+"deaths": 0.042055
+},
+{
+"step": 200,
+"agents": 524,
+"births": 0.040511,
+"deaths": 0.038451
+},
+{
+"step": 250,
+"agents": 598,
+"births": 0.052217,
+"deaths": 0.049556
+},
+{
+"step": 300,
+"agents": 606,
+"births": 0.034587,
+"deaths": 0.034324
+},
+{
+"step": 350,
+"agents": 614,
+"births": 0.025273,
+"deaths": 0.025013
+},
+{
+"step": 400,
+"agents": 562,
+"births": 0.004424,
+"deaths": 0.006194
+},
+{
+"step": 450,
+"agents": 518,
+"births": 0.003624,
+"deaths": 0.005251
+},
+{
+"step": 500,
+"agents": 482,
+"births": 0.004036,
+"deaths": 0.005475
+},
+{
+"step": 550,
+"agents": 439,
+"births": 0.002963,
+"deaths": 0.004836
+},
+{
+"step": 600,
+"agents": 408,
+"births": 0.004857,
+"deaths": 0.006318
+},
+{
+"step": 650,
+"agents": 385,
+"births": 0.007739,
+"deaths": 0.00891
+},
+{
+"step": 700,
+"agents": 379,
+"births": 0.007728,
+"deaths": 0.008039
+},
+{
+"step": 750,
+"agents": 349,
+"births": 0.009532,
+"deaths": 0.011185
+},
+{
+"step": 800,
+"agents": 353,
+"births": 0.024082,
+"deaths": 0.023857
+},
+{
+"step": 850,
+"agents": 345,
+"births": 0.011858,
+"deaths": 0.012321
+},
+{
+"step": 900,
+"agents": 336,
+"births": 0.009679,
+"deaths": 0.01021
+},
+{
+"step": 950,
+"agents": 334,
+"births": 0.020173,
+"deaths": 0.020294
+},
+{
+"step": 1000,
+"agents": 320,
+"births": 0.013438,
+"deaths": 0.014294
+}
+]
+},
+{
+"way": "minds are copied without mistakes",
+"seed": 5,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0r2z1-R0f100l20p100-T4096-S50005",
+"moments": [
+{
+"step": 50,
+"agents": 309,
+"births": 0.358642,
+"deaths": 0.346491
+},
+{
+"step": 100,
+"agents": 293,
+"births": 0.017882,
+"deaths": 0.018908
+},
+{
+"step": 150,
+"agents": 273,
+"births": 0,
+"deaths": 0.001414
+},
+{
+"step": 200,
+"agents": 246,
+"births": 0.000154,
+"deaths": 0.002234
+},
+{
+"step": 250,
+"agents": 220,
+"births": 0,
+"deaths": 0.00224
+},
+{
+"step": 300,
+"agents": 200,
+"births": 0,
+"deaths": 0.001924
+},
+{
+"step": 350,
+"agents": 181,
+"births": 0,
+"deaths": 0.001969
+},
+{
+"step": 400,
+"agents": 166,
+"births": 0,
+"deaths": 0.001722
+},
+{
+"step": 450,
+"agents": 149,
+"births": 0,
+"deaths": 0.002166
+},
+{
+"step": 500,
+"agents": 136,
+"births": 0,
+"deaths": 0.001811
+},
+{
+"step": 550,
+"agents": 121,
+"births": 0,
+"deaths": 0.002309
+},
+{
+"step": 600,
+"agents": 107,
+"births": 0,
+"deaths": 0.002476
+},
+{
+"step": 650,
+"agents": 88,
+"births": 0,
+"deaths": 0.003878
+},
+{
+"step": 700,
+"agents": 85,
+"births": 0,
+"deaths": 0.000696
+},
+{
+"step": 750,
+"agents": 78,
+"births": 0,
+"deaths": 0.001737
+},
+{
+"step": 800,
+"agents": 71,
+"births": 0,
+"deaths": 0.001895
+},
+{
+"step": 850,
+"agents": 67,
+"births": 0,
+"deaths": 0.00115
+},
+{
+"step": 900,
+"agents": 42,
+"births": 0,
+"deaths": 0.009897
+},
+{
+"step": 950,
+"agents": 32,
+"births": 0,
+"deaths": 0.00523
+},
+{
+"step": 1000,
+"agents": 26,
+"births": 0,
+"deaths": 0.003932
+}
+]
+},
+{
+"way": "every copy has mistakes",
+"seed": 0,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p1r2z1-R0f100l20p100-T4096-S201",
+"moments": [
+{
+"step": 50,
+"agents": 271,
+"births": 0.258355,
+"deaths": 0.247945
+},
+{
+"step": 100,
+"agents": 290,
+"births": 0.022545,
+"deaths": 0.021223
+},
+{
+"step": 150,
+"agents": 258,
+"births": 0.001234,
+"deaths": 0.003557
+},
+{
+"step": 200,
+"agents": 239,
+"births": 0,
+"deaths": 0.001536
+},
+{
+"step": 250,
+"agents": 214,
+"births": 0.000177,
+"deaths": 0.002391
+},
+{
+"step": 300,
+"agents": 180,
+"births": 0.000505,
+"deaths": 0.003937
+},
+{
+"step": 350,
+"agents": 160,
+"births": 0.001164,
+"deaths": 0.003493
+},
+{
+"step": 400,
+"agents": 135,
+"births": 0.003485,
+"deaths": 0.006971
+},
+{
+"step": 450,
+"agents": 121,
+"births": 0.000156,
+"deaths": 0.002346
+},
+{
+"step": 500,
+"agents": 107,
+"births": 0.000687,
+"deaths": 0.00309
+},
+{
+"step": 550,
+"agents": 92,
+"births": 0.001244,
+"deaths": 0.004355
+},
+{
+"step": 600,
+"agents": 81,
+"births": 0.005225,
+"deaths": 0.007724
+},
+{
+"step": 650,
+"agents": 88,
+"births": 0.004913,
+"deaths": 0.00335
+},
+{
+"step": 700,
+"agents": 81,
+"births": 0,
+"deaths": 0.001661
+},
+{
+"step": 750,
+"agents": 74,
+"births": 0.002331,
+"deaths": 0.004144
+},
+{
+"step": 800,
+"agents": 78,
+"births": 0.0298,
+"deaths": 0.028676
+},
+{
+"step": 850,
+"agents": 84,
+"births": 0.033213,
+"deaths": 0.031668
+},
+{
+"step": 900,
+"agents": 74,
+"births": 0.000758,
+"deaths": 0.003286
+},
+{
+"step": 950,
+"agents": 62,
+"births": 0.001218,
+"deaths": 0.004871
+},
+{
+"step": 1000,
+"agents": 56,
+"births": 0,
+"deaths": 0.002048
+}
+]
+},
+{
+"way": "every copy has mistakes",
+"seed": 1,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p1r2z1-R0f100l20p100-T4096-S50001",
+"moments": [
+{
+"step": 50,
+"agents": 168,
+"births": 0.22499,
+"deaths": 0.219543
+},
+{
+"step": 100,
+"agents": 144,
+"births": 0.0044,
+"deaths": 0.0076
+},
+{
+"step": 150,
+"agents": 127,
+"births": 0.000439,
+"deaths": 0.002929
+},
+{
+"step": 200,
+"agents": 116,
+"births": 0.000653,
+"deaths": 0.00245
+},
+{
+"step": 250,
+"agents": 104,
+"births": 0.000916,
+"deaths": 0.003115
+},
+{
+"step": 300,
+"agents": 81,
+"births": 0.009646,
+"deaths": 0.014805
+},
+{
+"step": 350,
+"agents": 75,
+"births": 0.015824,
+"deaths": 0.017356
+},
+{
+"step": 400,
+"agents": 68,
+"births": 0.01812,
+"deaths": 0.020102
+},
+{
+"step": 450,
+"agents": 62,
+"births": 0.021092,
+"deaths": 0.022953
+},
+{
+"step": 500,
+"agents": 65,
+"births": 0.067324,
+"deaths": 0.066304
+},
+{
+"step": 550,
+"agents": 65,
+"births": 0.041525,
+"deaths": 0.041525
+},
+{
+"step": 600,
+"agents": 68,
+"births": 0.045373,
+"deaths": 0.044478
+},
+{
+"step": 650,
+"agents": 66,
+"births": 0.067459,
+"deaths": 0.068053
+},
+{
+"step": 700,
+"agents": 72,
+"births": 0.10438,
+"deaths": 0.102673
+},
+{
+"step": 750,
+"agents": 70,
+"births": 0.061951,
+"deaths": 0.062468
+},
+{
+"step": 800,
+"agents": 72,
+"births": 0.043082,
+"deaths": 0.04253
+},
+{
+"step": 850,
+"agents": 70,
+"births": 0.067797,
+"deaths": 0.068362
+},
+{
+"step": 900,
+"agents": 71,
+"births": 0.069631,
+"deaths": 0.069351
+},
+{
+"step": 950,
+"agents": 72,
+"births": 0.040154,
+"deaths": 0.039879
+},
+{
+"step": 1000,
+"agents": 73,
+"births": 0.058255,
+"deaths": 0.057963
+}
+]
+},
+{
+"way": "every copy has mistakes",
+"seed": 2,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p1r2z1-R0f100l20p100-T4096-S50002",
+"moments": [
+{
+"step": 50,
+"agents": 162,
+"births": 0.341044,
+"deaths": 0.336012
+},
+{
+"step": 100,
+"agents": 231,
+"births": 0.057631,
+"deaths": 0.050775
+},
+{
+"step": 150,
+"agents": 288,
+"births": 0.042067,
+"deaths": 0.037716
+},
+{
+"step": 200,
+"agents": 319,
+"births": 0.047735,
+"deaths": 0.045702
+},
+{
+"step": 250,
+"agents": 346,
+"births": 0.045298,
+"deaths": 0.043697
+},
+{
+"step": 300,
+"agents": 384,
+"births": 0.045172,
+"deaths": 0.04302
+},
+{
+"step": 350,
+"agents": 363,
+"births": 0.038955,
+"deaths": 0.040086
+},
+{
+"step": 400,
+"agents": 317,
+"births": 0.019316,
+"deaths": 0.021945
+},
+{
+"step": 450,
+"agents": 282,
+"births": 0.001455,
+"deaths": 0.003769
+},
+{
+"step": 500,
+"agents": 247,
+"births": 0.000455,
+"deaths": 0.003112
+},
+{
+"step": 550,
+"agents": 210,
+"births": 0.001503,
+"deaths": 0.004774
+},
+{
+"step": 600,
+"agents": 180,
+"births": 0.000613,
+"deaths": 0.003679
+},
+{
+"step": 650,
+"agents": 161,
+"births": 0,
+"deaths": 0.002258
+},
+{
+"step": 700,
+"agents": 143,
+"births": 0.000131,
+"deaths": 0.002497
+},
+{
+"step": 750,
+"agents": 126,
+"births": 0.000599,
+"deaths": 0.003143
+},
+{
+"step": 800,
+"agents": 114,
+"births": 0.000167,
+"deaths": 0.002175
+},
+{
+"step": 850,
+"agents": 102,
+"births": 0,
+"deaths": 0.002246
+},
+{
+"step": 900,
+"agents": 93,
+"births": 0,
+"deaths": 0.001831
+},
+{
+"step": 950,
+"agents": 76,
+"births": 0,
+"deaths": 0.003979
+},
+{
+"step": 1000,
+"agents": 68,
+"births": 0,
+"deaths": 0.00229
+}
+]
+},
+{
+"way": "every copy has mistakes",
+"seed": 3,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p1r2z1-R0f100l20p100-T4096-S50003",
+"moments": [
+{
+"step": 50,
+"agents": 316,
+"births": 0.443268,
+"deaths": 0.429652
+},
+{
+"step": 100,
+"agents": 438,
+"births": 0.048398,
+"deaths": 0.042311
+},
+{
+"step": 150,
+"agents": 464,
+"births": 0.017498,
+"deaths": 0.016369
+},
+{
+"step": 200,
+"agents": 440,
+"births": 0.004749,
+"deaths": 0.005814
+},
+{
+"step": 250,
+"agents": 413,
+"births": 0.005648,
+"deaths": 0.006908
+},
+{
+"step": 300,
+"agents": 383,
+"births": 0.007583,
+"deaths": 0.009089
+},
+{
+"step": 350,
+"agents": 355,
+"births": 0.012413,
+"deaths": 0.013944
+},
+{
+"step": 400,
+"agents": 332,
+"births": 0.005207,
+"deaths": 0.006537
+},
+{
+"step": 450,
+"agents": 285,
+"births": 0.00577,
+"deaths": 0.008852
+},
+{
+"step": 500,
+"agents": 276,
+"births": 0.006495,
+"deaths": 0.007144
+},
+{
+"step": 550,
+"agents": 266,
+"births": 0.004053,
+"deaths": 0.00479
+},
+{
+"step": 600,
+"agents": 250,
+"births": 0.003782,
+"deaths": 0.005017
+},
+{
+"step": 650,
+"agents": 218,
+"births": 0.002336,
+"deaths": 0.005006
+},
+{
+"step": 700,
+"agents": 219,
+"births": 0.004668,
+"deaths": 0.004576
+},
+{
+"step": 750,
+"agents": 197,
+"births": 0.020688,
+"deaths": 0.022795
+},
+{
+"step": 800,
+"agents": 174,
+"births": 0.00273,
+"deaths": 0.005241
+},
+{
+"step": 850,
+"agents": 160,
+"births": 0.004071,
+"deaths": 0.005747
+},
+{
+"step": 900,
+"agents": 155,
+"births": 0.007089,
+"deaths": 0.007733
+},
+{
+"step": 950,
+"agents": 165,
+"births": 0.012088,
+"deaths": 0.010855
+},
+{
+"step": 1000,
+"agents": 146,
+"births": 0.003743,
+"deaths": 0.006195
+}
+]
+},
+{
+"way": "every copy has mistakes",
+"seed": 4,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p1r2z1-R0f100l20p100-T4096-S50004",
+"moments": [
+{
+"step": 50,
+"agents": 394,
+"births": 0.307426,
+"deaths": 0.294864
+},
+{
+"step": 100,
+"agents": 360,
+"births": 0.010487,
+"deaths": 0.012296
+},
+{
+"step": 150,
+"agents": 307,
+"births": 0.005027,
+"deaths": 0.008198
+},
+{
+"step": 200,
+"agents": 268,
+"births": 0.00056,
+"deaths": 0.003287
+},
+{
+"step": 250,
+"agents": 244,
+"births": 0,
+"deaths": 0.001869
+},
+{
+"step": 300,
+"agents": 219,
+"births": 0,
+"deaths": 0.002155
+},
+{
+"step": 350,
+"agents": 195,
+"births": 0,
+"deaths": 0.002333
+},
+{
+"step": 400,
+"agents": 173,
+"births": 0,
+"deaths": 0.002397
+},
+{
+"step": 450,
+"agents": 149,
+"births": 0,
+"deaths": 0.003034
+},
+{
+"step": 500,
+"agents": 135,
+"births": 0,
+"deaths": 0.001965
+},
+{
+"step": 550,
+"agents": 122,
+"births": 0,
+"deaths": 0.002026
+},
+{
+"step": 600,
+"agents": 110,
+"births": 0,
+"deaths": 0.002094
+},
+{
+"step": 650,
+"agents": 100,
+"births": 0,
+"deaths": 0.001905
+},
+{
+"step": 700,
+"agents": 94,
+"births": 0,
+"deaths": 0.001236
+},
+{
+"step": 750,
+"agents": 88,
+"births": 0,
+"deaths": 0.00131
+},
+{
+"step": 800,
+"agents": 78,
+"births": 0,
+"deaths": 0.002369
+},
+{
+"step": 850,
+"agents": 69,
+"births": 0,
+"deaths": 0.002501
+},
+{
+"step": 900,
+"agents": 61,
+"births": 0,
+"deaths": 0.002468
+},
+{
+"step": 950,
+"agents": 54,
+"births": 0,
+"deaths": 0.002417
+},
+{
+"step": 1000,
+"agents": 51,
+"births": 0,
+"deaths": 0.001167
+}
+]
+},
+{
+"way": "every copy has mistakes",
+"seed": 5,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p1r2z1-R0f100l20p100-T4096-S50005",
+"moments": [
+{
+"step": 50,
+"agents": 142,
+"births": 0.425676,
+"deaths": 0.421734
+},
+{
+"step": 100,
+"agents": 152,
+"births": 0.10052,
+"deaths": 0.099365
+},
+{
+"step": 150,
+"agents": 140,
+"births": 0.10337,
+"deaths": 0.104975
+},
+{
+"step": 200,
+"agents": 145,
+"births": 0.012278,
+"deaths": 0.011572
+},
+{
+"step": 250,
+"agents": 249,
+"births": 0.033124,
+"deaths": 0.022392
+},
+{
+"step": 300,
+"agents": 328,
+"births": 0.039512,
+"deaths": 0.034248
+},
+{
+"step": 350,
+"agents": 318,
+"births": 0.017841,
+"deaths": 0.018448
+},
+{
+"step": 400,
+"agents": 301,
+"births": 0.009266,
+"deaths": 0.010367
+},
+{
+"step": 450,
+"agents": 285,
+"births": 0.011779,
+"deaths": 0.012887
+},
+{
+"step": 500,
+"agents": 281,
+"births": 0.022155,
+"deaths": 0.022436
+},
+{
+"step": 550,
+"agents": 275,
+"births": 0.020144,
+"deaths": 0.020576
+},
+{
+"step": 600,
+"agents": 263,
+"births": 0.029648,
+"deaths": 0.03053
+},
+{
+"step": 650,
+"agents": 261,
+"births": 0.019371,
+"deaths": 0.019528
+},
+{
+"step": 700,
+"agents": 274,
+"births": 0.024751,
+"deaths": 0.023764
+},
+{
+"step": 750,
+"agents": 295,
+"births": 0.033029,
+"deaths": 0.03154
+},
+{
+"step": 800,
+"agents": 304,
+"births": 0.027251,
+"deaths": 0.026664
+},
+{
+"step": 850,
+"agents": 298,
+"births": 0.016173,
+"deaths": 0.016571
+},
+{
+"step": 900,
+"agents": 267,
+"births": 0.008964,
+"deaths": 0.011118
+},
+{
+"step": 950,
+"agents": 259,
+"births": 0.011188,
+"deaths": 0.011809
+},
+{
+"step": 1000,
+"agents": 258,
+"births": 0.006644,
+"deaths": 0.00672
+}
+]
+},
+{
+"way": "nobody dies by chance",
+"seed": 0,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S201",
+"moments": [
+{
+"step": 50,
+"agents": 1892,
+"births": 0.311694,
+"deaths": 0.287599
+},
+{
+"step": 100,
+"agents": 1596,
+"births": 0.087227,
+"deaths": 0.090639
+},
+{
+"step": 150,
+"agents": 1326,
+"births": 0.050095,
+"deaths": 0.053879
+},
+{
+"step": 200,
+"agents": 1323,
+"births": 0.056415,
+"deaths": 0.05646
+},
+{
+"step": 250,
+"agents": 1157,
+"births": 0.062528,
+"deaths": 0.065148
+},
+{
+"step": 300,
+"agents": 849,
+"births": 0.086276,
+"deaths": 0.09217
+},
+{
+"step": 350,
+"agents": 642,
+"births": 0.067403,
+"deaths": 0.07337
+},
+{
+"step": 400,
+"agents": 587,
+"births": 0.019655,
+"deaths": 0.021445
+},
+{
+"step": 450,
+"agents": 571,
+"births": 0.011482,
+"deaths": 0.012034
+},
+{
+"step": 500,
+"agents": 551,
+"births": 0.007603,
+"deaths": 0.008317
+},
+{
+"step": 550,
+"agents": 541,
+"births": 0.01175,
+"deaths": 0.01212
+},
+{
+"step": 600,
+"agents": 546,
+"births": 0.011804,
+"deaths": 0.011616
+},
+{
+"step": 650,
+"agents": 537,
+"births": 0.007587,
+"deaths": 0.007918
+},
+{
+"step": 700,
+"agents": 532,
+"births": 0.007226,
+"deaths": 0.007411
+},
+{
+"step": 750,
+"agents": 568,
+"births": 0.009209,
+"deaths": 0.007888
+},
+{
+"step": 800,
+"agents": 561,
+"births": 0.021579,
+"deaths": 0.021828
+},
+{
+"step": 850,
+"agents": 594,
+"births": 0.016453,
+"deaths": 0.015319
+},
+{
+"step": 900,
+"agents": 563,
+"births": 0.024921,
+"deaths": 0.025985
+},
+{
+"step": 950,
+"agents": 537,
+"births": 0.02671,
+"deaths": 0.027646
+},
+{
+"step": 1000,
+"agents": 503,
+"births": 0.015946,
+"deaths": 0.017261
+}
+]
+},
+{
+"way": "nobody dies by chance",
+"seed": 1,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50001",
+"moments": [
+{
+"step": 50,
+"agents": 163,
+"births": 0.418888,
+"deaths": 0.414721
+},
+{
+"step": 100,
+"agents": 164,
+"births": 0.048787,
+"deaths": 0.048662
+},
+{
+"step": 150,
+"agents": 161,
+"births": 0.004834,
+"deaths": 0.005206
+},
+{
+"step": 200,
+"agents": 161,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 250,
+"agents": 161,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 300,
+"agents": 161,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 350,
+"agents": 161,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 400,
+"agents": 161,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 450,
+"agents": 161,
+"births": 0.000124,
+"deaths": 0.000124
+},
+{
+"step": 500,
+"agents": 161,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 550,
+"agents": 161,
+"births": 0.000248,
+"deaths": 0.000248
+},
+{
+"step": 600,
+"agents": 161,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 650,
+"agents": 161,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 700,
+"agents": 161,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 750,
+"agents": 161,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 800,
+"agents": 161,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 850,
+"agents": 161,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 900,
+"agents": 161,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 950,
+"agents": 161,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 1000,
+"agents": 161,
+"births": 0,
+"deaths": 0
+}
+]
+},
+{
+"way": "nobody dies by chance",
+"seed": 2,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50002",
+"moments": [
+{
+"step": 50,
+"agents": 366,
+"births": 0.266983,
+"deaths": 0.254495
+},
+{
+"step": 100,
+"agents": 349,
+"births": 0.012367,
+"deaths": 0.01335
+},
+{
+"step": 150,
+"agents": 336,
+"births": 0.000176,
+"deaths": 0.000937
+},
+{
+"step": 200,
+"agents": 334,
+"births": 0,
+"deaths": 0.000119
+},
+{
+"step": 250,
+"agents": 326,
+"births": 0,
+"deaths": 0.000487
+},
+{
+"step": 300,
+"agents": 326,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 350,
+"agents": 323,
+"births": 0,
+"deaths": 0.000184
+},
+{
+"step": 400,
+"agents": 318,
+"births": 0,
+"deaths": 0.000314
+},
+{
+"step": 450,
+"agents": 313,
+"births": 0,
+"deaths": 0.000316
+},
+{
+"step": 500,
+"agents": 309,
+"births": 0,
+"deaths": 0.000258
+},
+{
+"step": 550,
+"agents": 309,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 600,
+"agents": 309,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 650,
+"agents": 309,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 700,
+"agents": 309,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 750,
+"agents": 309,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 800,
+"agents": 309,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 850,
+"agents": 309,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 900,
+"agents": 309,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 950,
+"agents": 309,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 1000,
+"agents": 309,
+"births": 0,
+"deaths": 0
+}
+]
+},
+{
+"way": "nobody dies by chance",
+"seed": 3,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50003",
+"moments": [
+{
+"step": 50,
+"agents": 435,
+"births": 0.332851,
+"deaths": 0.31816
+},
+{
+"step": 100,
+"agents": 366,
+"births": 0.057298,
+"deaths": 0.060912
+},
+{
+"step": 150,
+"agents": 398,
+"births": 0.035553,
+"deaths": 0.033837
+},
+{
+"step": 200,
+"agents": 443,
+"births": 0.014039,
+"deaths": 0.011912
+},
+{
+"step": 250,
+"agents": 458,
+"births": 0.010715,
+"deaths": 0.010059
+},
+{
+"step": 300,
+"agents": 467,
+"births": 0.006845,
+"deaths": 0.006458
+},
+{
+"step": 350,
+"agents": 469,
+"births": 0.007825,
+"deaths": 0.007739
+},
+{
+"step": 400,
+"agents": 470,
+"births": 0.002455,
+"deaths": 0.002413
+},
+{
+"step": 450,
+"agents": 470,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 500,
+"agents": 469,
+"births": 0,
+"deaths": 4.3e-05
+},
+{
+"step": 550,
+"agents": 469,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 600,
+"agents": 469,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 650,
+"agents": 469,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 700,
+"agents": 469,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 750,
+"agents": 469,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 800,
+"agents": 469,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 850,
+"agents": 467,
+"births": 0,
+"deaths": 8.5e-05
+},
+{
+"step": 900,
+"agents": 467,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 950,
+"agents": 466,
+"births": 0,
+"deaths": 4.3e-05
+},
+{
+"step": 1000,
+"agents": 466,
+"births": 0,
+"deaths": 0
+}
+]
+},
+{
+"way": "nobody dies by chance",
+"seed": 4,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50004",
+"moments": [
+{
+"step": 50,
+"agents": 326,
+"births": 0.222156,
+"deaths": 0.209991
+},
+{
+"step": 100,
+"agents": 304,
+"births": 0.007856,
+"deaths": 0.009261
+},
+{
+"step": 150,
+"agents": 304,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 200,
+"agents": 303,
+"births": 0,
+"deaths": 6.6e-05
+},
+{
+"step": 250,
+"agents": 303,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 300,
+"agents": 303,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 350,
+"agents": 303,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 400,
+"agents": 303,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 450,
+"agents": 303,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 500,
+"agents": 303,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 550,
+"agents": 303,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 600,
+"agents": 303,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 650,
+"agents": 303,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 700,
+"agents": 303,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 750,
+"agents": 303,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 800,
+"agents": 303,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 850,
+"agents": 303,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 900,
+"agents": 303,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 950,
+"agents": 303,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 1000,
+"agents": 303,
+"births": 0,
+"deaths": 0
+}
+]
+},
+{
+"way": "nobody dies by chance",
+"seed": 5,
+"world": "C3i1.5k0.1D1F0P1-B3h1l1m1-X3t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50005",
+"moments": [
+{
+"step": 50,
+"agents": 1351,
+"births": 0.270289,
+"deaths": 0.251137
+},
+{
+"step": 100,
+"agents": 433,
+"births": 0.173126,
+"deaths": 0.196488
+},
+{
+"step": 150,
+"agents": 387,
+"births": 0.080755,
+"deaths": 0.082951
+},
+{
+"step": 200,
+"agents": 398,
+"births": 0.039198,
+"deaths": 0.038616
+},
+{
+"step": 250,
+"agents": 419,
+"births": 0.009103,
+"deaths": 0.008081
+},
+{
+"step": 300,
+"agents": 451,
+"births": 0.008635,
+"deaths": 0.007165
+},
+{
+"step": 350,
+"agents": 448,
+"births": 0,
+"deaths": 0.000134
+},
+{
+"step": 400,
+"agents": 447,
+"births": 0,
+"deaths": 4.5e-05
+},
+{
+"step": 450,
+"agents": 446,
+"births": 0,
+"deaths": 4.5e-05
+},
+{
+"step": 500,
+"agents": 445,
+"births": 0,
+"deaths": 4.5e-05
+},
+{
+"step": 550,
+"agents": 445,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 600,
+"agents": 445,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 650,
+"agents": 445,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 700,
+"agents": 444,
+"births": 0,
+"deaths": 4.5e-05
+},
+{
+"step": 750,
+"agents": 444,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 800,
+"agents": 444,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 850,
+"agents": 444,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 900,
+"agents": 444,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 950,
+"agents": 444,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 1000,
+"agents": 444,
+"births": 0,
+"deaths": 0
+}
+]
+},
+{
+"way": "a parent may not hand over its place",
+"seed": 0,
+"world": "C3i1.5k0.1D1F0P1-B3l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S201",
+"moments": [
+{
+"step": 50,
+"agents": 230,
+"births": 0.491087,
+"deaths": 0.482536
+},
+{
+"step": 100,
+"agents": 158,
+"births": 0.202516,
+"deaths": 0.210532
+},
+{
+"step": 150,
+"agents": 131,
+"births": 0.004431,
+"deaths": 0.008169
+},
+{
+"step": 200,
+"agents": 115,
+"births": 0.000814,
+"deaths": 0.003417
+},
+{
+"step": 250,
+"agents": 101,
+"births": 0,
+"deaths": 0.002593
+},
+{
+"step": 300,
+"agents": 98,
+"births": 0,
+"deaths": 0.0006
+},
+{
+"step": 350,
+"agents": 87,
+"births": 0,
+"deaths": 0.002382
+},
+{
+"step": 400,
+"agents": 74,
+"births": 0,
+"deaths": 0.00329
+},
+{
+"step": 450,
+"agents": 64,
+"births": 0,
+"deaths": 0.00289
+},
+{
+"step": 500,
+"agents": 56,
+"births": 0,
+"deaths": 0.002721
+},
+{
+"step": 550,
+"agents": 52,
+"births": 0,
+"deaths": 0.001473
+},
+{
+"step": 600,
+"agents": 48,
+"births": 0,
+"deaths": 0.001608
+},
+{
+"step": 650,
+"agents": 40,
+"births": 0,
+"deaths": 0.003863
+},
+{
+"step": 700,
+"agents": 37,
+"births": 0,
+"deaths": 0.001545
+},
+{
+"step": 750,
+"agents": 35,
+"births": 0,
+"deaths": 0.001118
+},
+{
+"step": 800,
+"agents": 32,
+"births": 0,
+"deaths": 0.00184
+},
+{
+"step": 850,
+"agents": 27,
+"births": 0,
+"deaths": 0.003292
+},
+{
+"step": 900,
+"agents": 22,
+"births": 0,
+"deaths": 0.004237
+},
+{
+"step": 950,
+"agents": 17,
+"births": 0,
+"deaths": 0.005537
+},
+{
+"step": 1000,
+"agents": 11,
+"births": 0,
+"deaths": 0.008392
+}
+]
+},
+{
+"way": "a parent may not hand over its place",
+"seed": 1,
+"world": "C3i1.5k0.1D1F0P1-B3l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50001",
+"moments": [
+{
+"step": 50,
+"agents": 440,
+"births": 0.250889,
+"deaths": 0.233103
+},
+{
+"step": 100,
+"agents": 421,
+"births": 0.043765,
+"deaths": 0.044648
+},
+{
+"step": 150,
+"agents": 407,
+"births": 0.024377,
+"deaths": 0.025048
+},
+{
+"step": 200,
+"agents": 366,
+"births": 0.009872,
+"deaths": 0.012002
+},
+{
+"step": 250,
+"agents": 341,
+"births": 0.00655,
+"deaths": 0.007974
+},
+{
+"step": 300,
+"agents": 317,
+"births": 0.007914,
+"deaths": 0.009375
+},
+{
+"step": 350,
+"agents": 298,
+"births": 0.010457,
+"deaths": 0.011699
+},
+{
+"step": 400,
+"agents": 289,
+"births": 0.015606,
+"deaths": 0.016222
+},
+{
+"step": 450,
+"agents": 271,
+"births": 0.017717,
+"deaths": 0.019003
+},
+{
+"step": 500,
+"agents": 261,
+"births": 0.01795,
+"deaths": 0.018701
+},
+{
+"step": 550,
+"agents": 248,
+"births": 0.016319,
+"deaths": 0.017339
+},
+{
+"step": 600,
+"agents": 237,
+"births": 0.020025,
+"deaths": 0.020924
+},
+{
+"step": 650,
+"agents": 223,
+"births": 0.031942,
+"deaths": 0.033167
+},
+{
+"step": 700,
+"agents": 220,
+"births": 0.025777,
+"deaths": 0.026051
+},
+{
+"step": 750,
+"agents": 211,
+"births": 0.018871,
+"deaths": 0.019704
+},
+{
+"step": 800,
+"agents": 199,
+"births": 0.025917,
+"deaths": 0.027082
+},
+{
+"step": 850,
+"agents": 186,
+"births": 0.037018,
+"deaths": 0.03837
+},
+{
+"step": 900,
+"agents": 185,
+"births": 0.040438,
+"deaths": 0.040545
+},
+{
+"step": 950,
+"agents": 182,
+"births": 0.029415,
+"deaths": 0.029742
+},
+{
+"step": 1000,
+"agents": 176,
+"births": 0.0284,
+"deaths": 0.029068
+}
+]
+},
+{
+"way": "a parent may not hand over its place",
+"seed": 2,
+"world": "C3i1.5k0.1D1F0P1-B3l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50002",
+"moments": [
+{
+"step": 50,
+"agents": 196,
+"births": 0.512521,
+"deaths": 0.505192
+},
+{
+"step": 100,
+"agents": 170,
+"births": 0.151028,
+"deaths": 0.153742
+},
+{
+"step": 150,
+"agents": 145,
+"births": 0.021255,
+"deaths": 0.024456
+},
+{
+"step": 200,
+"agents": 131,
+"births": 0,
+"deaths": 0.00205
+},
+{
+"step": 250,
+"agents": 117,
+"births": 0,
+"deaths": 0.002261
+},
+{
+"step": 300,
+"agents": 111,
+"births": 0,
+"deaths": 0.001064
+},
+{
+"step": 350,
+"agents": 102,
+"births": 0,
+"deaths": 0.0017
+},
+{
+"step": 400,
+"agents": 85,
+"births": 0,
+"deaths": 0.003609
+},
+{
+"step": 450,
+"agents": 74,
+"births": 0,
+"deaths": 0.002666
+},
+{
+"step": 500,
+"agents": 63,
+"births": 0,
+"deaths": 0.003202
+},
+{
+"step": 550,
+"agents": 49,
+"births": 0,
+"deaths": 0.004875
+},
+{
+"step": 600,
+"agents": 40,
+"births": 0,
+"deaths": 0.004032
+},
+{
+"step": 650,
+"agents": 35,
+"births": 0,
+"deaths": 0.002711
+},
+{
+"step": 700,
+"agents": 30,
+"births": 0,
+"deaths": 0.003137
+},
+{
+"step": 750,
+"agents": 23,
+"births": 0,
+"deaths": 0.005368
+},
+{
+"step": 800,
+"agents": 17,
+"births": 0,
+"deaths": 0.006383
+},
+{
+"step": 850,
+"agents": 17,
+"births": 0,
+"deaths": 0
+},
+{
+"step": 900,
+"agents": 10,
+"births": 0,
+"deaths": 0.010495
+}
+]
+},
+{
+"way": "a parent may not hand over its place",
+"seed": 3,
+"world": "C3i1.5k0.1D1F0P1-B3l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50003",
+"moments": [
+{
+"step": 50,
+"agents": 518,
+"births": 0.377951,
+"deaths": 0.359369
+},
+{
+"step": 100,
+"agents": 573,
+"births": 0.19193,
+"deaths": 0.189975
+},
+{
+"step": 150,
+"agents": 617,
+"births": 0.155093,
+"deaths": 0.15367
+},
+{
+"step": 200,
+"agents": 605,
+"births": 0.120834,
+"deaths": 0.121222
+},
+{
+"step": 250,
+"agents": 628,
+"births": 0.087127,
+"deaths": 0.086376
+},
+{
+"step": 300,
+"agents": 639,
+"births": 0.099889,
+"deaths": 0.099541
+},
+{
+"step": 350,
+"agents": 690,
+"births": 0.086213,
+"deaths": 0.084681
+},
+{
+"step": 400,
+"agents": 700,
+"births": 0.064367,
+"deaths": 0.064081
+},
+{
+"step": 450,
+"agents": 697,
+"births": 0.099701,
+"deaths": 0.099786
+},
+{
+"step": 500,
+"agents": 636,
+"births": 0.10476,
+"deaths": 0.106605
+},
+{
+"step": 550,
+"agents": 683,
+"births": 0.104654,
+"deaths": 0.103238
+},
+{
+"step": 600,
+"agents": 650,
+"births": 0.108967,
+"deaths": 0.109944
+},
+{
+"step": 650,
+"agents": 686,
+"births": 0.08302,
+"deaths": 0.081953
+},
+{
+"step": 700,
+"agents": 692,
+"births": 0.068155,
+"deaths": 0.067984
+},
+{
+"step": 750,
+"agents": 712,
+"births": 0.049594,
+"deaths": 0.049033
+},
+{
+"step": 800,
+"agents": 714,
+"births": 0.056535,
+"deaths": 0.056479
+},
+{
+"step": 850,
+"agents": 687,
+"births": 0.059624,
+"deaths": 0.060376
+},
+{
+"step": 900,
+"agents": 636,
+"births": 0.050038,
+"deaths": 0.051605
+},
+{
+"step": 950,
+"agents": 713,
+"births": 0.059209,
+"deaths": 0.056937
+},
+{
+"step": 1000,
+"agents": 769,
+"births": 0.077455,
+"deaths": 0.07596
+}
+]
+},
+{
+"way": "a parent may not hand over its place",
+"seed": 4,
+"world": "C3i1.5k0.1D1F0P1-B3l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50004",
+"moments": [
+{
+"step": 50,
+"agents": 436,
+"births": 0.379163,
+"deaths": 0.364223
+},
+{
+"step": 100,
+"agents": 490,
+"births": 0.06726,
+"deaths": 0.064928
+},
+{
+"step": 150,
+"agents": 458,
+"births": 0.026166,
+"deaths": 0.02748
+},
+{
+"step": 200,
+"agents": 407,
+"births": 0.021716,
+"deaths": 0.024067
+},
+{
+"step": 250,
+"agents": 399,
+"births": 0.029903,
+"deaths": 0.030302
+},
+{
+"step": 300,
+"agents": 381,
+"births": 0.013734,
+"deaths": 0.014657
+},
+{
+"step": 350,
+"agents": 374,
+"births": 0.009119,
+"deaths": 0.009492
+},
+{
+"step": 400,
+"agents": 361,
+"births": 0.008463,
+"deaths": 0.009173
+},
+{
+"step": 450,
+"agents": 412,
+"births": 0.012019,
+"deaths": 0.009232
+},
+{
+"step": 500,
+"agents": 452,
+"births": 0.019279,
+"deaths": 0.017439
+},
+{
+"step": 550,
+"agents": 476,
+"births": 0.020461,
+"deaths": 0.019438
+},
+{
+"step": 600,
+"agents": 495,
+"births": 0.033573,
+"deaths": 0.032802
+},
+{
+"step": 650,
+"agents": 463,
+"births": 0.017158,
+"deaths": 0.018498
+},
+{
+"step": 700,
+"agents": 418,
+"births": 0.012105,
+"deaths": 0.014137
+},
+{
+"step": 750,
+"agents": 381,
+"births": 0.012702,
+"deaths": 0.014552
+},
+{
+"step": 800,
+"agents": 376,
+"births": 0.008605,
+"deaths": 0.008867
+},
+{
+"step": 850,
+"agents": 368,
+"births": 0.011388,
+"deaths": 0.011814
+},
+{
+"step": 900,
+"agents": 353,
+"births": 0.006487,
+"deaths": 0.007325
+},
+{
+"step": 950,
+"agents": 342,
+"births": 0.018418,
+"deaths": 0.019047
+},
+{
+"step": 1000,
+"agents": 322,
+"births": 0.011181,
+"deaths": 0.01239
+}
+]
+},
+{
+"way": "a parent may not hand over its place",
+"seed": 5,
+"world": "C3i1.5k0.1D1F0P1-B3l1m1-X3a9t8-L2K0-M8a1d0e0h16.16k0n10p0.5r2z1-R0f100l20p100-T4096-S50005",
+"moments": [
+{
+"step": 50,
+"agents": 350,
+"births": 0.268649,
+"deaths": 0.253573
+},
+{
+"step": 100,
+"agents": 343,
+"births": 0.02565,
+"deaths": 0.026061
+},
+{
+"step": 150,
+"agents": 343,
+"births": 0.016183,
+"deaths": 0.016183
+},
+{
+"step": 200,
+"agents": 329,
+"births": 0.007712,
+"deaths": 0.008556
+},
+{
+"step": 250,
+"agents": 360,
+"births": 0.021519,
+"deaths": 0.019716
+},
+{
+"step": 300,
+"agents": 331,
+"births": 0.007065,
+"deaths": 0.008758
+},
+{
+"step": 350,
+"agents": 342,
+"births": 0.010879,
+"deaths": 0.010228
+},
+{
+"step": 400,
+"agents": 335,
+"births": 0.008849,
+"deaths": 0.009254
+},
+{
+"step": 450,
+"agents": 310,
+"births": 0.00944,
+"deaths": 0.011057
+},
+{
+"step": 500,
+"agents": 283,
+"births": 0.008045,
+"deaths": 0.009917
+},
+{
+"step": 550,
+"agents": 286,
+"births": 0.005376,
+"deaths": 0.005164
+},
+{
+"step": 600,
+"agents": 261,
+"births": 0.001465,
+"deaths": 0.003295
+},
+{
+"step": 650,
+"agents": 233,
+"births": 0.000567,
+"deaths": 0.002837
+},
+{
+"step": 700,
+"agents": 212,
+"births": 0.000269,
+"deaths": 0.002152
+},
+{
+"step": 750,
+"agents": 200,
+"births": 0,
+"deaths": 0.001167
+},
+{
+"step": 800,
+"agents": 179,
+"births": 0,
+"deaths": 0.00222
+},
+{
+"step": 850,
+"agents": 159,
+"births": 0,
+"deaths": 0.002419
+},
+{
+"step": 900,
+"agents": 142,
+"births": 0,
+"deaths": 0.00228
+},
+{
+"step": 950,
+"agents": 129,
+"births": 0,
+"deaths": 0.001924
+},
+{
+"step": 1000,
+"agents": 114,
+"births": 0,
+"deaths": 0.002522
+}
+]
+}
+],
+"wide": [
+{
+"world": "C1c3g45F2P0-B0c20m2H1-X3a7-L1K0-M4l8r5u5-R1e0f1:100l4p50-T100000-S6213",
+"marks": [
+"3D"
+],
+"age": 128,
+"agents": 4508.0,
+"links_per_agent": 1.218944099378882,
+"hub": 7.0,
+"distance": 15.534392561372377,
+"room": 2.8124540245149747,
+"walk": 2.9539955091398036,
+"waist": 266.0,
+"torn": 0.4671694764862467
+},
+{
+"world": "C1c3g45F2P0-B0c20m2H1-X3a7-L1K0-M4l8r5u5-R1e0f1:100l4p50-T100000-S6213",
+"marks": [
+"3D"
+],
+"age": 1024,
+"agents": 4926.0,
+"links_per_agent": 1.1995533901745838,
+"hub": 5.0,
+"distance": 17.172528420625255,
+"room": 2.657063847280693,
+"walk": 2.9735774680464813,
+"waist": 249.0,
+"torn": 0.15874949248883474
+},
+{
+"world": "C5i4k0.5D1w3P3-B1c5H3-X1t4-L0K1-M2r1u3-R0f1:100l4-T16384-S763",
+"marks": [
+"3D",
+"stable",
+"quiet"
+],
+"age": 128,
+"agents": 3732.0,
+"links_per_agent": 1.610128617363344,
+"hub": 11.0,
+"distance": 21.867854590925333,
+"room": 2.462859183216746,
+"walk": 2.174664152300037,
+"waist": 15.0,
+"torn": 0.8842443729903537
+},
+{
+"world": "C5i4k0.5D1w3P3-B1c5H3-X1t4-L0K1-M2r1u3-R0f1:100l4-T16384-S763",
+"marks": [
+"3D",
+"stable",
+"quiet"
+],
+"age": 1024,
+"agents": 4486.0,
+"links_per_agent": 1.4043691484618814,
+"hub": 6.0,
+"distance": 10.939543394263636,
+"room": 3.320084961567126,
+"walk": 2.5020154156203334,
+"waist": 467.0,
+"torn": 0.833259028087383
+},
+{
+"world": "C3i2k0.1D1F1P2-B2c5H3-X4c1h5m1n100-L6K0-M8b32e0g1h16.16k2p0.5s0.3t1w30z0-R0f1000l4p100-T4096-S2455",
+"marks": [
+"3D",
+"quiet"
+],
+"age": 128,
+"agents": 6917.0,
+"links_per_agent": 1.1769553274540987,
+"hub": 14.0,
+"distance": 11.934214013782467,
+"room": 3.557557030053399,
+"walk": 3.0470320983695123,
+"waist": 336.0,
+"torn": 0.6034407980338297
+}
+]
+}

@@ -115,6 +115,12 @@ def parted(good, rest):
     return float((a[:, None] > b).mean() + (a[:, None] == b).mean() / 2), a, b
 
 
+def middling(x, rest):
+    """How far a world lies from the middle of the random worlds, over all twelve numbers: 0 is the middle itself, 0.5 is beyond all of them."""
+    x = np.atleast_2d(x)
+    return np.abs((rest[None] < x[:, None]).mean(axis=1) + (rest[None] == x[:, None]).mean(axis=1) / 2 - 0.5).mean(axis=1)
+
+
 def read(tries=2000):
     done = {r["world"]: r for r in rows()}
     print(len(done), "of", len(jobs()), "worlds are played")
@@ -152,6 +158,12 @@ def read(tries=2000):
         order = luck.permutation(len(both))
         chance.append(parted(both[order[:n]], both[order[n:]])[0])
     print(f"\nO4c. All twelve together tell the marked world from a random one in {won:.0%} of the pairs. Chance: middle {np.median(chance):.0%}, and as far in {(1 + sum(c >= won for c in chance)) / 201:.3f} of the cases")
+
+    # Not foreseen: the quarters of the marked worlds lie inside those of the random ones in nearly every number. So is it the extremes that they lack?
+    a, b = middling(good, rest), middling(rest, rest)
+    closer, flat = (a[:, None] < b).mean(), np.concatenate([a, b])
+    far = sum((mix[:n, None] < mix[n:]).mean() >= closer for mix in (luck.permutation(flat) for _ in range(5000)))
+    print(f"Seen afterwards: the marked world lies closer to the middle of the random ones in {closer:.0%} of the pairs, and chance gets there in {(far + 1) / 5001:.4f} of the cases")
 
     print("\nO4d. The same laws with other seeds, judged by a taste that never saw this law")
     steady = 0

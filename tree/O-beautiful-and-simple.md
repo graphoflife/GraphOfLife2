@@ -8,9 +8,9 @@ closest: M1
 ---
 ## Summary
 - **Asked:** Which worlds does the author find beautiful, and can simple rules make them?
-- **Found:** A hint from 82 choices: the author liked worlds that are nearly trees with a few loops. Later the author asked for more loops and no centre. A search through 1,568 laws found five that pass our tests for that in new worlds. All five have springs and veins.
-- **Open:** Whether the author likes those five. The second round of choices was not played.
-- **Stands:** Open again. O4 is running: it holds 17 worlds marked by the author against random ones. O5 asks why one looks so 3D and why one collapses.
+- **Found:** 82 choices hinted at near trees with a few loops (O1). Later the author asked for more loops and no centre, and five laws of 1,568 pass our tests for that (O3). Of 17 worlds marked by the author, no single number of twelve sets them apart. Together they do, weakly. A hint: the marked worlds avoid all extremes (O4). One looks 3D because nearly everybody has two or three links. One collapses because births stop (O5).
+- **Open:** Do these numbers find worlds that the author marks later?
+- **Stands:** Next, the marked worlds are made simpler, one law at a time.
 
 *Covers all up to O5. Updated on 1 January 2027.*
 
@@ -125,6 +125,15 @@ The numbers beside the pictures say little: the preferred world had more kinds o
 - **O4d.** Beauty belongs to the law, not to the seed: with other seeds at least 12 of the laws still lie above the middle of the random worlds.
 - **O4e.** All three worlds marked "3D" are wide in every direction (a random walker finds at least 1.8 dimensions, and the network is hard to cut in two: 0.25 or more). At most 3 in 10 random worlds are.
 
+**Result, 1 January 2027** (442 worlds, `lab/liked.py`). 16 marked worlds and 165 of the 340 random ones have a piece of 50 agents at every moment.
+- **O4a. Wrong.** None of the twelve numbers parts the two heaps. The best is how well a world falls into groups, and chance does as well in 1 of 16 cases.
+- **O4b. Right.** 12 of 16 have a smaller hub than the middle random world.
+- **O4c. Right, but weak.** All twelve together tell the marked world in 73% of the pairs. Guessing gives half. Chance does as well in 1 or 2 of 100 cases.
+- **O4d. Right.** With other seeds 14 of 16 laws still lie above the middle of the random worlds. So what the numbers see belongs to the law.
+- **O4e. Half right.** All three "3D" worlds are wide. But so are 92 of 165 random worlds, where at most 3 in 10 were foreseen. So this measure does not say what the author saw.
+
+**Seen afterwards, not foreseen:** in nearly every number the marked worlds lie *inside* the random ones. They are never the most linked, the busiest or the loosest. Counted over all twelve numbers, the marked world lies closer to the middle of the random ones in 77% of the pairs, and chance gets there in fewer than 1 of 1,000 cases. That one plain count does better than the twelve points. So the author's worlds may be those *without extremes*. *(A hint, because we looked after the run.)* This can be tested on worlds the author marks later.
+
 **What this cannot say:** 16 worlds are few. A number that passes here is a candidate. It counts for good only if it also finds worlds that the author marks later.
 
 ## O5. Why does one look so 3D, and why does one collapse?
@@ -142,5 +151,27 @@ The numbers beside the pictures say little: the preferred world had more kinds o
 - **O5c.** If minds are copied without mistakes, it still runs down in at least 4 of 6: the founders differ enough.
 - **O5d.** The world marked "very 3D" is no space of three dimensions by our measure of branch T. Both dimensions lie between 2 and 2.5, and it falls apart when 3 of 10 links are cut, because agents have only 2.4 links.
 
+**Result, 1 January 2027** (`lab/marked.py`):
+
+| The world that collapses, with | Runs down |
+|---|---|
+| all its rules | 6 of 6 |
+| minds copied without mistakes | 5 of 6 |
+| mistakes in every copy | 5 of 6 |
+| a parent that may not hand over its place | 4 of 6 |
+| nothing contested, so no mind copied to a loser | 3 of 6 |
+| nobody dying by chance | 2 of 6 |
+
+- **O5a. Right.** It runs down with every seed. So it is the law, not bad luck.
+- **O5b. Wrong.** Without a contest it still runs down in 3 of 6. Minds that take places may be a part of the cause, but not all of it.
+- **O5c. Right.** Without mistakes it runs down in 5 of 6.
+- **O5d. Half right.** The "very 3D" world falls apart when 3 of 10 links are cut: 16 of 100 agents stay in one piece. But both dimensions lie near three (2.7 and 3.0), and not between 2 and 2.5.
+
+**What the collapse looks like:** births fall, and in 3 of 6 worlds nobody is born any more at the end. But agents still die by chance. Nobody takes the places of the dead, so the world shrinks. Without deaths by chance most worlds stay larger, but in five of six nobody is born any more at step 1,000. They stand still and do not live. Six seeds are few: 3 of 6 and 2 of 6 are not told apart.
+
+**Why does one look so 3D?** Not foreseen, and looked at afterwards (`lab/marked.py mixed`). We took its network and let links swap their ends by chance, again and again. Every agent kept its number of links, and all else was chance. The mixed network has the same dimensions (2.7 and 2.9) and the same waist. So the look comes from one plain thing: nearly everybody has two or three links, nobody has one, and the largest hub has five. A network like that fills the picture evenly in all directions. It is not a space, for a space has neighbourhoods and this one has none that we can measure. It also warns branch T: near 5,000 agents, a thin network made by chance can show three dimensions. Only the test of cutting links tells it from a real space.
+
+The world marked "3D, stable, quiet" is a little different. A walker finds 2.5 dimensions in it, and 3.6 once it is mixed. So it does have neighbourhoods. With 83 of 100 agents in one piece after the cut, it just misses our line for a space (90).
+
 ## Next
-If it holds, the lab can look for such worlds by itself among the laws nobody has played. If it does not, the second round says what the first one missed.
+Take one law after another out of the marked worlds, and see which are needed for the look. And look for worlds without extremes in the new engine.

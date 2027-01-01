@@ -2,9 +2,11 @@
 
     python3.12 lab/marked.py play    plays both parts on the old engine, two worlds at a time, into notebook/data/marked.json
     python3.12 lab/marked.py         reads them
+    python3.12 lab/marked.py mixed   holds the 3D worlds against networks in which the same agents keep as many links, but to others by chance
 """
 import json, os, statistics, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
+import numpy as np
 import liked, space
 
 STORE, SEEDS = f"{liked.HERE}/notebook/data/marked.json", 6
@@ -50,5 +52,23 @@ def read():
     for r in out["wide"]: print("  step", r["age"], "  ".join(f"{k} {r[k]:.2f}" for k in ("agents", "links_per_agent", "room", "walk", "waist", "torn") if k in r), "  ", ", ".join(r["marks"]))
 
 
+def mixed():
+    """Two links swap one end each, again and again. So every agent keeps its number of links, and all else is chance."""
+    for w in [w["world"] for w in liked.marked() if "3D" in w["marks"] and "-L6" not in w["world"]]:
+        links = [tuple(map(int, l.split())) for l in old("links", w, AGES[1]).splitlines()]
+        show = lambda name, r: print(f"  {name:8}", "  ".join(f"{k} {float(r[k]):.2f}" for k in ("agents", "distance", "room", "walk", "waist", "torn")))
+        print(w); show("as it is", space.read(links))
+        for seed in range(3):
+            luck, now, there = np.random.default_rng(seed), list(links), {frozenset(l) for l in links}
+            for _ in range(20 * len(now)):
+                i, j = luck.integers(len(now), size=2)
+                (a, b), (c, d) = now[i], now[j] if luck.random() < 0.5 else now[j][::-1]
+                new = {frozenset((a, d)), frozenset((c, b))}
+                if i == j or len(new) < 2 or any(len(n) < 2 or n in there for n in new): continue
+                there -= {frozenset((a, b)), frozenset((c, d))}; there |= new
+                now[i], now[j] = (a, d), (c, b)
+            show("mixed", space.read(now))
+
+
 if __name__ == "__main__":
-    play() if sys.argv[1:] == ["play"] else read()
+    {"play": play, "mixed": mixed}.get(" ".join(sys.argv[1:]), read)()

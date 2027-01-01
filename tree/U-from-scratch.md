@@ -8,11 +8,11 @@ closest: F1, M6, S11
 ---
 ## Summary
 - **Asked:** What if all is asked again, over all settings?
-- **Found:** Large brains show no difference (U1). Small worlds rank rules as large ones (U2). Half of all worlds live in the old engine (U3), 18% in the new one, most where no death leaves an open gap (U16). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, safe cuts do not (U9). Springs with veins wake worlds (U13). The rules alone tell for 71% of worlds whether they live (U12). Variety rose with size in 20 worlds (U10), but in none twice (U15).
+- **Found:** Large brains show no difference (U1). Small worlds rank rules as large ones (U2). Half of all worlds live in the old engine (U3). In the new one one in six does, and no single question decides it (U16, U17). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, safe cuts do not (U9). Springs with veins wake worlds (U13). The rules alone tell for 71% of worlds whether they live (U12). Variety rose with size in 20 worlds (U10), but in none twice (U15).
 - **Open:** Whether growth goes on.
-- **Stands:** Running: U8 (old engine), U17.
+- **Stands:** Running: U8 (old engine).
 
-*Covers all up to U17. Updated on 30 December 2026.*
+*Covers all up to U17. Updated on 1 January 2027.*
 
 ## Why
 Since 27 December 2026 one engine plays every mixture of all settings, and since 28 December they stand in one list. Before, most branches looked only at a small part of it: the 115,648 laws. A "we did not find it" there says nothing about the rest. The author asked for a new start of all branches, and from scratch, because old answers would lead us to the same places again.
@@ -725,3 +725,28 @@ The numbers in brackets hold in 95 of 100 cases. The last column was read afterw
 5. **U17e.** Whether a mechanic is played all at once or one after another does not decide whether a world lives. For none of the ten questions about the order do the two shares of living worlds differ by more than chance gives in 1 of 1,000 cases.
 
 **What it cannot tell:** nothing about larger or older worlds, nothing about large brains, and not whether the order changes how a living world looks.
+
+**Result, 1 January 2027** (`lab/first_look.py`). 996 of the 1,000 worlds were played. Four took more than ten minutes each and were given up.
+
+1. **U17a. Right.** 162 live. 591 died out, 43 made more links than we can play, and 194 reached the last step but had fewer than 50 agents left in their largest piece.
+2. **U17b. Half right.** The gap again tells most. But open gaps did not leave the fewest alive: 11% live with them, and 9% where the richest neighbour takes over.
+
+   | What closes the gap of a dead one | Drawn | Live | Live in U16 |
+   |---|---|---|---|
+   | nobody dies | 139 | 37% | 43% |
+   | those who would lose touch, in a ring | 124 | 23% | 13% |
+   | the mind of a neighbour decides | 143 | 15% | not asked |
+   | nothing | 150 | 11% | 6% |
+   | all neighbours, in a chain | 151 | 11% | 16% |
+   | an heir that brings no strangers together | 150 | 10% | 17% |
+   | the richest neighbour takes over | 139 | 9% | 11% |
+
+3. **U17c. Right.** 26 of 162 have settled, 16%.
+4. **U17d. Wrong.** Among the 107 living worlds with births and deaths, longer laws do not have more kinds of lives: the rank correlation is 0.04, and chance gives up to 0.19. The hint of U16 is gone.
+5. **U17e. Right.** For none of the ten questions about the order does it matter for life. The clearest of them is one that chance gives in 1 of 4 cases.
+
+**A correction to U16.** Most of what the gap tells is only whether anybody dies at all. Among worlds with deaths it tells 12 thousandths of a bit, and chance alone gives 12 in 1 of 100 cases. The ways to close a gap also changed their places between the two draws. So the advice of U16, to close the gap that a death leaves, is not shown.
+
+**What may show:** the best ways to begin a life are those the mind decides (25% live) or an agent with enough tokens (20%). Where the winner of a place has the child it is 12%, and without births 7%. That too is close to chance once the worlds without births are left out.
+
+**What it means.** About one drawn world in six lives in the new engine, with rhythms or without. No single question decides it, apart from the plain ones: does anybody die, and is anybody born.
