@@ -10,9 +10,9 @@ closest: M1
 - **Asked:** Which worlds does the author find beautiful, and can simple rules make them?
 - **Found:** 82 choices hinted at near trees with a few loops (O1). Later the author asked for more loops and no centre, and five laws of 1,568 pass our tests for that (O3). Of 17 worlds marked by the author, no single number of twelve sets them apart. Together they do, weakly. A hint: the marked worlds avoid all extremes (O4). One looks 3D because nearly everybody has two or three links. One collapses because births stop (O5).
 - **Open:** Do these numbers find worlds that the author marks later?
-- **Stands:** Next, the marked worlds are made simpler, one law at a time.
+- **Stands:** Running: O6 (extremes, new engine) and O7 (how simple can they be?).
 
-*Covers all up to O5. Updated on 1 January 2027.*
+*Covers all up to O7. Updated on 1 January 2027.*
 
 ## Question
 Which laws make worlds that look alive and beautiful, with rules as simple as possible?
@@ -173,5 +173,38 @@ The numbers beside the pictures say little: the preferred world had more kinds o
 
 The world marked "3D, stable, quiet" is a little different. A walker finds 2.5 dimensions in it, and 3.6 once it is mixed. So it does have neighbourhoods. With 83 of 100 agents in one piece after the cut, it just misses our line for a space (90).
 
+## O6. Do the marked worlds avoid extremes in the new engine too?
+**Closest earlier experiment:** O4, which saw this on the old engine, but only after the run. So here it is foreseen and asked again, with other worlds to hold against.
+
+**How** (`lab/middle.py`): the 17 marked laws are carried over to the new engine and get 4,096 tokens, like the drawn worlds of U17. All those drawn worlds are played again from step 64 to 120. Numbers and limits are those of O4. One seed stands for each law, the first of six that lives. The twelve numbers, each as a place among the drawn worlds, give one answer: how far does a world lie from the middle?
+
+**Seen before the prediction:** with their own tokens and seeds 14 of the 17 live in the new engine at these steps. Their numbers were not looked at.
+
+**Prediction, written on 1 January 2027 before these worlds were played:**
+- **O6a.** The marked world lies closer to the middle than a drawn one in at least 65% of the pairs, and chance gets there in fewer than 1 of 20 cases.
+
+**What this cannot say:** the laws are the same as in O4, so this is a second look at the same taste and not a new one. Only worlds that the author marks later can show that the number finds what the author likes.
+
+## O7. How simple can the marked worlds be?
+**Asked for by the author** in the plan of 30 December 2026: take away one law after another as long as a world keeps its look.
+
+**Closest earlier experiments:** O3, which looked for simple worlds among small laws, and B, where one rule at a time was taken out of the first Graph of Life. New here: whatever can go stays away, and what counts as the same look is fixed before.
+
+**How** (`lab/simpler.py`, new engine, each world with its own number of tokens):
+- *What is taken away:* a whole phase of the step, an answer that is not the usual one, or the mind for a smaller one. What saves the most lines of code is tried first. It goes up to three times through everything.
+- *What looks the same:* the twelve numbers of O4, in the middle of three seeds, against eleven seeds of the marked world. The limit is set by the marked world itself: of three other seeds of its own, 19 in 20 lie nearer. It is always held against the marked world, so small changes cannot add up unseen.
+- *At the end:* eleven fresh seeds of the simple world, and four seeds of both at step 1,024.
+- *Left out:* worlds that live with fewer than 8 of 11 seeds.
+
+**Seen before the prediction:** one drawn world that nobody marked, to try the program. It went from 361 to 286 lines, lost its whole contest, and still looked the same with fresh seeds.
+
+**Prediction, written on 1 January 2027 before these worlds were played:**
+- **O7a.** In the middle at least 25% of the lines can go.
+- **O7b.** Of the worlds with a brain or a net, at least half look the same with a simpler mind.
+- **O7c.** With fresh seeds at least 8 in 10 of the simple worlds still lie within the limit.
+- **O7d.** Of the marked worlds that live at step 1,024 in three of four seeds or more, at least 8 in 10 still do so when made simple.
+
+**What this cannot say:** whether the author sees the two as the same. Twelve numbers at steps 64 to 120 are not a look. So the simple worlds are shown beside the marked ones, and the author judges.
+
 ## Next
-Take one law after another out of the marked worlds, and see which are needed for the look. And look for worlds without extremes in the new engine.
+Show the simple worlds beside the marked ones. And test the numbers on worlds that the author marks later.

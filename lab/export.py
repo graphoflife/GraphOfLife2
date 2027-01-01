@@ -50,7 +50,9 @@ def beside():
         return max((sum(l.endswith("\n") for l in open(p)) for p in found), default=0)
     all_ = [{"branch": "U15", "why": "does variety go on growing, larger and older?", "done": lines("fresh-U15"), "all": len(later.jobs("U15"))},
             {"branch": "U8", "why": "do worlds that grew twice go on when larger and older?", "done": lines("fresh-grown"), "all": len(grown.jobs())},
-            {"branch": "U", "why": "what 60 worlds did with the old engine, so that the new one can be held against it", "done": lines("targets"), "all": 360}]
+            {"branch": "U", "why": "what 60 worlds did with the old engine, so that the new one can be held against it", "done": lines("targets"), "all": 360},
+            {"branch": "O6", "why": "do the marked worlds avoid extremes in the new engine too?", "done": lines("middle"), "all": 1098},
+            {"branch": "O7", "why": "how simple can the marked worlds be made?", "done": lines("simpler"), "all": 17}]
     return [b for b in all_ if b["done"] < b["all"]]
 
 
