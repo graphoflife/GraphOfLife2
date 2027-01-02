@@ -10,7 +10,7 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 - **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets that join?
 - **Found:** A space yes, a large one not for long. Agents that divide along a fair border and die with care keep up a clean space, but it becomes a thread (T19, T21). If deaths also spread links evenly, 11 of 12 small worlds last 48,000 steps, but all three larger ones pinched into lumps (T22). The start gives the dimensions. Outside our engine a space also grew from a tangle, and tokens formed packets and heaps.
 - **Open:** How do large spaces pinch, and what stops it?
-- **Stands:** T23 asks the first, T20 for other ways to a space.
+- **Stands:** T23 asks the first, T20 seeks other ways to a space.
 
 *Covers all up to T23. Updated on 2 January 2027.*
 
@@ -546,6 +546,12 @@ So there are now three levels, each made of the one below and lasting longer tha
 78. At least half of all climbs come near at 16,384 tokens, by 0.5 or less, and most of these fail when the world is larger. Small networks look like many things.
 
 **What it cannot tell:** if nothing is found, a way may still exist. 24 climbs see few of all laws.
+
+**Changed on 2 January 2027, before any climb.** The author asked to start now.
+- U18 is not finished. So the 12 worlds are drawn from what is played of it, and from U17. They stand in `notebook/data/climb-starts.json`.
+- The two rules of T22 came later. The climb with all rules may use them. The other may not, since they were made for spaces too.
+- The mark for “near” was tried on spaces that we know. By distances, small ones seem to have 3.5 or 3.6 dimensions. So 2.9 to 3.6 now counts as three there, and 2.8 to 3.2 for the walker. Before, a true space would have been 0.5 away from the goal. The marks for the large worlds at the end stay as they were.
+- The predictions are not changed.
 
 ## Results of T19
 Played on 2 January 2027, 126 readings of 78 worlds.

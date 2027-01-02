@@ -5,8 +5,8 @@
 
 Each climb begins with a world drawn by chance that is awake. In each try one answer is changed, or a phase is taken out, put in or moved. A law stays if its
 network comes nearer to three dimensions by both numbers of engine/src/shape.rs, is in one piece, large enough and awake, and does not fall apart when 3 of 10 links are torn. Half of the climbs may use every
-rule. The other half may not use the three rules that were made for spaces: the two borders along which a mother shares her links, and the death that leaves
-no trace. The climbs play worlds with 16,384 tokens. In the end each law is played with 16 times more of everything and three new seeds, and measured as in branch T.
+rule. The other half may not use the five answers that were made for spaces: the two borders along which a mother shares her links, the death that leaves
+no trace, and the two rules of T22. The climbs play worlds with 16,384 tokens. In the end each law is played with 16 times more of everything and three new seeds, and measured as in branch T.
 """
 import json, os, random, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
@@ -14,8 +14,11 @@ import numpy as np
 import larger, space, spaces, worlds
 
 STORE, CLIMBS, TRIES, STEPS, MANY = f"{worlds.ROOT}/notebook/data/climb.jsonl", 12, 400, 512, 1000
-MADE = {"offered": ("border", "fair"), "gap": ("clean",)}
+CHOSEN = f"{worlds.ROOT}/notebook/data/climb-starts.json"
+MADE = {"offered": ("border", "fair"), "gap": ("clean",), "heir": ("fewest",), "struck": ("fewest",)}
 LETTERS = "ifgcbnudm"
+# What both numbers say about spaces of three dimensions of this size that we know. By distances small ones seem to have more: 3.5 and 3.6.
+AS_A_SPACE = (("dimension", 2.9, 3.6), ("dimension_walk", 2.8, 3.2))
 
 
 def rows():
@@ -31,9 +34,8 @@ def far(world, than=9.0):
     if out.returncode or len(lines) < 2 or lines[-1].get("end") != "asked": return 9.0
     r, s = lines[-2]["readings"], lines[-2]["shape"]
     if s["nodes"] * s["largest"] < larger.LEAST: return 9.0
-    dims = [s.get(k) or 0 for k in ("dimension", "dimension_walk")]
     turned = min(r["births"], r["deaths"])
-    near = sum(max(0.0, abs(d - 3) - 0.1) for d in dims) + 3 * max(0.0, 0.95 - s["largest"]) + max(0.0, 1 - s["nodes"] * s["largest"] / MANY) + max(0.0, 1 - turned / 0.001)
+    near = sum(max(0.0, low - (s.get(k) or 0), (s.get(k) or 0) - high) for k, low, high in AS_A_SPACE) + 3 * max(0.0, 0.95 - s["largest"]) + max(0.0, 1 - s["nodes"] * s["largest"] / MANY) + max(0.0, 1 - turned / 0.001)
     if near >= than: return near
     got = subprocess.run(["nice", "-n", "19", worlds.LIFE, "links", world, str(STEPS)], capture_output=True, text=True)
     links = [tuple(map(int, l.split())) for l in got.stdout.splitlines()]
@@ -66,10 +68,21 @@ def changed(world, luck, free):
 SETTINGS = json.loads("".join(worlds.life("all-settings")))
 
 
+def plain(world):
+    now = larger.told(world)
+    return all(now[k]["word"] not in v or now[k]["idle"] for k, v in MADE.items())
+
+
 def starts(db):
-    """For each climb a drawn world that is awake. Those that begin without the rules made for spaces serve both halves."""
-    plain = [r["world"] for r in larger.drawn(db) if r["tokens"] == 4096 and r["ms"] < 6 and all(larger.told(r["world"])[k]["word"] not in v or larger.told(r["world"])[k]["idle"] for k, v in MADE.items())]
-    return [larger.sized(w, 4) for w in random.Random(2000).sample(plain, CLIMBS)]
+    """For each climb a drawn world that is awake. Those that begin without the rules made for spaces serve both halves.
+    They are chosen once and written down, since U18 goes on and would change the draw."""
+    if not os.path.exists(CHOSEN):
+        some, found = [r["world"] for r in larger.drawn(db) if r["tokens"] == 4096 and r["ms"] < 6], []
+        for w in random.Random(2000).sample(some, len(some)):
+            if plain(w): found.append(larger.sized(w, 4))
+            if len(found) == CLIMBS: break
+        json.dump({"drawn from": len(some), "worlds": found}, open(CHOSEN, "w"), indent=0)
+    return json.load(open(CHOSEN))["worlds"]
 
 
 def climb(job):
@@ -109,7 +122,7 @@ def read():
     for free in (False, True):
         some = [r for r in rows() if r["free"] == free]
         good = [r for r in some if sum("room" in c and spaces.three(c) for c in r["checks"]) >= 2]
-        print(f"\n{'All rules allowed' if free else 'Without the three rules made for spaces'}: {len(some)} of {CLIMBS} climbs, {sum(r['to'] <= 0.5 for r in some)} came near, {len(good)} are spaces in at least 2 of 3 worlds that are 16 times larger")
+        print(f"\n{'All rules allowed' if free else 'Without the rules made for spaces'}: {len(some)} of {CLIMBS} climbs, {sum(r['to'] <= 0.5 for r in some)} came near, {len(good)} are spaces in at least 2 of 3 worlds that are 16 times larger")
         for r in sorted(some, key=lambda r: r["to"]):
             told = "  |  ".join(f"room {c['room']:.2f} walk {c['walk']:.2f} torn {c['torn']:.2f} links {c['links_per_agent']:.1f} agents {c['agents']:.0f} clean {c['in a space']:.2f}" if "room" in c else "too small" for c in r["checks"])
             print(f"   {r['from']:.2f} -> {r['to']:.2f} in {len(r['path'])} changes  {r['end']}\n      {told}")
