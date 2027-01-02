@@ -2,7 +2,8 @@
 
     python3.12 lab/necks.py play [WORKERS]   plays what is missing, one line for each world in notebook/data/necks.jsonl
     python3.12 lab/necks.py                  reads what there is
-    python3.12 lab/necks.py near WORLD STEP  births and deaths by the distance from the narrowest place
+    python3.12 lab/necks.py three [WORKERS]  births and deaths by the distance from the narrowest place, in three large worlds (prediction 96)
+    python3.12 lab/necks.py told             what that found
     python3.12 lab/necks.py known            does the measure know the answer where we know it?
 
 The law is that of T22 in lab/spaces.py: both rules, bad luck in 30% of all steps.
@@ -17,6 +18,7 @@ import numpy as np
 import space, spaces, worlds
 
 STORE = f"{worlds.ROOT}/notebook/data/necks.jsonl"
+NEAR = f"{worlds.ROOT}/notebook/data/necks-near.json"
 LEAST = 50
 # A cut this tight is a neck. Round spaces have 9 to 12 in this law.
 NECK = 2.0
@@ -163,14 +165,15 @@ def read():
             print(f"  {r['world'].rsplit('-', 1)[1]}  {statistics.median(l[1] for l in looks):>6.0f} agents, every 4,000 steps {line}   {after}; once under 4: {', '.join(way) or ('open' if below else 'never')}")
 
 
-def near(law, step, steps=50):
-    """Births and deaths for each 100 agents and step, by the distance from the tightest cut. A child stands on the side where most of its neighbours do."""
-    side, old, count = None, {}, np.zeros((3, 6))
-    for _, who, links in seen(law, step, step + steps, 1):
+def near(law, step, until=(50, 200)):
+    """Births and deaths by the distance from the tightest cut, counted over the first 50 and the first 200 steps. A child stands on the side where
+    most of its neighbours do. Gives for both spans the births, the deaths and the agents seen at distance 0, 1, 2, 3, 4 and more."""
+    side, old, count, told = None, {}, np.zeros((3, 6), int), {}
+    for now, who, links in seen(law, step, step + until[-1], 1):
         net = space.Net(links)
+        # An agent without a link is not in the lines, so names and places agree.
         if side is None:
             value, cut, small, on = tightest(net, np.random.default_rng(1))
-            print(f"{law} at step {step}: tight {value:.2f}, {cut} links, smaller side {small}")
             on, fresh = np.isin(np.arange(net.n), on), []
         else:
             on = np.array([side.get(w, -1.0) for w in who])
@@ -189,12 +192,42 @@ def near(law, step, steps=50):
         for w, f in old.items(): count[1, f] += w not in here
         np.add.at(count[2], far, 1)
         side, old = dict(zip(who, on.astype(float))), dict(zip(who, far))
-    for what, k in (("births", 0), ("deaths", 1)): print(f"  {what} at distance 0, 1, 2, 3, 4, more: " + " ".join(f"{x:.2f}" for x in 100 * count[k] / np.maximum(count[2], 1)))
+        if now - step in until: told[now - step] = count.tolist()
+    return {"world": law, "step": step, "tight": round(value, 2), "cut": cut, "side": small, "counts": told}
+
+
+def compare(counts):
+    """How much more often something happens within two links of the cut than farther away, in percent, and the error of that by luck alone."""
+    for what, row in zip(("births", "deaths"), counts):
+        a, b, m, n = sum(row[:3]), sum(row[3:]), sum(counts[2][:3]), sum(counts[2][3:])
+        ratio = (a / m) / (b / n)
+        yield what, a, b, 100 * (ratio - 1), 100 * ratio * (1 / a + 1 / b) ** 0.5
+
+
+def three(workers):
+    """Prediction 96: the first three seeds with 1,048,576 tokens, each from the look before its neck that is closest to 3."""
+    jobs = []
+    for r in sorted((r for r in rows() if r["kind"] == "1,048,576 tokens"), key=lambda r: r["world"])[:3]:
+        before = [l for l in r["looks"] if l[0] < first(r["looks"], NECK)]
+        jobs.append((r["world"], min(before, key=lambda l: abs(l[3] - 3))[0]))
+    with ProcessPoolExecutor(workers) as pool: done = list(pool.map(near, *zip(*jobs)))
+    with open(NEAR, "w") as f: json.dump(done, f, indent=1)
+    told()
+
+
+def told():
+    """What `three` found."""
+    done = json.load(open(NEAR))
+    for r in done: print(f"{r['world']} at step {r['step']}: tight {r['tight']}, {r['cut']} links, smaller side {r['side']}")
+    for span in done[0]["counts"]:
+        for name, counts in [(r["world"].rsplit("-", 1)[1], r["counts"][span]) for r in done] + [("all", np.sum([r["counts"][span] for r in done], axis=0).tolist())]:
+            print(f"  {span} steps, {name}: " + "; ".join(f"{what} near the cut {more:+.0f}% (by luck {luck:.0f}%), {a} against {b}" for what, a, b, more, luck in compare(counts)))
 
 
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else ""
     if what == "play": play(int(sys.argv[2]) if len(sys.argv) > 2 else 2)
     elif what == "known": known()
-    elif what == "near": near(sys.argv[2], int(sys.argv[3]))
+    elif what == "three": three(int(sys.argv[2]) if len(sys.argv) > 2 else 2)
+    elif what == "told": told()
     else: read()

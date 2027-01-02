@@ -8,9 +8,9 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 ---
 ## Summary
 - **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets that join?
-- **Found:** A space yes, a large one not for long. Agents that divide along a fair border and die with care keep up a clean space, but it becomes a thread (T19, T21). If deaths also spread links evenly, 11 of 12 small worlds last 48,000 steps, but all three larger ones pinched into lumps (T22). The start gives the dimensions. Outside our engine a space also grew from a tangle, and tokens formed packets and heaps.
-- **Open:** How do large spaces pinch, and what stops it?
-- **Stands:** T23 asks the first, T20 seeks other ways to a space.
+- **Found:** A space yes, a large one not for long. Agents that divide fairly and die with care keep up a space, but it becomes a thread (T19, T21). If deaths also spread links evenly, 11 of 12 small worlds last (T22). Large ones slowly pinch into lumps and never open again: none of 6 with 131,072 tokens, all 9 with a million or more (T23). The start gives the dimensions. Outside our engine tokens formed packets.
+- **Open:** What stops the pinching? Where all act at once it had not come yet.
+- **Stands:** T20 seeks other ways to a space.
 
 *Covers all up to T23. Updated on 2 January 2027.*
 
@@ -679,3 +679,34 @@ Played on 2 January 2027, 87 readings of 63 worlds.
 **What would refute the slow change:** if in most worlds the value falls from over 8 to under 2 within 400 steps. Then a neck is an accident at one place.
 
 **What it cannot tell:** whether the same happens with slower deaths. And the best cut is searched for, not proven, so a bent neck may be seen late.
+
+## Results of T23
+Played on 2 January 2027, 30 worlds (`lab/necks.py`).
+
+| tokens | agents | steps | worlds with a neck | when |
+|---|---|---|---|---|
+| 131,072 | about 880 | 48,000 | 0 of 6 | |
+| 262,144 | about 1,740 | 48,000 | 1 of 6 | 41,600 |
+| 524,288 | about 3,460 | 48,000 | 6 of 6 | 7,000 to 42,400 |
+| 1,048,576 | about 6,900 | 32,000 | 6 of 6 | 11,400 to 31,800 |
+| 2,097,152 | about 13,800 | 32,000 | 3 of 3 | 9,000 to 16,200 |
+| 1,048,576, all at once | about 11,400 | 32,000 | 0 of 3 | |
+
+90. **Wrong.** In turn 6 of 6 worlds got a neck, as foreseen. All at once none of 3 did, and we had said at least 2.
+91. **Held.** 0 of 6 and 1 of 6 worlds.
+92. **Wrong.** With 524,288 tokens all 6 worlds got a neck, not 2 to 5. The change from safe to lost is sharper than we thought.
+93. **Held.** 3 of 3.
+94. **Held.** In all 16 worlds with a neck it took 3,200 to 8,800 steps from the last value over 8 to the first under 2.
+95. **Held.** 17 worlds came under 4. 16 of them got a neck, none came back over 8, and one was still on its way at the end. No neck opened again: the highest value after one was 2.0.
+96. **Held.** We replayed the first three seeds with 1,048,576 tokens near the value 3. Within two links of the cut births are 4 to 7 in 100 rarer than farther away, and deaths as well. That is under a tenth, but it is not luck: the error is 2 in 100.
+
+**So a neck is no accident at one place.** The mark that would have refuted the slow change was not met in any world. The guess of T22, that necks come by chance at any place, does not fit: from 262,144 to 524,288 tokens there are twice as many places, but 6 of 6 worlds pinched and not 1 of 6.
+
+**What we see.** A small world wobbles and comes back to its round shape. A large one wobbles, stretches, and does not come back. At the end the lumps hang together by 18 to 35 links, in a large world as in a small one. One world had only just got its neck when we stopped, and still had 295.
+
+**What we do not know.**
+- Why size decides. Perhaps every agent keeps its own place fair, but nobody feels the shape of the whole. We did not test this.
+- Whether acting all at once protects, or only delays. These worlds hold more agents and still have no neck. But in one the value had sunk to 3.2 at the end, and in another it was sinking slowly.
+- Whether the same happens with slower deaths.
+
+**Next idea:** play the worlds where all act at once for longer, and with more seeds. If they last, we have a larger space for nothing. If not, we need a rule that lets agents feel more than their neighbours.
