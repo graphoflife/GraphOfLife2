@@ -1,8 +1,9 @@
 """T19: does a space of three dimensions live in the engine of the page World, and which of its rules does it need? T21: does it last?
+T22: does it last if links are spread evenly when somebody dies?
 
     python3.12 lab/spaces.py play [workers]   plays what is missing, one line for each look in notebook/data/spaces.jsonl
     python3.12 lab/spaces.py                  reads what there is
-    python3.12 lab/spaces.py lifetimes        plays one world of each kind and says how often everybody was replaced
+    python3.12 lab/spaces.py lifetimes [even] plays one world of each kind and says how often everybody was replaced
 
 The law: tokens even out between neighbours; who has at least as many links as all its neighbours has a child; the child takes half of the neighbours
 along a fair border, or is not born; a link costs 5 tokens, which it holds; agents die by chance, but only where it leaves no trace.
@@ -15,8 +16,10 @@ import space, worlds
 STORE, SEEDS = f"{worlds.ROOT}/notebook/data/spaces.jsonl", range(101, 107)
 LAW = ("start;order=fbd;flow_amount=level;births=crowded;least_child=60;offered=fair;price=5;gap=clean;by_chance=0.01;birth_turns=chance;death_turns=chance;"
        "minds=fixed;founders=8;ring=6;tokens=262144")
-LATER = range(201, 207)
-# What is changed, and after how many steps it is read. The kinds of T21 begin with "later".
+LATER, EVEN = range(201, 207), range(401, 407)
+# The two rules of T22, with fast deaths, so that many lifetimes pass.
+BOTH = ";struck=fewest;heir=fewest"
+# What is changed, and after how many steps it is read. The kinds of T21 begin with "later", those of T22 with "even".
 KINDS = {
     "the law": ("", (500, 2000, 4000)),
     "all at once": (";birth_turns=together;death_turns=together", (500, 2000, 4000)),
@@ -36,6 +39,17 @@ KINDS = {
     "later: all at once": (";birth_turns=together;death_turns=together", (4000, 16000, 32000)),
     "later: four times larger": (";tokens=1048576", (16000,)),
     "later: deaths 3%": (";by_chance=0.03", (500, 1000, 2000, 4000)),
+    "even: the law": (f"{BOTH};by_chance=0.3", (4000, 16000, 48000)),
+    "even: all at once": (f"{BOTH};by_chance=0.3;birth_turns=together;death_turns=together", (4000, 16000, 48000)),
+    "even: four times larger": (f"{BOTH};by_chance=0.3;tokens=1048576", (16000,)),
+    "even: bad luck 10%": (f"{BOTH};by_chance=0.1", (16000,)),
+    "even: bad luck 3%": (f"{BOTH};by_chance=0.03", (16000,)),
+    "even: only who takes over": (";heir=fewest;by_chance=0.03", (16000,)),
+    "even: only who dies": (";struck=fewest;by_chance=0.3", (16000,)),
+    "even: a link costs 2": (f"{BOTH};by_chance=0.3;price=2;least_child=24;tokens=131072", (16000,)),
+    "even: a link costs 10": (f"{BOTH};by_chance=0.3;price=10;least_child=120;tokens=524288", (16000,)),
+    "even: links are free": (f"{BOTH};by_chance=0.3;price=0;least_child=5;tokens=20000", (16000,)),
+    "even: a surface at the start": (f"{BOTH};by_chance=0.3;founders=6;ring=4;tokens=131072", (16000,)),
 }
 
 
@@ -43,14 +57,15 @@ def jobs():
     out = []
     for kind, (change, looks) in KINDS.items():
         law = worlds.life("name", LAW + change)[0].rsplit("-S", 1)[0]
-        out += [(kind, f"{law}-S{s}", step) for s in list(LATER if kind.startswith("later") else SEEDS)[:3 if "larger" in kind else 6] for step in looks]
+        out += [(kind, f"{law}-S{s}", step) for s in list(LATER if kind.startswith("later") else EVEN if kind.startswith("even") else SEEDS)[:3 if "larger" in kind else 6] for step in looks]
     return out
 
 
-def lifetimes():
-    """The share of agents that die in a step, added up over all steps."""
+def lifetimes(some=""):
+    """The share of agents that die in a step, added up over all steps. Only the kinds that begin so."""
     for kind, (_, looks) in KINDS.items():
-        if kind.startswith("later: f") or kind == "four times larger": continue  # slow, and the same law
+        if not kind.startswith(some): continue
+        if "four times larger" in kind: continue  # slow, and the same law
         world = next(w for k, w, _ in jobs() if k == kind)
         out = [json.loads(l) for l in worlds.life("run", world, max(looks), 999999)]
         before, died, told = 0, 0.0, []
@@ -97,10 +112,10 @@ def read():
             some = groups.get((kind, step), [])
             seen = [r for r in some if "room" in r]
             mid = lambda k: statistics.median(r[k] for r in seen) if seen else float("nan")
-            clean = "in a surface" if kind.startswith("a surface") else "in a space"
+            clean = "in a surface" if "a surface" in kind else "in a space"
             print(f"{kind:30}{step:>6} {len(some):>6} {sum(three(r) for r in seen):>6}  {mid(clean):.3f} {mid('agents'):>6.0f}  {mid('links_per_agent'):.2f}  {mid('room'):.2f}  {mid('walk'):.2f} {mid('hub'):>4.0f}  {mid('torn'):.2f}   lowest clean share {min((r[clean] for r in seen), default=0):.3f}")
 
 
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else ""
-    play(int(sys.argv[2]) if len(sys.argv) > 2 else 2) if what == "play" else lifetimes() if what == "lifetimes" else read()
+    play(int(sys.argv[2]) if len(sys.argv) > 2 else 2) if what == "play" else lifetimes(*sys.argv[2:3]) if what == "lifetimes" else read()

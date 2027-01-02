@@ -25,8 +25,12 @@ pub fn play(w: &mut World) {
     if w.law.pieces != Pieces::Live { let who = pieces(w); go(w, who, Scene::Break); }
 }
 
-fn asks_to_live(w: &World) -> bool { w.law.oldest > 0 && w.law.buys_life == If::Mind }
+fn asks_to_live(w: &World) -> bool { w.law.oldest > 0 && w.law.buys_life == If::Mind || w.law.by_chance > 0.0 && w.law.struck == Struck::Mind }
 fn unlucky(w: &World, i: u32) -> bool { w.chance(Why::Die, w.name(i), 0) < w.law.by_chance }
+/// Whether bad luck may strike this one, as it stands now.
+fn open_to_luck(w: &World, looks: Option<&Looks>, i: u32) -> bool {
+    match w.law.struck { Struck::Anybody => true, Struck::Fewest => w.neighbours(i).all(|j| w.degree(j) >= w.degree(i)), Struck::Mind => looks.is_some_and(|l| l.own(i, Own::Live) <= 0.0) }
+}
 fn too_old(w: &World, i: u32) -> bool { w.law.oldest > 0 && w.step as u32 - w.born[i as usize] > w.law.oldest }
 
 /// Another step costs a token, if it wants that. Nobody pays with its last one.
@@ -57,7 +61,7 @@ fn first_round(w: &mut World) -> Vec<u32> {
     if l.by_chance == 0.0 && l.oldest == 0 { return living(w, |i| dies[i as usize]); }
     let mut asked = vec![];
     for i in living(w, |i| !dies[i as usize]) {
-        if unlucky(w, i) || too_old(w, i) && !buys_life(w, looks.as_ref(), i) { asked.push(i); }
+        if unlucky(w, i) && open_to_luck(w, looks.as_ref(), i) || too_old(w, i) && !buys_life(w, looks.as_ref(), i) { asked.push(i); }
     }
     if l.gap == Gap::Clean { asked = without_trace(w, &dies, asked); }
     for i in asked { dies[i as usize] = true; }
@@ -72,7 +76,8 @@ fn one_by_one(w: &mut World) {
     let said = Said::new(w, looks, will);
     let certain = certain(w);
     for i in in_turn(w, living(w, |i| certain[i as usize] || unlucky(w, i) || too_old(w, i)), w.law.death_turns) {
-        let lives = !certain[i as usize] && (!unlucky(w, i) && buys_life(w, said.looks(), i) || w.law.gap == Gap::Clean && !clean(w, i));
+        let struck = unlucky(w, i) && open_to_luck(w, said.looks(), i);
+        let lives = !certain[i as usize] && (!struck && (!too_old(w, i) || buys_life(w, said.looks(), i)) || w.law.gap == Gap::Clean && !clean(w, i));
         if !lives { leave(w, &said, i); }
     }
     w.scene(Scene::DieInTurn);
@@ -218,7 +223,9 @@ fn heir(w: &World, near: &[u32]) -> Option<u32> {
         Gap::Clean => {
             let gap = Around::new(w, near.to_vec(), None);
             let silent = gap.silent(w);
-            (0..near.len()).min_by_key(|&k| (!(silent[k] && gap.able(w, k, None)), near.len() - gap.links[k].len(), k)).map(|k| near[k])
+            // How many links it needs, and how many it has then.
+            let costs = |k: usize| near.len() - gap.links[k].len() + match w.law.heir { Heir::Nearest => 0, Heir::Fewest => w.degree(near[k]) };
+            (0..near.len()).min_by_key(|&k| (!(silent[k] && gap.able(w, k, None)), costs(k), k)).map(|k| near[k])
         }
     }
 }
@@ -311,6 +318,28 @@ mod tests {
         // The others may die too, if their gaps close. Who stands in the middle stays at times only for that.
         assert!(stays(9, "price=3") < 20 && stays(9, "price=0") < 20 && stays(9, "most_links=2") == 20);
         assert_eq!(stays(3, "price=3"), 20);
+    }
+
+    #[test]
+    fn luck_strikes_the_fewest_and_the_fewest_take_over() {
+        // A star with one more link: the one in the middle has the most links, 1 and 2 have two, and the others one.
+        let links = [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2)];
+        for turns in ["together", "chance", "richest", "poorest"] { for seed in 0..10 {
+            let mut w = built(&format!("order=d,gap=open,by_chance=1,struck=fewest,death_turns={turns},seed={seed}"), &[9; 5], &links);
+            w.step();
+            // At once, who stands in a tie dies with the other. In turn, the others go on until nobody has a neighbour with fewer.
+            if turns == "together" { assert_eq!(w.live, [0]); } else { assert!(!w.live.contains(&3) && !w.live.contains(&4)); }
+        } }
+        // 0 dies in the middle of a ring of five. Everybody there needs two new links, and 4 has the fewest.
+        let mut links: Vec<(u32, u32)> = (1..6).flat_map(|k| [(0, k), (k, k % 5 + 1)]).collect();
+        links.extend([(1, 6), (2, 7), (3, 8), (5, 9), (6, 7), (7, 8), (8, 9), (9, 6)]);
+        let heirs = |heir: &str| (0..30).map(|seed| {
+            let mut w = built(&format!("order=d,gap=clean,heir={heir},seed={seed}"), &[0, 9, 9, 9, 9, 9, 9, 9, 9, 9], &links);
+            w.step();
+            (1..6).find(|&i| (1..6).all(|j| j == i || w.linked(i, j))).unwrap()
+        }).collect::<std::collections::BTreeSet<u32>>();
+        assert_eq!(heirs("fewest").into_iter().collect::<Vec<_>>(), [4]);
+        assert!(heirs("nearest").len() > 2);
     }
 
     #[test]

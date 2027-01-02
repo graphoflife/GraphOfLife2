@@ -163,6 +163,12 @@ fn minds_say_who_lives_on_and_who_comes_after_the_dead() {
                 None => { assert!(!lives); died += 1; }
             }
         }
+        // Bad luck strikes everybody here, and only those go who do not want to live.
+        for turns in ["together", "chance"] {
+            let (w, l) = world(&format!("order=d,by_chance=1,struck=mind,dead_to=reserve,gap=open,death_turns={turns}"), seed);
+            let (w, was) = after(w, Phase::Deaths);
+            for &i in &was.live { assert_eq!(w.at.contains_key(&was.name(i)), l.own(i, Own::Live) > 0.0); }
+        }
         // Whom the dead liked most takes over all its links.
         let (w, l) = world("order=d,by_chance=0.02,dead_to=liked,gap=mind", seed);
         let (w, was) = after(w, Phase::Deaths);

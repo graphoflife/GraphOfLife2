@@ -76,12 +76,12 @@ scenes! {
     MeetInTurn "meet_in_turn" "New links" "One after another, agents look for somebody new and are linked with whom they found." ["seekers" "seek_rate" "finds" "way" "fare" "consent" "instead" "price" "price_to" "room" "most_links" "search_turns"];
     Upkeep "upkeep" "Links are paid for" "Agents pay for the links they want to keep." ["ends" "upkeep_to" "upkeep_turns"];
     Cut "cut" "Links end" "Some links go." ["ends" "unused_for" "needs_shared" "minds_cut" "end_turns"];
-    Die "die" "Agents die" "Who has nothing left dies. If the rules say so, age, chance or a disaster takes others. Their links go with them." ["by_chance" "oldest" "buys_life" "disaster" "radius" "dead_to"];
+    Die "die" "Agents die" "Who has nothing left dies. If the rules say so, age, chance or a disaster takes others. Their links go with them." ["by_chance" "struck" "oldest" "buys_life" "disaster" "radius" "dead_to"];
     Hang "hang" "Those who only hang on die" "Then it is asked who hardly belongs to the network." ["hangers" "dead_to"];
-    DieInTurn "die_in_turn" "One after another they die" "Who has nothing left, is too old or has bad luck dies, and its gap closes before the next one is asked." ["by_chance" "oldest" "buys_life" "disaster" "radius" "dead_to" "gap" "price" "price_to" "room" "most_links" "death_turns"];
-    HangInTurn "hang_in_turn" "Those who only hang on die" "Then one after another is asked whether it hardly belongs to the network. Its gap closes before the next one is asked." ["hangers" "dead_to" "gap" "price" "price_to" "room" "most_links" "death_turns"];
+    DieInTurn "die_in_turn" "One after another they die" "Who has nothing left, is too old or has bad luck dies, and its gap closes before the next one is asked." ["by_chance" "struck" "oldest" "buys_life" "disaster" "radius" "dead_to" "gap" "heir" "price" "price_to" "room" "most_links" "death_turns"];
+    HangInTurn "hang_in_turn" "Those who only hang on die" "Then one after another is asked whether it hardly belongs to the network. Its gap closes before the next one is asked." ["hangers" "dead_to" "gap" "heir" "price" "price_to" "room" "most_links" "death_turns"];
     Break "break" "Pieces die" "Then it is asked which pieces are not linked with the rest." ["pieces" "small" "dead_to"];
-    Close "close" "Gaps close" "The neighbours of the dead make new links." ["gap" "price" "price_to" "room" "most_links"];
+    Close "close" "Gaps close" "The neighbours of the dead make new links." ["gap" "heir" "price" "price_to" "room" "most_links"];
     Change "change" "Minds change" "Some living minds change." ["living" "change" "mind_turns"];
     Nothing "nothing" "Nothing happens" "There is nothing to do here in this step." [];
     Trim "trim" "Too many links" "Who has more links than it may have must let go of some." ["room" "crowded" "most_links" "trim_turns"];

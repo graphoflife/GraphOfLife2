@@ -399,7 +399,7 @@ pub(super) mod tests {
     fn with_care_surfaces_and_spaces_live_on_and_stay_whole() {
         for seed in 0..12 {
             let (turns, price) = (["together", "chance", "richest", "poorest"][seed % 4], [0, 1, 5][seed % 3]);
-            let words = format!("order=fbd,flow_amount=level,births=crowded,offered=fair,dowry=half,least_child={},price={price},birth_turns={turns},death_turns={turns},gap=clean,by_chance=0.03,seed={seed}", 5 + 12 * price);
+            let words = format!("order=fbd,flow_amount=level,births=crowded,offered=fair,dowry=half,least_child={},price={price},birth_turns={turns},death_turns={turns},gap=clean,heir={},struck={},by_chance=0.03,seed={seed}", 5 + 12 * price, ["nearest", "fewest"][seed / 4 % 2], ["anybody", "fewest"][seed / 2 % 2]);
             let (mut flat, mut deep) = (built(&words, &[500 * (1 + price); 6], &OCTAHEDRON), built(&words, &[1000 * (1 + price); 8], &PAIRS));
             let (mut died, mut most) = (0, 0);
             for _ in 0..150 {

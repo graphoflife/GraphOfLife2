@@ -1,13 +1,13 @@
 @when death_turns-together
 def deaths():
     # Who has nothing left dies$also_dies.
-    @buys_life-mind| own = look_inside()
-    @buys_life-mind&talk| look_around()  # they only write to each other
+    @asks_live| own = look_inside()
+    @asks_live&talk| look_around()  # they only write to each other
     <<certain>>
     @asked{
-    @gap-clean&by_chance| asked = {a for a in near if unit(luck("die", a, 0)) < $by_chance}
+    @gap-clean&by_chance| asked = {a for a in near if $struck}
     @gap-clean&!by_chance| asked = set()
-    @!gap-clean&by_chance| dead |= {a for a in near if unit(luck("die", a, 0)) < $by_chance}
+    @!gap-clean&by_chance| dead |= {a for a in near if $struck}
     @oldest&!buys_life| $doomed |= {a for a in near if step - born[a] > $oldest}
     @oldest&buys_life{
     for a in near:
@@ -50,16 +50,33 @@ let_die(dead)
 def deaths():
     # Who has nothing left dies$also_dies.
     # They go one after another: a gap closes before the next one is asked.
-    @buys_life-mind| own = look_inside()
-    @wills&!talk/wills&buys_life-mind| each = look_around()
-    @wills&talk&!buys_life-mind| each = {(a, b): $about_ab for a in near for b in near[a]}
-    @!wills&buys_life-mind&talk| look_around()  # they only write to each other
+    @asks_live| own = look_inside()
+    @wills&!talk/wills&asks_live| each = look_around()
+    @wills&talk&!asks_live| each = {(a, b): $about_ab for a in near for b in near[a]}
+    @!wills&asks_live&talk| look_around()  # they only write to each other
     <<certain>>
     asked = set(dead)
     @by_chance| asked |= {a for a in near if unit(luck("die", a, 0)) < $by_chance}
     @oldest| asked |= {a for a in near if step - born[a] > $oldest}
     for a in <<turns|death_turns|asked>>:
-        @buys_life{
+        @at_its_turn{
+        struck = $struck
+        @!oldest| if a not in dead and not struck:
+        @oldest&!buys_life| if a not in dead and not struck and step - born[a] <= $oldest:
+        @oldest&!buys_life/!oldest|     continue
+        @oldest&buys_life{
+        if a not in dead and not struck:
+            if step - born[a] <= $oldest:
+                continue
+            @!buys_life-mind| if tokens[a] > 1:
+            @buys_life-mind| if tokens[a] > 1 and own[a]["live"] > 0:
+                # Another step costs a token, and nobody pays with its last one.
+                tokens[a] -= 1
+                <<owe|dead_to|1|a|0>>
+                continue
+        @}
+        @}
+        @!at_its_turn&buys_life{
         @!buys_life-mind&!by_chance| if a not in dead and tokens[a] > 1:
         @!buys_life-mind&by_chance| if a not in dead and tokens[a] > 1 and unit(luck("die", a, 0)) >= $by_chance:
         @buys_life-mind&!by_chance| if a not in dead and tokens[a] > 1 and own[a]["live"] > 0:
@@ -97,6 +114,11 @@ def deaths():
         struck |= {b for a in struck for b in near[a]}
     dead |= struck
 @}
+
+@when struck-fewest
+def has_fewest(a):
+    # Whether nobody it is linked with has fewer links.
+    return all(len(near[b]) >= len(near[a]) for b in near[a])
 
 def hangs_on(a):
     @hangers-leaves| # Whether it has only one link.
@@ -189,8 +211,9 @@ for a in dead:
 @}
 
 def quiet_heir(beside):
-    # Who brings no strangers together, and of these who needs the fewest new links.
-    return min(beside, key=lambda a: (not $quiet_heir, -sum(b in near[a] for b in beside)))
+    # Who brings no strangers together, and of these $heir_says.
+    known = {a: sum(b in near[a] for b in beside) for a in beside}
+    return min(beside, key=lambda a: (not $quiet_heir, $heir_cost))
 
 def quiet(a, beside, gone=None):
     # Whether it could take over all links and bring no strangers together: whoever around the gap shares a friend elsewhere

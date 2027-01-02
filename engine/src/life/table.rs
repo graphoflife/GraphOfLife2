@@ -230,6 +230,15 @@ answers! {
         Clean "clean" "one of them takes over, but only where it leaves no trace" "Nobody dies of age or by chance where the neighbours do not hang together without it. So surfaces and spaces stay whole.";
         Mind "mind" "the one it liked most takes over all its links" "The dead said so just before they died.";
     }
+    Struck {
+        Anybody "anybody" "anybody" "";
+        Fewest "fewest" "only who has the fewest links around" "Nobody it is linked with has fewer. The others are safe in this step.";
+        Mind "mind" "only who is ready to go, as its mind says" "";
+    }
+    Heir {
+        Nearest "nearest" "who needs the fewest new links for it" "So a death takes as many links away as it can.";
+        Fewest "fewest" "who has the fewest links then" "So links stay spread evenly.";
+    }
     Pieces {
         Live "live" "they live on" "";
         Small "small" "small ones die" "";
@@ -447,6 +456,8 @@ laws! {
     "D" gap: Gap = Gap::Open, AsSet, "What closes the gap when an agent dies?", "Who has no tokens left dies.", &[], ANY, dies;
     "Dq" death_turns: Turns = Turns::Together, AsSet, "Do agents die all at once, or one after another?", "One after another: a gap closes before the next one is asked whether it dies. Pieces that break off always go all at once.", &[], ANY, dies;
     "Da" by_chance: f64 = 0.0, AsSet, "Can an agent die by chance?", "The chance in each step.", &["0", "0.001", "0.004", "0.01", "0.03", "0.1"], (0.0, 1.0), dies;
+    "Dw" struck: Struck = Struck::Anybody, AsSet, "Whom can bad luck strike?", "", &[], ANY, |l| dies(l).or(unless(l.by_chance > 0.0, "nobody dies by chance"));
+    "De" heir: Heir = Heir::Nearest, AsSet, "Who takes over, if several can without a trace?", "", &[], ANY, |l| dies(l).or(unless(l.gap == Gap::Clean, "the gap closes in another way"));
     "Do" oldest: u32 = 0, AsSet, "How old can an agent get?", "In steps. 0: as old as it likes.", &["0", "10", "50", "100", "300", "1000"], (0.0, 4e9), dies;
     "Db" buys_life: If = If::No, AsSet, "Can it pay to live on?", "One token for each step beyond that age.", &[], ANY, |l| dies(l).or(unless(l.oldest > 0, "nobody dies of age"));
     "Dt" dead_to: To = To::Neighbours, AsSet, "Where do the tokens of the dead go?", "", DEAD, ANY, |l| dies(l).or(unless(l.leaves_tokens(), "who dies has nothing left"));

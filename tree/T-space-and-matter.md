@@ -8,11 +8,11 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 ---
 ## Summary
 - **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets that join?
-- **Found:** Not for good. In World agents that divide along a fair border, die with care and even out their tokens keep up a clean space for 20 to 28 lifetimes (T19). Later nearly all become threads, large ones too (T21). The start gives the number of dimensions. Outside our engine a space also grew from a tangle, and tokens formed packets that run into heaps, or into small lumps if they push each other. Drawn laws made none.
-- **Open:** Which rule stops the thread? Is there another way to a space?
-- **Stands:** T20 asks the second. T18 waits.
+- **Found:** Not for good. In World agents that divide along a fair border, die with care and even out their tokens keep up a clean space for 20 to 28 lifetimes (T19). Later nearly all become threads, large ones too (T21). The start gives the number of dimensions. Outside our engine a space also grew from a tangle, and tokens formed packets, which join to heaps or small lumps. Drawn laws made none.
+- **Open:** Does an even spread of links stop the thread? Is there another way to a space?
+- **Stands:** T22 asks the first, T20 the second. T18 waits.
 
-*Covers all up to T21. Updated on 2 January 2027.*
+*Covers all up to T22. Updated on 2 January 2027.*
 
 ## Question
 Is there a simple rule from which a large network grows that is a space, without a centre, and does not fall apart when links are cut? Can lasting packets form in it, and join to larger ones?
@@ -594,3 +594,34 @@ Played on 2 January 2027, 63 readings of 21 worlds.
 **What this says about older results.** T15 read its worlds for at most 40 lifetimes, outside our engine. They may become threads later as well. That was not tested.
 
 **Next idea:** a rule that pushes back before the thread forms. It must see something nearby that is different in a thread, for example that few links lead away from a neighbourhood. That each place is clean is not enough.
+
+## T22. Does the space last if links are spread evenly when somebody dies?
+**Why.** T21 showed that the space becomes a thread. The author said yes to a rule against it.
+
+**Where the thread came from.** In our law the neighbour who needed the fewest new links closed the gap of a dead one. So each death took as many links away as it could, and nothing pushed back.
+
+**Two new rules,** each looks at the neighbours only, and names no number that is aimed at:
+- **Who takes over:** of those who can close a gap without a trace, the one who then has the **fewest links**.
+- **Whom bad luck strikes:** only an agent with the **fewest links around**. This mirrors the rule for births, where the one with the most links divides.
+
+Both are new answers in World, under Deaths. Bad luck can also be left to the mind: then only who is ready to go dies. An agent may now live long, so bad luck comes more often here, in 30% of all steps instead of 1%.
+
+**Closest earlier experiments:** T19 and T21, the same law without the two rules.
+
+**Tried by hand on 2 January 2027,** seeds 301 to 304, about 14 mixtures of rules, in a copy of the engine. Who takes over alone: one of two worlds was a thread after 16,000 steps. Who dies alone: both were. With both rules both worlds were spaces after 16,000 steps, also all at once, and with four times the tokens after 4,000. Two more were still spaces after 48,000. Giving the child a longer border instead made tangles. So these predictions are not blind, but all seeds are new, and the runs are longer.
+
+**Played** (`lab/spaces.py`, the kinds that begin with “even”): seeds 401 to 406. 4,000 steps of the law in turn are about 190 lifetimes, and all at once about 66. So 48,000 steps are some 2,250 and 800. In T21 all worlds were threads, or on the way, after 108.
+
+**Predictions, written on 2 January 2027 before these worlds were played:**
+
+83. In turn at least 5 of 6 worlds are spaces that hold, after 16,000 and after 48,000 steps.
+84. All at once the same.
+85. All 3 worlds with four times the tokens are after 16,000 steps.
+86. The rate is not tuned: with bad luck in 10% and in 3% of all steps at least 5 of 6 worlds each are after 16,000 steps.
+87. Both rules are needed: with only one of them at most 2 of 6 worlds are, for each of the two.
+88. If a link costs 2, or 10, at least 5 of 6 worlds each are. If links are free none is: these fold up.
+89. From three pairs all 6 worlds are clean surfaces after 16,000 steps, with at least 99 of 100 agents.
+
+**What would refute the idea:** fewer than 9 of the 12 worlds of 83 and 84 are spaces after 48,000 steps.
+
+**What it cannot tell:** where three dimensions come from. The start still gives them. And nothing lasts for ever because it lasted for 48,000 steps.

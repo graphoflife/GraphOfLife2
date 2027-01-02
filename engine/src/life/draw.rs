@@ -68,14 +68,18 @@ fn limits(text: &str) -> Result<Vec<Limit>, String> {
     }).collect()
 }
 
-/// Whether some rule can never do anything. The table calls such a world whole, but nobody would draw it on purpose.
-fn idles(l: &Law) -> bool {
+/// The setting of a rule that can never do anything. The table calls such a world whole, but nobody would draw it on purpose.
+fn idles(l: &Law) -> Option<&'static str> {
     let has = |p| l.order.has(p);
-    !has(Phase::Contest) && (has(Phase::Births) && (l.births == When::Won || l.dowry == Dowry::Gain) || has(Phase::Search) && l.seekers == Seeks::Losers)
-        || has(Phase::Search) && l.seekers == Seeks::Lonely && l.finds != Finds::Anybody
-        || has(Phase::Ends) && l.ends == Ends::Never && l.minds_cut == Cuts::No
-        || has(Phase::Income) && l.tax == Tax::No && l.new_tokens == 0 && (l.regrow == 0.0 || !l.to_ground())
-        || has(Phase::Minds) && (l.living == 0.0 || !l.asks())
+    [
+        ("births", !has(Phase::Contest) && has(Phase::Births) && l.births == When::Won),
+        ("dowry", !has(Phase::Contest) && has(Phase::Births) && l.dowry == Dowry::Gain),
+        ("seekers", !has(Phase::Contest) && has(Phase::Search) && l.seekers == Seeks::Losers),
+        ("seekers", has(Phase::Search) && l.seekers == Seeks::Lonely && l.finds != Finds::Anybody),
+        ("ends", has(Phase::Ends) && l.ends == Ends::Never && l.minds_cut == Cuts::No),
+        ("tax", has(Phase::Income) && l.tax == Tax::No && l.new_tokens == 0 && (l.regrow == 0.0 || !l.to_ground())),
+        ("living", has(Phase::Minds) && (l.living == 0.0 || !l.asks())),
+    ].into_iter().find(|x| x.1).map(|x| x.0)
 }
 
 impl Law {
@@ -119,7 +123,8 @@ impl Law {
                     if !list.is_empty() { law.put(s.name, list[pick(&weights, &mut next)])?; }
                 }
                 law.seed = 1 + next(9999) as u64;
-                if idles(&law) || law.wrong().is_some() { continue; }
+                why = idles(&law);
+                if why.is_some() || law.wrong().is_some() { continue; }
                 law.quiet();
                 // A question that means nothing here is not answered, so only a limit that wants it to mean something can be broken.
                 why = limits.iter().find(|l| l.must && (l.of.idle)(&law).is_some()).map(|l| l.of.name);
@@ -146,7 +151,7 @@ mod tests {
             assert_eq!(Law::read(&law.number()).unwrap(), law, "{}", law.number());
             // Who has no link can only meet anybody. So nobody asks how the lonely search.
             if law.has(Phase::Search) && law.seekers == Seeks::Lonely { law.finds = Finds::Anybody; }
-            assert!(law.tokens == usual.tokens && !idles(&law), "{}", law.number());
+            assert!(law.tokens == usual.tokens && idles(&law).is_none(), "{}", law.number());
             for (name, phase) in LARGE {
                 let answer = if phase.is_some_and(|p| !law.has(p)) { NONE.into() } else { law.code(name) };
                 // Where no mind is asked, its kind is not answered.

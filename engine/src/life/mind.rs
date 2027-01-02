@@ -88,7 +88,7 @@ impl Law {
         for (q, yes) in [
             (Own::Home, stakes), (Own::Breed, births && self.births == When::Mind), (Own::Give, births && gives), (Own::Hold, births && gives || gifts || sends || flow && self.flow == Runs::Mind && self.flow_self),
             (Own::Gifts, gifts), (Own::Eat, self.bite == Bite::Mind && self.to_ground()), (Own::Seek, search && self.seekers == Seeks::Mind), (Own::Spread, stakes && self.split == Split::Either),
-            (Own::Pay, has(Phase::Income) && self.tax == Tax::Mind), (Own::Send, sends), (Own::Treat, births && self.birth_payer == Pays::Mind && self.price > 0), (Own::Bind, births && self.offers() && self.with_parent == If::Mind), (Own::Live, deaths && self.oldest > 0 && self.buys_life == If::Mind),
+            (Own::Pay, has(Phase::Income) && self.tax == Tax::Mind), (Own::Send, sends), (Own::Treat, births && self.birth_payer == Pays::Mind && self.price > 0), (Own::Bind, births && self.offers() && self.with_parent == If::Mind), (Own::Live, deaths && (self.oldest > 0 && self.buys_life == If::Mind || self.by_chance > 0.0 && self.struck == Struck::Mind)),
         ] { on[TOWARDS + q as usize] = yes; }
         on
     }
