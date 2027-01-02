@@ -10,9 +10,9 @@ closest: S-E000, Z-R1
 - **Asked:** Which laws build networks that get more structured the larger the world is?
 - **Found:** Of 400 laws ten looked good at first. Longer runs, new seeds and another start left two, C1F1P1-B0H3-X2-L0K1 and C2D1F2P3-B0H3-X2-L0K0. Tree E found more, and two of those, C3D2F2P1-B0H3-X2-L0K0 and C3D2F2P1-B0H3-X2-L1K0, clearly go on at 262,144 tokens. Growth needs three rules together. One of them, that only the largest piece lives on, needs a view of the whole network.
 - **Open:** A local rule that does the same. In drawn worlds joined hands round the dead do part of it (U11).
-- **Stands:** Rests. The local rule: tree I. Tree U asks again: one drawn world in five clumps more when larger.
+- **Stands:** Rests. The local rule: tree I. Tree U: one drawn world in five clumps more when larger, nearly half go on (U8).
 
-*Covers all up to A16. Updated on 29 December 2026.*
+*Covers all up to A16. Updated on 2 January 2027.*
 
 ## Question
 For which laws does the structure of the network go on growing with the size of the world?

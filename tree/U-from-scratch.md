@@ -8,9 +8,9 @@ closest: F1, M6, S11
 ---
 ## Summary
 - **Asked:** What if all is asked again, over all settings?
-- **Found:** Large brains show no difference (U1). Small worlds rank rules as large ones (U2). Half of all worlds live in the old engine (U3). In the new one one in six does, and no single question decides it (U16, U17). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, safe cuts do not (U9). Springs with veins wake worlds (U13). The rules alone tell for 71% of worlds whether they live (U12). Variety rose with size in 20 worlds (U10), but in none twice (U15).
-- **Open:** Whether growth goes on.
-- **Stands:** Running: U8 (old engine), U18, U19, U20 (new one).
+- **Found:** Large brains show no difference (U1). Small worlds rank rules as large ones (U2). Half of all worlds live in the old engine (U3). In the new one one in six does, and no single question decides it (U16, U17). One living world in five clumps more when larger (U4), nearly half of those go on (U8). Cutting every unused link makes dust, safe cuts do not (U9). Springs with veins wake worlds (U13). The rules alone tell for 71% of worlds whether they live (U12). Variety rose with size in 20 worlds (U10), but in none twice (U15).
+- **Open:** Whether growth ever ends.
+- **Stands:** Running: U18, U19, U20.
 
 *Covers all up to U20. Updated on 2 January 2027.*
 
@@ -50,7 +50,7 @@ Then the questions about a single rule. We let chance choose their order, so tha
 |---|---|
 | F, minds | in part: large brains against small ones and our net (U1) |
 | M, health and variety | yes for drawn worlds (M6, U3); M7 and M8 stayed near B2; variety grows in few of them, in one step of size (U10); whether it goes on is waiting (U15) |
-| A, B, I, growth | first look done (U4); without the rule that sees the whole network fewer live and fewer grow (U11); larger worlds are waiting (U8) |
+| A, B, I, growth | first look done (U4); without the rule that sees the whole network fewer live and fewer grow (U11); nearly half of those that grew go on at 65,536 tokens (U8) |
 | E, forecasts | yes (U12) |
 | links that are cut | yes (U5, U9) |
 | C, D, H, P, Q, R, S, single rules | yes, all in one run of pairs (U6); three questions it left open too (U13) |
@@ -414,6 +414,23 @@ So the strict cut kills many worlds, and the mild cut seems to save some. Togeth
 5. **U8e.** Kinds of lives do not grow: among the worlds that live in both sizes, the middle rise is less than 1.2.
 
 **What it cannot tell:** whether growth goes on without limit. A world that passes must have its next size foreseen, 262,144 tokens, before we claim it.
+
+**Result, 2 January 2027** (all 732 worlds, 122 hours of computing). It is the last run of the old engine.
+
+| | played | live in both sizes | go on growing | of these without a hub, awake and full of loops |
+|---|---|---|---|---|
+| grew twice in U4 | 51 | 45 | 23 | 12 |
+| the others | 10 | 9 | 2 | 0 |
+
+1. **U8a. Failed.** 23 of the 51 go on growing, not at most 20.
+2. **U8b. Held.**
+3. **U8c. Failed.** 12 go on without a hub, awake and full of loops, not at most 8.
+4. **U8d. Held.** 2 of the 10 others go on.
+5. **U8e. Held.** With four times the tokens there are 1.02 times as many kinds of lives in the middle.
+
+**What it means.** Growing structure is less rare than we thought. Nearly half of the worlds that grew in U4 grow on from 16,384 to 65,536 tokens, with new seeds and longer runs. The 12 good ones stand on many different rules. In the strongest the clumping goes from 21 to 49 times its random twin. But the kinds of lives stay as many as before, also here. So more room gives more structure, and hardly ever more ways to live.
+
+**With care:** 23 of 51 against 2 of 10 looks like a clear difference, but chance alone gives one as large in about one of eight draws. So it is not shown that growth in U4 foretells more growth. And no next size was foreseen here, so we do not claim that growth goes on without limit. V1 and U19 ask that on the new engine.
 
 ## U9. Cut every unused link, only the safe ones, or none?
 **Closest earlier experiment:** U5, which played each world with and without cuts. Read afterwards, it looked as if two rules hide behind the word "cut": strict cuts kill many worlds, and mild ones save some. But strict and mild cuts were never played in the same world. The worlds with strict cuts may have been others in more than that. New here: new worlds, and each is played in all ways.
