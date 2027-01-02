@@ -137,7 +137,7 @@ area.value = 'births=1;winner=1!'; fire(area, 'input'); fire(button, 'click');
 if (mine.now().split(';').sort().join(';') !== 'births=1;winner=1!' || area.value !== mine.now()) wrong(`a pasted text gives ${mine.now()}`);
 
 // ---- the browser plays like the laptop
-let same = 0;
+let same = 0, shapes = 0;
 for (let k = 0; k < 60; k++) {
   const { address, wrong: why } = fit(k < table.examples.length ? `${table.examples[k][2]};tokens=2000` : `${one.any('start', '', 5000 + k)};tokens=${[600, 1500, 3000][k % 3]}`);
   if (why) continue;
@@ -147,6 +147,12 @@ for (let k = 0; k < 60; k++) {
   const steps = one.gol.life_now(), here = one.state(), there = say('state', address, String(steps));
   if (here !== there) wrong(`${address} differs at step ${steps}: ${here} in the browser, ${there} on the laptop`);
   const d = one.draw(), r = one.read();
+  // The shape beside the world is the one the lab writes down.
+  if (k % 6 === 0 && d.n > 1) {
+    const lab = JSON.parse(say('run', address, String(steps)).split('\n').findLast(l => l.includes('"shape"'))).shape, mine = one.shape(one.net());
+    if (JSON.stringify(mine) !== JSON.stringify(lab)) wrong(`${address} has another shape in the browser`);
+    shapes++;
+  }
   if (d.n !== r.agents || d.links.length !== 2 * r.links || d.spots.some(Number.isNaN)) wrong(`${address}: the drawing does not fit the readings`);
   same++;
 }
@@ -160,4 +166,4 @@ for (const now of [...starts, 'start', 'river,price=2', 'Ofbdfnd', 'start;contes
 if (bad.size) { console.error([...bad].slice(0, 40).join('\n') + `\n${bad.size} in all`); process.exit(1); }
 console.log(`${table.settings.length} settings, each in one place. ${chosen} choices from ${starts.length} worlds make a world that has them, ${refused} need more founders, ${locked} menus were locked for the engine's reason, ${played} worlds played a step.
 ${WORLDS} random worlds: each answer of the ${table.large.length} large questions came ${least.toFixed(2)} to ${most.toFixed(2)} times as often as it should, and each of ${wished} answers can be asked for.
-${same} worlds are the same in the browser and on the laptop. ${((performance.now() - from) / 1000).toFixed(0)} seconds`);
+${same} worlds are the same in the browser and on the laptop, and the shapes of ${shapes} of them. ${((performance.now() - from) / 1000).toFixed(0)} seconds`);

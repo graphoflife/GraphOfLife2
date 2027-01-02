@@ -11,6 +11,9 @@
 .page-life .spark-scale button { flex: 1; min-height: 24px; padding: 1px 8px; font-size: 11.5px; }
 .page-life .spark .line { grid-column: 1 / -1; position: relative; min-height: 30px; }
 .page-life .spark svg { display: block; }
+.page-life .spark .tip { margin-left: 6px; }
+.page-life .spark-head { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--text); }
+.page-life .spark-head .when { color: var(--muted-2); }
 .page-life .spark i { font-style: normal; font-size: 10px; color: var(--muted-2); }
 .times { font-size: 11.5px; color: var(--muted); }
 .times .title { display: flex; justify-content: space-between; gap: 8px; }

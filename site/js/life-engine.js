@@ -7,11 +7,16 @@ export async function engine(source) {
   const send = text => { const given = new TextEncoder().encode(text).slice(0, 16384); new Uint8Array(gol.memory.buffer, gol.inbox(), given.length).set(given); return given.length; };
   /** A length below zero stands before a mistake. */
   const said = n => { const text = new TextDecoder().decode(new Uint8Array(gol.memory.buffer, gol.text_at(), Math.abs(n))); if (n < 0) throw new Error(text); return text; };
+  /** Writes links to where the engine looks for them. Its memory may grow by that, so it is asked for afterwards. */
+  const put = links => { const at = gol.cousin_links(links.length / 2); new Uint32Array(gol.memory.buffer, at, links.length).set(links); };
   const numbers = (kind, at, n) => new kind(gol.memory.buffer, at, n).slice();
   return {
     gol,
     /** What stands behind a length that the engine gave back. */
     said,
+    put,
+    /** The shape of any network of `n` agents (engine/src/shape.rs). */
+    shape({ n, links }) { put(links); return JSON.parse(said(gol.life_shape(n))); },
     /** Settings, groups, phases, examples: see engine/src/life/menu.rs. */
     table: () => JSON.parse(said(gol.life_table())),
     /** The number and all settings of a world. A mistake is thrown in words. */

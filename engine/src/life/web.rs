@@ -3,7 +3,7 @@
 
 use super::{measure::{self, Tally}, menu, order::Phase, story, table::Law, world::World};
 use crate::layout::Layout;
-use crate::web::{answer, given, links, put, spots, text, widths, zoomed};
+use crate::web::{answer, given, links, put, spots, text, widths, written, zoomed};
 use std::ptr::addr_of_mut;
 
 struct Page { world: World, tally: Tally, layout: Layout, plan: Vec<(usize, Phase)> }
@@ -115,6 +115,10 @@ pub extern "C" fn life_read() -> u32 {
     tally.restart();
     put(&r)
 }
+
+/// The shape of a network whose links were written after `cousin_links`, as JSON: the page measures a picture of a world while the world plays on.
+#[no_mangle]
+pub extern "C" fn life_shape(nodes: usize) -> i32 { answer(written(nodes).map(|net| crate::shape::json(&crate::shape::quick(&net, 1)))) }
 
 /// Every reading of the network and of its random twin, as JSON.
 #[no_mangle]

@@ -9,9 +9,7 @@ export const MANY = 500_000;
 
 /** Everything the page may ask. `one` is the engine as life-engine.js gives it. */
 export function asks(one, clock = performance) {
-  const { gol } = one, places = n => ({ places: new Float32Array(gol.memory.buffer, gol.spots_at(), n * 3).slice() });
-  /** Writes links to where the engine looks for them. Its memory may grow by that, so it is asked for afterwards. */
-  const put = links => { const at = gol.cousin_links(links.length / 2); new Uint32Array(gol.memory.buffer, at, links.length).set(links); };
+  const { gol, put } = one, places = n => ({ places: new Float32Array(gol.memory.buffer, gol.spots_at(), n * 3).slice() });
   let best = null;
   const about = () => ({ step: gol.life_now(), agents: gol.life_agents(), links: gol.life_links(), over: gol.life_agents() < 2, many: gol.life_links() > MANY });
   return {

@@ -2,7 +2,8 @@
 import { atlas } from './atlas-view.js';
 import { data, el } from './dom.js';
 
-const GROUPS = {
+/** Every reading: its name, whether it is best seen by doublings, and what it says. The page World shows some of them too. */
+export const GROUPS = {
   Size: {
     tokens: ['Tokens', 1, 'How many tokens the world has.'],
     steps: ['Steps played', 1, 'After how many steps the world was read.'],
@@ -36,7 +37,7 @@ const GROUPS = {
     way: ['Mean way', 1, 'How many links lie between two agents, on average.'],
     longest: ['Longest way', 1, 'Links on the longest of all shortest ways. In large networks it is the longest that was found, so the true one can be longer.'],
     dimension: ['Dimension by room', 0, 'How the room around an agent grows with the distance: 1 for a line, 2 for a plane, 3 for a space. Small worlds and trees have no true dimension.'],
-    dimension_walk: ['Dimension by a walker', 0, 'The same, told by how seldom somebody who walks at random comes back.'],
+    dimension_walk: ['Dimension by a walker', 0, 'How many dimensions the network has, told by how seldom somebody who walks at random comes back: 1 for a line, 2 for a plane, 3 for a space. Where this and the dimension by room differ much, the network is more like a tree than a space.'],
     waist_power: ['How hard to cut in two', 0, 'How many links must be cut to part the network in two halves, as a power of its size. 0 for a tree, about 0.5 for a plane, 0.67 for a space, 1 for pure chance.'],
     communities: ['Groups', 0, 'How well the network falls into groups with many links inside and few between. Near 1: very well.'],
     ratio: ['Clumping, world over twin', 1, 'How much links gather in some places and leave others, against a twin with the same number of links for everyone and otherwise chance. 1: no more than chance.'],

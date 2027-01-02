@@ -4,6 +4,8 @@ import { views, seg } from './views.js';
 import { menus, numbered, another, besides } from './life-menus.js';
 import { limiting } from './life-limits.js';
 import { timing } from './life-times.js';
+import { sparks, shaping } from './life-sparks.js';
+import { GROUPS } from './page-atlas.js';
 import { keeping } from './life-keep.js';
 import { afloat } from './afloat.js';
 import { tip } from './rules.js';
@@ -11,14 +13,14 @@ import { hand } from './cousin-hand.js';
 import { el, number } from './dom.js';
 
 const FIRST = 'grown', SPEEDS = [1, 2, 4, 8, 16, 32, 64, 128, 256];
-const CHARTS = [['agents', 'Agents'], ['links', 'Links'], ['births', 'Births per agent and step'], ['gini', 'Inequality (Gini)'], ['strategies', 'Kinds of mind'], ['median_age', 'Median age']];
+const CHARTS = [['agents', 'Agents'], ['links', 'Links'], ['births', 'Births per agent and step'], ['gini', 'Inequality (Gini)'], ['strategies', 'Kinds of mind'], ['median_age', 'Median age'], ['life_kinds', GROUPS.Life.life_kinds[0], GROUPS.Life.life_kinds[2]]];
 const KINDS = { COLOURS: { ...COLOURS, trades: 'Kind of mind' }, ENDS: { ...ENDS, trades: ['the first kind', 'the other kind'] }, MEANS: { ...MEANS, mind: 'The same colour means the same mind.', trades: 'Two kinds of minds began here. The colour says which kind an agent has.' } };
 const many = (n, word) => `${number(n)} ${word}${n === 1 ? '' : 's'}`;
 /** Numbers of the old engine always answer a question that the new one does not ask. Its worlds could also be told in words. */
 export const isOld = text => /^\s*(B1|B2|gol-1)\b/.test(text) || /^\s*\d{6}/.test(text) || /^[^O]*[PXLR][a-z]?\d/.test(text) && !text.includes('=') || /\b(contested|total_tokens|link_cost)=/.test(text);
 
 export function show(page, [given]) {
-  let address = '', playing = true, flat = false, frame = 0, history = {}, now = 0, known = null, table = null, limits = null, choice = null, trying = 0, log = false, rules = null, times = null, calmFor = 64, turns = 0;
+  let address = '', playing = true, flat = false, frame = 0, now = 0, known = null, table = null, limits = null, choice = null, trying = 0, rules = null, times = null, calmFor = 64, turns = 0;
   const canvas = el('canvas', { 'aria-label': 'The network of the world' }), count = el('div', { class: 'count' }), told = el('div', { class: 'told', role: 'status' });
   const stage = el('div', { class: 'stage' }, canvas, count, told), wrong = el('p', { class: 'wrong', role: 'alert' });
   const field = el('input', { value: given || '', 'aria-label': 'The number of a world', spellcheck: 'false', autocomplete: 'off' });
@@ -33,18 +35,8 @@ export function show(page, [given]) {
   const twoKinds = () => !known.rival.idle && known.rival.is !== '0';
 
   // ---- the diagrams
-  const sparks = CHARTS.map(([key, label]) => { const b = el('b', {}, '–'), box = el('div', { class: 'line' }), ends = el('i'); return { key, b, box, ends, all: el('div', { class: 'spark' }, el('span', {}, label, ends), b, box) }; });
-  function plot(s) {
-    const list = history[s.key];
-    if (!list) { s.box.replaceChildren(); s.b.textContent = '–'; s.ends.textContent = ''; return; }
-    const values = list.map(p => p[1]), top = Math.max(...values, 1e-9), least = log ? Math.min(...values.filter(v => v > 0), top) : 0, from = list[0][0], span = Math.max(1, list.at(-1)[0] - from);
-    // By doublings the least that is not nothing stands at the bottom.
-    const high = v => log ? (v <= 0 ? 0 : top > least ? Math.log(v / least) / Math.log(top / least) : 1) : v / top;
-    s.b.textContent = number(values.at(-1), 3);
-    s.box.innerHTML = `<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="M${list.map(p => `${((p[0] - from) / span * 100).toFixed(2)} ${(29 - high(p[1]) * 27).toFixed(2)}`).join('L')}"/></svg>`;
-    s.ends.textContent = log ? ` from ${number(least, 3)} to ${number(top, 3)}` : '';
-  }
-  const scale = seg([[false, 'Even'], [true, 'By doublings']], false, on => { log = on; sparks.forEach(plot); }, 'How the diagrams measure height');
+  const life = sparks(CHARTS), shape = shaping();
+  const scale = seg([[false, 'Even'], [true, 'By doublings']], false, on => { life.scale(on); shape.scale(on); }, 'How the diagrams measure height');
   const timesBox = el('div', { class: 'panel' });
 
   // ---- the world
@@ -57,6 +49,7 @@ export function show(page, [given]) {
     wrong: w => { wrong.textContent = `The engine stopped: ${w}`; },
     draw: d => {
       now = d.step;
+      shape.see(d);
       if (world.rings) view.explain();
       count.replaceChildren('step ', el('b', {}, d.step.toLocaleString('en-US')), '   agents ', el('b', {}, d.n.toLocaleString('en-US')), '   links ', el('b', {}, (d.links.length / 2).toLocaleString('en-US')));
       if (d.n < 1) told.textContent = `Everybody died, at step ${d.step.toLocaleString('en-US')}.`;
@@ -68,13 +61,7 @@ export function show(page, [given]) {
     net: net => hand(address, net),
     program: text => { const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/x-python' })), download: `graph-of-life-${address.replace(/[^\w.-]/g, '_')}.py` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); },
     lives: (r, step) => {
-      for (const s of sparks) {
-        if (r[s.key] === undefined) continue;
-        const list = history[s.key] ||= [];
-        list.push([step, r[s.key]]);
-        if (list.length > 400) list.splice(0, list.length, ...list.filter((_, i) => i % 2));
-        plot(s);
-      }
+      life.add(step, r);
       if (r.times) times?.add(step, r.times);
     },
   } });
@@ -118,7 +105,7 @@ export function show(page, [given]) {
         el('div', { class: 'row controls' }, view.looks, view.legend),
         view.means,
         el('div', { class: 'row take' }, cousin, learn, keep.button, program, lines), keep.form),
-      el('div', { class: 'side' }, el('div', { class: 'panel sparks' }, el('div', { class: 'spark-scale' }, scale), sparks.map(s => s.all)), timesBox)),
+      el('div', { class: 'side' }, el('div', { class: 'panel sparks' }, el('div', { class: 'spark-scale' }, scale), life.boxes), shape.box, timesBox)),
     settings);
 
   /** Once the engine has told which settings there are. */
@@ -151,7 +138,7 @@ export function show(page, [given]) {
   function open({ address: number, told: is }) {
     trying = 0; address = number; field.value = number;
     learn.href = `#/learn/${number}`;
-    history = {}; sparks.forEach(plot); times.clear();
+    life.clear(); shape.clear(); times.clear();
     told.textContent = choice ? [choice.said, besides(table, known, is, choice.s)].filter(Boolean).join(' ') : '';
     choice = null; known = is;
     rules.fill(is);
@@ -179,5 +166,5 @@ export function show(page, [given]) {
   go(given || FIRST);
   const draw = () => { world.graph.draw(); frame = requestAnimationFrame(draw); };
   frame = requestAnimationFrame(draw);
-  return () => { cancelAnimationFrame(frame); removeEventListener('themechange', view.wear); clerk.terminate(); float.close(); world.close(); };
+  return () => { cancelAnimationFrame(frame); removeEventListener('themechange', view.wear); clerk.terminate(); shape.close(); float.close(); world.close(); };
 }

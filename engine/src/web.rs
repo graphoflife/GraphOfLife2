@@ -287,6 +287,13 @@ fn cousin() -> &'static mut Option<Cousin> { unsafe { &mut *addr_of_mut!(COUSIN)
 #[no_mangle]
 pub extern "C" fn cousin_links(count: usize) -> *mut u32 { let l = links(); l.clear(); l.resize(2 * count, 0); l.as_mut_ptr() }
 
+/// The network of so many nodes whose links were written after `cousin_links`.
+pub fn written(nodes: usize) -> Result<structure::Net, String> {
+    let pairs: Vec<(u32, u32)> = links().chunks_exact(2).map(|l| (l[0], l[1])).collect();
+    if pairs.iter().any(|&(a, b)| a.max(b) as usize >= nodes) { return Err("a link leads to a node that does not exist".into()); }
+    Ok(structure::Net::from_edges(nodes, &pairs))
+}
+
 /// Begins a search. `whose` network: 0 the links written after `cousin_links`, with so many `nodes`, 1 the open world, 2 the open grown graph.
 /// The number in the inbox, if `length` is not 0, is the cousin of a similar network to start from. Writes the state as JSON, or what is wrong.
 #[no_mangle]
@@ -294,11 +301,7 @@ pub extern "C" fn cousin_open(whose: u32, nodes: usize, seed: u32, length: usize
     *cousin() = None;
     answer((|| {
         let net = match whose {
-            0 => {
-                let pairs: Vec<(u32, u32)> = links().chunks_exact(2).map(|l| (l[0], l[1])).collect();
-                if pairs.iter().any(|&(a, b)| a.max(b) as usize >= nodes) { return Err("a link leads to a node that does not exist".into()); }
-                structure::Net::from_edges(nodes, &pairs)
-            }
+            0 => written(nodes)?,
             1 => unsafe { (*addr_of_mut!(PAGE)).as_ref() }.ok_or("no world is open")?.world.net(),
             _ => grown().as_ref().ok_or("no graph is open")?.net.clone(),
         };
