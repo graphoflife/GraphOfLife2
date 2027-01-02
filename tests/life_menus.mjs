@@ -106,7 +106,7 @@ for (const s of table.settings) for (const { code, text } of choices(table, s)) 
 }
 for (let k = 0; k < 100; k++) {
   // Many limits at once, as many as fit into the inbox: some answers of all menus are excluded.
-  const limits = clean(table, Object.fromEntries(table.settings.map(s => { const all = choices(table, s), stay = all[Math.floor(luck() * all.length)]; return [s.name, { not: all.filter(c => c !== stay && luck() < 0.3).map(c => c.code) }]; })));
+  const limits = clean(table, Object.fromEntries(table.settings.map(s => { const all = choices(table, s), stay = all[Math.floor(luck() * all.length)]; return [s.name, { not: all.filter(c => c !== stay && luck() < 0.3).map(c => c.code), ...k % 2 && { weights: Object.fromEntries(all.filter(() => luck() < 0.1).map(c => [c.code, [0.25, 2, 5][Math.floor(luck() * 3)]])) } }]; })));
   // Saved as text and loaded again they are the same, also if somebody put each on a line of its own.
   const again = [read(table, text(table, limits)), read(table, `# my limits\n${text(table, limits).replaceAll(';', '\r\n')}\r\n`)];
   if (again.some(r => r.odd.length || JSON.stringify(r.limits) !== JSON.stringify(limits))) wrong(`limits change when they are saved: ${text(table, limits)}`);
@@ -120,6 +120,12 @@ const none = read(table, text(table, {})), some = read(table, 'births=1|77;nonse
 if (Object.keys(none.limits).length || none.odd.length) wrong('no limits cannot be saved');
 if (some.odd.length !== 2 || !some.limits.winner.must || some.limits.births.not.includes('1') || !some.limits.births.not.includes('2')) wrong(`a text that is partly unknown gives ${JSON.stringify(some)}`);
 for (const nonsense of ['', '  \n', 'hello', '# only a remark', 'nonsense=3']) { let refused = false; try { read(table, nonsense); } catch { refused = true; } if (!refused) wrong(`“${nonsense}” is taken for limits`); }
+// A weight makes an answer more likely, is saved as text, and a broken one is told.
+const heavy = read(table, 'births=1*5|2|3*1'), broken = read(table, 'births=1*x|2');
+if (written(table, heavy.limits) !== 'births=1*5|2|3' || heavy.odd.length || broken.odd.length !== 1 || broken.limits.births.weights) wrong(`weights are read as ${JSON.stringify(heavy)} and ${JSON.stringify(broken)}`);
+const often = { 1: 0, 2: 0, 3: 0 };
+for (let k = 0; k < 2000; k++) often[fit(one.any('start', 'contest=1*5|2|3', 7000 + k)).told.contest.is]++;
+for (const c of [2, 3]) if (!(often[1] / often[c] > 4 && often[1] / often[c] < 6.3)) wrong(`an answer with the weight 5 came ${(often[1] / often[c]).toFixed(1)} times as often`);
 // The box on the page: a pasted text sets the limits, and a change by a dice stands in the text.
 const mine = limiting(table), area = mine.box.querySelector('textarea'), button = mine.box.querySelectorAll('button')[0];
 mine.show();

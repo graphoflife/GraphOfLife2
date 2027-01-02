@@ -6,6 +6,7 @@
 //! answers is as likely as every other one. Whether a phase is played at all is
 //! one of these answers. Then all other settings get any of their answers, each
 //! as likely, until the rules make a world in which each phase can do something.
+//! Whoever asks can give an answer a weight, and then it comes so many times as often.
 
 use super::order::{Order, Phase};
 use super::table::*;
@@ -27,21 +28,43 @@ const TRIES: u64 = 200;
 pub fn question(p: Phase) -> Option<&'static str> { if p == Phase::Minds { Some(LIVING) } else { LARGE.iter().find(|l| l.1 == Some(p)).map(|l| l.0) } }
 fn phase_of(name: &str) -> Option<Phase> { Phase::ALL.into_iter().find(|&p| question(p) == Some(name)) }
 
-/// What may come for one setting, as it stands in a number. `must`: it has to mean something.
-struct Limit { of: &'static Setting, may: Vec<String>, must: bool }
+/// What may come for one setting, as it stands in a number, and how often each answer against the others, in hundredths.
+/// `must`: it has to mean something.
+struct Limit { of: &'static Setting, may: Vec<String>, weights: Vec<u32>, must: bool }
+
+/// The weight of an answer that has none of its own, and the largest that can be asked for.
+const ONE: u32 = 100;
+const HEAVIEST: f64 = 1000.0;
+
+/// `1*5`: the answer 1, five times as likely as one without a weight.
+fn weighted(text: &str) -> Result<(String, u32), String> {
+    let Some((code, weight)) = text.split_once('*') else { return Ok((text.to_string(), ONE)) };
+    match weight.trim().parse::<f64>() {
+        Ok(w) if (1.0 / ONE as f64..=HEAVIEST).contains(&w) => Ok((code.trim().to_string(), (w * ONE as f64).round() as u32)),
+        _ => Err(format!("{weight} is no weight: it must lie between 0.01 and {HEAVIEST}")),
+    }
+}
+
+/// One of them by luck, each as often as its weight says. `next(n)` gives a number below n. If all weigh the same, it is asked as if there were none.
+fn pick(weights: &[u32], next: &mut impl FnMut(usize) -> usize) -> usize {
+    if weights.windows(2).all(|w| w[0] == w[1]) { return next(weights.len()); }
+    let mut at = next(weights.iter().sum::<u32>() as usize);
+    weights.iter().position(|&w| { let here = at < w as usize; if !here { at -= w as usize; } here }).unwrap()
+}
 
 /// Reads `winner=1!;births=-|2;order=1|2`: chance must pick the winner, nobody is born or a child is born if ..., and phases come in every step or every second one.
+/// `births=1*5|2`: the first answer comes five times as often as the second.
 fn limits(text: &str) -> Result<Vec<Limit>, String> {
     text.split(';').filter(|p| !p.trim().is_empty()).map(|p| {
         let (name, may) = p.trim().split_once('=').ok_or_else(|| format!("{p} is no limit"))?;
         let of = find(name).filter(|s| s.name != "order").ok_or_else(|| format!("there is no setting called {name}"))?;
         let (may, must) = match may.strip_suffix('!') { Some(m) => (m, true), None => (may, false) };
-        let may: Vec<String> = may.split('|').map(str::to_string).collect();
+        let (may, weights): (Vec<String>, Vec<u32>) = may.split('|').map(weighted).collect::<Result<Vec<_>, _>>()?.into_iter().unzip();
         for m in &may {
             let good = m == NONE && phase_of(name).is_some() || Law::usual().put(name, m).is_ok();
             if !good { return Err(format!("{name} cannot be {m}")); }
         }
-        Ok(Limit { of, may, must })
+        Ok(Limit { of, may, weights, must })
     }).collect()
 }
 
@@ -62,12 +85,12 @@ impl Law {
         let limit = |name: &str| limits.iter().find(|l| l.of.name == name);
         let mut count = 0;
         let mut next = |n: usize| { count += 1; below(mix2(luck, count), n as u32) as usize };
-        // The answers that may come, with `NONE` for a phase that may be left out.
-        let may = |s: &Setting| -> Vec<String> {
+        // The answers that may come and their weights, with `NONE` for a phase that may be left out.
+        let may = |s: &Setting| -> Vec<(String, u32)> {
             let all = phase_of(s.name).map(|_| NONE.to_string()).into_iter().chain(s.codes());
-            match limit(s.name) { Some(l) => l.may.clone(), None => all.collect() }
+            match limit(s.name) { Some(l) => l.may.iter().cloned().zip(l.weights.iter().copied()).collect(), None => all.map(|a| (a, ONE)).collect() }
         };
-        let all: Vec<(&Setting, Vec<String>)> = TABLE.iter().filter(|s| !matches!(s.name, "seed" | "order") && (s.name != "tokens" || limit("tokens").is_some())).map(|s| (s, may(s))).collect();
+        let all: Vec<(&Setting, Vec<(String, u32)>)> = TABLE.iter().filter(|s| !matches!(s.name, "seed" | "order") && (s.name != "tokens" || limit("tokens").is_some())).map(|s| (s, may(s))).collect();
         let answers = |name: &str| &all.iter().find(|a| a.0.name == name).unwrap().1;
         let (large, small): (Vec<_>, Vec<_>) = all.iter().partition(|a| LARGE.iter().any(|l| l.0 == a.0.name));
         let mut failed: Vec<(&str, u32)> = vec![];
@@ -75,15 +98,16 @@ impl Law {
             let mut first = Law { tokens: self.tokens, ..Law::usual() };
             let mut phases = vec![];
             for (s, list) in &large {
-                let one = &list[next(list.len())];
+                let one = &list[pick(&list.iter().map(|a| a.1).collect::<Vec<_>>(), &mut next)].0;
                 let phase = phase_of(s.name);
                 if one == NONE { continue; }
                 first.put(s.name, one)?;
                 phases.extend(phase);
             }
             let living = answers(LIVING);
-            let (still, moving) = (living.iter().any(|a| a == NONE), living.iter().any(|a| a != NONE));
-            if moving && (!still || next(2) == 0) { phases.push(Phase::Minds); }
+            let (still, moving) = (living.iter().find(|a| a.0 == NONE).map(|a| a.1), living.iter().any(|a| a.0 != NONE));
+            // All that says it is played counts as one answer here.
+            if moving && still.is_none_or(|w| pick(&[ONE, w], &mut next) == 0) { phases.push(Phase::Minds); }
             if phases.is_empty() { continue; }
             for k in (1..phases.len()).rev() { phases.swap(k, next(k + 1)); }
             first.order = Order(phases);
@@ -91,8 +115,8 @@ impl Law {
             for _ in 0..AGAIN {
                 let mut law = first.clone();
                 for (s, list) in &small {
-                    let list: Vec<&String> = list.iter().filter(|a| *a != NONE).collect();
-                    if !list.is_empty() { law.put(s.name, list[next(list.len())])?; }
+                    let (list, weights): (Vec<&str>, Vec<u32>) = list.iter().filter(|a| a.0 != NONE).map(|a| (a.0.as_str(), a.1)).unzip();
+                    if !list.is_empty() { law.put(s.name, list[pick(&weights, &mut next)])?; }
                 }
                 law.seed = 1 + next(9999) as u64;
                 if idles(&law) || law.wrong().is_some() { continue; }
@@ -138,6 +162,25 @@ mod tests {
             }
             assert_eq!(seen.keys().filter(|s| s.0 == *name).count(), answers, "{name}");
         }
+    }
+
+    #[test]
+    fn a_weight_makes_an_answer_so_many_times_as_likely() {
+        let (usual, worlds) = (Law::usual(), 6000);
+        let ratio = |limits: &str, heavy: &dyn Fn(&Law) -> Option<bool>| {
+            let (mut a, mut b) = (0, 0);
+            for k in 0..worlds { match heavy(&usual.any(limits, k).unwrap()) { Some(true) => a += 1, Some(false) => b += 1, None => {} } }
+            a as f64 / b as f64
+        };
+        // A large question, a phase that is left out, a small setting, and whether minds change.
+        let large = ratio("minds=2*5|3", &|l| (find("minds").unwrap().idle)(l).is_none().then_some(l.code("minds") == "2"));
+        let out = ratio("contest=-*5|1", &|l| Some(!l.has(Phase::Contest)));
+        let small = ratio("winner=1*5|0;contest=1;births=0", &|l| (find("winner").unwrap().idle)(l).is_none().then_some(l.code("winner") == "1"));
+        let still = ratio("living=-*5|0.1|0.5", &|l| Some(!l.has(Phase::Minds)));
+        for (name, r) in [("large", large), ("out", out), ("small", small), ("still", still)] { assert!((4.0..6.25).contains(&r), "{name}: {r:.2} times as often, not 5"); }
+        // Without a difference the weights say nothing, and the same luck gives the same world.
+        for k in 0..50 { assert_eq!(usual.any("births=1*3|2*3", k), usual.any("births=1|2", k)); }
+        for bad in ["births=1*0", "births=1*x", "births=1*-2", "births=1*NaN", "births=1*9999"] { assert!(usual.any(bad, 1).is_err(), "{bad}"); }
     }
 
     #[test]
