@@ -3,6 +3,7 @@ T22: does it last if links are spread evenly when somebody dies?
 
     python3.12 lab/spaces.py play [workers]   plays what is missing, one line for each look in notebook/data/spaces.jsonl
     python3.12 lab/spaces.py                  reads what there is
+    python3.12 lab/spaces.py necks FILE       the parts of a network that hang together by few links only. FILE: what `life links WORLD STEP` writes
     python3.12 lab/spaces.py lifetimes [even] plays one world of each kind and says how often everybody was replaced
 
 The law: tokens even out between neighbours; who has at least as many links as all its neighbours has a child; the child takes half of the neighbours
@@ -116,6 +117,38 @@ def read():
             print(f"{kind:30}{step:>6} {len(some):>6} {sum(three(r) for r in seen):>6}  {mid(clean):.3f} {mid('agents'):>6.0f}  {mid('links_per_agent'):.2f}  {mid('room'):.2f}  {mid('walk'):.2f} {mid('hub'):>4.0f}  {mid('torn'):.2f}   lowest clean share {min((r[clean] for r in seen), default=0):.3f}")
 
 
+def necks(links, narrow=60, least=50):
+    """Cuts a network wherever at most `narrow` links join two parts of at least `least` agents each: how large the parts are, and how many links each cut has.
+    A cut lies between two distances from an agent at an end, so a neck that is bent may be missed."""
+    near = {}
+    for a, b in links:
+        near.setdefault(a, set()).add(b)
+        near.setdefault(b, set()).add(a)
+
+    def far(some, start):
+        away, wave = {start: 0}, [start]
+        while wave:
+            new = {b for a in wave for b in near[a] if b in some and b not in away}
+            away |= dict.fromkeys(new, away[wave[0]] + 1)
+            wave = list(new)
+        return away
+
+    todo, parts, cuts = [set(near)], [], []
+    while todo:
+        some, best, end = todo.pop(), (narrow + 1, None), None
+        for _ in range(6):
+            away = far(some, min(some) if end is None else end)
+            end = max(away, key=lambda a: (away[a], a))
+            for k in range(away[end]):
+                inner = {a for a in away if away[a] <= k}
+                if min(len(inner), len(some) - len(inner)) < least: continue
+                best = min(best, (sum(b in some and b not in inner for a in inner if away[a] == k for b in near[a]), inner), key=lambda x: x[0])
+        if best[1] is None: parts.append(len(some)); continue
+        cuts.append(best[0])
+        todo += [best[1], some - best[1]]
+    return sorted(parts, reverse=True), sorted(cuts)
+
+
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else ""
-    play(int(sys.argv[2]) if len(sys.argv) > 2 else 2) if what == "play" else lifetimes(*sys.argv[2:3]) if what == "lifetimes" else read()
+    play(int(sys.argv[2]) if len(sys.argv) > 2 else 2) if what == "play" else lifetimes(*sys.argv[2:3]) if what == "lifetimes" else print(*necks([tuple(map(int, l.split())) for l in open(sys.argv[2])])) if what == "necks" else read()

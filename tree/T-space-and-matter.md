@@ -8,9 +8,9 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 ---
 ## Summary
 - **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets that join?
-- **Found:** Not for good. In World agents that divide along a fair border, die with care and even out their tokens keep up a clean space for 20 to 28 lifetimes (T19). Later nearly all become threads, large ones too (T21). The start gives the number of dimensions. Outside our engine a space also grew from a tangle, and tokens formed packets, which join to heaps or small lumps. Drawn laws made none.
-- **Open:** Does an even spread of links stop the thread? Is there another way to a space?
-- **Stands:** T22 asks the first, T20 the second. T18 waits.
+- **Found:** A space yes, a large one not for long. Agents that divide along a fair border and die with care keep up a clean space, but it becomes a thread (T19, T21). If deaths also spread links evenly, 11 of 12 small worlds last 48,000 steps, but all three larger ones pinched into lumps (T22). The start gives the dimensions. Outside our engine a space also grew from a tangle, and tokens formed packets and heaps.
+- **Open:** Why do large spaces pinch, and which rule stops it? Is there another way to a space?
+- **Stands:** T20 asks the second. T18 waits.
 
 *Covers all up to T22. Updated on 2 January 2027.*
 
@@ -625,3 +625,24 @@ Both are new answers in World, under Deaths. Bad luck can also be left to the mi
 **What would refute the idea:** fewer than 9 of the 12 worlds of 83 and 84 are spaces after 48,000 steps.
 
 **What it cannot tell:** where three dimensions come from. The start still gives them. And nothing lasts for ever because it lasted for 48,000 steps.
+
+## Results of T22
+Played on 2 January 2027, 87 readings of 63 worlds.
+
+83. **Held.** In turn 6 of 6 worlds are spaces after 16,000 steps, and 5 of 6 after 48,000.
+84. **Held.** All at once 6 of 6 are, both times. Nothing drifts: links for each agent and distances are the same after 4,000 and after 48,000 steps.
+85. **Wrong.** None of the 3 worlds with four times the tokens is a space after 16,000 steps.
+86. **Held.** With bad luck in 10% and in 3% of all steps 6 of 6 worlds each are spaces.
+87. **Held.** With only one of the two rules none of 6 worlds is, for each of the two. All became threads.
+88. **Held.** If a link costs 2, or 10, all 12 worlds are spaces. If links are free none is: with 14 links for each agent they folded up.
+89. **Held.** All 6 worlds from three pairs are clean surfaces, and every agent stands in a clean place.
+
+**By the mark we set before, the idea is not refuted:** 11 of 12 worlds are spaces after 48,000 steps. So both rules together stop the thread, at this size.
+
+**How the large worlds fail.** They are not threads: the links for each agent stay at 7.3, and every agent stands in a clean place. They are pinched. The large world with seed 401 is three lumps of 4,341, 2,193 and 406 agents, and only 18 and 35 links join them (`lab/spaces.py necks`). The one small world of 83 that failed is the same: two lumps of 1,056 and 640 agents, joined by 23 links. The two other large worlds have narrow cuts of 19 and 23 links as well. In the good worlds every cut through the middle that we tried goes through more than 600 links.
+
+**One world that we counted as a space is pinched too:** with a link price of 10, seed 401 has a cut of 26 links. Our two numbers for three dimensions did not see it. So for 88 it is fairer to say 11 of 12. All other worlds that we counted were checked and have no narrow cut.
+
+**What this may mean.** A neck can perhaps form by chance at any place. A larger world has more places, and so it gets one sooner. That is a guess. We do not know either whether a neck can open again, or whether it closes until the world falls apart. By hand, two large worlds were still whole after 4,000 steps.
+
+**Next idea:** find out first how necks begin, with worlds of several sizes read often. Then look for a rule that an agent in a neck could follow.

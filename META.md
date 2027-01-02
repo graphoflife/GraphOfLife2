@@ -18,7 +18,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **J. Is structure made, or left over?** We destroyed the network of living worlds and watched. Without fights it came back in eight laws of eight, in the fastest after 64 steps. With fights it came back in three laws of eight, and in 12 of 20 worlds drawn by chance. *(shown)*
 - **M. Healthy and diverse worlds.** Healthy worlds are rare: 3 of 400 mixed ones. But the world B2 becomes healthy if unused links are never cut, in 28 of 30 worlds, also when four times larger. In worlds drawn by chance that does not help. Larger worlds seldom hold more kinds of lives, and none of 20 promising ones went on so. *(shown)*
 - **A. Which laws grow?** Of 400 laws ten looked good at first. Longer runs and other starts left two, and later searches found a few more. Growth needed several rules together, and one of them, that only the largest piece lives on, cannot be followed by agents alone. In drawn worlds joined hands round the dead do part of the same. *(shown)*
-- **T. Space, then matter.** Agents that divide along a fair border, die with care and share their tokens keep up a living space of three dimensions. The start gives the three. All 24 worlds held for 20 to 28 lifetimes, but later 11 of 12 became long threads. Outside World, tokens in such a space formed packets and lumps. *(shown)*
+- **T. Space, then matter.** Agents that divide along a fair border, die with care and share their tokens keep up a living space of three dimensions. The start gives the three. It became a thread, until deaths also spread links evenly: then 11 of 12 worlds lasted. But all three larger worlds pinched into lumps. Outside World, tokens in a space formed packets. *(shown)*
 
 ## Worth knowing
 
