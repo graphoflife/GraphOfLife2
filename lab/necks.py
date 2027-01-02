@@ -1,9 +1,10 @@
-"""T23: how does a large space pinch? Its narrowest place is read again and again while it lives.
+"""T23 and T24: how does a large space pinch? Its narrowest place is read again and again while it lives.
 
     python3.12 lab/necks.py play [WORKERS]   plays what is missing, one line for each world in notebook/data/necks.jsonl
     python3.12 lab/necks.py                  reads what there is
     python3.12 lab/necks.py three [WORKERS]  births and deaths by the distance from the narrowest place, in three large worlds (prediction 96)
     python3.12 lab/necks.py told             what that found
+    python3.12 lab/necks.py lives            how many agents, and how fast they are replaced, in turn and all at once
     python3.12 lab/necks.py known            does the measure know the answer where we know it?
 
 The law is that of T22 in lab/spaces.py: both rules, bad luck in 30% of all steps.
@@ -23,13 +24,18 @@ LEAST = 50
 # A cut this tight is a neck. Round spaces have 9 to 12 in this law.
 NECK = 2.0
 # What is changed in the law, the seeds, and until when a world is read, every 200 steps.
+AT_ONCE = ";birth_turns=together;death_turns=together"
 KINDS = {
     "131,072 tokens": (";tokens=131072", range(501, 507), 48000),
     "262,144 tokens": (";tokens=262144", range(501, 507), 48000),
     "524,288 tokens": (";tokens=524288", range(501, 507), 48000),
     "1,048,576 tokens": (";tokens=1048576", range(501, 507), 32000),
-    "1,048,576, all at once": (";tokens=1048576;birth_turns=together;death_turns=together", range(501, 504), 32000),
+    "1,048,576, all at once": (f";tokens=1048576{AT_ONCE}", range(501, 504), 32000),
     "2,097,152 tokens": (";tokens=2097152", range(501, 504), 32000),
+    # T24: all at once, and so long that agents were replaced as often as in the worlds above.
+    "T24, 1,048,576 at once": (f";tokens=1048576{AT_ONCE}", range(501, 510), 96000),
+    "T24, 524,288 at once": (f";tokens=524288{AT_ONCE}", range(501, 507), 96000),
+    "T24, 262,144 at once": (f";tokens=262144{AT_ONCE}", range(501, 507), 96000),
 }
 EVERY = 200
 
@@ -134,11 +140,21 @@ def rows(): return [json.loads(l) for l in open(STORE) if l.endswith("\n")] if o
 
 def play(workers):
     """Each worker is a process of its own. Only this one writes."""
-    have = {r["world"] for r in rows()}
+    have = {(r["world"], r["until"]) for r in rows()}
     jobs = [(kind, worlds.life("name", f"{spaces.LAW}{spaces.BOTH};by_chance=0.3{change};seed={s}")[0], until) for kind, (change, seeds, until) in KINDS.items() for s in seeds]
     with ProcessPoolExecutor(workers) as pool:
-        for done in as_completed([pool.submit(watch, *job) for job in jobs if job[1] not in have]):
+        for done in as_completed([pool.submit(watch, *job) for job in jobs if job[1:] not in have]):
             with open(STORE, "a") as f: f.write(json.dumps(done.result()) + "\n")
+
+
+def lives(kind, change):
+    """Agents, and births for each 100 agents and step, over 100 steps of a young world."""
+    law = worlds.life("name", f"{spaces.LAW}{spaces.BOTH};by_chance=0.3{change};seed=501")[0]
+    old, born, seen_, steps = None, 0, 0, 0
+    for _, who, _ in seen(law, 600, 700, 1):
+        if old is not None: born, seen_, steps = born + len(set(who) - old), seen_ + len(who), steps + 1
+        old = set(who)
+    return f"{kind}: {seen_ / steps:.0f} agents, {100 * born / seen_:.2f} births for each 100 agents and step"
 
 
 def first(looks, under): return next((l[0] for l in looks if l[3] < under), None)
@@ -227,6 +243,9 @@ def told():
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else ""
     if what == "play": play(int(sys.argv[2]) if len(sys.argv) > 2 else 2)
+    elif what == "lives":
+        some = [(f"{t} tokens, {n}", f";tokens={t}{c}") for t in (262144, 524288, 1048576) for n, c in (("in turn", ""), ("all at once", AT_ONCE))]
+        with ProcessPoolExecutor(3) as pool: print(*pool.map(lives, *zip(*some)), sep="\n")
     elif what == "known": known()
     elif what == "three": three(int(sys.argv[2]) if len(sys.argv) > 2 else 2)
     elif what == "told": told()

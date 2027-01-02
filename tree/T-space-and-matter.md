@@ -9,10 +9,10 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 ## Summary
 - **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets that join?
 - **Found:** A space yes, a large one not for long. Agents that divide fairly and die with care keep up a space, but it becomes a thread (T19, T21). If deaths also spread links evenly, 11 of 12 small worlds last (T22). Large ones slowly pinch into lumps and never open again: none of 6 with 131,072 tokens, all 9 with a million or more (T23). The start gives the dimensions. Outside our engine tokens formed packets.
-- **Open:** What stops the pinching? Where all act at once it had not come yet.
-- **Stands:** T20 seeks other ways to a space.
+- **Open:** What stops the pinching?
+- **Stands:** T24 asks whether acting all at once does. T20 seeks other ways to a space.
 
-*Covers all up to T23. Updated on 2 January 2027.*
+*Covers all up to T24. Updated on 2 January 2027.*
 
 ## Question
 Is there a simple rule from which a large network grows that is a space, without a centre, and does not fall apart when links are cut? Can lasting packets form in it, and join to larger ones?
@@ -706,7 +706,37 @@ Played on 2 January 2027, 30 worlds (`lab/necks.py`).
 
 **What we do not know.**
 - Why size decides. Perhaps every agent keeps its own place fair, but nobody feels the shape of the whole. We did not test this.
-- Whether acting all at once protects, or only delays. These worlds hold more agents and still have no neck. But in one the value had sunk to 3.2 at the end, and in another it was sinking slowly.
+- Whether acting all at once protects, or only delays. **Seen only after the result was online:** these worlds live 2.6 times more slowly. Only 1.42 children are born for each 100 agents and step, and 3.66 in turn. So 32,000 steps were not as long a life, and the comparison in the table is not fair. These worlds hold more agents and still have no neck. But in one the value had sunk to 3.2 at the end, and in another it was sinking slowly.
 - Whether the same happens with slower deaths.
 
 **Next idea:** play the worlds where all act at once for longer, and with more seeds. If they last, we have a larger space for nothing. If not, we need a rule that lets agents feel more than their neighbours.
+
+## T24. Does acting all at once stop the pinching?
+**Why.** In T23 none of 3 large worlds pinched where all act at once. The author asked for more of them, and for longer.
+
+**Closest earlier experiment:** T23, the same law and the same number for the tightest place. New here: more seeds, three sizes, and 96,000 steps instead of 32,000.
+
+**Why so long.** Where all act at once, agents are replaced more slowly (`lab/necks.py lives`):
+
+| tokens | in turn: agents, births for 100 agents and step | all at once |
+|---|---|---|
+| 262,144 | 1,727, 3.80 | 2,852, 1.48 |
+| 524,288 | 3,466, 3.78 | 5,710, 1.45 |
+| 1,048,576 | 6,838, 3.66 | 11,445, 1.42 |
+
+So one step in turn is worth about 2.6 steps all at once. The worlds in turn with 1,048,576 tokens had their neck after 14,300 steps in the median. Lived as slowly, that is step 37,000. We play until step 96,000, which is worth 37,000 steps in turn.
+
+**Played:** all at once, with 1,048,576 tokens seeds 501 to 509, with 524,288 and with 262,144 seeds 501 to 506, read every 200 steps.
+
+**Not blind:** seeds 501 to 503 of the largest size are those of T23, played on. None had a neck by step 32,000, and one was near it.
+
+**Predictions, written on 2 January 2027 before these worlds were played:**
+
+97. It only delays. With 1,048,576 tokens at least 7 of 9 worlds get a neck before step 96,000.
+98. Size decides here too: with 524,288 tokens at least 4 of 6 worlds do, and with 262,144 at most 3 of 6.
+99. Counted in lives and not in steps they pinch as fast as in turn: with 1,048,576 tokens the median step of the neck lies between 22,000 and 63,000.
+100. The end is the same. No neck opens again to a value over 6, and of the worlds that were watched for 8,000 steps after their neck at least 9 of 10 hang together by 40 links or fewer.
+
+**What would refute the delay:** if at most 3 of the 9 largest worlds have a neck at the end. Then acting all at once protects, and we ask why.
+
+**What it cannot tell:** whether the number of lives is the right clock. It is only the simplest one.

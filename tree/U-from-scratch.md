@@ -800,6 +800,8 @@ Planned on 2 January 2027, when the author asked to do the experiments again on 
 7. **U18g.** From the rules alone a living world of the second half is told from a dead one in 75% to 88% of the pairs. (E)
 8. **U18h.** At the first look at most 30 worlds have near three dimensions. None of them is a space in all of three larger worlds with new seeds. (T)
 
+**Made larger on 2 January 2027, while it ran.** The author asked for 10,000 worlds instead of 5,000. At that time 4,235 were played, and nobody had looked at which rules stand out, but the share that lives had been seen. The predictions were made for 5,000 worlds, and with more worlds more rules can be confirmed. So they are judged on the first 5,000 alone, as written. The further 5,000 come from the same draw and are a fresh test: what stands out in all of the first 5,000 is asked again in them (`lab/rules.py fresh`).
+
 **Before the run** the scripts were tried on 600 other worlds of only 64 steps, to find mistakes in them. The predictions were written before that and not changed.
 
 **What it cannot tell:** nothing about larger or older worlds, and nothing about large brains. An answer that matters only beside one other answer is easily missed.

@@ -1,8 +1,10 @@
 """U18: 5,000 more worlds of the new engine, drawn by chance. Which rules matter, can we tell from them who lives, and is any world a space?
 
     python3.12 lab/rules.py ask      puts them in the queue of lab/worlds.py (branch U18)
-    python3.12 lab/rules.py          reads what there is
+    python3.12 lab/rules.py more     puts 5,000 further ones in the queue: the draw goes on where it stopped
+    python3.12 lab/rules.py          reads the first 5,000, for the predictions
     python3.12 lab/rules.py all      and names every rule that was confirmed
+    python3.12 lab/rules.py fresh    what stands out in all of the first 5,000 is asked again in the further 5,000
 
 The worlds are read in two halves. In the first one every answer to every question is held against the other answers to it. What stands out there by
 three of its own errors or more is asked again in the second half, where it must point the same way by two errors. So chance alone confirms hardly anything.
@@ -11,6 +13,8 @@ import collections, json, math, random, statistics, sys
 import worlds
 
 WORLDS, STEPS, LUCK, LEAST, FEWEST = 5000, 1024, 2029, 50, 30
+# With the further ones, which the author asked for while the first were being played.
+MORE, KEEP = 10000, "layers=8|16|32"
 # What is asked about a world. The first question is asked of all worlds, the others of those that are awake.
 ASKED = {
     "lives": None,
@@ -32,10 +36,10 @@ BRANCH = {"C, links by choice": "consent finds seekers way fare instead offered 
 def rows(db):
     """Each drawn world with its answers, as far as it is played to its end. A question that means nothing in a world is not answered there."""
     out = []
-    for r in db.execute("select * from runs where branch='U18' and steps=? order by id", (STEPS,)):
+    for nth, r in enumerate(db.execute("select * from runs where branch='U18' and steps=? order by id", (STEPS,))):
         if r["state"] != "done": continue  # where the time ran out, we do not know
         seen = json.loads(r["readings"] or "{}")
-        out.append({"world": r["world"], "lives": r["ending"] == "asked" and (seen.get("agents") or 0) >= LEAST, "seen": seen, "shape": json.loads(r["shape"] or "{}")})
+        out.append({"world": r["world"], "further": nth >= WORLDS, "lives": r["ending"] == "asked" and (seen.get("agents") or 0) >= LEAST, "seen": seen, "shape": json.loads(r["shape"] or "{}")})
     told = worlds.life("names", text="\n".join(r["world"] for r in out) + "\n") if out else []
     assert told == [r["world"] for r in out]
     for r in out: r["answers"] = answers(r["world"])
@@ -121,10 +125,10 @@ def near_space(r):
     return r["lives"] and s.get("largest", 0) >= 0.9 and all(2.5 <= (s.get(k) or 0) <= 3.5 for k in ("dimension", "dimension_walk")) and s["nodes"] >= 200
 
 
-def read(everything):
-    all_ = rows(worlds.connect())
-    half = WORLDS // 2
-    print(f"{len(all_)} of {WORLDS} worlds are played, {sum(r['lives'] for r in all_)} live ({statistics.mean(r['lives'] for r in all_):.1%}), {sum(awake(r) for r in all_)} are awake")
+def read(everything, fresh=False):
+    all_ = [r for r in rows(worlds.connect()) if fresh or not r["further"]]
+    half = sum(not r["further"] for r in all_) if fresh else WORLDS // 2
+    print(f"{len(all_)} of {MORE if fresh else WORLDS} worlds are played, {sum(r['lives'] for r in all_)} live ({statistics.mean(r['lives'] for r in all_):.1%}), {sum(awake(r) for r in all_)} are awake")
     if len(all_) <= half + 100: return
     said = found(all_, half)
     for name, (tested, first, sure) in said.items():
@@ -141,5 +145,6 @@ def read(everything):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["ask"]: worlds.ask(worlds.connect(), worlds.drawn(WORLDS, LUCK, "layers=8|16|32"), STEPS, "U18", "drawn by chance from all settings", 50)
-    else: read(sys.argv[1:2] == ["all"])
+    if sys.argv[1:2] == ["ask"]: worlds.ask(worlds.connect(), worlds.drawn(WORLDS, LUCK, KEEP), STEPS, "U18", "drawn by chance from all settings", 50)
+    elif sys.argv[1:2] == ["more"]: worlds.ask(worlds.connect(), worlds.drawn(MORE, LUCK, KEEP), STEPS, "U18", "drawn by chance from all settings", 50)
+    else: read("all" in sys.argv, "fresh" in sys.argv)
