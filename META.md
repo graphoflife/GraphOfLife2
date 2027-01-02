@@ -41,6 +41,7 @@ What all {branches} research branches say together, on at most three pages. {wor
 - **L. Seen from afar:** five laws of 14 look the same at every level, and 15 of 41 drawn networks. *(shown)*
 - **O. Beautiful worlds:** no number tells what the author likes. Some marked worlds measure the same with fewer laws. *(in part)*
 - **Q. Minds that grow:** rules pile up, but agents can pay for only a few. *(not shown)*
+- **V. Huge worlds foreseen:** can a million tokens be foreseen from smaller worlds? The runs have begun. *(not shown)*
 
 ## What turned out wrong
 

@@ -8,9 +8,9 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 ---
 ## Summary
 - **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets that join?
-- **Found:** Yes to both, outside our engine. Agents that divide and die with care, and pay for new links with old ones, keep up a clean space while they are replaced 20 to 40 times. It can grow from a random tangle. Tokens in it form packets, and these run into heaps. If packets also push each other, many small lumps form, which outlive the agents below them. No world of our engine was shown to make such a space: none of 6,698 laws, none of 120 drawn worlds (U7).
+- **Found:** Yes to both, outside our engine. Agents that divide and die with care, and pay for links, keep up a clean space while they are replaced 20 to 40 times. It can grow from a random tangle. Tokens form packets, which run into heaps. If packets push each other, small lumps form and outlive the agents. None of 6,698 laws of the old engine made a space, and none of 120 drawn worlds (U7).
 - **Open:** Do lumps form a pattern, like a crystal?
-- **Stands:** The engine learned the missing rules. T19 asks whether such a space lives in World, T20 whether there is another way. T18 waits.
+- **Stands:** T19 asks whether such a space lives in World, T20 whether there is another way. T18 waits.
 
 *Covers all up to T20. Updated on 2 January 2027.*
 

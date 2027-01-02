@@ -4,8 +4,6 @@ title: Huge worlds foreseen
 status: open
 choice: author
 ---
-# V. Huge worlds foreseen
-
 ## Summary
 - **Asked:** Can we say how a world with a million tokens will look, from smaller worlds of the same law?
 - **Found:** Nothing yet.
