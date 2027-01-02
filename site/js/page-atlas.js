@@ -72,16 +72,17 @@ export const GROUPS = {
 };
 
 export async function show(page) {
-  const { runs: rows, readings, questions, made } = await data('worlds');
-  const runs = rows.map(([a, t, e, n, large, ...r]) => ({ a, t, e, n, large: large.split(' '), r: { tokens: t, steps: n, ...Object.fromEntries(readings.map((k, i) => [k, r[i]])) } }));
+  const { runs: rows, readings, questions, experiments, made } = await data('worlds');
+  const runs = rows.map(([a, t, e, n, large, b, mean, ...r]) => ({ a, t, e, n, b, mean, large: large.split(' '), r: { tokens: t, steps: n, ...Object.fromEntries(readings.map((k, i) => [k, r[i]])) } }));
+  const waiting = runs.filter(r => r.e === 'asked' && !r.mean).length;
   if (!runs.length) {
     page.append(el('h1', {}, 'Atlas'), el('p', { class: 'lead' }, 'The new engine has only just begun. The first 1,000 worlds are being played, and they will stand here soon.'), el('p', {}, el('a', { href: '#/old-atlas' }, 'Worlds of the old engine')));
     return;
   }
   atlas(page, {
-    lead: 'Each point is a world that was played. Open one to watch it again: its number is all it takes.', runs, groups: GROUPS,
+    lead: 'Each point is a world that was played. What it shows are means over the second half of its life, and not one moment. Open a world to watch it again: its number is all it takes.', runs, experiments, groups: GROUPS,
     columns: ['all_agents', 'links', 'core_2', 'way', 'dimension', 'life_kinds', 'cousin', 'lines'], x: 'lines', y: 'life_kinds', likes: 'gol.likes', link: a => `#/world/${a}`,
     rules: questions, answer: (r, k) => r.large[k],
-    foot: el('span', {}, `Read from the lab on ${made}. Press “Only living ones” to see also those that died or stood still, with their last reading. Worlds of the old engine stand in `, el('a', { href: '#/old-atlas' }, 'the old Atlas'), '.'),
+    foot: el('span', {}, `A living world is read 16 times, evenly over the second half of its steps, and the Atlas shows the mean. Births, deaths and all else that is told for each step are counted in every step of that half.${waiting ? ` ${waiting.toLocaleString('en-US')} living worlds are still waiting to be played again for this. Until then they show their last step.` : ''} Read from the lab on ${made}. Press “Only living ones” to see also those that died or stood still, with their last reading. Worlds of the old engine stand in `, el('a', { href: '#/old-atlas' }, 'the old Atlas'), '.'),
   });
 }

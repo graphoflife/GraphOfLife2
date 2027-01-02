@@ -2,7 +2,8 @@
 import { el, number } from './dom.js';
 
 /** `runs`: a (number), t (tokens), n (steps), e (how it ended), r (readings by name). `groups`: the readings under their headings, each with its name,
- *  whether its axis starts out logarithmic, and what it says. `rules`: questions with their answers; `answer(run, k)` is what a run answers to the k-th. */
+ *  whether its axis starts out logarithmic, and what it says. `rules`: questions with their answers; `answer(run, k)` is what a run answers to the k-th.
+ *  `experiments`: for what worlds were played, each with its name; `b` of a run is one of them. */
 
 const short = v => v === undefined || v === null ? '–' : v !== 0 && Math.abs(v) < 0.1 ? String(+v.toPrecision(2)) : number(v);
 
@@ -19,11 +20,11 @@ function ticks(a, b, log) {
   return out;
 }
 
-export function atlas(page, { title = 'Atlas', lead, runs, groups, columns: COLUMNS, x, y, rules, answer, link, likes: store, foot }) {
+export function atlas(page, { title = 'Atlas', lead, runs, groups, columns: COLUMNS, x, y, rules, answer, link, likes: store, foot, experiments = [] }) {
   const GROUPS = groups, READINGS = Object.assign({}, ...Object.values(GROUPS));
   let likes = new Set();
   try { likes = new Set(JSON.parse(localStorage.getItem(store) || '[]')); } catch { /* none */ }
-  const state = { x, y, log: {}, rules: {}, tokens: '', steps: '', liked: false, living: true, sort: y, down: true };
+  const state = { x, y, log: {}, rules: {}, tokens: '', steps: '', source: '', liked: false, living: true, sort: y, down: true };
   const map = el('div', { class: 'panel' }), table = el('div', { class: 'scroll' }), count = el('span', { class: 'note' });
   const option = now => ([v, t]) => el('option', { value: v, selected: v === now }, t);
   const choose = (label, options, now, on) => { const s = el('select', { onchange: () => { on(s.value); draw(); } }, options.map(option(now))); return el('label', {}, label, s); };
@@ -43,6 +44,7 @@ export function atlas(page, { title = 'Atlas', lead, runs, groups, columns: COLU
     el('p', { class: 'lead' }, lead),
     el('div', { class: 'row filters' }, axis('x', 'Across'), axis('y', 'Up'),
       choose('Tokens', each('t'), '', v => { state.tokens = v; }), choose('Steps', common, '', v => { state.steps = v; }),
+      experiments.length ? choose('Experiment', [['', 'all'], ...experiments], '', v => { state.source = v; }) : '',
       el('button', { 'aria-pressed': 'true', title: 'Leaves out worlds that died, stood still or got too many links', onclick: e => { state.living = !state.living; e.currentTarget.setAttribute('aria-pressed', String(state.living)); draw(); } }, 'Only living ones'),
       el('button', { 'aria-pressed': 'false', onclick: e => { state.liked = !state.liked; e.currentTarget.setAttribute('aria-pressed', String(state.liked)); draw(); } }, 'Favourites')),
     el('details', {}, el('summary', { class: 'note' }, 'Only worlds with these rules'), el('div', { class: 'row filters', style: 'margin-top:8px' }, rules.map(([q, answers], k) => choose(q, [['', 'any'], ...answers], '', v => { state.rules[k] = v; })))),
@@ -50,7 +52,7 @@ export function atlas(page, { title = 'Atlas', lead, runs, groups, columns: COLU
 
   const value = (r, k) => r.r[k];
   function draw() {
-    const list = runs.filter(r => (!state.tokens || r.t === +state.tokens) && (!state.steps || r.n === +state.steps) && (!state.liked || likes.has(r.a)) && (!state.living || r.e === 'asked') && Object.entries(state.rules).every(([k, v]) => !v || answer(r, k) === v));
+    const list = runs.filter(r => (!state.tokens || r.t === +state.tokens) && (!state.steps || r.n === +state.steps) && (!state.source || r.b === state.source) && (!state.liked || likes.has(r.a)) && (!state.living || r.e === 'asked') && Object.entries(state.rules).every(([k, v]) => !v || answer(r, k) === v));
     const read = list.filter(r => [state.x, state.y].every(k => Number.isFinite(value(r, k))));
     const spots = read.filter(r => ['x', 'y'].every(w => !state.log[w] || value(r, state[w]) > 0)), hidden = read.length - spots.length;
     count.textContent = `${list.length.toLocaleString('en-US')} of ${runs.length.toLocaleString('en-US')} worlds, ${spots.length.toLocaleString('en-US')} on the map.${hidden ? ` ${hidden.toLocaleString('en-US')} with a 0 or less have no place on a log axis.` : ''}`;
@@ -63,7 +65,7 @@ export function atlas(page, { title = 'Atlas', lead, runs, groups, columns: COLU
       map.insertAdjacentHTML('beforeend', `<svg class="chart map" viewBox="0 0 ${wide} 420" role="img" aria-label="Map of worlds">
         ${ticks(y0, y1, state.log.y).map(([v, t]) => `<line class="grid" x1="60" x2="${wide - 20}" y1="${Y(v)}" y2="${Y(v)}"/><text x="52" y="${Y(v) + 4}" text-anchor="end">${t}</text>`).join('')}
         ${ticks(x0, x1, state.log.x).map(([v, t]) => `<line class="grid" x1="${X(v)}" x2="${X(v)}" y1="30" y2="380"/><text x="${X(v)}" y="402" text-anchor="middle">${t}</text>`).join('')}
-        ${spots.map((r, i) => `<a href="${link(r.a)}"><title>${r.a}, step ${r.n}\n${names(state.x)} ${short(value(r, state.x))}\n${names(state.y)} ${short(value(r, state.y))}</title><circle cx="${X(xs[i]).toFixed(1)}" cy="${Y(ys[i]).toFixed(1)}" r="${2.5 + Math.log2(r.t / 1024) * 0.7}" fill="var(${likes.has(r.a) ? '--gold' : r.e === 'asked' ? '--accent' : '--muted-2'})" fill-opacity=".6"/></a>`).join('')}</svg>`);
+        ${spots.map((r, i) => `<a href="${link(r.a)}"><title>${r.a}, step ${r.n}${r.b ? `, experiment ${r.b === 'U' ? 'U17' : r.b}` : ''}\n${names(state.x)} ${short(value(r, state.x))}\n${names(state.y)} ${short(value(r, state.y))}</title><circle cx="${X(xs[i]).toFixed(1)}" cy="${Y(ys[i]).toFixed(1)}" r="${2.5 + Math.log2(r.t / 1024) * 0.7}" fill="var(${likes.has(r.a) ? '--gold' : r.e === 'asked' ? '--accent' : '--muted-2'})" fill-opacity=".6"/></a>`).join('')}</svg>`);
     } else map.append(el('p', { class: 'note' }, 'No world here has both readings.'));
     for (const k of new Set([state.y, state.x])) map.append(el('p', { class: 'note' }, el('b', {}, `${names(k)}. `), READINGS[k][2]));
     const columns = [['a', 'World'], ['e', 'End'], ...[...new Set([state.x, state.y, ...COLUMNS])].map(k => [k, names(k)])];

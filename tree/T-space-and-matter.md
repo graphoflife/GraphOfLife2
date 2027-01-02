@@ -553,6 +553,8 @@ So there are now three levels, each made of the one below and lasting longer tha
 - The mark for “near” was tried on spaces that we know. By distances, small ones seem to have 3.5 or 3.6 dimensions. So 2.9 to 3.6 now counts as three there, and 2.8 to 3.2 for the walker. Before, a true space would have been 0.5 away from the goal. The marks for the large worlds at the end stay as they were.
 - The predictions are not changed.
 
+**Changed while it ran, on 2 January 2027.** The author wants every world that is played in the Atlas. So after six climbs the search was stopped and started again, and now it hands over each world it tries. Ended climbs were kept. The two that were being climbed began again from their first step, with the same luck. The rules, the marks and the predictions are the same.
+
 ## Results of T19
 Played on 2 January 2027, 126 readings of 78 worlds.
 

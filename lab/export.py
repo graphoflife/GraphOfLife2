@@ -18,6 +18,10 @@ LIVES = ("all_agents", "agents_per_token", "ratio", "kinds_2", "agent_cut", "lin
          "life_kinds", "wealth_kinds", "links_kinds", "age_kinds", "strategies", "strategy_bits", "minds_changed", "median_mind_age")
 SHAPE = ("pieces", "largest", "alone", "links", "leaves", "hub", "uneven", "tail", "core_2", "core_3", "clustering", "loops_4", "loops_5", "way", "longest", "dimension", "dimension_walk", "waist_power", "communities")
 BESIDE = ("lines", "ms", "settled", "cousin", "chance")
+# For what a world was played, as the Atlas calls it.
+EXPERIMENTS = {"U": "U17: examples, marked worlds, and 1,000 by chance", "U18": "U18: 10,000 by chance", "U19": "U19: larger and larger", "U20": "U20: made or left over?", "V": "V1: huge worlds",
+               "O6": "O6: marked worlds, other seeds", "O7": "O7: marked worlds made simpler", "T19": "T19: a space that lasts?", "T20": "T20: search for other spaces", "T21": "T21: spaces for longer",
+               "T22": "T22: spaces without threads", "T23": "T23: how large spaces pinch", "T24": "T24: spaces, all at once"}
 
 
 def ratio(readings):
@@ -74,7 +78,11 @@ def compare(db):
 
 
 def tree(db):
-    spent = {l["branch"]: l for l in ledger(db)}
+    # The new engine's runs stand under the name of their experiment, such as U18.
+    spent = {}
+    for l in ledger(db):
+        had = spent.setdefault(re.match("[A-Z]*", l["branch"])[0], {"worlds": 0, "minutes": 0})
+        had["worlds"] += l["worlds"]; had["minutes"] = round(had["minutes"] + l["minutes"], 1)
     out = []
     for path in sorted(glob.glob(f"{atlas.ROOT}/tree/*.md")):
         top, text = head(open(path).read())
@@ -146,16 +154,18 @@ def meta(branches):
 
 
 def worlds(db):
-    """What the Atlas shows, and the large questions with their answers."""
-    out = []
+    """What the Atlas shows, and the large questions with their answers. Of a living world these are its means over the second half of its steps, as far as it has them."""
+    out, seen = [], set()
     for r in db.execute("select runs.*, cousins.distance, cousins.chance from runs left join cousins on run=id where state='done' order by id"):
-        read, shape = json.loads(r["readings"]), json.loads(r["shape"])
+        means = len(r["mean"] or "") > 2
+        read, shape = (json.loads(r[k]) for k in (("mean", "mean_shape") if means else ("readings", "shape")))
         read["ratio"] = ratio(read)
-        out.append([r["world"], r["tokens"], r["ending"], r["step"], r["large"], *(shorter(v) for v in (*(read.get(k) for k in LIVES), *(shape.get(k) for k in SHAPE), r["lines"], r["ms"], r["settled"], r["distance"], r["chance"]))])
+        seen.add(r["branch"])
+        out.append([r["world"], r["tokens"], r["ending"], r["step"], r["large"], r["branch"], int(means), *(shorter(v) for v in (*(read.get(k) for k in LIVES), *(shape.get(k) for k in SHAPE), r["lines"], r["ms"], r["settled"], r["distance"], r["chance"]))])
     page = json.loads("".join(lives.life("page")))
     by, missing = {s["name"]: s for s in page["settings"]}, {p.get("large"): p["missing"] for p in page["phases"]}
     questions = [[by[q]["ask"], [[a["code"], a["text"]] for a in by[q]["answers"]] + ([["-", missing[q]]] if missing.get(q) else [])] for q in page["large"]]
-    return {"made": time.strftime("%-d %B %Y"), "readings": (*LIVES, *SHAPE, *BESIDE), "questions": questions, "runs": out}
+    return {"made": time.strftime("%-d %B %Y"), "readings": (*LIVES, *SHAPE, *BESIDE), "questions": questions, "experiments": [[k, v] for k, v in EXPERIMENTS.items() if k in seen] + [[k, k] for k in sorted(seen - EXPERIMENTS.keys())], "runs": out}
 
 
 def old_worlds(db):

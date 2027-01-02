@@ -1,6 +1,6 @@
 //! The program for the new engine. It takes the place of `gol2` when all pages use it.
 
-use gol2::life::{measure::{self, Tally}, number, order::Phase, table::Law, world::World};
+use gol2::life::{measure::{self, Means, Tally}, number, order::Phase, table::Law, world::World};
 use gol2::{cousin::Cousin, shape, structure::Reading};
 use std::io::{BufRead, Write};
 use std::time::Instant;
@@ -18,14 +18,18 @@ fn amount(args: &[String], at: usize, or: u64) -> u64 { args.get(at).map_or(or, 
 /// The random twin takes time, so it is read at the last look only, or at every look from step `twins` on.
 /// Beside the readings stands the shape of the network in the numbers of `shape.rs`. The last line says at which age it settled,
 /// how many milliseconds a step took without all this reading, and how many lines of code the world has.
-fn run(law: Law, steps: u64, twins: u64, lives: bool) {
+/// If the world lived as long as asked, the last line also has its means over the second half of these steps.
+/// With `watched` the whole world is written down as well, every so many steps, each time after a line with its step.
+fn run(law: Law, steps: u64, twins: u64, lives: bool, watched: Option<u64>) {
     let (start, lines, mut playing, mut shapes) = (Instant::now(), law.program_lines(), 0.0, vec![]);
-    let (name, tokens, mut w, mut tally, mut look) = (law.number(), law.tokens as usize, World::new(law), Tally::default(), 1);
+    let (name, tokens, mut w, mut tally, mut look, mut means) = (law.number(), law.tokens as usize, World::new(law), Tally::default(), 1, Means::new(steps));
     let end = loop {
         let one = Instant::now();
         let c = w.step();
         playing += one.elapsed().as_secs_f64();
         tally.add(&c, w.live.len());
+        means.see(&w, &c);
+        if watched.is_some_and(|every| w.step % every == 0) { say(format!("step {}", w.step)); whole(&w); }
         let end = if w.over() { Some("dead") } else if w.link_count > 4 * tokens { Some("too many links") } else if tally.still >= 64 { Some("still") } else if w.step >= steps { Some("asked") } else { None };
         if w.step == look || end.is_some() {
             let counts = if lives { format!(",\"lives\":{:?}", measure::life_counts(&w)) } else { String::new() };
@@ -39,7 +43,12 @@ fn run(law: Law, steps: u64, twins: u64, lives: bool) {
     };
     let settled = shape::settled(&shapes);
     let settled = settled.since.map_or("null".into(), |s| s.to_string());
-    say(format!("{{\"end\":\"{end}\",\"step\":{},\"settled\":{settled},\"lines\":{lines},\"ms\":{:.4},\"seconds\":{:.3},\"state\":\"{:016x}\",\"address\":\"{name}\"}}", w.step, 1e3 * playing / w.step.max(1) as f64, start.elapsed().as_secs_f64(), w.fingerprint()));
+    say(format!("{{\"end\":\"{end}\",\"step\":{},\"settled\":{settled},\"lines\":{lines},\"ms\":{:.4},\"seconds\":{:.3},\"state\":\"{:016x}\",\"address\":\"{name}\"{}}}", w.step, 1e3 * playing / w.step.max(1) as f64, start.elapsed().as_secs_f64(), w.fingerprint(), if end == "asked" { mean(&means) } else { String::new() }));
+}
+
+fn mean(means: &Means) -> String {
+    let (readings, shape) = means.told();
+    format!(",\"looks\":{},\"mean\":{},\"mean_shape\":{}", means.looks, json(&readings), shape::json(&shape))
 }
 
 /// Plays a world and reads it at moments close to each other: what happened in between, its shape, and how much that changed.
@@ -90,7 +99,9 @@ fn main() {
     let law = |at: usize| Law::read(args.get(at).map_or("start", |s| s)).unwrap_or_else(|e| fail(e));
     let played = |steps: u64| { let mut w = World::new(law(1)); while w.step < steps && !w.over() { w.step(); } w };
     match args.first().map(String::as_str) {
-        Some("run") => run(law(1), amount(&args, 2, 1024), amount(&args, 3, u64::MAX), args.get(4).is_some_and(|x| x == "lives")),
+        Some("run") => run(law(1), amount(&args, 2, 1024), amount(&args, 3, u64::MAX), args.get(4).is_some_and(|x| x == "lives"), None),
+        // life watch NUMBER STEPS EVERY
+        Some("watch") => run(law(1), amount(&args, 2, 1024), u64::MAX, false, Some(amount(&args, 3, 100).max(1))),
         // life moments NUMBER FROM UNTIL EVERY
         Some("moments") => moments(law(1), amount(&args, 2, 64), amount(&args, 3, 120), amount(&args, 4, 8)),
         // life dealt NUMBER AT STEPS
@@ -156,6 +167,6 @@ fn main() {
             let parts: Vec<String> = names.zip(spent).filter(|x| x.1 > 0.0).map(|(name, s)| format!("\"{name}\":{:.3}", 1e3 * s / done.max(1) as f64)).collect();
             say(format!("{{\"agents\":{},\"links\":{},\"ms\":{:.3},{}}}", w.live.len(), w.link_count, 1e3 * spent.iter().sum::<f64>() / done.max(1) as f64, parts.join(",")));
         }
-        _ => fail("life run | moments | dealt | name | names | facts | words | settings | all-settings | page | any | examples | state | whole | links | cousin | agents | speed | program | lines | draw | learn | film".into()),
+        _ => fail("life run | watch | moments | dealt | name | names | facts | words | settings | all-settings | page | any | examples | state | whole | links | cousin | agents | speed | program | lines | draw | learn | film".into()),
     }
 }

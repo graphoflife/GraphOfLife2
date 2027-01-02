@@ -138,11 +138,10 @@ if __name__ == "__main__":
     if what == "ask":
         times = 256 if "million" in sys.argv else 64
         if times == 256: assert os.path.exists(STORE), "first say what will come"
-        for law in [json.loads(l)["law"] for l in open(STORE)] if times == 256 else laws(db): worlds.ask(db, [larger.sized(law, times, n) for n in SEEDS], larger.STEPS, "V", f"{times} times larger", 200 + times)
+        for law in [json.loads(l)["law"] for l in open(STORE)] if times == 256 else laws(db): worlds.ask(db, [larger.sized(law, times, n) for n in SEEDS], larger.STEPS, "V", f"{times} times larger", 200 + times, LONGEST)
     elif what == "foresee": foresee(workers)
     elif what == "play":
-        worlds.LONGEST, worlds.PATIENCE = LONGEST, 4 * LONGEST
-        threads = [threading.Thread(target=worlds.worker, args=(True, True)) for _ in range(workers)]
+        threads = [threading.Thread(target=worlds.worker, args=(True, True, 0)) for _ in range(workers)]
         [t.start() for t in threads]
         [t.join() for t in threads]
     else: read()

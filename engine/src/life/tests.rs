@@ -124,3 +124,26 @@ fn dealing_keeps_everybody_and_all_tokens() {
     }
     assert!(done > 50, "{done}");
 }
+
+/// The means of a world are those of sixteen looks over its second half, and every birth in it is counted.
+#[test]
+fn means_are_of_the_second_half() {
+    use super::measure::{Means, LOOKS};
+    for (law, steps) in [("grown,tokens=2048", 96), ("grown,tokens=1024", 101), ("river,tokens=1024", 20)] {
+        let (mut w, mut means, mut agents, mut births, mut lived) = (World::new(Law::read(law).unwrap()), Means::new(steps), vec![], 0.0, 0.0);
+        let (every, mut window) = ((steps.div_ceil(2) / LOOKS).max(1), (0.0, 0.0));
+        while w.step < steps {
+            let c = w.step();
+            means.see(&w, &c);
+            if w.step <= steps / 2 || agents.len() as u64 == LOOKS { continue; }
+            window = (window.0 + c.births as f64, window.1 + w.live.len() as f64);
+            if (w.step - steps / 2) % every == 0 { agents.push(w.live.len() as f64); births += window.0 / window.1; lived += 1.0; window = (0.0, 0.0); }
+        }
+        let (readings, shape) = means.told();
+        let of = |r: &crate::structure::Reading, k: &str| r.iter().find(|x| x.0 == k).unwrap().1;
+        assert_eq!(means.looks as usize, agents.len(), "{law}");
+        assert!(agents.len() as u64 == LOOKS.min(steps.div_ceil(2)), "{law}: {}", agents.len());
+        let middle = agents.iter().sum::<f64>() / agents.len() as f64;
+        assert!((of(&readings, "all_agents") - middle).abs() < 1e-9 && (of(&shape, "nodes") - middle).abs() < 1e-3 && (of(&readings, "births") - births / lived).abs() < 1e-12, "{law}");
+    }
+}

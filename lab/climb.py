@@ -3,6 +3,8 @@
     python3.12 lab/climb.py play [workers]   climbs, one line for each climb in notebook/data/climb.jsonl. Needs the draws U17 and U18
     python3.12 lab/climb.py                  reads them
 
+Every world that is tried goes to the Atlas. The first six climbs ended before that was so. Their tries are found again by `tried`.
+
 Each climb begins with a world drawn by chance that is awake. In each try one answer is changed, or a phase is taken out, put in or moved. A law stays if its
 network comes nearer to three dimensions by both numbers of engine/src/shape.rs, is in one piece, large enough and awake, and does not fall apart when 3 of 10 links are torn. Half of the climbs may use every
 rule. The other half may not use the five answers that were made for spaces: the two borders along which a mother shares her links, the death that leaves
@@ -17,6 +19,7 @@ STORE, CLIMBS, TRIES, STEPS, MANY = f"{worlds.ROOT}/notebook/data/climb.jsonl", 
 CHOSEN = f"{worlds.ROOT}/notebook/data/climb-starts.json"
 MADE = {"offered": ("border", "fair"), "gap": ("clean",), "heir": ("fewest",), "struck": ("fewest",)}
 LETTERS = "ifgcbnudm"
+TRIED = "tried in the search for other ways to three dimensions"
 # What both numbers say about spaces of three dimensions of this size that we know. By distances small ones seem to have more: 3.5 and 3.6.
 AS_A_SPACE = (("dimension", 2.9, 3.6), ("dimension_walk", 2.8, 3.2))
 
@@ -31,6 +34,7 @@ def far(world, than=9.0):
     try: out = subprocess.run(["nice", "-n", "19", "prlimit", "--cpu=40", worlds.LIFE, "run", world, str(STEPS), str(STEPS + 1)], capture_output=True, text=True)
     except OSError: return 9.0
     lines = [json.loads(l) for l in out.stdout.splitlines() if l.endswith("}")]
+    if not out.returncode and len(lines) > 1: worlds.keep(worlds.connect(), world, STEPS, "T20", TRIED, lines[-2:-1], lines[-1])
     if out.returncode or len(lines) < 2 or lines[-1].get("end") != "asked": return 9.0
     r, s = lines[-2]["readings"], lines[-2]["shape"]
     if s["nodes"] * s["largest"] < larger.LEAST: return 9.0
@@ -108,6 +112,20 @@ def climb(job):
     return out | {"checks": checks}
 
 
+def tried(row):
+    """All worlds that a climb tried, without playing them: its luck is known, and its path says which of them led on. Of each that led on the second seed too."""
+    luck, world, out, led = random.Random(3000 + 2 * row["climb"] + row["free"]), row["start"], [row["start"]], {n: w for n, _, w in row["path"]}
+    for n in range(TRIES):
+        new = changed(world, luck, row["free"])
+        if not new or new in out: continue
+        out.append(new)
+        if n in led:
+            assert led[n] == new, "the engine of this climb drew other worlds"
+            world = new
+        if row["to"] <= 0 and n == max(led): break
+    return out + [f"{w.rsplit('-S', 1)[0]}-S{9000 + n}" for n, w in led.items()]
+
+
 def play(workers):
     have, lock, jobs = {(r["climb"], r["free"]) for r in rows()}, threading.Lock(), []
     for k, w in enumerate(starts(worlds.connect())): jobs += [(k, free, w) for free in (False, True)]
@@ -116,6 +134,11 @@ def play(workers):
         r = climb(job)
         with lock, open(STORE, "a") as f: f.write(json.dumps(r) + "\n")
     with ThreadPoolExecutor(workers) as pool: list(pool.map(one, [j for j in jobs if j[:2] not in have]))
+
+
+def checked(row):
+    """The larger worlds with which the end of a climb was checked."""
+    return [larger.sized(row["end"], 16, seed) for seed in (8001, 8002, 8003)] if row["checks"] else []
 
 
 def read():

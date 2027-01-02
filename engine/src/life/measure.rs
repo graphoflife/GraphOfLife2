@@ -133,6 +133,39 @@ pub fn all(w: &World, tally: &Tally, twin: bool) -> Reading {
     out
 }
 
+/// So many looks go into the mean of a world.
+pub const LOOKS: u64 = 16;
+
+/// What a world is like over a long time, and not at one moment: the mean of sixteen looks, spread evenly over the second half of its steps.
+/// What is counted for each step, such as births, is counted in all of these steps.
+pub struct Means { from: u64, every: u64, tally: Tally, pub looks: u32, readings: Vec<(String, f64, u32)>, shape: Vec<(String, f64, u32)> }
+
+impl Means {
+    pub fn new(steps: u64) -> Means { Means { from: steps / 2, every: (steps.div_ceil(2) / LOOKS).max(1), tally: Tally::default(), looks: 0, readings: vec![], shape: vec![] } }
+    /// To be called after every step.
+    pub fn see(&mut self, w: &World, c: &Counts) {
+        if w.step <= self.from || self.looks as u64 == LOOKS { return; }
+        self.tally.add(c, w.live.len());
+        if (w.step - self.from) % self.every != 0 { return; }
+        add(&mut self.readings, all(w, &self.tally, true));
+        add(&mut self.shape, crate::shape::quick(&w.net(), 1));
+        self.tally.restart();
+        self.looks += 1;
+    }
+    /// The readings, as `all` names them, and the shape.
+    pub fn told(&self) -> (Reading, Reading) {
+        let mean = |sums: &[(String, f64, u32)]| sums.iter().map(|(k, v, n)| (k.clone(), v / *n as f64)).collect();
+        (mean(&self.readings), mean(&self.shape))
+    }
+}
+
+/// A number that a look does not have, since the network was too small for it, does not count in that look.
+fn add(sums: &mut Vec<(String, f64, u32)>, look: Reading) {
+    for (k, v) in look {
+        match sums.iter_mut().find(|s| s.0 == k) { Some(s) => { s.1 += v; s.2 += 1; } None => sums.push((k, v, 1)) }
+    }
+}
+
 impl World {
     /// The network alone, with agents numbered by their names, so that the numbers do not hang on places in memory.
     pub fn net(&self) -> Net {

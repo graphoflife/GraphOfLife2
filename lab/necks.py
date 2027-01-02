@@ -125,13 +125,21 @@ def seen(law, start, until, every):
 
 
 def watch(kind, law, until):
-    """One world from its first look to its last: agents, links, and the tightest cut with its links and its smaller side."""
-    luck, looks = np.random.default_rng(1), []
-    for step, who, links in seen(law, EVERY, until, EVERY):
+    """One world from its first look to its last: agents, links, and the tightest cut with its links and its smaller side. Its readings go to the Atlas."""
+    luck, looks, told = np.random.default_rng(1), [], []
+
+    def lines():
+        with subprocess.Popen(["nice", "-n", "19", worlds.LIFE, "watch", law, str(until), str(EVERY)], stdout=subprocess.PIPE, text=True) as p:
+            for line in p.stdout:
+                if line.startswith("{"): told.append(json.loads(line))
+                else: yield line
+        if p.returncode: raise RuntimeError(f"{law} ended with {p.returncode}")
+    for step, who, links in moments(lines()):
         net = space.Net(links)
         if net.n < 2 * LEAST: break
         value, cut, side, _ = tightest(net, luck)
         looks.append((step, net.n, len(net.links), round(value, 3), cut, side))
+    else: worlds.keep(worlds.connect(), law, until, "T24" if kind.startswith("T24") else "T23", f"how a large space pinches, {kind}", told[:-1], told[-1])
     return {"kind": kind, "world": law, "until": until, "looks": looks}
 
 

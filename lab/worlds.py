@@ -2,9 +2,15 @@
 
     python3.12 lab/worlds.py                       how many wait, play and are done
     python3.12 lab/worlds.py first                 puts the first set in the queue: the examples, the interesting worlds, and 1,000 drawn by chance
-    python3.12 lab/worlds.py play [WORKERS] [once] [runs] plays the queue at the lowest priority. `once`: until it is empty. `runs`: without the search for cousins
+    python3.12 lab/worlds.py play [WORKERS] [once] [runs] [quick|new] plays the queue at the lowest priority. `once`: until it is empty. `runs`: without the search for
+                                                   cousins. `quick`: of the old runs only those that took less than a minute are played again. `new`: none is
 
-A world is its number. The same number gives the same world, so runs are replayed and never stored.
+Every world that is played belongs here, whatever it is played for, since the Atlas shows what stands here. An experiment either puts its worlds in the queue
+with `ask`, or plays them itself and hands over what `life run` or `life watch` said with `keep`. What earlier experiments kept elsewhere: lab/everything.py.
+
+A world is its number. The same number gives the same world, so runs are replayed and never stored. A living world has two sets of numbers: `readings` and
+`shape` are its last look, `mean` and `mean_shape` its means over the second half of its steps. The Atlas shows the means. Runs from before 2 January 2027 had
+none, so living ones are played again for them, and the state at the end must be the same as the first time.
 """
 import json, os, signal, sqlite3, subprocess, sys, threading, time
 
@@ -13,7 +19,6 @@ LIFE = os.environ.get("LIFE") or f"{ROOT}/engine/target/release/life"
 # One database for all copies of the project on this computer.
 PATH = f"{ROOT.split('/.claude/')[0]}/atlas/worlds.db"
 LONGEST = 600  # seconds of processor time, so that a busy computer does not decide which worlds count
-PATIENCE = 6 * LONGEST  # seconds on the clock
 ROUNDS = 200  # how long a cousin is searched for
 
 SCHEMA = """
@@ -23,6 +28,7 @@ create table if not exists runs(
   large text not null, lines integer not null,
   state text not null default 'waiting', added real, started real, ended real,
   seconds real, step integer, ending text, fingerprint text, ms real, settled integer, readings text, shape text,
+  mean text, mean_shape text, longest real,
   unique(world, steps));
 create index if not exists by_state on runs(state, rank);
 create index if not exists by_branch on runs(branch, law);
@@ -39,6 +45,8 @@ def connect():
     db.row_factory = sqlite3.Row
     db.execute("pragma journal_mode=wal")
     db.executescript(SCHEMA)
+    for name, kind in {"mean": "text", "mean_shape": "text", "longest": "real"}.items():
+        if name not in {r["name"] for r in db.execute("pragma table_info(runs)")}: db.execute(f"alter table runs add column {name} {kind}")
     # Choices and remarks made while the old engine had the only database move over, once.
     old = f"{os.path.dirname(PATH)}/atlas.db"
     if switch(db, "moved") != "1" and os.path.exists(old):
@@ -66,12 +74,12 @@ def drawn(count, luck, limits=""):
     return life("any", limits, count, luck)
 
 
-def ask(db, worlds, steps, branch, why, rank=0.0):
-    """Puts worlds in the queue, each once. Lower ranks go first. The law is the number without tokens and seed."""
+def ask(db, worlds, steps, branch, why, rank=0.0, longest=None, state="waiting"):
+    """Puts worlds in the queue, each once. Lower ranks go first. The law is the number without tokens and seed. `longest`: seconds, if it may take longer than others."""
     for n, large, lines in facts(worlds) if worlds else []:
         *law, tokens, seed = n.split("-")
         assert tokens[0] == "T" and seed[0] == "S", n
-        db.execute("insert or ignore into runs(world,law,tokens,seed,steps,branch,why,rank,added,large,lines) values(?,?,?,?,?,?,?,?,?,?,?)", (n, "-".join(law), int(tokens[1:]), seed[1:], steps, branch, why, rank, time.time(), large, lines))
+        db.execute("insert or ignore into runs(world,law,tokens,seed,steps,branch,why,rank,added,large,lines,longest,state) values(?,?,?,?,?,?,?,?,?,?,?,?,?)", (n, "-".join(law), int(tokens[1:]), seed[1:], steps, branch, why, rank, time.time(), large, lines, longest, state))
 
 
 def switch(db, name, default=""):
@@ -83,10 +91,10 @@ def set_switch(db, name, value):
     db.execute("insert into switches values(?,?) on conflict(name) do update set value=excluded.value", (name, str(value)))
 
 
-def run(world, steps):
+def run(world, steps, longest=LONGEST):
     """Plays one world. Gives its looks and its last line, or None and why not."""
     try:
-        out = subprocess.run(["nice", "-n", "19", "prlimit", f"--cpu={LONGEST}:{LONGEST + 5}", LIFE, "run", world, str(steps)], capture_output=True, text=True, timeout=PATIENCE)
+        out = subprocess.run(["nice", "-n", "19", "prlimit", f"--cpu={int(longest)}:{int(longest) + 5}", LIFE, "run", world, str(steps)], capture_output=True, text=True, timeout=6 * longest)
     except subprocess.TimeoutExpired:
         return None, "too long"
     if out.returncode == -signal.SIGXCPU: return None, "too long"
@@ -104,21 +112,49 @@ def take(db):
 
 
 def play(db, row):
-    looks, end = run(row["world"], row["steps"])
-    if looks is None:
-        db.execute("update runs set state=?, ending=?, ended=? where id=?", (end.split(":")[0], end, time.time(), row["id"]))
-        return
+    looks, end = run(row["world"], row["steps"], row["longest"] or LONGEST)
+    if looks is None: db.execute("update runs set state=?, ending=?, ended=? where id=?", (end.split(":")[0], end, time.time(), row["id"]))
+    else: written(db, row["id"], looks, end)
+
+
+def means(end):
+    """What a run says of its means. Only a world that lived as long as asked has some."""
+    return [json.dumps(end[k]) if k in end else None for k in ("mean", "mean_shape")]
+
+
+def written(db, run, looks, end):
     db.execute("begin immediate")
-    db.executemany("insert or replace into looks values(?,?,?,?)", [(row["id"], l["step"], json.dumps(l["readings"]), json.dumps(l["shape"])) for l in looks])
-    db.execute("update runs set state='done', ended=?, seconds=?, step=?, ending=?, fingerprint=?, ms=?, settled=?, readings=?, shape=? where id=?",
-               (time.time(), end["seconds"], end["step"], end["end"], end["state"], end["ms"], end["settled"], json.dumps(looks[-1]["readings"]), json.dumps(looks[-1]["shape"]), row["id"]))
+    db.executemany("insert or replace into looks values(?,?,?,?)", [(run, l["step"], json.dumps(l["readings"]), json.dumps(l["shape"])) for l in looks])
+    db.execute("update runs set state='done', ended=?, seconds=?, step=?, ending=?, fingerprint=?, ms=?, settled=?, readings=?, shape=?, mean=?, mean_shape=? where id=?",
+               (time.time(), end["seconds"], end["step"], end["end"], end["state"], end["ms"], end["settled"], json.dumps(looks[-1]["readings"]), json.dumps(looks[-1]["shape"]), *means(end), run))
     db.execute("commit")
 
 
-def cousin(db):
-    """The graph of 3DWorldGen that looks most like a world that lives, for one world that has none yet. False: nothing to do."""
+def keep(db, world, steps, branch, why, looks, end):
+    """A world that an experiment played itself: the lines of `life run` or `life watch`, as `run` gives them. One that stands here already stays as it is."""
+    ask(db, [world], steps, branch, why, 1000, state="handed over")
+    if row := db.execute("select id from runs where world=? and steps=? and state='handed over'", (end["address"], steps)).fetchone(): written(db, row["id"], looks, end)
+
+
+def again(db, longest):
+    """Plays one living world once more for its means, if it took less than so many seconds. False: all of these have theirs."""
     db.execute("begin immediate")
-    row = db.execute("select id, world, step from runs where state='done' and ending='asked' and id not in (select run from cousins) order by rank, id limit 1").fetchone()
+    row = db.execute("select * from runs where state='done' and ending='asked' and mean is null and seconds<? order by seconds, id limit 1", (longest,)).fetchone()
+    if row: db.execute("update runs set mean='' where id=?", (row["id"],))
+    db.execute("commit")
+    if not row: return False
+    looks, end = run(row["world"], row["steps"], 4 * (row["longest"] or LONGEST))
+    same = looks is not None and end["state"] == row["fingerprint"]
+    if not same: print(f"{row['world']} was not the same again: {end if looks is None else end['state']}", file=sys.stderr, flush=True)
+    db.execute("update runs set mean=?, mean_shape=? where id=?", (*(means(end) if same else ("{}", "{}")), row["id"]))
+    return True
+
+
+def cousin(db):
+    """The graph of 3DWorldGen that looks most like a world that lives, for one world that has none yet. False: nothing to do.
+    The searches for spaces (branch T) tried thousands of worlds that are nearly the same, and are left out."""
+    db.execute("begin immediate")
+    row = db.execute("select id, world, step from runs where state='done' and ending='asked' and branch not like 'T%' and id not in (select run from cousins) order by rank, id limit 1").fetchone()
     if row: db.execute("insert into cousins(run, rounds) values(?, 0)", (row["id"],))
     db.execute("commit")
     if not row: return False
@@ -130,11 +166,12 @@ def cousin(db):
     return True
 
 
-def worker(once, runs):
+def worker(once, runs, longest):
     db = connect()
     while True:
         row = None if switch(db, "paused") == "1" else take(db)
         if row: play(db, row)
+        elif switch(db, "paused") != "1" and again(db, longest): pass
         elif not runs and switch(db, "paused") != "1" and cousin(db): pass
         elif once: return
         else: time.sleep(2)
@@ -155,8 +192,9 @@ if __name__ == "__main__":
         # Whatever was being played when the lab last stopped starts again.
         db.execute("update runs set state='waiting' where state='playing'")
         db.execute("delete from cousins where rounds=0")
+        db.execute("update runs set mean=null where mean=''")
         many = next((int(a) for a in args[1:] if a.isdigit()), 4)
-        threads = [threading.Thread(target=worker, args=("once" in args, "runs" in args)) for _ in range(many)]
+        threads = [threading.Thread(target=worker, args=("once" in args, "runs" in args, 0 if "new" in args else 60 if "quick" in args else 1e9)) for _ in range(many)]
         [t.start() for t in threads]
         [t.join() for t in threads]
     print(", ".join(f"{r[1]} {r[0]}" for r in db.execute("select state, count(*) from runs group by state")) or "nothing asked yet")

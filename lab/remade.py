@@ -27,6 +27,8 @@ def play(workers):
         looks = [{"dealt": l["dealt"], "after": l["after"], "clumps": larger.clumps(l["readings"]), "agents": l["readings"]["agents"], "births": l["readings"]["births"]} for l in lines if "readings" in l]
         with lock, open(STORE, "a") as f: f.write(json.dumps({"world": world, "looks": looks, "end": lines[-1].get("end", "cut off") if lines else "cut off"}) + "\n")
     with ThreadPoolExecutor(workers) as pool: list(pool.map(one, [w for w in some if w not in have]))
+    # `dealt` reads a world only around the deal. For the Atlas the world left alone is played like all others.
+    worlds.ask(worlds.connect(), some, STEPS, "U20", "left alone, beside the same world with its links dealt out again", 900)
 
 
 def verdict(r):
