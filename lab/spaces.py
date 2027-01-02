@@ -1,11 +1,12 @@
-"""T19: does a space of three dimensions live in the engine of the page World, and which of its rules does it need?
+"""T19: does a space of three dimensions live in the engine of the page World, and which of its rules does it need? T21: does it last?
 
     python3.12 lab/spaces.py play [workers]   plays what is missing, one line for each look in notebook/data/spaces.jsonl
     python3.12 lab/spaces.py                  reads what there is
+    python3.12 lab/spaces.py lifetimes        plays one world of each kind and says how often everybody was replaced
 
 The law: tokens even out between neighbours; who has at least as many links as all its neighbours has a child; the child takes half of the neighbours
 along a fair border, or is not born; a link costs 5 tokens, which it holds; agents die by chance, but only where it leaves no trace.
-A lifetime is as many steps as an agent lives on average. The networks are measured as in branch T, by lab/space.py.
+In one lifetime as many agents die as there are. The networks are measured as in branch T, by lab/space.py.
 """
 import json, os, statistics, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
@@ -14,7 +15,8 @@ import space, worlds
 STORE, SEEDS = f"{worlds.ROOT}/notebook/data/spaces.jsonl", range(101, 107)
 LAW = ("start;order=fbd;flow_amount=level;births=crowded;least_child=60;offered=fair;price=5;gap=clean;by_chance=0.01;birth_turns=chance;death_turns=chance;"
        "minds=fixed;founders=8;ring=6;tokens=262144")
-# What is changed, and after how many steps it is read.
+LATER = range(201, 207)
+# What is changed, and after how many steps it is read. The kinds of T21 begin with "later".
 KINDS = {
     "the law": ("", (500, 2000, 4000)),
     "all at once": (";birth_turns=together;death_turns=together", (500, 2000, 4000)),
@@ -30,6 +32,10 @@ KINDS = {
     "without: tokens even out": (";order=bd", (4000,)),
     "a surface at the start": (";founders=6;ring=4;tokens=131072", (500, 4000)),
     "a tangle at the start": (";founders=1000;ring=6;moved=1", (4000,)),
+    "later: the law": ("", (4000, 16000, 32000)),
+    "later: all at once": (";birth_turns=together;death_turns=together", (4000, 16000, 32000)),
+    "later: four times larger": (";tokens=1048576", (16000,)),
+    "later: deaths 3%": (";by_chance=0.03", (500, 1000, 2000, 4000)),
 }
 
 
@@ -37,8 +43,22 @@ def jobs():
     out = []
     for kind, (change, looks) in KINDS.items():
         law = worlds.life("name", LAW + change)[0].rsplit("-S", 1)[0]
-        out += [(kind, f"{law}-S{s}", step) for s in (SEEDS if kind != "four times larger" else list(SEEDS)[:3]) for step in looks]
+        out += [(kind, f"{law}-S{s}", step) for s in list(LATER if kind.startswith("later") else SEEDS)[:3 if "larger" in kind else 6] for step in looks]
     return out
+
+
+def lifetimes():
+    """The share of agents that die in a step, added up over all steps."""
+    for kind, (_, looks) in KINDS.items():
+        if kind.startswith("later: f") or kind == "four times larger": continue  # slow, and the same law
+        world = next(w for k, w, _ in jobs() if k == kind)
+        out = [json.loads(l) for l in worlds.life("run", world, max(looks), 999999)]
+        before, died, told = 0, 0.0, []
+        for l in out[:-1]:
+            died += (l["step"] - before) * l["readings"]["deaths"]
+            before = l["step"]
+            if before >= 500: told.append(f"{before}: {died:.1f}")
+        print(f"{kind:30}" + (", ".join(told) or "-") + f"   ends {out[-1]['end']} at step {out[-1]['step']}", flush=True)
 
 
 def rows():
@@ -82,4 +102,5 @@ def read():
 
 
 if __name__ == "__main__":
-    play(int(sys.argv[2]) if len(sys.argv) > 2 else 2) if sys.argv[1:2] == ["play"] else read()
+    what = sys.argv[1] if len(sys.argv) > 1 else ""
+    play(int(sys.argv[2]) if len(sys.argv) > 2 else 2) if what == "play" else lifetimes() if what == "lifetimes" else read()
