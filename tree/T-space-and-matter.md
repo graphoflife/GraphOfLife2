@@ -8,9 +8,9 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 ---
 ## Summary
 - **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets that join?
-- **Found:** Yes. In World agents that divide along a fair border, die with care and even out their tokens keep up a clean space for 27 lifetimes (T19, 15 of 15 worlds). With fast deaths it becomes a long thread. The start gives the number of dimensions. Outside our engine one also grew from a tangle, and tokens formed packets that run into heaps, or into small lumps if they push each other. Drawn laws made none.
-- **Open:** Does the space last? Is there another way? Do lumps form a pattern?
-- **Stands:** T21 asks the first, T20 the second. T18 waits.
+- **Found:** Not for good. In World agents that divide along a fair border, die with care and even out their tokens keep up a clean space for 20 to 28 lifetimes (T19). Later nearly all become threads, large ones too (T21). The start gives the number of dimensions. Outside our engine a space also grew from a tangle, and tokens formed packets that run into heaps, or into small lumps if they push each other. Drawn laws made none.
+- **Open:** Which rule stops the thread? Is there another way to a space?
+- **Stands:** T20 asks the second. T18 waits.
 
 *Covers all up to T21. Updated on 2 January 2027.*
 
@@ -578,3 +578,19 @@ Played on 2 January 2027, 126 readings of 78 worlds.
 82. With 3% deaths at least 5 of 6 worlds are spaces after 1,000 steps (30 lifetimes), and at most 2 after 2,000 steps (59 lifetimes). So these begin as spaces and turn into threads.
 
 **What would refute the idea of a lasting space:** fewer than 6 of the 12 worlds are spaces after 32,000 steps. Then the law only delays the thread.
+
+## Results of T21
+Played on 2 January 2027, 63 readings of 21 worlds.
+
+79. **Wrong.** After 16,000 steps only 5 of 12 worlds are spaces: none of the 6 in turn, after 108 lifetimes, and 5 of the 6 all at once, after 79 lifetimes.
+80. **Wrong.** After 32,000 steps 1 of 12 is, and its agents lie farther apart than before.
+81. **Wrong.** None of the 3 worlds with four times the tokens is a space after 16,000 steps. So size does not protect it.
+82. **Held.** With 3% deaths 5 of 6 worlds are spaces after 1,000 steps, and none after 2,000.
+
+**By the mark we set before, the idea of a lasting space is refuted for this law.** In turn, all worlds are still spaces after 28 lifetimes, and after 108 all are threads or on the way. In the middle two agents are then 83 steps apart after 32,000 steps, where they were 7 apart. All agents still stand in clean places, and the network stays in one piece.
+
+**What goes with it.** The links for each agent fall from 7.1 to about 6. With free links they rose instead, and that network folded up. So the law seems to have two ends, a tangle and a thread, and a good space lies between them and is left sooner or later. Physicists who built spaces out of small pieces by chance met the same two ends, as far as I remember.
+
+**What this says about older results.** T15 read its worlds for at most 40 lifetimes, outside our engine. They may become threads later as well. That was not tested.
+
+**Next idea:** a rule that pushes back before the thread forms. It must see something nearby that is different in a thread, for example that few links lead away from a neighbourhood. That each place is clean is not enough.
