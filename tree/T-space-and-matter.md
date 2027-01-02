@@ -9,10 +9,10 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 ## Summary
 - **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets that join?
 - **Found:** A space yes, a large one not for long. Agents that divide along a fair border and die with care keep up a clean space, but it becomes a thread (T19, T21). If deaths also spread links evenly, 11 of 12 small worlds last 48,000 steps, but all three larger ones pinched into lumps (T22). The start gives the dimensions. Outside our engine a space also grew from a tangle, and tokens formed packets and heaps.
-- **Open:** Why do large spaces pinch, and which rule stops it? Is there another way to a space?
-- **Stands:** T20 asks the second. T18 waits.
+- **Open:** How do large spaces pinch, and what stops it?
+- **Stands:** T23 asks the first, T20 for other ways to a space.
 
-*Covers all up to T22. Updated on 2 January 2027.*
+*Covers all up to T23. Updated on 2 January 2027.*
 
 ## Question
 Is there a simple rule from which a large network grows that is a space, without a centre, and does not fall apart when links are cut? Can lasting packets form in it, and join to larger ones?
@@ -646,3 +646,30 @@ Played on 2 January 2027, 87 readings of 63 worlds.
 **What this may mean.** A neck can perhaps form by chance at any place. A larger world has more places, and so it gets one sooner. That is a guess. We do not know either whether a neck can open again, or whether it closes until the world falls apart. By hand, two large worlds were still whole after 4,000 steps.
 
 **Next idea:** find out first how necks begin, with worlds of several sizes read often. Then look for a rule that an agent in a neck could follow.
+
+## T23. How does a large space pinch?
+**Why.** All three larger worlds of T22 pinched into lumps. The author said yes to finding out how.
+
+**The guess of T22 is already weak.** If necks came by chance at any place, a world four times larger would get one four times sooner. But 1 of 12 small worlds had one after 48,000 steps, and 3 of 3 large ones after 16,000. That is many times sooner.
+
+**Closest earlier experiment:** T22, the same law with both rules, but read only once to three times. New here: five sizes, read every 200 steps, and a number for the tightest place.
+
+**The number.** A cut parts the agents into two sides. The border of a round side with m agents has about m^(2/3) links, times some constant. *Tight* is the border of the best cut we find, divided by m^(2/3). So a round space has about the same value at every size. Spaces that we made by hand have 6 to 8, and worlds of this law begin at 11. Two lumps joined by 18 links have 0.1 (`lab/necks.py known`). We call it a **neck** if the value is under 2.
+
+**Tried by hand on 2 January 2027,** seeds 301 and 302 with 1,048,576 tokens, 16,000 steps. Both worlds began at 11. In the first the value sank slowly to 6 at step 10,000, then faster, to 2.4 at step 14,000 and 0.1 at step 16,000. The second stood at 11 until step 8,400, and at 3.3 at the end. Near the narrowing agents had as many links, births and deaths as elsewhere. So these predictions are not blind, but all seeds are new, and no other size was looked at for long.
+
+**Played** (`lab/necks.py`): seeds 501 to 506 with 131,072, 262,144 and 524,288 tokens for 48,000 steps, and with 1,048,576 for 32,000. Seeds 501 to 503 with 1,048,576 all at once, and with 2,097,152, for 32,000.
+
+**Predictions, written on 2 January 2027 before these worlds were played:**
+
+90. With 1,048,576 tokens at least 5 of 6 worlds get a neck, and all at once at least 2 of 3.
+91. With 131,072 and with 262,144 tokens at most 2 of 6 worlds each do.
+92. With 524,288 tokens it is between: 2 to 5 of 6.
+93. With 2,097,152 tokens all 3 do.
+94. It is a slow change of the whole shape. In at least 4 of 5 worlds with a neck, at least 2,000 steps lie between the last value over 8 and the first under 2.
+95. There is a point of no return. Of the worlds that come under 4, at least 9 of 10 get a neck before they are over 8 again. And no neck opens again to a value over 6.
+96. Nothing special happens at the narrowing. In three large worlds, read at a value near 3, births and deaths within two links of the cut differ from those farther away by less than a tenth.
+
+**What would refute the slow change:** if in most worlds the value falls from over 8 to under 2 within 400 steps. Then a neck is an accident at one place.
+
+**What it cannot tell:** whether the same happens with slower deaths. And the best cut is searched for, not proven, so a bent neck may be seen late.

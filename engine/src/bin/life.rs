@@ -54,6 +54,18 @@ fn moments(law: Law, from: u64, until: u64, every: u64) {
     }
 }
 
+/// Everybody in the order of names: tokens, what lies on the ground, and the names of all neighbours.
+fn whole(w: &World) {
+    let mut text = String::new();
+    for i in w.in_order() {
+        let mut near: Vec<u64> = w.neighbours(i).map(|j| w.name(j)).collect();
+        near.sort_unstable();
+        let ground = if w.law.to_ground() { format!(" {}", w.ground[i as usize]) } else { String::new() };
+        text += &format!("{} {}{ground}{}\n", w.name(i), w.tokens[i as usize], near.iter().map(|n| format!(" {n}")).collect::<String>());
+    }
+    if !text.is_empty() { say(text.trim_end().into()); }
+}
+
 /// Plays a world, deals its links out again, and plays on. What comes back was made, and what does not was left over.
 /// The same world is also left alone. Both are read when that happens, and after 1, 2, 4 and more steps.
 fn dealt(law: Law, at: u64, steps: u64) {
@@ -110,13 +122,14 @@ fn main() {
         Some("program") => { let mut text = law(1).program(); text.truncate(text.trim_end().len()); say(text); }
         Some("lines") => say(law(1).program_lines().to_string()),
         // As the program with `--state` says it: name, tokens, what lies on the ground (if anything ever does), and the names of all neighbours.
+        Some("whole") if args.len() < 4 => whole(&played(amount(&args, 2, 100))),
+        // The same at many moments of one world, each after a line with its step: life whole NUMBER FROM UNTIL EVERY
         Some("whole") => {
-            let w = played(amount(&args, 2, 100));
-            for i in w.in_order() {
-                let mut near: Vec<u64> = w.neighbours(i).map(|j| w.name(j)).collect();
-                near.sort_unstable();
-                let ground = if w.law.to_ground() { format!(" {}", w.ground[i as usize]) } else { String::new() };
-                say(format!("{} {}{ground}{}", w.name(i), w.tokens[i as usize], near.iter().map(|n| format!(" {n}")).collect::<String>()));
+            let (from, until, every) = (amount(&args, 2, 100), amount(&args, 3, 200), amount(&args, 4, 100).max(1));
+            let mut w = World::new(law(1));
+            while w.step < until && !w.over() {
+                w.step();
+                if w.step >= from && (w.step - from) % every == 0 { say(format!("step {}", w.step)); whole(&w); }
             }
         }
         // Worlds drawn by chance: from which number on, and how many.
