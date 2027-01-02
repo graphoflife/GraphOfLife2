@@ -190,7 +190,7 @@ for a in dead:
 
 def quiet_heir(beside):
     # Who brings no strangers together, and of these who needs the fewest new links.
-    return min(beside, key=lambda a: (not quiet(a, beside), -sum(b in near[a] for b in beside)))
+    return min(beside, key=lambda a: (not $quiet_heir, -sum(b in near[a] for b in beside)))
 
 def quiet(a, beside, gone=None):
     # Whether it could take over all links and bring no strangers together: whoever around the gap shares a friend elsewhere
@@ -198,9 +198,29 @@ def quiet(a, beside, gone=None):
     friends = [x for x in near[a] if x != gone and x not in beside]
     return all(b == a or b in near[a] for x in friends for b in beside if b in near[x])
 
+def able($able_params):
+    # Whether it has the tokens and the room for all links it would need.
+    new = sum(b != a and b not in near[a] for b in beside)
+    @price/room| has = tokens[a]
+    @held{
+    if gone:
+        has += near[a][gone]["held"]  # it comes back
+    @}
+    @limited| links = len(near[a]) - (gone is not None) + new
+    @most_links{
+    if new and links > $most_links:
+        return False
+    @}
+    @room&!easy&price| return not new or has >= $price * new + links
+    @room&!easy&!price| return not new or has >= links
+    @!room/easy{
+    @price| return not new or has > $price * new
+    @!price| return True
+    @}
+
 def traceless(a):
     # Whether its gap can close without a trace: its neighbours hang together without it, and one can take over.
-    return not near[a] or len(groups(near[a])) == 1 and any(quiet(b, near[a], a) for b in near[a])
+    return not near[a] or len(groups(near[a])) == 1 and any($quiet_one for b in near[a])
 
 def without_trace(dead, asked):
     # Of those who would die of age or by chance, those who leave no trace.

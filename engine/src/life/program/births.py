@@ -9,6 +9,11 @@ def births():
     @!births-scarce| for a in near:
         <<plan>>
         plans.append(($plan))
+    @offered-fair{
+    # Of two neighbours who would divide at once only the one whose turn comes first does.
+    turn = {plan[0]: k for k, plan in enumerate(plans)}
+    plans = [plan for k, plan in enumerate(plans) if all(turn.get(b, k) >= k for b in near[plan[0]])]
+    @}
     @mate-parents&mate_counts| having = {a for a, *what in plans}  # who has a child now
     @mate_counts| mates = {a: second_parent($mate_args) for a, *what in plans}
     @births-two_loops{
@@ -78,6 +83,10 @@ if own[a]["breed"] <= 0:
 if gain[a] <= 0:
     continue
 @}
+@births-crowded{
+if any(len(near[b]) > len(near[a]) for b in near[a]):
+    continue
+@}
 @dowry-least| dowry = min($least_child, tokens[a] - 1)
 @dowry-half&one_is_enough| dowry = tokens[a] // 2
 @dowry-half&!one_is_enough| dowry = min(max(tokens[a] // 2, $least_child), tokens[a] - 1)
@@ -113,6 +122,26 @@ liked = [b for b in offers if $says_child > 0]
 offers = [b for b in offers if b in liked or b in others[:$by_chance_too]]
 @}
 @offered-border| offers, handed = far_half(offers)
+@offered-fair{
+@simple_links| halves = fair_halves(offers)
+@!simple_links{
+most = len(near[a]) + 1  # how many links the child can pay for and has room for
+@price&birth_payer-child| most = min(most, (dowry - 1) // $price)
+@price&birth_payer-parent| most = min(most, (tokens[a] - dowry - 1) // $price)
+@price&birth_payer-mind| most = min(most, ((tokens[a] - dowry if own[a]["treat"] > 0 else dowry) - 1) // $price)
+@room&!price| most = min(most, dowry)
+@room&price&birth_payer-child| most = min(most, dowry // (1 + $price))
+@room&price&birth_payer-parent| most = min(most, dowry)
+@room&price&birth_payer-mind| most = min(most, dowry if own[a]["treat"] > 0 else dowry // (1 + $price))
+@most_links| most = min(most, $most_links)
+@with_parent-yes| most -= 1
+@with_parent-mind| most -= own[a]["bind"] > 0
+halves = fair_halves(offers, most)
+@}
+if not halves:
+    continue
+offers, handed = halves
+@}
 @given-mind&offers| handed = [b for b in offers if $says_hand > 0]
 @room_check{
 @!with_parent-mind| if not room_for_child($room_args):
@@ -211,6 +240,44 @@ def far_half(who):
         border = (border | circle[chosen] & far) - {chosen}
         far -= border | {chosen}
     return [a for a in who if a not in grown], far
+
+@when simple_links
+def fair_halves(who):
+    <<fair_halves>>
+
+@when !simple_links
+def fair_halves(who, most):
+    <<fair_halves>>
+
+@partial fair_halves
+# Parts the neighbours with care, or not at all. The near half grows from one of them, always by the one that brings the
+# fewest new ones to the border. Of all fair borders the one with the most equal halves counts.
+circle = {a: {b for b in who if b in near[a]} for a in who}
+best, halves = ALL, None
+for chosen in who[:32]:
+    far, border, grown = set(who), set(), set()
+    while True:
+        grown.add(chosen)
+        border = (border | circle[chosen] & far) - {chosen}
+        far -= border | {chosen}
+        uneven = abs(len(far) - len(grown))
+        if not far or not border or uneven >= best and len(grown) > len(far):
+            break
+        @simple_links| if uneven < best and is_fair(border, far, circle):
+        @!simple_links| if uneven < best and len(border) + len(far) <= most and is_fair(border, far, circle):
+            best, halves = uneven, ([a for a in who if a not in grown], set(far))
+        chosen = min(border, key=lambda a: (len(circle[a] & far), who.index(a)))
+return halves
+
+def is_fair(border, far, circle):
+    # Everybody on the border knows equally many of the others there, but not all of them, and somebody in the far half.
+    # And the far half hangs together.
+    @limited{
+    if not all(has_room(a) for a in border):
+        return False
+    @}
+    know = {len(circle[a] & border) for a in border}
+    return len(know) == 1 and know != {len(border) - 1} and all(circle[a] & far for a in border) and len(groups(far)) == 1
 
 def outer_end(who, circle):
     # Who is farthest from the first one, over links among them.

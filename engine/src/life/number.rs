@@ -13,6 +13,8 @@ pub const EXAMPLES: &[(&str, &str, &str)] = &[
     ("arms", "Rich ones in the middle, with arms", "Obmuid-I0n100g9-B1a2c5m1p1-H3n3-U0n2-K0m32p1-D1o300b1t9p2-M5u0.125l0.00390625-W1:100l20m0.05-T16384-S6541"),
     ("start", "Places", "Ocbud-C2-B0-H0n1-U0-K0-D0-M1-W1:4-T4096-S1"),
     ("river", "A river", "Ofbdfnd-F2m1-B0-H0-N0c0-K0p1-D0-W32-T4096-S1"),
+    ("space", "A living space", "Ofbd-F0a1-B4c60-H5-K0p5-D4a0.01-W8l6-T131072-S1"),
+    ("skin", "A living skin", "Ofbd-F0a1-B4c60-H5-K0p5-D4a0.01-W6l4-T65536-S1"),
     ("circle", "Three kinds in a circle", "Ocbud-C0-B0-H0n1-U0-K0-D0-M0-W1:4-T4096-S1"),
 ];
 

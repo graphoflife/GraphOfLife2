@@ -108,7 +108,7 @@ fn within(w: &World, center: u32, radius: u32) -> Vec<u32> {
 /// Whether the gap of this one can close without a trace.
 fn clean(w: &World, i: u32) -> bool {
     let gap = Around::new(w, w.neighbours(i).collect(), Some(i));
-    gap.who.is_empty() || gap.hangs_together() && gap.silent(w).contains(&true)
+    gap.who.is_empty() || gap.hangs_together() && gap.silent(w).into_iter().enumerate().any(|(k, silent)| silent && gap.able(w, k, Some(i)))
 }
 
 /// Of those who would die of age or by chance, those whose gap closes without a trace: the neighbours hang together
@@ -218,7 +218,7 @@ fn heir(w: &World, near: &[u32]) -> Option<u32> {
         Gap::Clean => {
             let gap = Around::new(w, near.to_vec(), None);
             let silent = gap.silent(w);
-            (0..near.len()).min_by_key(|&k| (!silent[k], near.len() - gap.links[k].len(), k)).map(|k| near[k])
+            (0..near.len()).min_by_key(|&k| (!(silent[k] && gap.able(w, k, None)), near.len() - gap.links[k].len(), k)).map(|k| near[k])
         }
     }
 }
@@ -268,6 +268,16 @@ impl Around {
         }
         all
     }
+    /// Whether one of them has the tokens and the room for all links it would need. Else the gap would stay open in part.
+    /// When somebody goes, what its links held comes back.
+    fn able(&self, w: &World, k: usize, gone: Option<u32>) -> bool {
+        let (l, i) = (&w.law, self.who[k]);
+        let back = gone.and_then(|g| w.between(i, g)).map(|at| w.links[i as usize][at].held as u64);
+        let new = self.who.len() - 1 - self.links[k].len();
+        let links = w.degree(i) - back.is_some() as usize + new;
+        let (has, price) = (w.tokens[i as usize] as u64 + back.unwrap_or(0), l.price as u64 * new as u64);
+        new == 0 || (price == 0 || has > price) && (l.most_links == 0 || links <= l.most_links as usize) && (l.room == Room::Free || !l.crowded.ends() || links as u64 + price <= has)
+    }
     /// Who of them could take over and bring no strangers together: whoever around the gap shares a friend elsewhere
     /// with it is linked with it already. Else a triangle would close that was open before.
     fn silent(&self, w: &World) -> Vec<bool> {
@@ -291,6 +301,17 @@ mod tests {
     use super::*;
 
     fn ring(n: u32) -> Vec<(u32, u32)> { (0..n).map(|k| (k, (k + 1) % n)).collect() }
+
+    #[test]
+    fn who_cannot_pay_leaves_a_trace() {
+        // In the middle of a ring of four. Whoever takes over needs one new link.
+        let links = [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (2, 3), (3, 4), (4, 1)];
+        let left = |tokens: u32, words: &str| { let mut w = built(&format!("order=d,gap=clean,by_chance=1,{words}"), &[9, tokens, tokens, tokens, tokens], &links); w.step(); w.live.contains(&0) as usize };
+        let stays = |tokens, words: &str| (0..20).map(|seed| left(tokens, &format!("{words},seed={seed}"))).sum::<usize>();
+        // The others may die too, if their gaps close. Who stands in the middle stays at times only for that.
+        assert!(stays(9, "price=3") < 20 && stays(9, "price=0") < 20 && stays(9, "most_links=2") == 20);
+        assert_eq!(stays(3, "price=3"), 20);
+    }
 
     #[test]
     fn linked_dead_leave_one_gap() {

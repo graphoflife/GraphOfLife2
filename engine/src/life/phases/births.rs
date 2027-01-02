@@ -65,7 +65,8 @@ pub fn play(w: &mut World) {
     // Who has a child in this phase, by place.
     let mut has_child = vec![false; w.id.len()];
     if w.law.birth_turns == Turns::Together {
-        let plans: Vec<Plan> = who.iter().filter_map(|&i| plan(w, &said, i)).collect();
+        let mut plans: Vec<Plan> = who.iter().filter_map(|&i| plan(w, &said, i)).collect();
+        if w.law.offered == Offered::Fair { apart(w, &mut plans); }
         round(w, &said, &plans, &mut has_child);
         w.scene(Scene::Bind);
     } else {
@@ -76,7 +77,7 @@ pub fn play(w: &mut World) {
 
 fn plan(w: &World, said: &Said, i: u32) -> Option<Plan> {
     let (l, has, gain) = (&w.law, w.tokens[i as usize], w.gain[i as usize]);
-    let wants = match l.births { When::Can => true, When::Enough => has as u64 >= 2 * (w.degree(i) as u64 + 1), When::Mind => said.own(i, Own::Breed) > 0.0, When::Won => gain > 0 };
+    let wants = match l.births { When::Can => true, When::Enough => has as u64 >= 2 * (w.degree(i) as u64 + 1), When::Mind => said.own(i, Own::Breed) > 0.0, When::Won => gain > 0, When::Crowded => w.neighbours(i).all(|j| w.degree(j) <= w.degree(i)) };
     let dowry = match l.dowry {
         Dowry::Least => l.least_child,
         Dowry::Half => l.least_child.max(has / 2),
@@ -88,7 +89,10 @@ fn plan(w: &World, said: &Said, i: u32) -> Option<Plan> {
     if !wants || dowry < l.least_child { return None; }
     let bound = match l.with_parent { If::No => false, If::Yes => true, If::Mind => said.own(i, Own::Bind) > 0.0 };
     let payer = if l.birth_payer == Pays::Parent || l.birth_payer == Pays::Mind && said.own(i, Own::Treat) > 0.0 { Pays::Parent } else { Pays::Child };
-    let plan = Plan { parent: i, dowry, offers: offers(w, said, i), bound, payer };
+    let offers = if l.offered == Offered::Fair {
+        fair(w, &by_luck(w, i), links_of_child(l, dowry, if payer == Pays::Child { dowry } else { has - dowry }, payer).checked_sub(bound as usize)?)?
+    } else { offers(w, said, i) };
+    let plan = Plan { parent: i, dowry, offers, bound, payer };
     (!bound || room_for_child(w, &plan)).then_some(plan)
 }
 
@@ -103,15 +107,36 @@ fn room_for_child(w: &World, p: &Plan) -> bool {
     child > 0 && (l.price == 0 || parent > 0) && w.degree(p.parent) as u32 + 1 - handed <= most(parent)
 }
 
+/// How many links a child can have at most: each must be paid for, the last token is never paid, and there must be room.
+fn links_of_child(l: &Law, dowry: u32, purse: u32, payer: Pays) -> usize {
+    let paid = purse.saturating_sub(1).checked_div(l.price).unwrap_or(u32::MAX);
+    let room = if l.room == Room::Free { u32::MAX } else { dowry / (1 + if payer == Pays::Child { l.price } else { 0 }) };
+    paid.min(room).min(if l.most_links == 0 { u32::MAX } else { l.most_links }) as usize
+}
+
+/// Two neighbours who divide at the same moment cut across each other. So of those side by side only the one whose turn
+/// comes first has a child now. The plans stand in the order of their tickets.
+fn apart(w: &World, plans: &mut Vec<Plan>) {
+    let mut turn = vec![usize::MAX; w.id.len()];
+    for (k, p) in plans.iter().enumerate() { turn[p.parent as usize] = k; }
+    let mut k = 0;
+    plans.retain(|p| { k += 1; w.neighbours(p.parent).all(|j| turn[j as usize] >= k) });
+}
+
+/// The neighbours of an agent, in the order in which they are offered.
+fn by_luck(w: &World, i: u32) -> Vec<u32> {
+    let mut near: Vec<(u64, u32)> = w.neighbours(i).map(|j| (w.luck(Why::Offer, w.name(i), w.name(j)), j)).collect();
+    near.sort_unstable();
+    near.into_iter().map(|n| n.1).collect()
+}
+
 fn offers(w: &World, said: &Said, i: u32) -> Vec<(u32, bool)> {
     let l = &w.law;
     if !l.offers() { return vec![]; }
-    let mut near: Vec<(u64, u32)> = w.neighbours(i).map(|j| (w.luck(Why::Offer, w.name(i), w.name(j)), j)).collect();
-    near.sort_unstable();
-    let mut near: Vec<u32> = near.into_iter().map(|n| n.1).collect();
+    let mut near = by_luck(w, i);
     let mut by_chance = l.by_chance_too;
     match l.offered {
-        Offered::Border => return far_half(w, &near),
+        Offered::Border | Offered::Fair => return far_half(w, &near),
         Offered::Everybody => {}
         Offered::Half => near.truncate(near.len().div_ceil(2)),
         // The order is by luck already, so the first ones with room that the mind did not choose are drawn by chance.
@@ -218,6 +243,65 @@ fn far_half(w: &World, who: &[u32]) -> Vec<(u32, bool)> {
     (0..n).filter(|&k| part[k] != In::Near).map(|k| (who[k], part[k] == In::Far)).collect()
 }
 
+/// From how many neighbours the near half is tried, so that an agent with very many costs no more than that.
+const STARTS: usize = 32;
+
+/// The careful way to part the neighbours of a parent, or nothing if there is none. The near half grows as in `far_half`,
+/// from each neighbour in turn. Its border is fair if everybody there knows equally many of the others on it, but not all
+/// of them, and somebody in each half, if there is room for one more link, and if the far half hangs together. So on a surface the border is two strangers,
+/// and in three dimensions a closed ring. Of all fair borders the one with the most equal halves is taken, if the
+/// child does not get more than `most` of the neighbours.
+fn fair(w: &World, who: &[u32], most: usize) -> Option<Vec<(u32, bool)>> {
+    #[derive(Clone, Copy, PartialEq)]
+    enum In { Far, Border, Near }
+    let n = who.len();
+    // Two strangers on the border, and somebody on each side.
+    if n < 4 { return None; }
+    let links = among(w, who, |_, _| {});
+    let mut best: Option<(usize, Vec<In>)> = None;
+    for first in 0..n.min(STARTS) {
+        let mut part = vec![In::Far; n];
+        let mut beyond: Vec<u32> = links.iter().map(|l| l.len() as u32).collect();
+        let (mut near, mut j) = (0, first);
+        let mut border: Vec<usize> = vec![];
+        loop {
+            let mut leave = vec![];
+            if part[j] == In::Border { border.retain(|&k| k != j); } else { leave.push(j); }
+            part[j] = In::Near;
+            near += 1;
+            for &k in &links[j] { let k = k as usize; if part[k] == In::Far { part[k] = In::Border; border.push(k); leave.push(k); } }
+            for &k in &leave { for &m in &links[k] { beyond[m as usize] -= 1; } }
+            let far = n - near - border.len();
+            // From here on the halves only become less equal, or nothing is left.
+            if far == 0 || border.is_empty() { break; }
+            let uneven = far.abs_diff(near);
+            if n - near <= most && best.as_ref().is_none_or(|b| uneven < b.0) && border.iter().all(|&k| w.has_room(who[k])) && is_fair(&links, &border, |k| part[k] == In::Far, |k| part[k] == In::Border, &beyond, far) { best = Some((uneven, part.clone())); }
+            if near > far && best.as_ref().is_some_and(|b| near - far >= b.0) { break; }
+            j = border.iter().copied().min_by_key(|&k| (beyond[k], k)).unwrap();
+        }
+    }
+    let part = best?.1;
+    Some((0..n).filter(|&k| part[k] != In::Near).map(|k| (who[k], part[k] == In::Far)).collect())
+}
+
+/// Everybody on the border is there because it knows somebody in the near half.
+fn is_fair(links: &[Vec<u32>], border: &[usize], far: impl Fn(usize) -> bool, on: impl Fn(usize) -> bool, beyond: &[u32], many: usize) -> bool {
+    if border.iter().any(|&k| beyond[k] == 0) { return false; }
+    let know = |k: usize| links[k].iter().filter(|&&m| on(m as usize)).count();
+    let same = know(border[0]);
+    if same + 1 == border.len() || border.iter().any(|&k| know(k) != same) { return false; }
+    let start = links[border[0]].iter().map(|&m| m as usize).find(|&m| far(m)).unwrap();
+    let mut seen = vec![false; links.len()];
+    seen[start] = true;
+    let mut wave = vec![start];
+    let mut count = 0;
+    while let Some(k) = wave.pop() {
+        count += 1;
+        for &m in &links[k] { let m = m as usize; if far(m) && !std::mem::replace(&mut seen[m], true) { wave.push(m); } }
+    }
+    count == many
+}
+
 /// Who is farthest from the first one. Who cannot be reached is farther than all others.
 fn farthest(links: &[Vec<u32>]) -> usize {
     let mut far = vec![u32::MAX; links.len()];
@@ -292,6 +376,55 @@ pub(super) mod tests {
             for _ in 0..8 { w.step(); assert!(sphere(&w), "{} agents", w.live.len()); }
             assert!(w.live.len() > 300);
         }
+    }
+
+    /// Four pairs, everybody linked with everybody but the other one of its pair: the smallest closed space.
+    const PAIRS: [(u32, u32); 24] = {
+        let (mut all, mut k, mut i) = ([(0, 0); 24], 0, 0);
+        while i < 8 { let mut j = i + 1; while j < 8 { if i / 2 != j / 2 { all[k] = (i, j); k += 1; } j += 1; } i += 1; }
+        all
+    };
+    /// Whether the neighbours of everybody are a surface like a ball, as in a space without a fault.
+    fn space(w: &World) -> bool {
+        w.live.iter().all(|&i| {
+            let who: Vec<u32> = w.neighbours(i).collect();
+            let links = among(w, &who, |_, _| {});
+            // Each link of the ball lies in two triangles, and it has no hole.
+            let shared = |a: usize, b: u32| links[a].iter().filter(|m| links[b as usize].contains(m)).count();
+            links.iter().map(|l| l.len()).sum::<usize>() == 2 * (3 * who.len() - 6) && (0..who.len()).all(|a| links[a].iter().all(|&b| shared(a, b) == 2))
+        })
+    }
+
+    #[test]
+    fn with_care_surfaces_and_spaces_live_on_and_stay_whole() {
+        for seed in 0..12 {
+            let (turns, price) = (["together", "chance", "richest", "poorest"][seed % 4], [0, 1, 5][seed % 3]);
+            let words = format!("order=fbd,flow_amount=level,births=crowded,offered=fair,dowry=half,least_child={},price={price},birth_turns={turns},death_turns={turns},gap=clean,by_chance=0.03,seed={seed}", 5 + 12 * price);
+            let (mut flat, mut deep) = (built(&words, &[500 * (1 + price); 6], &OCTAHEDRON), built(&words, &[1000 * (1 + price); 8], &PAIRS));
+            let (mut died, mut most) = (0, 0);
+            for _ in 0..150 {
+                flat.step();
+                deep.step();
+                assert!(sphere(&flat), "{words}: {} agents", flat.live.len());
+                assert!(space(&deep), "{words}: {} agents", deep.live.len());
+                died += deep.counts.deaths;
+                most = most.max(deep.live.len());
+            }
+            assert!(most > 60 && died > 60, "{words}: at most {most} agents, and {died} died");
+        }
+    }
+
+    #[test]
+    fn who_has_no_fair_border_has_no_child() {
+        // In a tree nobody around the parent knows another one, and among three pairs at a corner of three all know each other.
+        for (tokens, links) in [(vec![50; 6], (1..6).map(|j| (0, j)).collect::<Vec<_>>()), (vec![50; 4], vec![(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)])] {
+            let mut w = built("order=b,births=can,offered=fair", &tokens, &links);
+            w.step();
+            assert_eq!(w.live.len(), tokens.len());
+        }
+        // Who has more links than all around it divides, and of several as good only those who are not neighbours do at once.
+        let born = |words: &str| { let mut w = built(&format!("order=b,births=crowded,{words}"), &[50; 6], &[(0, 1), (0, 2), (0, 3), (3, 4), (4, 5)]); w.step(); w.live.len() - 6 };
+        assert_eq!(born("offered=nobody"), 2);
     }
 
     #[test]

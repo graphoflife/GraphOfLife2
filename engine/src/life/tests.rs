@@ -105,3 +105,22 @@ fn tokens_of_the_last_ones_leave_the_world() {
         w.check().unwrap();
     }
 }
+
+/// Dealing links out again changes only who is linked with whom.
+#[test]
+fn dealing_keeps_everybody_and_all_tokens() {
+    let mut done = 0;
+    for k in 0..400 {
+        let mut w = World::new(super::number::tests::drawn(k));
+        while w.step < 40 && !w.over() { w.step(); }
+        if w.over() || w.live.len() < 30 { continue; }
+        let state = |w: &World| -> Vec<(u64, u32, usize)> { w.in_order().into_iter().map(|i| (w.name(i), w.tokens[i as usize], w.degree(i))).collect() };
+        let (before, links, pieces) = (state(&w), w.link_count, w.net().largest().1.len());
+        w.deal_links(7);
+        w.check().unwrap();
+        assert_eq!((state(&w), w.link_count, w.net().largest().1.len()), (before, links, pieces), "{}", w.law.number());
+        for _ in 0..10 { if !w.over() { w.step(); w.check().unwrap(); } }
+        done += 1;
+    }
+    assert!(done > 50, "{done}");
+}

@@ -1,0 +1,85 @@
+"""T19: does a space of three dimensions live in the engine of the page World, and which of its rules does it need?
+
+    python3.12 lab/spaces.py play [workers]   plays what is missing, one line for each look in notebook/data/spaces.jsonl
+    python3.12 lab/spaces.py                  reads what there is
+
+The law: tokens even out between neighbours; who has at least as many links as all its neighbours has a child; the child takes half of the neighbours
+along a fair border, or is not born; a link costs 5 tokens, which it holds; agents die by chance, but only where it leaves no trace.
+A lifetime is as many steps as an agent lives on average. The networks are measured as in branch T, by lab/space.py.
+"""
+import json, os, statistics, subprocess, sys, threading
+from concurrent.futures import ThreadPoolExecutor
+import space, worlds
+
+STORE, SEEDS = f"{worlds.ROOT}/notebook/data/spaces.jsonl", range(101, 107)
+LAW = ("start;order=fbd;flow_amount=level;births=crowded;least_child=60;offered=fair;price=5;gap=clean;by_chance=0.01;birth_turns=chance;death_turns=chance;"
+       "minds=fixed;founders=8;ring=6;tokens=262144")
+# What is changed, and after how many steps it is read.
+KINDS = {
+    "the law": ("", (500, 2000, 4000)),
+    "all at once": (";birth_turns=together;death_turns=together", (500, 2000, 4000)),
+    "four times larger": (";tokens=1048576", (500, 2000)),
+    "deaths 0.3%": (";by_chance=0.003", (4000,)),
+    "deaths 3%": (";by_chance=0.03", (4000,)),
+    "links are free": (";price=0;least_child=5;tokens=20000", (500, 2000, 4000)),
+    "a link costs 2": (";price=2;least_child=24;tokens=131072", (4000,)),
+    "a link costs 10": (";price=10;least_child=120;tokens=524288", (4000,)),
+    "without: most links first": (";births=can", (4000,)),
+    "without: a fair border": (";offered=border", (4000,)),
+    "without: no trace": (";gap=heir", (4000,)),
+    "without: tokens even out": (";order=bd", (4000,)),
+    "a surface at the start": (";founders=6;ring=4;tokens=131072", (500, 4000)),
+    "a tangle at the start": (";founders=1000;ring=6;moved=1", (4000,)),
+}
+
+
+def jobs():
+    out = []
+    for kind, (change, looks) in KINDS.items():
+        law = worlds.life("name", LAW + change)[0].rsplit("-S", 1)[0]
+        out += [(kind, f"{law}-S{s}", step) for s in (SEEDS if kind != "four times larger" else list(SEEDS)[:3]) for step in looks]
+    return out
+
+
+def rows():
+    return [json.loads(l) for l in open(STORE) if l.endswith("\n")] if os.path.exists(STORE) else []
+
+
+def look(kind, world, step):
+    got = subprocess.run(["nice", "-n", "19", "prlimit", "--cpu=1800", worlds.LIFE, "links", world, str(step)], capture_output=True, text=True)
+    links = [tuple(map(int, l.split())) for l in got.stdout.splitlines()]
+    out = {"kind": kind, "world": world, "step": step, "links": len(links), "failed": got.returncode}
+    if len(links) < 200 or got.returncode: return out
+    surface, clean = space.inside(links)
+    return out | {k: float(v) for k, v in space.read(links).items()} | {"in a surface": float(surface), "in a space": float(clean)}
+
+
+def play(workers):
+    have, lock = {(r["world"], r["step"]) for r in rows()}, threading.Lock()
+
+    def one(job):
+        r = look(*job)
+        with lock, open(STORE, "a") as f: f.write(json.dumps(r) + "\n")
+    with ThreadPoolExecutor(workers) as pool: list(pool.map(one, [j for j in jobs() if (j[1], j[2]) not in have]))
+
+
+def three(r):
+    """Three dimensions by both numbers, and it holds when 3 of 10 links are torn."""
+    return all(2.5 <= r.get(k, 0) <= 3.5 for k in ("room", "walk")) and r["torn"] >= 0.9
+
+
+def read():
+    groups = {}
+    for r in rows(): groups.setdefault((r["kind"], r["step"]), []).append(r)
+    print(f"{'':30}{'step':>6} worlds spaces  clean agents  links  room  walk  hub  torn   (the middle of the worlds)")
+    for kind, (_, looks) in KINDS.items():
+        for step in looks:
+            some = groups.get((kind, step), [])
+            seen = [r for r in some if "room" in r]
+            mid = lambda k: statistics.median(r[k] for r in seen) if seen else float("nan")
+            clean = "in a surface" if kind.startswith("a surface") else "in a space"
+            print(f"{kind:30}{step:>6} {len(some):>6} {sum(three(r) for r in seen):>6}  {mid(clean):.3f} {mid('agents'):>6.0f}  {mid('links_per_agent'):.2f}  {mid('room'):.2f}  {mid('walk'):.2f} {mid('hub'):>4.0f}  {mid('torn'):.2f}   lowest clean share {min((r[clean] for r in seen), default=0):.3f}")
+
+
+if __name__ == "__main__":
+    play(int(sys.argv[2]) if len(sys.argv) > 2 else 2) if sys.argv[1:2] == ["play"] else read()

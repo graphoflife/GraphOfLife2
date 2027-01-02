@@ -528,6 +528,23 @@ impl World {
             words.truncate(last);
         }
     }
+    /// Deals all links out again by chance, to see whether the structure is made or only left over. Everybody keeps its tokens,
+    /// its mind and how many links it has, and the network lies in as many pieces as before. No rule does this.
+    pub fn deal_links(&mut self, seed: u64) {
+        let edges = crate::deal::whole_twin(&self.net(), seed);
+        let order = self.in_order();
+        let mut next = vec![0u32; self.id.len()];
+        for (a, b) in edges {
+            let (i, j) = (order[a as usize], order[b as usize]);
+            let (x, y) = (next[i as usize], next[j as usize]);
+            for (i, k, to, rev) in [(i, x, j, y), (j, y, i, x)] {
+                next[i as usize] += 1;
+                let l = &mut self.links[i as usize][k as usize];
+                *l = Link { to, rev, idle: 0, width: 1, ..*l };
+            }
+        }
+    }
+
     pub fn cut_between(&mut self, i: u32, j: u32) -> bool { self.between(i, j).map(|k| self.cut(i, k)).is_some() }
 
     /// Something went over this link.

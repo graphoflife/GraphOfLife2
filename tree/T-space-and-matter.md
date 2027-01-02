@@ -10,9 +10,9 @@ closest: G-S01, G-S04, G-S11, G-E14, G1, L1
 - **Asked:** Can simple rules make a large, stable network of three dimensions, and later lasting packets that join?
 - **Found:** Yes to both, outside our engine. Agents that divide and die with care, and pay for new links with old ones, keep up a clean space while they are replaced 20 to 40 times. It can grow from a random tangle. Tokens in it form packets, and these run into heaps. If packets also push each other, many small lumps form, which outlive the agents below them. No world of our engine was shown to make such a space: none of 6,698 laws, none of 120 drawn worlds (U7).
 - **Open:** Do lumps form a pattern, like a crystal?
-- **Stands:** T18 waits.
+- **Stands:** The engine learned the missing rules. T19 asks whether such a space lives in World, T20 whether there is another way. T18 waits.
 
-*Covers all up to T18. Updated on 28 December 2026.*
+*Covers all up to T20. Updated on 2 January 2027.*
 
 ## Question
 Is there a simple rule from which a large network grows that is a space, without a centre, and does not fall apart when links are cut? Can lasting packets form in it, and join to larger ones?
@@ -500,3 +500,49 @@ So there are now three levels, each made of the one below and lasting longer tha
 67. Without the push there is no ring at 4 to 6: nothing there reaches 1.05.
 
 **What would show a crystal:** from distance 8 on there is a rise at least half as high as the first ring, in at least 5 of 6 worlds.
+
+## T19. Does a space live in the engine of the page World?
+**Why.** So far the living space was played outside our engine, by a program of its own. The author asked for 3D worlds, and the page Space should go once World can do the same.
+
+**What the engine learned on 2 January 2027.** It already knew two of the rules of T12 to T15: a mother shares her links along a border, and a death leaves no trace. Three things were missing. They are now answers like all others, and can be mixed with every other rule:
+- **A fair border, or no child** (the rule of T15). Of two neighbours who would divide at the same moment only one does.
+- **Who has the most links has a child:** whoever has at least as many links as each of its neighbours.
+- **No death where nobody can pay for closing the gap.** This was a gap in an older answer: it only asked who could close it without a trace, not who could pay.
+
+**The law.** Tokens even out between neighbours. Who has the most links around it has a child, along a fair border. A link costs 5 tokens and holds them. Agents die by chance, 1 in 100 in each step, but only where it leaves no trace. Nobody fights, and no mind is asked. Every rule looks at the neighbours only. Nothing says how many agents there may be: the tokens do. And nothing names a number of dimensions, but the start does: eight agents in four pairs, as in T2.
+
+**Closest earlier experiment:** T15, with a cap on agents from outside and one agent acting at a time. New here: the engine of World, no cap, and a version in which all act at once. A **lifetime** is as many steps as an agent lives on average, here about 100.
+
+**Tried by hand on 2 January 2027,** seed 1 only. After 20 lifetimes 3,518 agents had room 3.15 and walk 3.24, all of them in a clean space. With free links a world folded up slowly, as in T12. So the first three predictions are not blind.
+
+**Played** (`lab/spaces.py`): 14 kinds of worlds with new seeds 101 to 106, measured as all of this branch. Where a rule is taken away, a common one stands in its place.
+
+**Predictions, written on 2 January 2027 before these worlds were played:**
+
+68. After 40 lifetimes at least 11 of 12 worlds of the law are spaces of three dimensions that hold, 6 in turn and 6 all at once. In each at least 99 of 100 agents stand in a clean space.
+69. All 3 worlds with four times the tokens are, after 20 lifetimes.
+70. The rate of deaths is not tuned: with 0.3% and with 3% at least 5 of 6 worlds each are spaces after 4,000 steps.
+71. The price matters. If links are free, no world is a space of three dimensions after 40 lifetimes. If a link costs 2, at most 3 of 6 are, and if it costs 10, at least 5 of 6.
+72. Without the most links first, without the fair border, or without the care in dying, at most 1 of 6 worlds is a space.
+73. That tokens even out is not needed: without it at least 3 of 6 are.
+74. From a start with three pairs all 6 worlds are clean surfaces after 40 lifetimes, with at least 99 of 100 agents.
+75. From a start where links lead anywhere no world is a space. The law keeps a space, but does not make one out of a tangle.
+
+**What would refute the idea:** fewer than 9 of the 12 worlds of the law are spaces after 40 lifetimes.
+
+## T20. Is there another way to three dimensions?
+**Why.** The law of T19 was built for a space. The author's question was whether a 3D network can emerge. So here nobody builds anything: laws are changed one answer at a time by chance, and what comes nearer to a space stays.
+
+**Closest earlier experiments:** T6, T7 and U7, which only looked at drawn worlds and found none. New here: a search that goes on from what is near, and the new engine.
+
+**How.** 12 worlds that are awake are drawn by chance from U17 and U18, with 16,384 tokens. Each is the beginning of two climbs with up to 400 changes. A change stays if the network comes nearer to three dimensions by both numbers, is in one piece, has 1,000 agents, is awake, and does not fall apart when 3 of 10 links are torn. One climb may use every rule. The other may not use the three answers that were made for spaces: the two borders and the clean death. **No other law is left out, but for brains with more than one layer,** which are slow. In the end each law is played with 16 times more of everything and three new seeds, and measured as all of this branch (`lab/climb.py`).
+
+**A way to three dimensions is found** if at least 2 of these 3 worlds are spaces that hold.
+
+**Predictions, written on 2 January 2027 before any climb:**
+
+76. Without the rules made for spaces at most 1 of 12 climbs finds a way.
+77. With all rules at most 3 of 12 do. A space needs several rules together and the right start, and one change at a time seldom finds them.
+78. At least half of all climbs come near at 16,384 tokens, by 0.5 or less, and most of these fail when the world is larger. Small networks look like many things.
+
+**What it cannot tell:** if nothing is found, a way may still exist. 24 climbs see few of all laws.

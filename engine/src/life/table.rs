@@ -155,6 +155,7 @@ answers! {
         Mind "mind" "if its mind says yes" "";
         Won "won" "after it won something" "Only who gained tokens in the last contest has a child.";
         Can "can" "whenever it can" "Whoever has the tokens for a child has one.";
+        Crowded "crowded" "if no neighbour has more links than it" "It takes the tokens it has. So whoever is linked with many parts its links with a child, if the child gets some of them.";
     }
     Dowry {
         Least "least" "as few as it needs" "";
@@ -177,6 +178,7 @@ answers! {
         Everybody "everybody" "all of them" "";
         Mind "mind" "those the parent's mind says yes to" "";
         Border "border" "half of them, along a border" "The neighbours are parted in two halves that hang together as well as they can. The child gets one half, and the border is linked with both. So surfaces and spaces can grow. They stay whole only if children are born one after another: two neighbours who divide at once cut across each other.";
+        Fair "fair" "half of them, along a closed border, or there is no child" "As the last one, but it takes care. On the border everybody must know equally many of the others, yet not all of them, and somebody on each side. Who has no such border, or cannot pay for it, has no child. Of two neighbours who would divide at once only one does. So surfaces and spaces stay whole while they grow.";
     }
     Given {
         Copied "copied" "the parent keeps its own link" "";
@@ -415,7 +417,7 @@ laws! {
     "H" offered: Offered = Offered::Nobody, AsSet, "To which neighbours of its parent is a child linked?", "What a link costs, who may have how many, and when it ends is the same for all links. See “Links”.", &[], ANY, births;
     "Hn" by_chance_too: u32 = 0, AsSet, "And to how many of them by chance?", "In any case, whatever the parent's mind says. Chance picks among those that have room for a link.", &["0", "1", "2", "3", "5"], (0.0, 1e6), |l| births(l).or(unless(matches!(l.offered, Offered::Nobody | Offered::Mind), "the number follows by itself"));
     "Ho" with_parent: If = If::Yes, AsSet, "And to the parent itself?", "Then no child is born where there is no room or no token for this link.", &[], ANY, |l| births(l).or(unless(l.offers(), "else it would have no link at all"));
-    "Hg" given: Given = Given::Copied, AsSet, "And what about the parent's own link there?", "", &[], ANY, |l| births(l).or(unless(l.offers() && l.offered != Offered::Border, "no such link is offered"));
+    "Hg" given: Given = Given::Copied, AsSet, "And what about the parent's own link there?", "", &[], ANY, |l| births(l).or(unless(l.offers() && !l.splits(), "no such link is offered"));
     "Hw" birth_payer: Pays = Pays::Child, AsSet, "Who pays for the links of a child?", "", &[], ANY, |l| births(l).or(unless(l.price > 0, "a link costs nothing"));
 
     "N" seekers: Seeks = Seeks::Mind, AsSet, "Who looks for a new neighbour?", "", &[], ANY, seeks;
@@ -520,6 +522,8 @@ impl Law {
     pub fn meets_anybody(&self) -> bool { self.finds == Finds::Anybody || self.seekers == Seeks::Lonely }
 
     /// Whether a child is linked to neighbours of its parent at all.
+    /// Whether mother and child part the neighbours between them, along a border.
+    pub fn splits(&self) -> bool { matches!(self.offered, Offered::Border | Offered::Fair) }
     pub fn offers(&self) -> bool { self.offered != Offered::Nobody || self.by_chance_too > 0 }
 
     /// What means nothing here gets its usual value. So a world has one number.

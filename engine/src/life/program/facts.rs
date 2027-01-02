@@ -143,9 +143,9 @@ impl Facts {
             winner: Winner { Larger Lottery }
             union: Union { No Tokens Heads }
             side: Side { Nobody SameMind Relatives Mind }
-            births: When { Enough Mind Won Can }
+            births: When { Enough Mind Won Can Crowded }
             dowry: Dowry { Least Half Either Gain Any Most }
-            offered: Offered { Nobody Half Everybody Mind Border }
+            offered: Offered { Nobody Half Everybody Mind Border Fair }
             given: Given { Copied Handed Mind }
             birth_payer: Pays { Child Parent Mind }
             mate_pays: If { No Yes Mind }
@@ -200,10 +200,10 @@ impl Facts {
         let (dead_tokens, dead_ground) = (killed || held, killed && law.to_ground());
         let wills = has(Phase::Deaths) && (gap == Gap::Mind || dead_tokens && dead_to == To::Liked || priced && mends && later_rounds && price_to == To::Liked);
         let graves = wills || has(Phase::Deaths) && (dead_tokens && near(dead_to) || dead_ground || priced && mends && later_rounds && near(price_to));
-        let hands = limited_offers && (given != Given::Copied || offered == Offered::Border);
-        let hands_some = hands && (given == Given::Mind || offered == Offered::Border);
+        let hands = limited_offers && (given != Given::Copied || law.splits());
+        let hands_some = hands && (given == Given::Mind || law.splits());
         let births_scarce = limited || hands || mate_pays;
-        let sorted = limited_offers && (births_scarce || priced || by_chance_too > 0 || matches!(offered, Offered::Half | Offered::Border));
+        let sorted = limited_offers && (births_scarce || priced || by_chance_too > 0 || matches!(offered, Offered::Half | Offered::Border | Offered::Fair));
         let steps_paid = has(Phase::Search) && fare == Fare::Paid && !law.meets_anybody();
         let new = new_tokens > 0 && (income_to != To::Reserve || regrow > 0.0);
         let simple = !limited && !priced;
@@ -316,6 +316,7 @@ impl Facts {
             // Births.
             ("plan", format!("a, dowry{}{}", if limited_offers { ", offers" } else { "" }, if hands_some { ", handed" } else { "" })), ("and_what", if limited_offers { ", *what" } else { "" }.into()), ("mate_args", match mate_word { "parents" => "a, having", "mind" => "a, each", _ => "a" }.into()), ("says_mate", said("mate")), ("says_gift", said_of("mate, a", "gift")), ("and_likes", if law.mate_pays == If::Mind { ", and if it likes to" } else { "" }.into()), ("about_giver", about("giver", "b")), ("about_first", about("a", "path[0]")), ("trip", if law.instead == If::Mind { "a, path, met, leaves" } else { "a, path, met" }.into()),
             ("decide_args", if union != Union::No || side == Side::Mind { "place, claims, each" } else { "place, claims" }.into()), ("least_child", least_child.to_string()), ("by_chance_too", by_chance_too.to_string()),
+            ("quiet_heir", if simple { "quiet(a, beside)" } else { "(quiet(a, beside) and able(a, beside))" }.into()), ("quiet_one", if simple { "quiet(b, near[a], a)" } else { if held || limited { "quiet(b, near[a], a) and able(b, near[a], a)" } else { "quiet(b, near[a], a) and able(b, near[a])" } }.into()), ("able_params", if held || limited { "a, beside, gone=None" } else { "a, beside" }.into()),
             ("says_child", said("child")), ("says_hand", said("hand")), ("payer", payer.into()), ("about_ab", about("a", "b")), ("about_ba", about("b", "a")), ("room_args", format!("a{}{}{}", if room_counts || priced { ", dowry" } else { "" }, if !(hands && limited) { "" } else if hands_some { ", handed" } else { ", offers" }, if birth_payer == Pays::Mind { ", own" } else { "" })), ("room_params", format!("a{}{}{}", if room_counts || priced { ", dowry" } else { "" }, if hands && limited { ", handed" } else { "" }, if birth_payer == Pays::Mind { ", own" } else { "" })),
             ("way_args", if flow == Runs::Mind { if itself { "a, own, each" } else { "a, each" } } else if must && matches!(flow, Runs::River | Runs::Chance) { "a" } else { "a, before" }.into()), ("first_way", if flow == Runs::Chance { "a, ways[a], 0, 0" } else { "ways[a], 0" }.into()), ("onward_way", if flow == Runs::Chance { "b, ways[b], a, hop" } else { "ways[b], a" }.into()), ("costs_args", if cuts { "a, b, each" } else { "a, b" }.into()), ("child_most", most("child")), ("parent_most", most("parent")),
             // New links and the end of links.

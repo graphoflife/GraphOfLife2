@@ -10,9 +10,9 @@ closest: F1, M6, S11
 - **Asked:** What if all is asked again, over all settings?
 - **Found:** Large brains show no difference (U1). Small worlds rank rules as large ones (U2). Half of all worlds live in the old engine (U3). In the new one one in six does, and no single question decides it (U16, U17). One living world in five clumps more when four times larger (U4). Cutting every unused link makes dust, safe cuts do not (U9). Springs with veins wake worlds (U13). The rules alone tell for 71% of worlds whether they live (U12). Variety rose with size in 20 worlds (U10), but in none twice (U15).
 - **Open:** Whether growth goes on.
-- **Stands:** Running: U8 (old engine).
+- **Stands:** Running: U8 (old engine), U18, U19, U20 (new one).
 
-*Covers all up to U17. Updated on 1 January 2027.*
+*Covers all up to U20. Updated on 2 January 2027.*
 
 ## Why
 Since 27 December 2026 one engine plays every mixture of all settings, and since 28 December they stand in one list. Before, most branches looked only at a small part of it: the 115,648 laws. A "we did not find it" there says nothing about the rest. The author asked for a new start of all branches, and from scratch, because old answers would lead us to the same places again.
@@ -750,3 +750,63 @@ The numbers in brackets hold in 95 of 100 cases. The last column was read afterw
 **What may show:** the best ways to begin a life are those the mind decides (25% live) or an agent with enough tokens (20%). Where the winner of a place has the child it is 12%, and without births 7%. That too is close to chance once the worlds without births are left out.
 
 **What it means.** About one drawn world in six lives in the new engine, with rhythms or without. No single question decides it, apart from the plain ones: does anybody die, and is anybody born.
+
+## The line of the new engine
+Planned on 2 January 2027, when the author asked to do the experiments again on the new engine. **Everything before U16 was played on the old one.** None of it is taken over. Few runs answer many branches at once:
+
+| Run | Asks again |
+|---|---|
+| U18, 5,000 drawn worlds | C, D, F, P, R, S (single rules), E (forecast), U3, and the first look of T |
+| U19, 120 laws in three sizes | A, B, I (growth), M (variety), U2, U4, U10 |
+| U20, links dealt out again | J |
+| V1, 1,048,576 tokens | A, K and M once more, and a new question: can it be foreseen? |
+| T19 and T20 | T, a space that lives |
+
+**Not asked again yet:** G (groups that last), K and L in full (critical points, seen from afar), and H (two trades), which the new engine cannot play. Beauty (O) waits for the author's eye.
+
+**What a larger world is.** In the new engine nearly all worlds that stay busy live on new tokens: 94 of the 102 in U17. If only the tokens at the start grow, such a world is not larger, because its food is not. So a larger world has more of all that belongs to the whole: tokens, new tokens in each step, springs and founders.
+
+**A change after U17.** Since 2 January 2027 an agent of old age or bad luck stays alive if nobody around it can pay for closing its gap, where gaps must close without a trace. 122 of the 1,000 worlds of U17 have this rule and a price or a limit on links. They were played again for the Atlas. Two answers are new as well: who has the most links has a child, and a fair border or no child (see T19).
+
+## U18. 5,000 worlds: which rules matter?
+**Closest earlier experiments:** U3, U6, U12 and U13 on the old engine, U17 on the new one. U17 asked only the large questions, of 1,000 worlds. New here: all settings, five times as many worlds, and two halves, so that what stands out in the first is tested in the second.
+
+**Played** (`lab/rules.py`): 5,000 worlds drawn by chance from all settings, with 4,096 tokens and 1,024 steps. Nets have one hidden layer. For each answer to each question, worlds with it are held against worlds with another answer. What stands out by three of its own errors in the first 2,500 worlds is **confirmed** if it points the same way by two errors in the others. Asked is whether a world lives, and of those that are awake eight numbers.
+
+**Predictions, written on 2 January 2027 before these worlds were played:**
+1. **U18a.** Between 13% and 20% of the worlds live. In U17 it was 16%.
+2. **U18b.** Nothing about minds decides whether a world lives: not their kind, their size, their memory or their messages. (F)
+3. **U18c.** The kind of game does not decide it either. (D)
+4. **U18d.** With springs fewer worlds live than with other ways to get new tokens. Links that widen with use change nothing that is confirmed. (R)
+5. **U18e.** A limit on age brings more births among the worlds that are awake. (P)
+6. **U18f.** How a new neighbour is found and who must agree changes nothing that is confirmed but the number of links. (C)
+7. **U18g.** From the rules alone a living world of the second half is told from a dead one in 75% to 88% of the pairs. (E)
+8. **U18h.** At the first look at most 30 worlds have near three dimensions. None of them is a space in all of three larger worlds with new seeds. (T)
+
+**Before the run** the scripts were tried on 600 other worlds of only 64 steps, to find mistakes in them. The predictions were written before that and not changed.
+
+**What it cannot tell:** nothing about larger or older worlds, and nothing about large brains. An answer that matters only beside one other answer is easily missed.
+
+## U19. What becomes of a world that is 4 and 16 times larger?
+**Closest earlier experiments:** U4, U8, U10 and U15 on the old engine. New here: the new engine, larger worlds as explained above, three sizes, and two starts for each law.
+
+**Played** (`lab/larger.py`): 120 laws drawn by chance from those of U17 and U18 that are awake, with 4,096, 16,384 and 65,536 tokens, for 1,024 steps. Each size is played from two starts: links along a ring or links that lead anywhere. Earlier claims of growth fell because of the start, so **growth counts only if both starts show it.** A law grows if it clumps at least twice as much as its twin in the largest world, and 1.4 times more in each step of size.
+
+**Predictions, written on 2 January 2027 before these worlds were played:**
+1. **U19a.** At least 80 of the 120 laws live in all six worlds.
+2. **U19b.** In the middle a law clumps less than 1.2 times as much over its twin in each step of size.
+3. **U19c.** At most 8 laws grow from both starts.
+4. **U19d.** Agents go in step with size: the middle rise lies between 3.8 and 4.2 in both steps.
+5. **U19e.** Kinds of lives do not grow: the middle rise is below 1.1 in both steps, and at most 3 laws hold 1.2 times as many in each step from both starts.
+
+**What it cannot tell:** whether growth goes on without limit. V1 plays some of these laws 64 and 256 times larger.
+
+## U20. Is the structure made, or left over?
+**Closest earlier experiments:** J1, J2 and the first part of U7. New here: the new engine and 200 worlds.
+
+**Played** (`lab/remade.py`): 200 worlds drawn by chance from those of U17 and U18 that are awake, four times larger, for 1,024 steps. Then all links are dealt out again by chance, and the world plays 1,024 steps more. It is also left alone. The marks are those of U7.
+
+**Predictions, written on 2 January 2027 before these worlds were played:**
+1. **U20a.** Between 50 and 120 of the 200 worlds have enough structure to ask, and keep it when left alone.
+2. **U20b.** In more than half of these the structure is made again. In U7 it was 13 of 23.
+3. **U20c.** The hint of U7 holds: with at least 1 birth for 1,000 agents and step it is made again more often than with fewer.

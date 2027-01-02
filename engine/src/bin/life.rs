@@ -54,6 +54,25 @@ fn moments(law: Law, from: u64, until: u64, every: u64) {
     }
 }
 
+/// Plays a world, deals its links out again, and plays on. What comes back was made, and what does not was left over.
+/// The same world is also left alone. Both are read when that happens, and after 1, 2, 4 and more steps.
+fn dealt(law: Law, at: u64, steps: u64) {
+    for deal in [false, true] {
+        let (mut w, mut tally, mut look) = (World::new(law.clone()), Tally::default(), 1);
+        while w.step < at && !w.over() { w.step(); }
+        let seed = gol2::rng::mix2(w.law.seed, 0xDEA1);
+        let say_now = |w: &World, tally: &Tally| say(format!("{{\"dealt\":{deal},\"after\":{},\"readings\":{}}}", w.step - at, json(&measure::all(w, tally, true))));
+        if w.over() { return say(format!("{{\"end\":\"dead\",\"step\":{}}}", w.step)); }
+        if !deal { say_now(&w, &tally); } else { w.deal_links(seed); say_now(&w, &tally); }
+        while w.step < at + steps && !w.over() {
+            let c = w.step();
+            tally.add(&c, w.live.len());
+            if w.step - at == look { say_now(&w, &tally); tally.restart(); look *= 2; }
+        }
+    }
+    say("{\"end\":\"asked\"}".into());
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let law = |at: usize| Law::read(args.get(at).map_or("start", |s| s)).unwrap_or_else(|e| fail(e));
@@ -62,6 +81,8 @@ fn main() {
         Some("run") => run(law(1), amount(&args, 2, 1024), amount(&args, 3, u64::MAX), args.get(4).is_some_and(|x| x == "lives")),
         // life moments NUMBER FROM UNTIL EVERY
         Some("moments") => moments(law(1), amount(&args, 2, 64), amount(&args, 3, 120), amount(&args, 4, 8)),
+        // life dealt NUMBER AT STEPS
+        Some("dealt") => dealt(law(1), amount(&args, 2, 1024), amount(&args, 3, 1024)),
         Some("name") => say(law(1).number()),
         Some("words") => say(law(1).words()),
         Some("settings") => say(law(1).told()),
@@ -122,6 +143,6 @@ fn main() {
             let parts: Vec<String> = names.zip(spent).filter(|x| x.1 > 0.0).map(|(name, s)| format!("\"{name}\":{:.3}", 1e3 * s / done.max(1) as f64)).collect();
             say(format!("{{\"agents\":{},\"links\":{},\"ms\":{:.3},{}}}", w.live.len(), w.link_count, 1e3 * spent.iter().sum::<f64>() / done.max(1) as f64, parts.join(",")));
         }
-        _ => fail("life run | moments | name | names | facts | words | settings | all-settings | page | any | examples | state | whole | links | cousin | agents | speed | program | lines | draw | learn | film".into()),
+        _ => fail("life run | moments | dealt | name | names | facts | words | settings | all-settings | page | any | examples | state | whole | links | cousin | agents | speed | program | lines | draw | learn | film".into()),
     }
 }

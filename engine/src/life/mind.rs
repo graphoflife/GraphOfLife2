@@ -76,10 +76,10 @@ impl Law {
         let gifts = has(Phase::Gifts) && self.gifts == Gives::Mind;
         let (flow, deaths, two) = (has(Phase::Flow), has(Phase::Deaths), births && self.second_parent != Mate::No);
         let sends = flow && self.flow_amount == Sent::Mind;
-        let stands_by = |a: Offered| births && self.offers() && a != Offered::Border;
+        let stands_by = births && self.offers() && !self.splits();
         for (q, yes) in [
             (To2::Move, has(Phase::Contest) && self.contest == Fight::Moves), (To2::Stake, stakes), (To2::Join, stakes && self.contest == Fight::Places && self.union != Union::No),
-            (To2::Child, births && self.offered == Offered::Mind), (To2::Hand, stands_by(self.offered) && self.given == Given::Mind), (To2::Gift, gifts || two && self.mate_pays == If::Mind || deaths && self.gap == Gap::Mind || self.to_liked()),
+            (To2::Child, births && self.offered == Offered::Mind), (To2::Hand, stands_by && self.given == Given::Mind), (To2::Gift, gifts || two && self.mate_pays == If::Mind || deaths && self.gap == Gap::Mind || self.to_liked()),
             (To2::Keep, ends && matches!(self.ends, Ends::Unpaid | Ends::Both) || self.room != Room::Free && self.crowded == Crowded::Mind),
             (To2::Cut, ends && self.minds_cut != Cuts::No || search && self.instead == If::Mind && !self.meets_anybody()),
             (To2::Meet, search && (self.consent != Agree::Nobody || self.finds == Finds::Steer)),
